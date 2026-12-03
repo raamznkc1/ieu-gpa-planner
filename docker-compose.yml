@@ -1,0 +1,35 @@
+# Kullanım:
+#   1) .env.example dosyasını .env olarak kopyalayıp JWT_SECRET'ı değiştirin
+#   2) docker compose up --build
+#   3) http://localhost:8080
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: gpa
+      POSTGRES_USER: gpa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gpa}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gpa -d gpa"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/gpa
+      DB_USERNAME: gpa
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-gpa}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET ayarlanmalı (en az 32 karakter), bkz. .env.example}
+    ports:
+      - "8080:8080"
+
+volumes:
+  db-data:
