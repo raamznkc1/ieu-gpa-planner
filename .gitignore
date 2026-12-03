@@ -46,7 +46,3 @@ logs/
 
 ### Ortam / gizli ayarlar ###
 .env
-
-### Yapay zekâ asistanı dosyaları (yerelde kalsın) ###
-CLAUDE.md
-.claude/
