@@ -46,3 +46,9 @@ logs/
 
 ### Ortam / gizli ayarlar ###
 .env
+
+### Frontend ###
+frontend/node_modules/
+frontend/dist/
+# Docker/CI'da frontend build çıktısı buraya kopyalanır
+src/main/resources/static/
