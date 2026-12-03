@@ -6,6 +6,8 @@ import java.util.Locale;
 
 import edu.ieu.gpaplanner.common.ConflictException;
 import edu.ieu.gpaplanner.common.NotFoundException;
+import edu.ieu.gpaplanner.user.AppUser;
+import edu.ieu.gpaplanner.user.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,16 +20,20 @@ public class TermService {
 
     private final TermRepository terms;
     private final GradeEntryRepository grades;
+    private final CurrentUser currentUser;
 
-    public TermService(TermRepository terms, GradeEntryRepository grades) {
+    public TermService(TermRepository terms, GradeEntryRepository grades, CurrentUser currentUser) {
         this.terms = terms;
         this.grades = grades;
+        this.currentUser = currentUser;
     }
 
-    /** Tüm dönemler, eskiden yeniye sıralı (notlarıyla birlikte). */
+    /** Giriş yapan kullanıcının tüm dönemleri, eskiden yeniye sıralı (notlarıyla birlikte). */
     @Transactional(readOnly = true)
     public List<Term> findAllTerms() {
-        return terms.findAll().stream().sorted(Comparator.comparingInt(Term::order)).toList();
+        return terms.findAllByOwner(currentUser.get()).stream()
+                .sorted(Comparator.comparingInt(Term::order))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -41,15 +47,17 @@ public class TermService {
     }
 
     public TermResponse create(TermRequest request) {
-        if (terms.existsByAcademicYearAndSeason(request.academicYear(), request.season())) {
+        AppUser owner = currentUser.get();
+        if (terms.existsByOwnerAndAcademicYearAndSeason(owner, request.academicYear(), request.season())) {
             throw new ConflictException("Bu dönem zaten var");
         }
-        return TermResponse.from(terms.save(new Term(request.academicYear(), request.season())));
+        return TermResponse.from(terms.save(new Term(owner, request.academicYear(), request.season())));
     }
 
     public TermResponse update(Long id, TermRequest request) {
         Term term = getTerm(id);
-        if (terms.existsByAcademicYearAndSeasonAndIdNot(request.academicYear(), request.season(), id)) {
+        if (terms.existsByOwnerAndAcademicYearAndSeasonAndIdNot(
+                term.getOwner(), request.academicYear(), request.season(), id)) {
             throw new ConflictException("Bu dönem zaten var");
         }
         term.setAcademicYear(request.academicYear());
@@ -87,8 +95,9 @@ public class TermService {
         term.removeGrade(getGrade(term, gradeId));
     }
 
+    /** Başkasına ait dönem "yok" gibi davranır (404), varlığı bile belli edilmez. */
     private Term getTerm(Long id) {
-        return terms.findById(id)
+        return terms.findByIdAndOwner(id, currentUser.get())
                 .orElseThrow(() -> new NotFoundException("Dönem bulunamadı: id=" + id));
     }
 

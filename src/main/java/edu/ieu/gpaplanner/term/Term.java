@@ -3,14 +3,18 @@ package edu.ieu.gpaplanner.term;
 import java.util.ArrayList;
 import java.util.List;
 
+import edu.ieu.gpaplanner.user.AppUser;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
@@ -25,6 +29,11 @@ public class Term {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    /** Dönemin sahibi; herkes yalnızca kendi dönemlerini görür. */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private AppUser owner;
 
     /** Akademik yılın başladığı yıl: 2025 → "2025-2026". */
     @Column(nullable = false)
@@ -42,7 +51,8 @@ public class Term {
         // JPA için gerekli boş yapıcı
     }
 
-    public Term(int academicYear, Season season) {
+    public Term(AppUser owner, int academicYear, Season season) {
+        this.owner = owner;
         this.academicYear = academicYear;
         this.season = season;
     }
@@ -59,6 +69,10 @@ public class Term {
 
     public Long getId() {
         return id;
+    }
+
+    public AppUser getOwner() {
+        return owner;
     }
 
     public int getAcademicYear() {

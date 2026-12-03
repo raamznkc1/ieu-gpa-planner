@@ -7,7 +7,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import edu.ieu.gpaplanner.support.TestAuth;
 import edu.ieu.gpaplanner.term.TermRepository;
+import edu.ieu.gpaplanner.user.AppUserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,20 +17,31 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.context.WebApplicationContext;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 class GpaControllerTest {
 
     @Autowired
-    private MockMvc mockMvc;
+    private MockMvc anonymous;
+
+    @Autowired
+    private WebApplicationContext context;
 
     @Autowired
     private TermRepository repository;
 
+    @Autowired
+    private AppUserRepository users;
+
+    /** Giriş yapmış bir öğrenci olarak istek atar. */
+    private MockMvc mockMvc;
+
     @BeforeEach
-    void cleanDatabase() {
-        repository.deleteAll();
+    void setUp() throws Exception {
+        TestAuth.cleanDatabase(repository, users);
+        mockMvc = TestAuth.asUser(context, TestAuth.register(anonymous, "ogrenci@std.ieu.edu.tr"));
     }
 
     private long createTerm(int year, String season) throws Exception {
