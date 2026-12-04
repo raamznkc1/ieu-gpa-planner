@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import edu.ieu.gpaplanner.support.TestAuth;
 import edu.ieu.gpaplanner.support.TestPlan;
-import edu.ieu.gpaplanner.term.TermRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,8 +30,6 @@ class AuthControllerTest {
     @Autowired
     private WebApplicationContext context;
 
-    @Autowired
-    private TermRepository terms;
 
     @Autowired
     private AppUserRepository users;
@@ -105,10 +102,10 @@ class AuthControllerTest {
 
     @Test
     void protectedEndpointsRequireValidToken() throws Exception {
-        anonymous.perform(get("/api/terms")).andExpect(status().isUnauthorized());
+        anonymous.perform(get("/api/plan")).andExpect(status().isUnauthorized());
         anonymous.perform(get("/api/gpa")).andExpect(status().isUnauthorized());
         anonymous.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
-        anonymous.perform(get("/api/terms").header(HttpHeaders.AUTHORIZATION, "Bearer bozuk.token.degeri"))
+        anonymous.perform(get("/api/plan").header(HttpHeaders.AUTHORIZATION, "Bearer bozuk.token.degeri"))
                 .andExpect(status().isUnauthorized());
     }
 
@@ -116,7 +113,7 @@ class AuthControllerTest {
     void tokenOfDeletedUserIsRejected() throws Exception {
         String token = TestAuth.register(anonymous, "ali@std.ieu.edu.tr");
         users.deleteAll();
-        anonymous.perform(get("/api/terms").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+        anonymous.perform(get("/api/plan").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isUnauthorized());
     }
 

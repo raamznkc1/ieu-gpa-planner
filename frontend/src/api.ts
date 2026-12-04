@@ -2,16 +2,12 @@ import type {
   CurriculumDetail,
   DepartmentSummary,
   GpaSummary,
-  Grade,
-  GradeInput,
   Plan,
   PlanCourse,
   PlanCourseInput,
   PlanCourseUpdate,
-  Season,
   SimulatedCourse,
   SimulationResult,
-  Term,
 } from './types';
 
 const TOKEN_KEY = 'ieu-gpa-token';
@@ -97,18 +93,6 @@ export const api = {
     request<Session>('/auth/register', { method: 'POST', body: json({ email, password }) }),
   login: (email: string, password: string) =>
     request<Session>('/auth/login', { method: 'POST', body: json({ email, password }) }),
-
-  listTerms: () => request<Term[]>('/terms'),
-  createTerm: (academicYear: number, season: Season) =>
-    request<Term>('/terms', { method: 'POST', body: json({ academicYear, season }) }),
-  deleteTerm: (id: number) => request<void>(`/terms/${id}`, { method: 'DELETE' }),
-
-  addGrade: (termId: number, input: GradeInput) =>
-    request<Grade>(`/terms/${termId}/grades`, { method: 'POST', body: json(input) }),
-  updateGrade: (termId: number, gradeId: number, input: GradeInput) =>
-    request<Grade>(`/terms/${termId}/grades/${gradeId}`, { method: 'PUT', body: json(input) }),
-  deleteGrade: (termId: number, gradeId: number) =>
-    request<void>(`/terms/${termId}/grades/${gradeId}`, { method: 'DELETE' }),
 
   listCurricula: () => request<DepartmentSummary[]>('/curricula'),
   getCurriculum: (department: string, curriculum: string) =>

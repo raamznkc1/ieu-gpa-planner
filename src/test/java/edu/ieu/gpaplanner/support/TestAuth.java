@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import edu.ieu.gpaplanner.plan.StudyPlanRepository;
-import edu.ieu.gpaplanner.term.TermRepository;
 import edu.ieu.gpaplanner.user.AppUserRepository;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpHeaders;
@@ -24,10 +23,9 @@ public final class TestAuth {
     private TestAuth() {
     }
 
-    /** Kullanıcı verisini (planlar, dönemler, kullanıcılar) siler; müfredat verisi kalır. */
+    /** Kullanıcı verisini (planlar, kullanıcılar) siler; müfredat verisi kalır. */
     public static void cleanDatabase(ApplicationContext context) {
         context.getBean(StudyPlanRepository.class).deleteAll();
-        context.getBean(TermRepository.class).deleteAll();
         context.getBean(AppUserRepository.class).deleteAll();
     }
 
