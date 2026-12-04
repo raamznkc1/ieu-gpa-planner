@@ -48,7 +48,8 @@ public class GpaService {
         });
 
         GpaCalculator.Result overall = GpaCalculator.cumulativeGpa(soFar);
-        return new GpaSummary(overall.gpa(), overall.countedEcts(), perSemester);
+        return new GpaSummary(overall.gpa(), overall.countedEcts(), GpaCalculator.completedEcts(soFar),
+                GpaSummary.REQUIRED_ECTS, perSemester);
     }
 
     /**

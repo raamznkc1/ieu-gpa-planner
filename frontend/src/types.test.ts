@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { planCourse } from './test-fixtures';
-import { courseNotes, curriculumCatalog, formatDiff, formatGpa, groupBySemester } from './types';
+import {
+  courseNotes,
+  curriculumCatalog,
+  formatDiff,
+  formatGpa,
+  graduationProgress,
+  groupBySemester,
+} from './types';
 
 describe('biçimlendirme', () => {
   it('GNO iki ondalıkla gösterilir, yoksa tire', () => {
@@ -80,5 +87,16 @@ describe('curriculumCatalog', () => {
       ],
     });
     expect(catalog.map((c) => c.code)).toEqual(['CE 477', 'SE 115']);
+  });
+});
+
+describe('graduationProgress', () => {
+  it('tamamlanan ve alınmakta olan AKTS yüzdesi, kalan AKTS', () => {
+    expect(graduationProgress(60, 30, 240)).toEqual({ completedPercent: 25, inProgressPercent: 12.5, remainingEcts: 180 });
+  });
+
+  it('240 aşılırsa çubuk %100de durur, kalan 0 olur', () => {
+    expect(graduationProgress(250, 10, 240)).toEqual({ completedPercent: 100, inProgressPercent: 0, remainingEcts: 0 });
+    expect(graduationProgress(230, 30, 240)).toMatchObject({ inProgressPercent: 100 - (230 / 240) * 100 });
   });
 });

@@ -42,4 +42,12 @@ public enum LetterGrade {
     public boolean countsInGpa() {
         return countsInGpa;
     }
+
+    /** Dersi geçirip AKTS'sini kazandıran notlar: AA–DD, S (yeterli) ve EX (muaf). */
+    public boolean isPassing() {
+        return switch (this) {
+            case AA, BA, BB, CB, CC, DC, DD, S, EX -> true;
+            case FD, FF, NA, W, U, I -> false;
+        };
+    }
 }

@@ -15,7 +15,32 @@ export interface SemesterGpa {
 export interface GpaSummary {
   cumulativeGpa: number | null;
   countedEcts: number;
+  /** Geçilen derslerin AKTS'si (her dersin en son alınışı; AA–DD, S, EX). */
+  completedEcts: number;
+  /** Mezuniyet için gereken AKTS (240). */
+  requiredEcts: number;
   terms: SemesterGpa[];
+}
+
+export interface GraduationProgress {
+  /** Tamamlanan kısmın yüzdesi (0–100). */
+  completedPercent: number;
+  /** Şu an alınan derslerin ekleyeceği yüzde (tamamlananın üstüne, 100'ü aşmaz). */
+  inProgressPercent: number;
+  /** Mezuniyete kalan AKTS. */
+  remainingEcts: number;
+}
+
+/** Mezuniyet ilerleme çubuğu için yüzdeler. */
+export function graduationProgress(completed: number, inProgress: number, required: number): GraduationProgress {
+  if (required <= 0) return { completedPercent: 100, inProgressPercent: 0, remainingEcts: 0 };
+  const pct = (ects: number) => Math.min(100, Math.max(0, (ects / required) * 100));
+  const completedPercent = pct(completed);
+  return {
+    completedPercent,
+    inProgressPercent: Math.min(100 - completedPercent, pct(inProgress)),
+    remainingEcts: Math.max(0, required - completed),
+  };
 }
 
 // --- Müfredat ve plan ---

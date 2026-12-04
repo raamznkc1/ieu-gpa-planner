@@ -88,6 +88,31 @@ class GpaCalculatorTest {
     }
 
     @Test
+    void completedEctsCountsLatestPassingAttempts() {
+        int completed = GpaCalculator.completedEcts(List.of(
+                a("MATH 153", 6, LetterGrade.FF, 1),
+                a("MATH 153", 6, LetterGrade.DD, 3),   // tekrarda geçti: sayılır
+                a("PHYS 100", 6, LetterGrade.CC, 1),
+                a("PHYS 100", 6, LetterGrade.FD, 3),   // tekrarda kaldı: sayılmaz
+                a("IUE 100", 1, LetterGrade.S, 1),     // yeterli
+                a("ENG 101", 4, LetterGrade.EX, 1),    // muaf
+                a("SE 115", 6, LetterGrade.W, 1),      // çekildi
+                a("CE 221", 6, LetterGrade.NA, 2),     // devamsız
+                a("HIST 100", 2, LetterGrade.U, 1)));  // yetersiz
+        assertThat(completed).isEqualTo(6 + 1 + 4);
+    }
+
+    @ParameterizedTest
+    @EnumSource(LetterGrade.class)
+    void passingGrades(LetterGrade grade) {
+        boolean expected = switch (grade.name()) {
+            case "AA", "BA", "BB", "CB", "CC", "DC", "DD", "S", "EX" -> true;
+            default -> false;
+        };
+        assertThat(grade.isPassing()).isEqualTo(expected);
+    }
+
+    @Test
     void termGpaCountsEveryCourseInTheTerm() {
         Result r = GpaCalculator.termGpa(List.of(
                 a("A 1", 4, LetterGrade.AA, 2),

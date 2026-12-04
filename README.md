@@ -10,6 +10,7 @@
 - Her dönemin altındaki **"Ders ekle"** satırıyla alttan/üstten aldığın ya da müfredat dışı bir dersi müfredatta arayarak veya elle ekle. Müfredat dersleri silinmez (yalnızca "Almadım" yapılır); eklediğin dersler silinebilir.
 - FF, FD, NA ya da W aldığın derste **"Tekrar al"**: ders seçtiğin sonraki döneme eklenir, GNO'da yeni alınış sayılır, eski satırda "X. dönemde tekrar alındı" yazar.
 - Dönem ortalamanı (DNO) ve genel ortalamanı (GNO) İEÜ kurallarıyla anında gör.
+- **Mezuniyete ilerleme**: geçtiğin derslerin AKTS'si (her dersin son alınışı AA–DD, S ya da EX ise) ve 240 AKTS'ye kalan miktar.
 - **"Ya şu notları alırsam?"**: alacağın/tekrar alacağın dersler için not tahmini gir, GNO'nun ne olacağını gör. Hiçbir şey kaydedilmez.
 - Her kullanıcı kendi hesabıyla giriş yapar ve yalnızca kendi verisini görür.
 

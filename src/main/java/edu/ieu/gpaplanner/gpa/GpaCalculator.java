@@ -51,11 +51,23 @@ public final class GpaCalculator {
 
     /** Genel not ortalaması: her dersin yalnızca en son alınışı sayılır. */
     public static Result cumulativeGpa(Collection<Attempt> attempts) {
+        return average(latestAttempts(attempts));
+    }
+
+    /** Tamamlanan AKTS: en son alınışı geçer notlu (AA–DD, S, EX) derslerin AKTS toplamı. */
+    public static int completedEcts(Collection<Attempt> attempts) {
+        return latestAttempts(attempts).stream()
+                .filter(a -> a.grade() != null && a.grade().isPassing())
+                .mapToInt(Attempt::ects)
+                .sum();
+    }
+
+    private static Collection<Attempt> latestAttempts(Collection<Attempt> attempts) {
         Map<String, Attempt> latest = new LinkedHashMap<>();
         attempts.stream()
                 .sorted(Comparator.comparingInt(Attempt::termOrder))
                 .forEach(a -> latest.put(a.courseCode(), a));
-        return average(latest.values());
+        return latest.values();
     }
 
     private static Result average(Collection<Attempt> attempts) {

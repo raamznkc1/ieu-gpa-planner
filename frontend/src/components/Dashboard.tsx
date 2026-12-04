@@ -14,6 +14,7 @@ import {
   slotData as toSlotData,
 } from '../types';
 import { AddCourseRow } from './AddCourseRow';
+import { GpaHero } from './GpaHero';
 import { PlanSetup } from './PlanSetup';
 import { SemesterSection } from './SemesterSection';
 import { Simulator } from './Simulator';
@@ -134,6 +135,8 @@ export function Dashboard() {
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
+      <GpaHero summary={summary} inProgressEcts={inProgress.reduce((sum, c) => sum + c.ects, 0)} />
+
       <section className="card flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="muted text-xs font-semibold tracking-wide uppercase">Bölüm · Müfredat</div>
@@ -155,14 +158,13 @@ export function Dashboard() {
         )}
       </section>
 
-      <section className="card flex flex-wrap items-start justify-between gap-6">
-        <div>
-          <div className="muted text-sm">Genel not ortalaması (GNO)</div>
-          <div className="text-5xl font-black tracking-tight tabular-nums">{formatGpa(summary?.cumulativeGpa)}</div>
-          <div className="muted text-sm">{summary?.countedEcts ?? 0} AKTS ortalamaya giriyor</div>
-        </div>
-        {graded.length > 0 && (
-          <table className="min-w-64 text-sm">
+
+      {errorBox}
+
+      {graded.length > 0 && (
+        <section className="card">
+          <h2 className="mb-2 text-base font-bold tracking-tight">Dönem dönem ortalamalar</h2>
+          <table className="w-full max-w-md text-sm">
             <thead>
               <tr className="muted border-b border-slate-200 text-left text-xs uppercase dark:border-slate-700">
                 <th className="py-1.5 pr-4">Dönem</th>
@@ -180,10 +182,8 @@ export function Dashboard() {
               ))}
             </tbody>
           </table>
-        )}
-      </section>
-
-      {errorBox}
+        </section>
+      )}
 
       {semesters.map(({ semester, courses }) => (
         <SemesterSection
