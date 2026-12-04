@@ -22,5 +22,8 @@ WORKDIR /app
 RUN useradd --system --uid 10001 app
 COPY --from=backend /app/target/ieu-gpa-planner-*.jar app.jar
 USER app
+# Küçük sunucularda (ör. 512 MB Heroku dyno) bellek sınırına göre ayarlansın
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+UseSerialGC"
+# Port PORT ortam değişkeninden gelir (Heroku verir); yoksa 8080
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+CMD ["java", "-jar", "/app/app.jar"]
