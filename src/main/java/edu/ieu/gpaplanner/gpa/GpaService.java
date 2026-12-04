@@ -29,7 +29,11 @@ public class GpaService {
     public GpaSummary summary() {
         TreeMap<Integer, List<Attempt>> bySemester = new TreeMap<>();
         for (PlanCourse c : planService.findCourses()) {
-            bySemester.computeIfAbsent(c.getSemester(), s -> new ArrayList<>()).add(c.toAttempt());
+            List<Attempt> semester = bySemester.computeIfAbsent(c.getSemester(), s -> new ArrayList<>());
+            Attempt attempt = c.toAttempt();
+            if (isGraded(attempt)) {
+                semester.add(attempt);
+            }
         }
 
         List<Attempt> soFar = new ArrayList<>();
@@ -48,12 +52,21 @@ public class GpaService {
     }
 
     /**
+     * Yalnızca notu girilmiş "Aldım" satırları bir alınıştır. "Almadım"/"Alıyorum" satırları (ve notsuz "Aldım")
+     * sayılmaz; yoksa sonraki dönemde duran notsuz satır, dersin daha önceki notunu "en son alınış" diye gölgeler.
+     */
+    private static boolean isGraded(Attempt attempt) {
+        return attempt.grade() != null;
+    }
+
+    /**
      * Varsayımsal dersler, plandaki tüm dönemlerden sonra alınmış gibi eklenir.
      * Böylece daha önce alınmış bir ders girilirse "tekrar" sayılır ve eski notun yerine geçer.
      */
     public SimulationResult simulate(SimulationRequest request) {
-        List<Attempt> existing = planService.findCourses().stream().map(PlanCourse::toAttempt).toList();
-        int nextOrder = existing.stream().mapToInt(Attempt::termOrder).max().orElse(0) + 1;
+        List<PlanCourse> courses = planService.findCourses();
+        List<Attempt> existing = courses.stream().map(PlanCourse::toAttempt).filter(GpaService::isGraded).toList();
+        int nextOrder = courses.stream().mapToInt(PlanCourse::getSemester).max().orElse(0) + 1;
 
         List<Attempt> withSimulated = new ArrayList<>(existing);
         request.courses().forEach(c -> withSimulated.add(new Attempt(

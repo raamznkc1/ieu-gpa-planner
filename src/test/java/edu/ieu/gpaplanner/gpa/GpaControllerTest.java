@@ -101,6 +101,23 @@ class GpaControllerTest {
     }
 
     @Test
+    void ungradedRowsDoNotHideAnEarlierGrade() throws Exception {
+        TestPlan.choose(mockMvc, "ce", "2025");
+        // MATH 154 (2. dönem) 1. dönemde üstten alındı; 2. dönemdeki müfredat satırı "Almadım" duruyor
+        TestPlan.addTaken(mockMvc, 1, "MATH 154", 6, "BB");
+        // MATH 153 FF; tekrarı 3. dönemde "Alıyorum" (henüz notu yok)
+        TestPlan.grade(mockMvc, 1, "MATH 153", "FF");
+        mockMvc.perform(post("/api/plan/courses/{id}/retake", TestPlan.courseId(mockMvc, 1, "MATH 153"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"semester\": 3}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/gpa"))
+                // (3.0*6 + 0*6) / 12 = 1.50: notsuz satırlar önceki notu silmez
+                .andExpect(jsonPath("$.cumulativeGpa").value(1.5))
+                .andExpect(jsonPath("$.countedEcts").value(12));
+    }
+
+    @Test
     void onlyTakenCoursesCount() throws Exception {
         TestPlan.choose(mockMvc, "ce", "2025");
         TestPlan.grade(mockMvc, 1, "SE 115", "BA");
