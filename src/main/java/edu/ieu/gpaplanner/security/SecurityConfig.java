@@ -31,13 +31,20 @@ import org.springframework.security.web.SecurityFilterChain;
  *   <li>Diğer /api/** adresleri geçerli bir JWT ister (Authorization: Bearer ...).</li>
  *   <li>Arayüz dosyaları (/, /assets/...) herkese açık.</li>
  *   <li>Oturum (session) tutulmaz; her istek token ile kendini tanıtır.</li>
+ *   <li>{@code app.require-https=true} ise (canlı ortam) HTTP istekleri HTTPS'e yönlendirilir. Heroku gibi
+ *       platformlarda HTTPS'i önündeki yönlendirici karşılar; uygulama bunu {@code X-Forwarded-Proto} başlığından
+ *       anlar ({@code server.forward-headers-strategy=framework}). Güvenli isteklerde HSTS başlığı da gönderilir.</li>
  * </ul>
  */
 @Configuration
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http,
+            @Value("${app.require-https:false}") boolean requireHttps) throws Exception {
+        if (requireHttps) {
+            http.redirectToHttps(Customizer.withDefaults());
+        }
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
