@@ -1,0 +1,127 @@
+package edu.ieu.gpaplanner.curriculum;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Açılışta curriculum/*.json dosyalarının veritabanına yüklendiğini doğrular. */
+@SpringBootTest
+@Transactional
+class CurriculumLoaderTest {
+
+    @Autowired
+    private DepartmentRepository departments;
+
+    @Autowired
+    private CurriculumLoader loader;
+
+    private Curriculum curriculum(String department, String code) {
+        return departments.findByCode(department).orElseThrow().getCurricula().stream()
+                .filter(c -> c.getCode().equals(code))
+                .findFirst().orElseThrow();
+    }
+
+    @Test
+    void allEngineeringDepartmentsAreLoadedWithBothCurricula() {
+        assertThat(departments.findAll())
+                .extracting(Department::getCode)
+                .containsExactlyInAnyOrder("ce", "se", "ie", "eee", "fe", "cive", "me", "gbe", "bme", "mce", "ae");
+        for (Department d : departments.findAll()) {
+            assertThat(d.getCurricula()).extracting(Curriculum::getCode).containsExactly("2025", "2020");
+            for (Curriculum c : d.getCurricula()) {
+                assertThat(c.getCourses()).extracting(CurriculumCourse::getSemester)
+                        .containsOnly(1, 2, 3, 4, 5, 6, 7, 8)
+                        .contains(1, 2, 3, 4, 5, 6, 7, 8);
+                int sum = c.getCourses().stream().mapToInt(CurriculumCourse::getEcts).sum();
+                assertThat(sum).isEqualTo(c.getTotalEcts());
+            }
+        }
+    }
+
+    @Test
+    void computerEngineering2025HasCompulsoryAndElectiveCourses() {
+        Curriculum ce = curriculum("ce", "2025");
+        assertThat(ce.getDepartment().getName()).isEqualTo("Bilgisayar Mühendisliği");
+        assertThat(ce.getFirstYear()).isEqualTo(2025);
+        assertThat(ce.getLastYear()).isNull();
+        assertThat(ce.getTotalEcts()).isEqualTo(240);
+
+        CurriculumCourse first = ce.getCourses().getFirst();
+        assertThat(first.getCode()).isEqualTo("SE 115");
+        assertThat(first.getName()).isEqualTo("Introduction to Programming I");
+        assertThat(first.getEcts()).isEqualTo(6);
+        assertThat(first.getSemester()).isEqualTo(1);
+        assertThat(first.getType()).isEqualTo(CourseType.COMPULSORY);
+        assertThat(first.getPoolKey()).isNull();
+
+        CurriculumCourse elective = ce.getCourses().stream()
+                .filter(c -> c.getCode().equals("ELEC 001")).findFirst().orElseThrow();
+        assertThat(elective.getType()).isEqualTo(CourseType.ELECTIVE);
+        assertThat(elective.getPoolKey()).isEqualTo("ELECTIVE");
+        assertThat(elective.getSemester()).isEqualTo(7);
+
+        assertThat(ce.getPoolCourses())
+                .filteredOn(p -> p.getPoolKey().equals("ELECTIVE"))
+                .extracting(PoolCourse::getCode)
+                .contains("CE 304", "CE 477");
+    }
+
+    @Test
+    void pre2025CurriculumHasGeneralEducationPools() {
+        Curriculum ce = curriculum("ce", "2020");
+        assertThat(ce.getFirstYear()).isEqualTo(2020);
+        assertThat(ce.getLastYear()).isEqualTo(2024);
+
+        CurriculumCourse pool = ce.getCourses().stream()
+                .filter(c -> c.getCode().equals("POOL 003")).findFirst().orElseThrow();
+        assertThat(pool.getType()).isEqualTo(CourseType.POOL);
+        assertThat(pool.getPoolKey()).isEqualTo("POOL 003");
+
+        List<PoolCourse> economics = ce.getPoolCourses().stream()
+                .filter(p -> p.getPoolKey().equals("POOL 003")).toList();
+        assertThat(economics).isNotEmpty();
+        assertThat(economics).extracting(PoolCourse::getPoolName).containsOnly("GEC-Social Sciences A: Economics");
+    }
+
+    @Test
+    void everyElectiveSlotHasAPoolToChooseFrom() {
+        for (Department d : departments.findAll()) {
+            for (Curriculum c : d.getCurricula()) {
+                var poolKeys = c.getPoolCourses().stream().map(PoolCourse::getPoolKey).collect(Collectors.toSet());
+                assertThat(c.getCourses())
+                        .filteredOn(course -> course.getType() != CourseType.COMPULSORY)
+                        .allSatisfy(course -> assertThat(poolKeys)
+                                .as("%s/%s %s", d.getCode(), c.getCode(), course.getCode())
+                                .contains(course.getPoolKey()));
+            }
+        }
+    }
+
+    @Test
+    void unchangedFilesAreNotReloaded() throws Exception {
+        Long id = departments.findByCode("ce").orElseThrow().getId();
+
+        assertThat(loader.load()).isZero();
+        assertThat(departments.findByCode("ce").orElseThrow().getId()).isEqualTo(id);
+        assertThat(departments.count()).isEqualTo(11);
+    }
+
+    @Test
+    void changedFileReplacesTheDepartment() throws Exception {
+        Department ce = departments.findByCode("ce").orElseThrow();
+        ce.setDataHash("eski");
+        departments.flush();
+
+        assertThat(loader.load()).isEqualTo(1);
+        Department reloaded = departments.findByCode("ce").orElseThrow();
+        assertThat(reloaded.getId()).isNotEqualTo(ce.getId());
+        assertThat(reloaded.getDataHash()).isNotEqualTo("eski");
+        assertThat(departments.count()).isEqualTo(11);
+    }
+}
