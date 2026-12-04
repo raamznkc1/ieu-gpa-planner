@@ -149,6 +149,9 @@ tr.status-in_progress td.code { color: var(--accent); }
 .note { color: var(--accent); }
 .add-course { margin-top: 10px; }
 .row-actions { white-space: nowrap; }
+.slot-actions { display: flex; gap: 10px; margin-top: 2px; }
+.slot-search { margin-top: 4px; }
+.slot-manual { margin-top: 4px; }
 .retake { display: inline-flex; gap: 6px; align-items: center; }
 .picker { position: relative; flex: 1 1 220px; }
 .picker input { width: 100%; }

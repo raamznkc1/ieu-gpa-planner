@@ -90,4 +90,50 @@ describe('CourseRow', () => {
     expect(screen.queryByRole('button', { name: 'Tekrar al' })).not.toBeInTheDocument();
     expect(screen.getByText('3. dönemde tekrar alındı')).toBeInTheDocument();
   });
+
+  it('seçmeli yerinde ders seçilince kod, ad ve AKTS güncellenir; durum ve not korunur', async () => {
+    const onUpdate = vi.fn();
+    const elective = course({
+      slotCode: 'POOL 003',
+      slotType: 'POOL',
+      poolKey: 'POOL 003',
+      courseCode: 'POOL 003',
+      courseName: 'GEC-Social Sciences A: Economics',
+      ects: 4,
+      editable: true,
+      status: 'TAKEN',
+      grade: 'BA',
+    });
+    render(
+      <table>
+        <tbody>
+          <CourseRow
+            course={elective}
+            onUpdate={onUpdate}
+            slotData={{
+              pools: new Map([
+                ['POOL 003', { name: 'GEC-Social Sciences A: Economics', courses: [{ code: 'GEEC 201', name: 'Introduction to Business', ects: 4 }] }],
+              ]),
+              slots: new Map(),
+            }}
+          />
+        </tbody>
+      </table>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Ders seç' }));
+    await userEvent.type(screen.getByRole('combobox', { name: 'POOL 003 için ders seç' }), 'geec');
+    await userEvent.click(screen.getByRole('option', { name: /GEEC 201/ }));
+    expect(onUpdate).toHaveBeenCalledWith({
+      status: 'TAKEN',
+      grade: 'BA',
+      courseCode: 'GEEC 201',
+      courseName: 'Introduction to Business',
+      ects: 4,
+    });
+  });
+
+  it('zorunlu derste ders seçimi yoktur', () => {
+    renderRow(course());
+    expect(screen.queryByRole('button', { name: 'Ders seç' })).not.toBeInTheDocument();
+  });
 });

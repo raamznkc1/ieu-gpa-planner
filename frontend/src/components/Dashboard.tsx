@@ -10,6 +10,8 @@ import {
   type GpaSummary,
   type Plan,
   type PlanCourseInput,
+  type SlotData,
+  slotData as toSlotData,
 } from '../types';
 import { AddCourseRow } from './AddCourseRow';
 import { PlanSetup } from './PlanSetup';
@@ -25,6 +27,8 @@ export function Dashboard() {
   const [editingPlan, setEditingPlan] = useState(false);
   /** Seçili programın aranabilir dersleri ("Ders ekle" araması için). */
   const [catalog, setCatalog] = useState<CatalogCourse[]>([]);
+  /** Seçmeli/GEC yerleri için havuzlar. */
+  const [slots, setSlots] = useState<SlotData | undefined>(undefined);
   /** Kullanıcının açtığı ek dönemler (9+), henüz dersi olmasa da gösterilir. */
   const [lastSemester, setLastSemester] = useState(8);
   const [error, setError] = useState<string | null>(null);
@@ -64,8 +68,14 @@ export function Dashboard() {
     const [department, curriculum] = programKey.split('/');
     api
       .getCurriculum(department, curriculum)
-      .then((detail) => setCatalog(curriculumCatalog(detail)))
-      .catch(() => setCatalog([]));
+      .then((detail) => {
+        setCatalog(curriculumCatalog(detail));
+        setSlots(toSlotData(detail));
+      })
+      .catch(() => {
+        setCatalog([]);
+        setSlots(undefined);
+      });
   }, [programKey]);
 
   useEffect(() => {
@@ -172,6 +182,7 @@ export function Dashboard() {
           courses={courses}
           gpa={summary?.terms.find((t) => t.semester === semester)}
           notes={notes}
+          slotData={slots}
           onUpdate={(course, update) => void run(() => api.updatePlanCourse(course.id, update))}
           onRetake={(course, target) => {
             setLastSemester((last) => Math.max(last, target));

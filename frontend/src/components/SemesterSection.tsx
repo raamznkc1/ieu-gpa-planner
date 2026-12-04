@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { formatGpa, type PlanCourse, type PlanCourseUpdate, type SemesterGpa } from '../types';
+import { formatGpa, type PlanCourse, type PlanCourseUpdate, type SemesterGpa, type SlotData } from '../types';
 import { CourseRow } from './CourseRow';
 
 interface Props {
@@ -11,6 +11,7 @@ interface Props {
   onRetake: (course: PlanCourse, semester: number) => void;
   /** Satır notları (ör. "3. dönemde alındı"), anahtar: ders id'si. */
   notes?: Map<number, string>;
+  slotData?: SlotData;
   /** Dönemin altına eklenecek içerik (ör. "Ders ekle" satırı). */
   children?: ReactNode;
 }
@@ -30,6 +31,7 @@ export function SemesterSection({
   onDelete,
   onRetake,
   notes,
+  slotData,
   children,
 }: Props) {
   const ects = courses.reduce((sum, c) => sum + c.ects, 0);
@@ -69,6 +71,7 @@ export function SemesterSection({
               onUpdate={(update) => onUpdate(c, update)}
               onDelete={c.curriculumRow ? undefined : () => onDelete(c)}
               onRetake={(target) => onRetake(c, target)}
+              slotData={slotData}
             />
           ))}
         </tbody>

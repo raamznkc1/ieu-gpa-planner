@@ -6,8 +6,10 @@ import {
   type PlanCourse,
   type PlanCourseUpdate,
   type PlanStatus,
+  type SlotData,
 } from '../types';
 import { GradeSelect } from './GradeSelect';
+import { SlotChooser } from './SlotChooser';
 
 interface Props {
   course: PlanCourse;
@@ -18,12 +20,14 @@ interface Props {
   note?: string;
   /** FF/FD/NA/W notlu dersi seçilen sonraki döneme ekler. */
   onRetake?: (semester: number) => void;
+  /** Seçmeli/GEC yerlerinde ders seçimi için havuzlar. */
+  slotData?: SlotData;
 }
 
 const STATUSES: PlanStatus[] = ['TAKEN', 'IN_PROGRESS', 'NOT_TAKEN'];
 
 /** Plandaki bir ders: durum (Aldım / Alıyorum / Almadım) ve "Aldım" ise harf notu. */
-export function CourseRow({ course, onUpdate, onDelete, note, onRetake }: Props) {
+export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData }: Props) {
   const label = course.courseCode;
   const [retakeTo, setRetakeTo] = useState<number | null>(null);
   const canRetake =
@@ -51,6 +55,23 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake }: Props)
       <td>
         {course.courseName}
         {note && <div className="note small">{note}</div>}
+        {course.curriculumRow && course.editable && (
+          <SlotChooser
+            course={course}
+            options={(course.poolKey && slotData?.pools.get(course.poolKey)?.courses) || []}
+            poolName={course.poolKey ? slotData?.pools.get(course.poolKey)?.name : undefined}
+            slot={course.slotCode ? slotData?.slots.get(course.slotCode) : undefined}
+            onChoose={(c) =>
+              onUpdate({
+                status: course.status,
+                grade: course.grade,
+                courseCode: c.code,
+                courseName: c.name,
+                ects: c.ects,
+              })
+            }
+          />
+        )}
       </td>
       <td className="num">{course.ects}</td>
       <td>

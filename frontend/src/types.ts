@@ -163,6 +163,22 @@ export const RETAKE_GRADES: readonly LetterGrade[] = ['FF', 'FD', 'NA', 'W'];
 /** Planın son dönemi (ek dönemlerle birlikte). */
 export const MAX_SEMESTER = 12;
 
+/** Seçmeli/GEC yerleri için: havuz anahtarı → havuz adı ve dersleri; yer kodu → müfredattaki hâli. */
+export interface SlotData {
+  pools: Map<string, { name: string; courses: CatalogCourse[] }>;
+  slots: Map<string, CatalogCourse>;
+}
+
+export function slotData(detail: CurriculumDetail): SlotData {
+  const pools = new Map(detail.pools.map((p) => [p.key, { name: p.name, courses: p.courses }] as const));
+  const slots = new Map(
+    detail.courses
+      .filter((c) => c.type !== 'COMPULSORY')
+      .map((c) => [c.code, { code: c.code, name: c.name, ects: c.ects }] as const),
+  );
+  return { pools, slots };
+}
+
 /**
  * Satırlara kısa notlar (anahtar: satır id'si):
  * - "Almadım" duran ders başka dönemde alındıysa/alınıyorsa: "3. dönemde alındı"
