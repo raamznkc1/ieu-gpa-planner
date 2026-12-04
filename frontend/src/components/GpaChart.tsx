@@ -1,0 +1,264 @@
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { formatGpa, type SemesterGpa } from '../types';
+
+interface Props {
+  terms: SemesterGpa[];
+}
+
+type SeriesKey = 'cumulativeGpa' | 'termGpa';
+
+const SERIES: { key: SeriesKey; name: string; color: string }[] = [
+  { key: 'cumulativeGpa', name: 'GNO', color: 'var(--series-gno)' },
+  { key: 'termGpa', name: 'DNO', color: 'var(--series-dno)' },
+];
+
+const HEIGHT = 240;
+const M = { top: 14, right: 78, bottom: 30, left: 34 };
+const TOOLTIP_W = 128;
+const Y_TICKS = [0, 1, 2, 3, 4];
+
+/** Grafikte gösterilecek dönemler: ilk notlu dönemden son notlu döneme kadar (aradaki notsuzlar boşluk olur). */
+export function chartTerms(terms: SemesterGpa[]): SemesterGpa[] {
+  const graded = terms.filter((t) => t.termGpa != null);
+  if (graded.length === 0) return [];
+  const first = graded[0].semester;
+  const last = graded[graded.length - 1].semester;
+  return terms.filter((t) => t.semester >= first && t.semester <= last);
+}
+
+/** Dönemlere göre DNO ve GNO çizgi grafiği (bağımlılıksız SVG). */
+export function GpaChart({ terms }: Props) {
+  const data = chartTerms(terms);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(640);
+  const [active, setActive] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([entry]) => setWidth(Math.max(280, entry.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  if (data.length === 0) return null;
+
+  const plotW = width - M.left - M.right;
+  const plotH = HEIGHT - M.top - M.bottom;
+  const x = (i: number) => M.left + (data.length === 1 ? plotW / 2 : (i * plotW) / (data.length - 1));
+  const y = (v: number) => M.top + plotH - (v / 4) * plotH;
+
+  /** Ardışık notlu noktaları ayrı çizgi parçalarına böler (notsuz dönemde çizgi kesilir). */
+  function segments(key: SeriesKey): string[] {
+    const out: string[] = [];
+    let current: string[] = [];
+    data.forEach((t, i) => {
+      const v = t[key];
+      if (v == null) {
+        if (current.length) out.push(current.join(' '));
+        current = [];
+      } else {
+        current.push(`${current.length ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`);
+      }
+    });
+    if (current.length) out.push(current.join(' '));
+    return out;
+  }
+
+  // Çizgi sonu etiketleri: son notlu değer; birbirine çok yakınsa dikeyde ayrılır
+  const ends = SERIES.map((s) => {
+    const last = [...data.keys()].reverse().find((i) => data[i][s.key] != null)!;
+    return { ...s, i: last, value: data[last][s.key]!, ly: y(data[last][s.key]!) };
+  });
+  if (Math.abs(ends[0].ly - ends[1].ly) < 16) {
+    const upper = ends[0].ly <= ends[1].ly ? ends[0] : ends[1];
+    const lower = upper === ends[0] ? ends[1] : ends[0];
+    const mid = (upper.ly + lower.ly) / 2;
+    upper.ly = mid - 8;
+    lower.ly = mid + 8;
+  }
+
+  function onPointerMove(e: PointerEvent<SVGRectElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * plotW;
+    const i = data.length === 1 ? 0 : Math.round((px / plotW) * (data.length - 1));
+    setActive(Math.min(data.length - 1, Math.max(0, i)));
+  }
+
+  function onKeyDown(e: KeyboardEvent<SVGSVGElement>) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const step = e.key === 'ArrowRight' ? 1 : -1;
+      setActive((a) => Math.min(data.length - 1, Math.max(0, (a ?? (step > 0 ? -1 : data.length)) + step)));
+    } else if (e.key === 'Escape') {
+      setActive(null);
+    }
+  }
+
+  const activeTerm = active != null ? data[active] : null;
+  // İpucu noktanın yanında durur, üstünü örtmez: sol yarıda sağa, sağ yarıda sola
+  const tooltipLeft =
+    active == null ? 0 : x(active) < width / 2 ? x(active) + 14 : Math.max(0, x(active) - 14 - TOOLTIP_W);
+
+  return (
+    <div className="viz-root">
+      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-hidden="true">
+        {SERIES.map((s) => (
+          <span key={s.key} className="inline-flex items-center gap-1.5">
+            <svg width="18" height="8">
+              <line x1="1" y1="4" x2="17" y2="4" stroke={s.color} strokeWidth="2" strokeLinecap="round" />
+            </svg>
+            <span className="text-slate-700 dark:text-slate-300">
+              {s.name} <span className="muted">· {s.key === 'termGpa' ? 'dönem ortalaması' : 'o döneme kadarki genel'}</span>
+            </span>
+          </span>
+        ))}
+      </div>
+
+      <div ref={wrapRef} className="relative">
+        <svg
+          width={width}
+          height={HEIGHT}
+          role="img"
+          tabIndex={0}
+          aria-label={`Dönemlere göre DNO ve GNO grafiği. Son GNO ${formatGpa(ends[0].value)}. Değerler için sağ/sol ok tuşları.`}
+          className="block max-w-full rounded-lg focus-visible:outline-2"
+          onKeyDown={onKeyDown}
+          onBlur={() => setActive(null)}
+        >
+          {/* yatay ızgara ve y ekseni */}
+          {Y_TICKS.map((t) => (
+            <g key={t}>
+              <line x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} stroke="var(--viz-grid)" strokeWidth="1" />
+              <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="var(--viz-text-2)">
+                {t.toFixed(1)}
+              </text>
+            </g>
+          ))}
+          {/* x ekseni: dönem numaraları */}
+          {data.map((t, i) => (
+            <text
+              key={t.semester}
+              x={x(i)}
+              y={HEIGHT - M.bottom + 18}
+              textAnchor="middle"
+              fontSize="11"
+              fill="var(--viz-text-2)"
+            >
+              {t.semester}.
+            </text>
+          ))}
+
+          {/* imleç çizgisi */}
+          {active != null && (
+            <line
+              x1={x(active)}
+              x2={x(active)}
+              y1={M.top}
+              y2={M.top + plotH}
+              stroke="var(--viz-text-2)"
+              strokeWidth="1"
+            />
+          )}
+
+          {SERIES.map((s) =>
+            segments(s.key).map((d, k) => (
+              <path
+                key={`${s.key}-${k}`}
+                d={d}
+                fill="none"
+                stroke={s.color}
+                strokeWidth="2"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            )),
+          )}
+          {SERIES.map((s) =>
+            data.map((t, i) =>
+              t[s.key] == null ? null : (
+                <circle
+                  key={`${s.key}-${t.semester}`}
+                  cx={x(i)}
+                  cy={y(t[s.key]!)}
+                  r={active === i ? 5.5 : 4}
+                  fill={s.color}
+                  stroke="var(--viz-surface)"
+                  strokeWidth="2"
+                  className="transition-[r] duration-150"
+                />
+              ),
+            ),
+          )}
+
+          {/* çizgi sonu etiketleri */}
+          {ends.map((e) => (
+            <text
+              key={e.key}
+              x={x(e.i) + 10}
+              y={e.ly}
+              dy="0.32em"
+              fontSize="12"
+              fill="var(--viz-text)"
+              fontWeight={e.key === 'cumulativeGpa' ? 700 : 500}
+            >
+              {e.name} {formatGpa(e.value)}
+            </text>
+          ))}
+
+          {/* imleç için geniş hedef */}
+          <rect
+            x={M.left}
+            y={M.top}
+            width={plotW}
+            height={plotH}
+            fill="transparent"
+            onPointerMove={onPointerMove}
+            onPointerLeave={() => setActive(null)}
+          />
+        </svg>
+
+        {activeTerm && (
+          <div
+            role="status"
+            className="pointer-events-none absolute top-1 z-10 w-32 rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-xs shadow-lg motion-safe:animate-pop dark:border-slate-700 dark:bg-slate-900/95"
+            style={{ left: tooltipLeft }}
+          >
+            <div className="mb-1 font-semibold">{activeTerm.label}</div>
+            {SERIES.map((s) => (
+              <div key={s.key} className="flex items-center gap-1.5">
+                <svg width="12" height="6" aria-hidden="true">
+                  <line x1="1" y1="3" x2="11" y2="3" stroke={s.color} strokeWidth="2" strokeLinecap="round" />
+                </svg>
+                <strong className="tabular-nums">{formatGpa(activeTerm[s.key])}</strong>
+                <span className="muted">{s.name}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <details className="mt-3 text-sm">
+        <summary className="btn-link w-fit cursor-pointer">Tablo olarak göster</summary>
+        <table className="mt-2 w-full max-w-md">
+          <thead>
+            <tr className="muted border-b border-slate-200 text-left text-xs uppercase dark:border-slate-700">
+              <th className="py-1.5 pr-4">Dönem</th>
+              <th className="py-1.5 text-right">DNO</th>
+              <th className="py-1.5 text-right">GNO</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((t) => (
+              <tr key={t.semester} className="border-b border-slate-100 last:border-0 dark:border-slate-800">
+                <td className="py-1.5 pr-4">{t.label}</td>
+                <td className="py-1.5 text-right tabular-nums">{formatGpa(t.termGpa)}</td>
+                <td className="py-1.5 text-right font-semibold tabular-nums">{formatGpa(t.cumulativeGpa)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </div>
+  );
+}

@@ -89,3 +89,21 @@
       dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300;
   }
 }
+
+/* DNO/GNO grafiği: seri renkleri (dataviz kategorik 1–2, iki modda doğrulandı) */
+.viz-root {
+  --series-gno: #257de0;
+  --series-dno: #f47230;
+  --viz-surface: #ffffff;
+  --viz-grid: #e2e8f0;
+  --viz-text: #0f172a;
+  --viz-text-2: #64748b;
+}
+.dark .viz-root {
+  --series-gno: #338ced;
+  --series-dno: #e76624;
+  --viz-surface: #0f172a;
+  --viz-grid: #1e293b;
+  --viz-text: #f1f5f9;
+  --viz-text-2: #94a3b8;
+}

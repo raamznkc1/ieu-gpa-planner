@@ -3,7 +3,6 @@ import { api, ApiError } from '../api';
 import {
   courseNotes,
   curriculumCatalog,
-  formatGpa,
   groupBySemester,
   type CatalogCourse,
   type DepartmentSummary,
@@ -14,6 +13,7 @@ import {
   slotData as toSlotData,
 } from '../types';
 import { AddCourseRow } from './AddCourseRow';
+import { GpaChart } from './GpaChart';
 import { GpaHero } from './GpaHero';
 import { PlanSetup } from './PlanSetup';
 import { SemesterSection } from './SemesterSection';
@@ -161,27 +161,10 @@ export function Dashboard() {
 
       {errorBox}
 
-      {graded.length > 0 && (
-        <section className="card">
-          <h2 className="mb-2 text-base font-bold tracking-tight">Dönem dönem ortalamalar</h2>
-          <table className="w-full max-w-md text-sm">
-            <thead>
-              <tr className="muted border-b border-slate-200 text-left text-xs uppercase dark:border-slate-700">
-                <th className="py-1.5 pr-4">Dönem</th>
-                <th className="py-1.5 text-right">DNO</th>
-                <th className="py-1.5 text-right">GNO</th>
-              </tr>
-            </thead>
-            <tbody>
-              {graded.map((t) => (
-                <tr key={t.semester} className="border-b border-slate-100 last:border-0 dark:border-slate-800">
-                  <td className="py-1.5 pr-4">{t.label}</td>
-                  <td className="py-1.5 text-right tabular-nums">{formatGpa(t.termGpa)}</td>
-                  <td className="py-1.5 text-right font-semibold tabular-nums">{formatGpa(t.cumulativeGpa)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {graded.length > 0 && summary && (
+        <section className="card" aria-label="Dönemlere göre ortalamalar">
+          <h2 className="mb-2 text-base font-bold tracking-tight">📈 Dönemlere göre ortalamalar</h2>
+          <GpaChart terms={summary.terms} />
         </section>
       )}
 
