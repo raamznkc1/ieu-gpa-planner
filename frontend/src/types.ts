@@ -244,3 +244,37 @@ export function formatDiff(value: number | null | undefined): string {
   if (value < 0) return `−${Math.abs(value).toFixed(2)}`;
   return '±0.00';
 }
+
+/** Not rozeti renkleri. */
+export type Tone = 'green' | 'yellow' | 'orange' | 'red' | 'gray';
+
+/** AA–BB yeşil, CB–DC sarı, DD turuncu, FD/FF/NA kırmızı; ortalamaya girmeyen notlar (W, S, U, EX, I) gri. */
+export function gradeTone(grade: LetterGrade): Tone {
+  switch (grade) {
+    case 'AA':
+    case 'BA':
+    case 'BB':
+      return 'green';
+    case 'CB':
+    case 'CC':
+    case 'DC':
+      return 'yellow';
+    case 'DD':
+      return 'orange';
+    case 'FD':
+    case 'FF':
+    case 'NA':
+      return 'red';
+    default:
+      return 'gray';
+  }
+}
+
+/** Ortalama (DNO/GNO) için aynı ölçek: 3.00+ yeşil, 2.00+ sarı, 1.00+ turuncu, altı kırmızı. */
+export function gpaTone(gpa: number | null | undefined): Tone {
+  if (gpa == null) return 'gray';
+  if (gpa >= 3) return 'green';
+  if (gpa >= 2) return 'yellow';
+  if (gpa >= 1) return 'orange';
+  return 'red';
+}

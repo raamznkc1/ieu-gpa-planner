@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
-import { formatGpa, type PlanCourse, type PlanCourseUpdate, type SemesterGpa, type SlotData } from '../types';
+import { useId, useState, type ReactNode } from 'react';
+import { formatGpa, gpaTone, type PlanCourse, type PlanCourseUpdate, type SemesterGpa, type SlotData } from '../types';
 import { CourseRow } from './CourseRow';
+import { TONE_CLASSES } from './tones';
 
 interface Props {
   semester: number;
@@ -15,6 +16,9 @@ interface Props {
   /** Dönemin altına eklenecek içerik (ör. "Ders ekle" satırı). */
   children?: ReactNode;
 }
+
+/** Kartın sol şeridi: her yıl başka renk. */
+const YEAR_STRIPES = ['border-l-rose-500', 'border-l-fuchsia-500', 'border-l-violet-500', 'border-l-indigo-500'];
 
 function semesterTitle(semester: number) {
   if (semester > 8) return `${semester}. Dönem (ek)`;
@@ -36,52 +40,90 @@ export function SemesterSection({
 }: Props) {
   const ects = courses.reduce((sum, c) => sum + c.ects, 0);
   const taken = courses.filter((c) => c.status === 'TAKEN').length;
+  const [open, setOpen] = useState(true);
+  /** Açılma animasyonu bitince taşmaya izin ver (arama listesi kartın dışına sarkabilsin). */
+  const [settled, setSettled] = useState(true);
+  const bodyId = useId();
+  const stripe = semester <= 8 ? YEAR_STRIPES[Math.ceil(semester / 2) - 1] : 'border-l-slate-400';
+
+  function toggle() {
+    setSettled(false);
+    setOpen(!open);
+  }
+
   return (
-    <section className="card" aria-label={`${semester}. Dönem`}>
-      <header className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h3 className="text-base font-bold tracking-tight">{semesterTitle(semester)}</h3>
+    <section className={`card border-l-4 ${stripe}`} aria-label={`${semester}. Dönem`}>
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h3 className="text-base font-bold tracking-tight">
+          <button
+            type="button"
+            className="flex items-center gap-2 text-left"
+            aria-expanded={open}
+            aria-controls={bodyId}
+            onClick={toggle}
+          >
+            <span
+              aria-hidden="true"
+              className={`inline-block text-xs text-slate-400 transition-transform duration-300 ${open ? 'rotate-90' : ''}`}
+            >
+              ▶
+            </span>
+            {semesterTitle(semester)}
+          </button>
+        </h3>
         <span className="muted text-sm">
           {ects} AKTS · {taken}/{courses.length} ders alındı
         </span>
         <span
-          className="ml-auto rounded-full bg-slate-100 px-2.5 py-0.5 text-sm font-semibold tabular-nums dark:bg-slate-800"
+          className={`ml-auto rounded-full border px-3 py-0.5 text-sm font-bold tabular-nums ${TONE_CLASSES[gpaTone(gpa?.termGpa)]}`}
           title="Dönem not ortalaması"
         >
           DNO {formatGpa(gpa?.termGpa)}
         </span>
       </header>
-      <table className="w-full text-sm max-md:block">
-        <thead className="max-md:hidden">
-          <tr className="border-b border-slate-200 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase dark:border-slate-700 dark:text-slate-400">
-            <th className="px-2 py-2">Kod</th>
-            <th className="px-2 py-2">Ders</th>
-            <th className="px-2 py-2 text-right">AKTS</th>
-            <th className="px-2 py-2">Durum · Not</th>
-            <th className="px-2 py-2" aria-label="İşlemler" />
-          </tr>
-        </thead>
-        <tbody className="max-md:flex max-md:flex-col max-md:gap-2">
-          {courses.length === 0 && (
-            <tr className="max-md:block">
-              <td colSpan={5} className="muted px-2 py-3 max-md:block">
-                Bu dönemde ders yok.
-              </td>
-            </tr>
-          )}
-          {courses.map((c) => (
-            <CourseRow
-              key={c.id}
-              course={c}
-              note={notes?.get(c.id)}
-              onUpdate={(update) => onUpdate(c, update)}
-              onDelete={c.curriculumRow ? undefined : () => onDelete(c)}
-              onRetake={(target) => onRetake(c, target)}
-              slotData={slotData}
-            />
-          ))}
-        </tbody>
-      </table>
-      {children}
+      <div
+        id={bodyId}
+        inert={!open}
+        className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+        onTransitionEnd={() => setSettled(true)}
+      >
+        <div className={open && settled ? 'min-h-0' : 'min-h-0 overflow-hidden'}>
+          <div className="pt-3">
+            <table className="w-full text-sm max-md:block">
+              <thead className="max-md:hidden">
+                <tr className="border-b border-slate-200 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase dark:border-slate-700 dark:text-slate-400">
+                  <th className="px-2 py-2">Kod</th>
+                  <th className="px-2 py-2">Ders</th>
+                  <th className="px-2 py-2 text-right">AKTS</th>
+                  <th className="px-2 py-2">Durum · Not</th>
+                  <th className="px-2 py-2" aria-label="İşlemler" />
+                </tr>
+              </thead>
+              <tbody className="max-md:flex max-md:flex-col max-md:gap-2">
+                {courses.length === 0 && (
+                  <tr className="max-md:block">
+                    <td colSpan={5} className="muted px-2 py-3 max-md:block">
+                      Bu dönemde ders yok.
+                    </td>
+                  </tr>
+                )}
+                {courses.map((c) => (
+                  <CourseRow
+                    key={c.id}
+                    course={c}
+                    note={notes?.get(c.id)}
+                    onUpdate={(update) => onUpdate(c, update)}
+                    onDelete={c.curriculumRow ? undefined : () => onDelete(c)}
+                    onRetake={(target) => onRetake(c, target)}
+                    slotData={slotData}
+                  />
+                ))}
+              </tbody>
+            </table>
+            {children}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

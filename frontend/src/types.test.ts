@@ -5,6 +5,8 @@ import {
   curriculumCatalog,
   formatDiff,
   formatGpa,
+  gpaTone,
+  gradeTone,
   graduationProgress,
   groupBySemester,
 } from './types';
@@ -98,5 +100,38 @@ describe('graduationProgress', () => {
   it('240 aşılırsa çubuk %100de durur, kalan 0 olur', () => {
     expect(graduationProgress(250, 10, 240)).toEqual({ completedPercent: 100, inProgressPercent: 0, remainingEcts: 0 });
     expect(graduationProgress(230, 30, 240)).toMatchObject({ inProgressPercent: 100 - (230 / 240) * 100 });
+  });
+});
+
+describe('gradeTone', () => {
+  it.each([
+    ['AA', 'green'],
+    ['BA', 'green'],
+    ['BB', 'green'],
+    ['CB', 'yellow'],
+    ['CC', 'yellow'],
+    ['DC', 'yellow'],
+    ['DD', 'orange'],
+    ['FD', 'red'],
+    ['FF', 'red'],
+    ['NA', 'red'],
+    ['W', 'gray'],
+    ['S', 'gray'],
+    ['U', 'gray'],
+    ['EX', 'gray'],
+    ['I', 'gray'],
+  ] as const)('%s → %s', (grade, tone) => {
+    expect(gradeTone(grade)).toBe(tone);
+  });
+});
+
+describe('gpaTone', () => {
+  it('ortalamayı aynı renk ölçeğine çevirir', () => {
+    expect(gpaTone(null)).toBe('gray');
+    expect(gpaTone(3.5)).toBe('green');
+    expect(gpaTone(3)).toBe('green');
+    expect(gpaTone(2.99)).toBe('yellow');
+    expect(gpaTone(1.5)).toBe('orange');
+    expect(gpaTone(0.5)).toBe('red');
   });
 });

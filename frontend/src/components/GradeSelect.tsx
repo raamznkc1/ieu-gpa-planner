@@ -1,4 +1,5 @@
-import { GPA_GRADES, NON_GPA_GRADES, type LetterGrade } from '../types';
+import { GPA_GRADES, gradeTone, NON_GPA_GRADES, type LetterGrade } from '../types';
+import { TONE_CLASSES } from './tones';
 
 interface Props {
   value: LetterGrade | null;
@@ -7,11 +8,13 @@ interface Props {
   label?: string;
 }
 
-/** Harf notu seçici. Boş seçenek = "henüz not yok". */
+/** Harf notu seçici; seçili not renkli bir rozet gibi görünür. Boş seçenek = "henüz not yok". */
 export function GradeSelect({ value, onChange, allowEmpty = true, label = 'Not' }: Props) {
   return (
     <select
       aria-label={label}
+      data-tone={value ? gradeTone(value) : undefined}
+      className={`w-[4.75rem] rounded-full font-bold tabular-nums transition-colors ${value ? TONE_CLASSES[gradeTone(value)] : ''}`}
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value === '' ? null : (e.target.value as LetterGrade))}
     >
