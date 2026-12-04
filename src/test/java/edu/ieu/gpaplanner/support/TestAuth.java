@@ -6,8 +6,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import edu.ieu.gpaplanner.plan.StudyPlanRepository;
 import edu.ieu.gpaplanner.term.TermRepository;
 import edu.ieu.gpaplanner.user.AppUserRepository;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,9 +24,11 @@ public final class TestAuth {
     private TestAuth() {
     }
 
-    public static void cleanDatabase(TermRepository terms, AppUserRepository users) {
-        terms.deleteAll();
-        users.deleteAll();
+    /** Kullanıcı verisini (planlar, dönemler, kullanıcılar) siler; müfredat verisi kalır. */
+    public static void cleanDatabase(ApplicationContext context) {
+        context.getBean(StudyPlanRepository.class).deleteAll();
+        context.getBean(TermRepository.class).deleteAll();
+        context.getBean(AppUserRepository.class).deleteAll();
     }
 
     /** Kullanıcıyı kaydeder ve token'ını döndürür. */

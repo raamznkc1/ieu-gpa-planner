@@ -1,0 +1,150 @@
+package edu.ieu.gpaplanner.plan;
+
+import java.util.List;
+import java.util.Objects;
+
+import edu.ieu.gpaplanner.common.ConflictException;
+import edu.ieu.gpaplanner.common.CourseCodes;
+import edu.ieu.gpaplanner.common.NotFoundException;
+import edu.ieu.gpaplanner.curriculum.Curriculum;
+import edu.ieu.gpaplanner.curriculum.CurriculumCourse;
+import edu.ieu.gpaplanner.curriculum.CurriculumService;
+import edu.ieu.gpaplanner.user.AppUser;
+import edu.ieu.gpaplanner.user.CurrentUser;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Öğrencinin ders planıyla ilgili iş kuralları. Herkes yalnızca kendi planını görür. */
+@Service
+@Transactional
+public class PlanService {
+
+    private final StudyPlanRepository plans;
+    private final CurriculumService curricula;
+    private final CurrentUser currentUser;
+
+    public PlanService(StudyPlanRepository plans, CurriculumService curricula, CurrentUser currentUser) {
+        this.plans = plans;
+        this.curricula = curricula;
+        this.currentUser = currentUser;
+    }
+
+    @Transactional(readOnly = true)
+    public PlanResponse get() {
+        return toResponse(getPlan());
+    }
+
+    /** Planın dersleri (GNO hesabı için); plan yoksa boş liste. */
+    @Transactional(readOnly = true)
+    public List<PlanCourse> findCourses() {
+        return plans.findByOwner(currentUser.get()).map(StudyPlan::getCourses).map(List::copyOf).orElse(List.of());
+    }
+
+    /**
+     * Bölüm ve programı seçer. Plan yoksa ya da program değiştiyse, plan müfredatın tüm dersleriyle
+     * ("Almadım" durumunda) yeniden kurulur; aynı program yeniden seçilirse hiçbir şey değişmez.
+     */
+    public PlanResponse choose(PlanRequests.ChooseCurriculum request) {
+        Curriculum curriculum = curricula.find(request.department(), request.curriculum());
+        AppUser owner = currentUser.get();
+        StudyPlan plan = plans.findByOwner(owner).orElse(null);
+        if (plan != null && plan.getDepartmentCode().equals(request.department())
+                && plan.getCurriculumCode().equals(request.curriculum())) {
+            return toResponse(plan);
+        }
+        if (plan == null) {
+            plan = new StudyPlan(owner, request.department(), request.curriculum());
+        } else {
+            plan.reset(request.department(), request.curriculum());
+            plans.flush(); // eski satırlar yenilerinden önce silinsin
+        }
+        int position = 0;
+        int semester = 0;
+        for (CurriculumCourse c : curriculum.getCourses()) {
+            if (c.getSemester() != semester) {
+                semester = c.getSemester();
+                position = 0;
+            }
+            plan.addCourse(PlanCourse.fromCurriculum(c.getSemester(), position++, c.getCode(), c.getName(),
+                    c.getEcts(), c.getType(), c.getPoolKey()));
+        }
+        return toResponse(plans.save(plan));
+    }
+
+    /** Bir döneme ekstra ders ekler (varsayılan durum "Alıyorum"). */
+    public PlanResponse.CourseResponse addCourse(PlanRequests.AddCourse request) {
+        StudyPlan plan = getPlan();
+        String code = CourseCodes.normalize(request.courseCode());
+        ensureUnique(plan, request.semester(), code, null);
+        PlanCourse course = PlanCourse.extra(request.semester(), plan.nextPosition(request.semester()), code,
+                request.courseName().trim(), request.ects());
+        course.setProgress(request.status() == null ? PlanStatus.IN_PROGRESS : request.status(), request.grade());
+        plan.addCourse(course);
+        plans.flush();
+        return PlanResponse.CourseResponse.from(course);
+    }
+
+    public PlanResponse.CourseResponse updateCourse(Long id, PlanRequests.UpdateCourse request) {
+        StudyPlan plan = getPlan();
+        PlanCourse course = getCourse(plan, id);
+
+        String code = request.courseCode() == null ? course.getCourseCode() : CourseCodes.normalize(request.courseCode());
+        String name = request.courseName() == null ? course.getCourseName() : request.courseName().trim();
+        int ects = request.ects() == null ? course.getEcts() : request.ects();
+        boolean changed = !code.equals(course.getCourseCode()) || !name.equals(course.getCourseName())
+                || ects != course.getEcts();
+        if (changed) {
+            if (!course.isEditable()) {
+                throw new ConflictException("Zorunlu müfredat dersinin kodu, adı ve AKTS'si değiştirilemez");
+            }
+            ensureUnique(plan, course.getSemester(), code, id);
+            course.setCourse(code, name, ects);
+        }
+        course.setProgress(request.status(), request.grade());
+        return PlanResponse.CourseResponse.from(course);
+    }
+
+    public void deleteCourse(Long id) {
+        StudyPlan plan = getPlan();
+        PlanCourse course = getCourse(plan, id);
+        if (course.isCurriculumRow()) {
+            throw new ConflictException("Müfredat dersleri silinemez; \"Almadım\" olarak işaretleyebilirsiniz");
+        }
+        plan.removeCourse(course);
+    }
+
+    private StudyPlan getPlan() {
+        return plans.findByOwner(currentUser.get())
+                .orElseThrow(() -> new NotFoundException("Henüz bölüm ve müfredat seçilmedi"));
+    }
+
+    private static PlanCourse getCourse(StudyPlan plan, Long id) {
+        return plan.getCourses().stream()
+                .filter(c -> c.getId().equals(id))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("Ders bulunamadı: id=" + id));
+    }
+
+    private static void ensureUnique(StudyPlan plan, int semester, String code, Long exceptId) {
+        boolean taken = plan.getCourses().stream()
+                .anyMatch(c -> c.getSemester() == semester && c.getCourseCode().equals(code)
+                        && !Objects.equals(c.getId(), exceptId));
+        if (taken) {
+            throw new ConflictException("Bu ders bu dönemde zaten var: " + code);
+        }
+    }
+
+    private PlanResponse toResponse(StudyPlan plan) {
+        String departmentName = plan.getDepartmentCode();
+        String curriculumLabel = plan.getCurriculumCode();
+        try {
+            Curriculum c = curricula.find(plan.getDepartmentCode(), plan.getCurriculumCode());
+            departmentName = c.getDepartment().getName();
+            curriculumLabel = c.getLabel();
+        } catch (NotFoundException e) {
+            // müfredat verisinden kaldırılmış bir program: kodları göster
+        }
+        return new PlanResponse(plan.getDepartmentCode(), departmentName, plan.getCurriculumCode(), curriculumLabel,
+                plan.getCourses().stream().map(PlanResponse.CourseResponse::from).toList());
+    }
+}

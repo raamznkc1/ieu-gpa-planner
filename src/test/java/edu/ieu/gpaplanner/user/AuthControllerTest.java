@@ -39,7 +39,7 @@ class AuthControllerTest {
 
     @BeforeEach
     void cleanDatabase() {
-        TestAuth.cleanDatabase(terms, users);
+        TestAuth.cleanDatabase(context);
     }
 
     private static String credentials(String email, String password) {

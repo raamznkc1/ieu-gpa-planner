@@ -42,7 +42,7 @@ class TermControllerTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        TestAuth.cleanDatabase(repository, users);
+        TestAuth.cleanDatabase(context);
         mockMvc = TestAuth.asUser(context, TestAuth.register(anonymous, "ogrenci@std.ieu.edu.tr"));
     }
 

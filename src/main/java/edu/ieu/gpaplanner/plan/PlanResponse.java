@@ -1,0 +1,42 @@
+package edu.ieu.gpaplanner.plan;
+
+import java.util.List;
+
+import edu.ieu.gpaplanner.curriculum.CourseType;
+import edu.ieu.gpaplanner.grade.LetterGrade;
+
+/** Öğrencinin planı: seçili bölüm/program ve tüm dersler (dönem ve sıraya göre). */
+public record PlanResponse(
+        String departmentCode,
+        String departmentName,
+        String curriculumCode,
+        String curriculumLabel,
+        List<CourseResponse> courses
+) {
+
+    /**
+     * @param curriculumRow müfredattan mı geldi (silinemez)
+     * @param editable      kod/ad/AKTS değiştirilebilir mi (seçmeli/GEC yeri ya da ekstra ders)
+     */
+    public record CourseResponse(
+            Long id,
+            int semester,
+            String slotCode,
+            CourseType slotType,
+            String poolKey,
+            String courseCode,
+            String courseName,
+            int ects,
+            PlanStatus status,
+            LetterGrade grade,
+            boolean curriculumRow,
+            boolean editable
+    ) {
+
+        static CourseResponse from(PlanCourse c) {
+            return new CourseResponse(c.getId(), c.getSemester(), c.getSlotCode(), c.getSlotType(), c.getPoolKey(),
+                    c.getCourseCode(), c.getCourseName(), c.getEcts(), c.getStatus(), c.getGrade(),
+                    c.isCurriculumRow(), c.isEditable());
+        }
+    }
+}

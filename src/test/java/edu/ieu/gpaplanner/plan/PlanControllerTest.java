@@ -1,0 +1,206 @@
+package edu.ieu.gpaplanner.plan;
+
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+
+import com.jayway.jsonpath.JsonPath;
+import edu.ieu.gpaplanner.support.TestAuth;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.web.context.WebApplicationContext;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class PlanControllerTest {
+
+    @Autowired
+    private MockMvc anonymous;
+
+    @Autowired
+    private WebApplicationContext context;
+
+    /** Giriş yapmış bir öğrenci olarak istek atar. */
+    private MockMvc mockMvc;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        TestAuth.cleanDatabase(context);
+        mockMvc = TestAuth.asUser(context, TestAuth.register(anonymous, "ogrenci@std.ieu.edu.tr"));
+    }
+
+    private ResultActions choose(MockMvc mvc, String department, String curriculum) throws Exception {
+        return mvc.perform(put("/api/plan").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"department\": \"%s\", \"curriculum\": \"%s\"}".formatted(department, curriculum)));
+    }
+
+    /** Plandaki, verilen ders koduna sahip ilk satırın id'si. */
+    private long courseId(String code) throws Exception {
+        String body = mockMvc.perform(get("/api/plan")).andReturn().getResponse().getContentAsString();
+        List<Number> ids = JsonPath.read(body, "$.courses[?(@.courseCode == '%s')].id".formatted(code));
+        return ids.getFirst().longValue();
+    }
+
+    private ResultActions update(long id, String json) throws Exception {
+        return mockMvc.perform(put("/api/plan/courses/{id}", id).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    private ResultActions add(String json) throws Exception {
+        return mockMvc.perform(post("/api/plan/courses").contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    @Test
+    void noPlanYet() throws Exception {
+        mockMvc.perform(get("/api/plan")).andExpect(status().isNotFound());
+        anonymous.perform(get("/api/plan")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void choosingACurriculumCreatesAllEightSemesters() throws Exception {
+        choose(mockMvc, "ce", "2025")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.departmentName").value("Bilgisayar Mühendisliği"))
+                .andExpect(jsonPath("$.curriculumLabel").value("2025 ve sonrası"))
+                .andExpect(jsonPath("$.courses", hasSize(46)))
+                .andExpect(jsonPath("$.courses[0].courseCode").value("SE 115"))
+                .andExpect(jsonPath("$.courses[0].semester").value(1))
+                .andExpect(jsonPath("$.courses[0].status").value("NOT_TAKEN"))
+                .andExpect(jsonPath("$.courses[0].curriculumRow").value(true))
+                .andExpect(jsonPath("$.courses[0].editable").value(false))
+                .andExpect(jsonPath("$.courses[45].semester").value(8))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'ELEC 001')].editable").value(true))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'ELEC 001')].poolKey").value("ELECTIVE"));
+
+        mockMvc.perform(get("/api/plan")).andExpect(jsonPath("$.courses", hasSize(46)));
+    }
+
+    @Test
+    void choosingTheSameCurriculumAgainKeepsProgress() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        update(courseId("SE 115"), "{\"status\": \"TAKEN\", \"grade\": \"AA\"}").andExpect(status().isOk());
+
+        choose(mockMvc, "ce", "2025").andExpect(jsonPath("$.courses[0].grade").value("AA"));
+    }
+
+    @Test
+    void switchingCurriculumRebuildsThePlan() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        add("{\"semester\": 2, \"courseCode\": \"X 101\", \"courseName\": \"Ekstra\", \"ects\": 5}");
+
+        choose(mockMvc, "se", "2020")
+                .andExpect(jsonPath("$.departmentCode").value("se"))
+                .andExpect(jsonPath("$.courses", hasSize(47)))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'X 101')]", hasSize(0)));
+    }
+
+    @Test
+    void unknownCurriculumIsRejected() throws Exception {
+        choose(mockMvc, "xx", "2025").andExpect(status().isNotFound());
+        choose(mockMvc, "", "2025").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void statusAndGradeCanBeChanged() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        long id = courseId("MATH 153");
+
+        update(id, "{\"status\": \"TAKEN\", \"grade\": \"BA\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("TAKEN"))
+                .andExpect(jsonPath("$.grade").value("BA"));
+
+        // "Aldım" dışındaki durumlarda not tutulmaz
+        update(id, "{\"status\": \"IN_PROGRESS\", \"grade\": \"BA\"}")
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.grade").value(nullValue()));
+    }
+
+    @Test
+    void compulsoryCourseDetailsCannotBeChanged() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        update(courseId("SE 115"), "{\"status\": \"TAKEN\", \"courseCode\": \"SE 116\"}")
+                .andExpect(status().isConflict());
+        // aynı değerleri göndermek sorun değil
+        update(courseId("SE 115"),
+                "{\"status\": \"TAKEN\", \"courseCode\": \"se 115\", \"courseName\": \"Introduction to Programming I\", \"ects\": 6}")
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void electiveSlotCanBeFilledWithTheActualCourse() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        update(courseId("ELEC 001"),
+                "{\"status\": \"TAKEN\", \"grade\": \"BB\", \"courseCode\": \"ce 477\", \"courseName\": \"Data Science\", \"ects\": 5}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.slotCode").value("ELEC 001"))
+                .andExpect(jsonPath("$.courseCode").value("CE 477"))
+                .andExpect(jsonPath("$.courseName").value("Data Science"));
+    }
+
+    @Test
+    void extraCoursesCanBeAddedAndDeleted() throws Exception {
+        choose(mockMvc, "ce", "2025");
+
+        String body = add("{\"semester\": 3, \"courseCode\": \" math  153 \", \"courseName\": \"Calculus I\", \"ects\": 6}")
+                .andExpect(status().isCreated())
+                .andExpect(header().exists("Location"))
+                .andExpect(jsonPath("$.courseCode").value("MATH 153"))
+                .andExpect(jsonPath("$.semester").value(3))
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.curriculumRow").value(false))
+                .andExpect(jsonPath("$.editable").value(true))
+                .andReturn().getResponse().getContentAsString();
+        long id = ((Number) JsonPath.read(body, "$.id")).longValue();
+
+        // aynı dönemde aynı ders ikinci kez eklenemez
+        add("{\"semester\": 3, \"courseCode\": \"MATH 153\", \"courseName\": \"Calculus I\", \"ects\": 6}")
+                .andExpect(status().isConflict());
+
+        mockMvc.perform(delete("/api/plan/courses/{id}", id)).andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/plan")).andExpect(jsonPath("$.courses", hasSize(46)));
+    }
+
+    @Test
+    void curriculumCoursesCannotBeDeleted() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        mockMvc.perform(delete("/api/plan/courses/{id}", courseId("SE 115"))).andExpect(status().isConflict());
+    }
+
+    @Test
+    void invalidCourseIsRejected() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        add("{\"semester\": 13, \"courseCode\": \"\", \"courseName\": \"X\", \"ects\": 0}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.semester").exists())
+                .andExpect(jsonPath("$.errors.courseCode").exists())
+                .andExpect(jsonPath("$.errors.ects").exists());
+        update(courseId("SE 115"), "{\"grade\": \"AA\"}").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void otherStudentsPlanIsInvisible() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        long id = courseId("SE 115");
+
+        MockMvc other = TestAuth.asUser(context, TestAuth.register(anonymous, "baska@std.ieu.edu.tr"));
+        choose(other, "se", "2025");
+        other.perform(put("/api/plan/courses/{id}", id).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\": \"TAKEN\", \"grade\": \"FF\"}"))
+                .andExpect(status().isNotFound());
+        other.perform(delete("/api/plan/courses/{id}", id)).andExpect(status().isNotFound());
+    }
+}
