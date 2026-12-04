@@ -2,6 +2,7 @@ package edu.ieu.gpaplanner.curriculum;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HashSet;
@@ -10,21 +11,25 @@ import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 
 /**
  * Uygulama açılırken src/main/resources/curriculum/*.json dosyalarındaki müfredatları
  * veritabanına yükler. Her dosyanın SHA-256 özeti saklanır: dosya değişmediyse bölüm olduğu gibi
  * kalır, değiştiyse bölüm silinip yeniden yazılır. Artık dosyası olmayan bölümler silinir.
+ *
+ * <p>Yükleme, tüm bean'ler oluşturulduktan sonra ama web sunucusu istek kabul etmeden önce yapılır;
+ * böylece uygulama açıldığında müfredatlar her zaman hazırdır.
  */
 @Component
-public class CurriculumLoader implements ApplicationRunner {
+public class CurriculumLoader implements SmartInitializingSingleton {
 
     static final String LOCATION = "classpath*:curriculum/*.json";
 
@@ -32,16 +37,24 @@ public class CurriculumLoader implements ApplicationRunner {
 
     private final DepartmentRepository departments;
     private final ObjectMapper mapper;
+    private final TransactionTemplate transaction;
 
-    public CurriculumLoader(DepartmentRepository departments, ObjectMapper mapper) {
+    public CurriculumLoader(DepartmentRepository departments, ObjectMapper mapper,
+            PlatformTransactionManager transactionManager) {
         this.departments = departments;
         this.mapper = mapper;
+        this.transaction = new TransactionTemplate(transactionManager);
     }
 
     @Override
-    @Transactional
-    public void run(ApplicationArguments args) throws IOException {
-        load();
+    public void afterSingletonsInstantiated() {
+        transaction.executeWithoutResult(status -> {
+            try {
+                load();
+            } catch (IOException e) {
+                throw new UncheckedIOException("Müfredat dosyaları okunamadı", e);
+            }
+        });
     }
 
     /** Değişen bölümleri yükler; yüklenen (yeni ya da güncellenen) bölüm sayısını döndürür. */
