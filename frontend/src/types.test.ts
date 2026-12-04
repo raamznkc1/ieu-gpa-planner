@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { planCourse } from './test-fixtures';
-import { formatDiff, formatGpa, groupBySemester } from './types';
+import { courseNotes, curriculumCatalog, formatDiff, formatGpa, groupBySemester } from './types';
 
 describe('biçimlendirme', () => {
   it('GNO iki ondalıkla gösterilir, yoksa tire', () => {
@@ -25,5 +25,46 @@ describe('groupBySemester', () => {
     expect(groups[1].courses).toHaveLength(0);
 
     expect(groupBySemester([planCourse({ semester: 10 })]).map((g) => g.semester)).toHaveLength(10);
+  });
+});
+
+describe('courseNotes', () => {
+  it('"Almadım" duran ders başka dönemde alındıysa not düşer', () => {
+    const notes = courseNotes([
+      planCourse({ id: 1, semester: 4, courseCode: 'MATH 240' }),
+      planCourse({ id: 2, semester: 3, courseCode: 'MATH 240', status: 'TAKEN', grade: 'BB', curriculumRow: false }),
+      planCourse({ id: 3, semester: 2, courseCode: 'PHYS 102' }),
+      planCourse({ id: 4, semester: 5, courseCode: 'PHYS 102', status: 'IN_PROGRESS', curriculumRow: false }),
+      planCourse({ id: 5, semester: 1, courseCode: 'SE 115' }),
+    ]);
+    expect(notes.get(1)).toBe('3. dönemde alındı');
+    expect(notes.get(3)).toBe('5. dönemde alınıyor');
+    expect(notes.has(5)).toBe(false);
+    expect(notes.has(2)).toBe(false);
+  });
+});
+
+describe('curriculumCatalog', () => {
+  it('yer tutucuları atlar, havuz derslerini ekler, koda göre tekil ve sıralı', () => {
+    const catalog = curriculumCatalog({
+      departmentCode: 'ce',
+      departmentName: 'Bilgisayar Mühendisliği',
+      curriculum: { code: '2025', label: '2025 ve sonrası', firstYear: 2025, lastYear: null, totalEcts: 240 },
+      courses: [
+        { semester: 1, code: 'SE 115', name: 'Programming I', ects: 6, type: 'COMPULSORY', poolKey: null },
+        { semester: 7, code: 'ELEC 001', name: 'Elective Course I', ects: 5, type: 'ELECTIVE', poolKey: 'ELECTIVE' },
+      ],
+      pools: [
+        {
+          key: 'ELECTIVE',
+          name: 'Elective Courses',
+          courses: [
+            { code: 'CE 477', name: 'Data Science', ects: 5 },
+            { code: 'SE 115', name: 'Programming I', ects: 6 },
+          ],
+        },
+      ],
+    });
+    expect(catalog.map((c) => c.code)).toEqual(['CE 477', 'SE 115']);
   });
 });

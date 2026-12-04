@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api';
-import { formatGpa, groupBySemester, type DepartmentSummary, type GpaSummary, type Plan } from '../types';
+import {
+  courseNotes,
+  curriculumCatalog,
+  formatGpa,
+  groupBySemester,
+  type CatalogCourse,
+  type DepartmentSummary,
+  type GpaSummary,
+  type Plan,
+  type PlanCourseInput,
+} from '../types';
+import { AddCourseRow } from './AddCourseRow';
 import { PlanSetup } from './PlanSetup';
 import { SemesterSection } from './SemesterSection';
 import { Simulator } from './Simulator';
@@ -12,6 +23,10 @@ export function Dashboard() {
   const [summary, setSummary] = useState<GpaSummary | null>(null);
   const [departments, setDepartments] = useState<DepartmentSummary[]>([]);
   const [editingPlan, setEditingPlan] = useState(false);
+  /** Seçili programın aranabilir dersleri ("Ders ekle" araması için). */
+  const [catalog, setCatalog] = useState<CatalogCourse[]>([]);
+  /** Kullanıcının açtığı ek dönemler (9+), henüz dersi olmasa da gösterilir. */
+  const [lastSemester, setLastSemester] = useState(8);
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
@@ -20,13 +35,15 @@ export function Dashboard() {
     setSummary(s);
   }, []);
 
-  /** Bir işlemi çalıştırır, hatayı gösterir, sonra verileri yeniler. */
+  /** Bir işlemi çalıştırır, hatayı gösterir, sonra verileri yeniler. Başarılıysa true döner. */
   const run = useCallback(
     async (action: () => Promise<unknown>) => {
       setError(null);
+      let ok = true;
       try {
         await action();
       } catch (err) {
+        ok = false;
         if (err instanceof ApiError) {
           const fields = Object.values(err.fieldErrors);
           setError(fields.length > 0 ? fields.join(' · ') : err.message);
@@ -35,9 +52,21 @@ export function Dashboard() {
         }
       }
       await reload().catch(() => undefined);
+      return ok;
     },
     [reload],
   );
+
+  // Program değişince aranabilir ders listesini yükle
+  const programKey = plan ? `${plan.departmentCode}/${plan.curriculumCode}` : null;
+  useEffect(() => {
+    if (!programKey) return;
+    const [department, curriculum] = programKey.split('/');
+    api
+      .getCurriculum(department, curriculum)
+      .then((detail) => setCatalog(curriculumCatalog(detail)))
+      .catch(() => setCatalog([]));
+  }, [programKey]);
 
   useEffect(() => {
     reload().catch(() => setError('Veriler yüklenemedi'));
@@ -78,7 +107,9 @@ export function Dashboard() {
     );
   }
 
-  const semesters = groupBySemester(plan.courses);
+  const semesters = groupBySemester(plan.courses, lastSemester);
+  const notes = courseNotes(plan.courses);
+  const addCourse = (input: PlanCourseInput) => run(() => api.addPlanCourse(input));
   const inProgress = plan.courses.filter((c) => c.status === 'IN_PROGRESS');
   const graded = summary?.terms.filter((t) => t.termGpa != null) ?? [];
 
@@ -140,9 +171,23 @@ export function Dashboard() {
           semester={semester}
           courses={courses}
           gpa={summary?.terms.find((t) => t.semester === semester)}
+          notes={notes}
           onUpdate={(course, update) => void run(() => api.updatePlanCourse(course.id, update))}
-        />
+          onDelete={(course) => {
+            if (window.confirm(`${course.courseCode} bu dönemden silinsin mi?`)) {
+              void run(() => api.deletePlanCourse(course.id));
+            }
+          }}
+        >
+          <AddCourseRow semester={semester} catalog={catalog} onAdd={addCourse} />
+        </SemesterSection>
       ))}
+
+      {semesters.length < 12 && (
+        <button type="button" className="link" onClick={() => setLastSemester(semesters.length + 1)}>
+          + Ek dönem ekle ({semesters.length + 1}. dönem)
+        </button>
+      )}
 
       <Simulator pendingCourses={inProgress} onSimulate={api.simulate} />
     </div>

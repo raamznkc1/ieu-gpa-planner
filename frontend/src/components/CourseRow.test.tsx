@@ -5,11 +5,11 @@ import { planCourse as course } from '../test-fixtures';
 import type { PlanCourse } from '../types';
 import { CourseRow } from './CourseRow';
 
-function renderRow(c: PlanCourse, onUpdate = vi.fn()) {
+function renderRow(c: PlanCourse, onUpdate = vi.fn(), extra: { onDelete?: () => void; note?: string } = {}) {
   render(
     <table>
       <tbody>
-        <CourseRow course={c} onUpdate={onUpdate} />
+        <CourseRow course={c} onUpdate={onUpdate} {...extra} />
       </tbody>
     </table>,
   );
@@ -40,5 +40,21 @@ describe('CourseRow', () => {
     renderRow(course({ slotCode: 'ELEC 001', slotType: 'ELECTIVE', courseCode: 'CE 477', courseName: 'Data Science' }));
     expect(screen.getByText('CE 477')).toBeInTheDocument();
     expect(screen.getByText('ELEC 001')).toBeInTheDocument();
+  });
+
+  it('müfredat dersinde Sil yoktur, ekstra derste vardır', async () => {
+    renderRow(course());
+    expect(screen.queryByRole('button', { name: 'SE 115 sil' })).not.toBeInTheDocument();
+  });
+
+  it('ekstra ders silinebilir ve not gösterilir', async () => {
+    const onDelete = vi.fn();
+    renderRow(course({ curriculumRow: false, slotCode: null, slotType: null }), vi.fn(), {
+      onDelete,
+      note: '3. dönemde alındı',
+    });
+    expect(screen.getByText('3. dönemde alındı')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'SE 115 sil' }));
+    expect(onDelete).toHaveBeenCalled();
   });
 });

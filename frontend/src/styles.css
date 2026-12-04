@@ -146,6 +146,19 @@ table.compact { width: auto; min-width: 260px; }
 tr.status-not_taken td { color: var(--muted); }
 tr.status-in_progress td.code { color: var(--accent); }
 
+.note { color: var(--accent); }
+.add-course { margin-top: 10px; }
+.picker { position: relative; flex: 1 1 220px; }
+.picker input { width: 100%; }
+.picker-list {
+  position: absolute; z-index: 10; left: 0; right: 0; top: 100%;
+  margin: 4px 0 0; padding: 4px; list-style: none;
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); max-height: 280px; overflow: auto;
+}
+.picker-list li { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.picker-list li.active, .picker-list li:hover { background: var(--bg); }
+
 @media (max-width: 600px) {
   .table-wrap, table { font-size: 0.9rem; }
   th, td { padding: 6px 4px; }

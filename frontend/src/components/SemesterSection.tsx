@@ -7,6 +7,9 @@ interface Props {
   courses: PlanCourse[];
   gpa?: SemesterGpa;
   onUpdate: (course: PlanCourse, update: PlanCourseUpdate) => void;
+  onDelete: (course: PlanCourse) => void;
+  /** Satır notları (ör. "3. dönemde alındı"), anahtar: ders id'si. */
+  notes?: Map<number, string>;
   /** Dönemin altına eklenecek içerik (ör. "Ders ekle" satırı). */
   children?: ReactNode;
 }
@@ -18,7 +21,7 @@ function semesterTitle(semester: number) {
 }
 
 /** Bir dönemin dersleri ve DNO'su. */
-export function SemesterSection({ semester, courses, gpa, onUpdate, children }: Props) {
+export function SemesterSection({ semester, courses, gpa, onUpdate, onDelete, notes, children }: Props) {
   const ects = courses.reduce((sum, c) => sum + c.ects, 0);
   return (
     <section className="card" aria-label={`${semester}. Dönem`}>
@@ -37,18 +40,25 @@ export function SemesterSection({ semester, courses, gpa, onUpdate, children }: 
             <th className="num">AKTS</th>
             <th>Durum</th>
             <th>Not</th>
+            <th aria-label="İşlemler" />
           </tr>
         </thead>
         <tbody>
           {courses.length === 0 && (
             <tr>
-              <td colSpan={5} className="muted">
+              <td colSpan={6} className="muted">
                 Bu dönemde ders yok.
               </td>
             </tr>
           )}
           {courses.map((c) => (
-            <CourseRow key={c.id} course={c} onUpdate={(update) => onUpdate(c, update)} />
+            <CourseRow
+              key={c.id}
+              course={c}
+              note={notes?.get(c.id)}
+              onUpdate={(update) => onUpdate(c, update)}
+              onDelete={c.curriculumRow ? undefined : () => onDelete(c)}
+            />
           ))}
         </tbody>
       </table>

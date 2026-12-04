@@ -136,9 +136,54 @@ export interface PlanCourseInput {
   grade?: LetterGrade | null;
 }
 
-/** Plan dersleri dönemlere göre; 1–8 her zaman vardır, ek dönemler (9+) yalnızca dersi varsa. */
-export function groupBySemester(courses: PlanCourse[]): { semester: number; courses: PlanCourse[] }[] {
-  const last = Math.max(8, ...courses.map((c) => c.semester));
+/** Aranabilir bir ders (müfredattaki zorunlu dersler ve havuz dersleri). */
+export interface CatalogCourse {
+  code: string;
+  name: string;
+  ects: number;
+}
+
+const PLACEHOLDER = /^(ELEC|TMD|POOL) \d+$/;
+
+/** Müfredattaki gerçek dersler + tüm havuz dersleri, koda göre tekil. Yer tutucular (ELEC 001 ...) hariç. */
+export function curriculumCatalog(detail: CurriculumDetail): CatalogCourse[] {
+  const byCode = new Map<string, CatalogCourse>();
+  for (const c of detail.courses) {
+    if (!PLACEHOLDER.test(c.code)) byCode.set(c.code, { code: c.code, name: c.name, ects: c.ects });
+  }
+  for (const pool of detail.pools) {
+    for (const c of pool.courses) if (!byCode.has(c.code)) byCode.set(c.code, c);
+  }
+  return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code, 'tr', { numeric: true }));
+}
+
+/**
+ * Satırlara kısa notlar: "Almadım" duran ders başka dönemde alındıysa/alınıyorsa onu söyler.
+ * Anahtar: satır id'si.
+ */
+export function courseNotes(courses: PlanCourse[]): Map<number, string> {
+  const notes = new Map<number, string>();
+  for (const c of courses) {
+    if (c.status !== 'NOT_TAKEN') continue;
+    const elsewhere = courses
+      .filter((o) => o.id !== c.id && o.courseCode === c.courseCode && o.status !== 'NOT_TAKEN')
+      .sort((a, b) => b.semester - a.semester)[0];
+    if (elsewhere) {
+      notes.set(c.id, `${elsewhere.semester}. dönemde ${elsewhere.status === 'TAKEN' ? 'alındı' : 'alınıyor'}`);
+    }
+  }
+  return notes;
+}
+
+/**
+ * Plan dersleri dönemlere göre; 1–8 her zaman vardır, ek dönemler (9+) dersi varsa ya da
+ * {@code minLast} ile istendiyse.
+ */
+export function groupBySemester(
+  courses: PlanCourse[],
+  minLast = 8,
+): { semester: number; courses: PlanCourse[] }[] {
+  const last = Math.max(8, minLast, ...courses.map((c) => c.semester));
   return Array.from({ length: last }, (_, i) => i + 1).map((semester) => ({
     semester,
     courses: courses.filter((c) => c.semester === semester),
