@@ -1,0 +1,38 @@
+package edu.ieu.gpaplanner.curriculum;
+
+import java.util.List;
+
+/** /api/curricula cevapları. */
+public final class CurriculumResponse {
+
+    private CurriculumResponse() {
+    }
+
+    public record DepartmentSummary(String code, String name, String nameEn, List<ProgramSummary> curricula) {
+    }
+
+    public record ProgramSummary(String code, String label, int firstYear, Integer lastYear, int totalEcts) {
+
+        static ProgramSummary from(Curriculum c) {
+            return new ProgramSummary(c.getCode(), c.getLabel(), c.getFirstYear(), c.getLastYear(), c.getTotalEcts());
+        }
+    }
+
+    public record Detail(String departmentCode, String departmentName, ProgramSummary curriculum,
+            List<Course> courses, List<Pool> pools) {
+    }
+
+    /** Dönem satırı; {@code poolKey} seçmeli/GEC yerlerinde dolu. */
+    public record Course(int semester, String code, String name, int ects, CourseType type, String poolKey) {
+
+        static Course from(CurriculumCourse c) {
+            return new Course(c.getSemester(), c.getCode(), c.getName(), c.getEcts(), c.getType(), c.getPoolKey());
+        }
+    }
+
+    public record Pool(String key, String name, List<PoolEntry> courses) {
+    }
+
+    public record PoolEntry(String code, String name, int ects) {
+    }
+}
