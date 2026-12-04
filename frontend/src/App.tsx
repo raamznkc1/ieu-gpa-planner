@@ -60,6 +60,10 @@ export function App() {
       <main className="mx-auto max-w-5xl px-3 pt-5 pb-16 sm:px-4 sm:pt-8">
         {session ? <Dashboard /> : <AuthForm onSubmit={authenticate} />}
       </main>
+      <footer className="border-t border-slate-200/70 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
+        Bu site İzmir Ekonomi Üniversitesi'nin resmi sitesi değildir. Hesaplamalar bilgi amaçlıdır; resmi not
+        durumun için öğrenci bilgi sistemine bak.
+      </footer>
     </div>
   );
 }
