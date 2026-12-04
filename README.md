@@ -4,7 +4,11 @@
 
 İzmir Ekonomi Üniversitesi öğrencileri için GNO (genel not ortalaması) planlayıcı.
 
-- Dönem ekle (ör. 2025-2026 Güz), derslerini ve harf notlarını gir.
+- **Bölümünü ve müfredat yılını seç** (Mühendislik Fakültesi'nin 11 bölümü, 2025 ve sonrası / 2025 öncesi): 8 dönemlik dersler resmi müfredattan otomatik gelir.
+- Her ders için **Aldım / Alıyorum / Almadım** seç, aldığın derslerin harf notunu gir.
+- **Seçmeli ve GEC/GED satırlarında** asıl aldığın dersi o satırın havuzunda arayarak seç (listede yoksa elle yaz).
+- Her dönemin altındaki **"Ders ekle"** satırıyla alttan/üstten aldığın ya da müfredat dışı bir dersi müfredatta arayarak veya elle ekle. Müfredat dersleri silinmez (yalnızca "Almadım" yapılır); eklediğin dersler silinebilir.
+- FF, FD, NA ya da W aldığın derste **"Tekrar al"**: ders seçtiğin sonraki döneme eklenir, GNO'da yeni alınış sayılır, eski satırda "X. dönemde tekrar alındı" yazar.
 - Dönem ortalamanı (DNO) ve genel ortalamanı (GNO) İEÜ kurallarıyla anında gör.
 - **"Ya şu notları alırsam?"**: alacağın/tekrar alacağın dersler için not tahmini gir, GNO'nun ne olacağını gör. Hiçbir şey kaydedilmez.
 - Her kullanıcı kendi hesabıyla giriş yapar ve yalnızca kendi verisini görür.
@@ -20,9 +24,10 @@
 | CC  | 2.00    | | NA  | 0.00    |
 
 - Ortalama **AKTS ağırlıklıdır**: Σ(katsayı × AKTS) / Σ(AKTS), iki ondalığa yuvarlanır.
+- Yalnızca **"Aldım"** durumundaki notlu dersler ortalamaya girer; "Alıyorum" ve "Almadım" girmez.
 - **NA** (devamsızlıktan kalma) 0 sayılır ve ortalamaya girer.
 - **W** (çekilme), **S** (yeterli), **U** (yetersiz), **EX** (muaf), **I** (eksik) ortalamaya girmez. Notu henüz girilmemiş dersler de girmez.
-- Bir ders **tekrar alındıysa** GNO'da yalnızca **en son alınışın notu** sayılır (daha düşük olsa bile). Dersler ders koduyla eşleştirilir (`se 115` = `SE 115`).
+- Bir ders **tekrar alındıysa** GNO'da yalnızca **en son alınışın notu** sayılır (daha düşük olsa bile). "En son", dönem numarası en büyük olan alınıştır (1–8, ek dönemler 9–12). Dersler ders koduyla eşleştirilir (`se 115` = `SE 115`).
 - Dönem ortalamasında (DNO) o dönem alınan bütün dersler sayılır.
 
 ## Teknolojiler
@@ -125,15 +130,15 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 | POST   | `/api/auth/register` | Kayıt ol → `{ token, email }` (201) |
 | POST   | `/api/auth/login` | Giriş yap → `{ token, email }` |
 | GET    | `/api/auth/me` | Giriş yapan kullanıcı |
-| GET    | `/api/terms` | Dönemlerim (eskiden yeniye, dersleri ve DNO ile) |
-| GET    | `/api/terms/{id}` | Tek dönem |
-| POST   | `/api/terms` | Dönem ekle (201) |
-| PUT    | `/api/terms/{id}` | Dönemi güncelle |
-| DELETE | `/api/terms/{id}` | Dönemi ve derslerini sil (204) |
-| POST   | `/api/terms/{id}/grades` | Döneme ders/not ekle (201) |
-| PUT    | `/api/terms/{id}/grades/{gradeId}` | Ders/notu güncelle |
-| DELETE | `/api/terms/{id}/grades/{gradeId}` | Dersi sil (204) |
-| GET    | `/api/gpa` | GNO özeti: genel GNO + her dönemin DNO'su ve o döneme kadarki GNO |
+| GET    | `/api/curricula` | Bölümler ve öğretim programları |
+| GET    | `/api/curricula/{bölüm}/{program}` | Programın dönem dersleri ve seçmeli/GEC havuzları (ör. `/api/curricula/ce/2025`) |
+| GET    | `/api/plan` | Planım: seçili bölüm/program ve tüm dersler (henüz seçilmediyse `404`) |
+| PUT    | `/api/plan` | Bölüm ve program seç; plan müfredattan kurulur (program değişirse dersler sıfırlanır) |
+| POST   | `/api/plan/courses` | Bir döneme ekstra ders ekle (201) |
+| PUT    | `/api/plan/courses/{id}` | Durum/not; seçmeli/GEC yerinde ve ekstra derste kod/ad/AKTS |
+| POST   | `/api/plan/courses/{id}/retake` | FF/FD/NA/W notlu dersi sonraki bir döneme ekle (201) |
+| DELETE | `/api/plan/courses/{id}` | Ekstra dersi sil (204); müfredat derslerinde `409` |
+| GET    | `/api/gpa` | GNO özeti: genel GNO + plandaki her dönemin DNO'su ve o döneme kadarki GNO |
 | POST   | `/api/gpa/simulate` | "Ya şu notları alırsam?" (kaydetmez) |
 
 İstek gövdeleri:
@@ -142,11 +147,19 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 // POST /api/auth/register, /api/auth/login  (şifre 8–72 karakter)
 { "email": "ogrenci@std.ieu.edu.tr", "password": "gizli-sifre" }
 
-// POST /api/terms  (season: FALL | SPRING | SUMMER; 2025 → 2025-2026)
-{ "academicYear": 2025, "season": "FALL" }
+// PUT /api/plan  (bölüm: ce, se, ie, eee, fe, cive, me, gbe, bme, mce, ae; program: 2025 | 2020)
+{ "department": "ce", "curriculum": "2025" }
 
-// POST /api/terms/{id}/grades  (ects 1–30; grade boş bırakılabilir = ders devam ediyor)
-{ "courseCode": "SE 115", "courseName": "Introduction to Programming I", "ects": 7, "grade": "BA" }
+// PUT /api/plan/courses/{id}  (status: TAKEN | IN_PROGRESS | NOT_TAKEN; not yalnızca TAKEN'da tutulur)
+{ "status": "TAKEN", "grade": "BA" }
+// seçmeli/GEC yerine asıl alınan ders:
+{ "status": "TAKEN", "grade": "BB", "courseCode": "CE 477", "courseName": "Data Science", "ects": 5 }
+
+// POST /api/plan/courses  (semester 1–12, ects 1–30; status verilmezse IN_PROGRESS)
+{ "semester": 3, "courseCode": "MATH 153", "courseName": "Calculus I", "ects": 6, "status": "TAKEN", "grade": "CC" }
+
+// POST /api/plan/courses/{id}/retake  (dersin döneminden sonraki bir dönem)
+{ "semester": 3 }
 
 // POST /api/gpa/simulate  (daha önce alınmış bir ders girilirse tekrar sayılır)
 { "courses": [ { "courseCode": "MATH 153", "ects": 6, "grade": "BB" } ] }
@@ -158,7 +171,7 @@ Simülasyon cevabı:
 { "currentGpa": 2.35, "currentEcts": 13, "simulatedGpa": 3.27, "simulatedEcts": 13, "difference": 0.92 }
 ```
 
-Hata cevapları: geçersiz veri → `400` (alan bazlı hatalar `errors` içinde), giriş yok/hatalı → `401`, kayıt yok ya da başkasına ait → `404`, çakışma (aynı e-posta, aynı dönem, dönemde aynı ders) → `409`.
+Hata cevapları: geçersiz veri → `400` (alan bazlı hatalar `errors` içinde), giriş yok/hatalı → `401`, kayıt yok ya da başkasına ait → `404`, çakışma (aynı e-posta, dönemde aynı ders, müfredat dersini silme/değiştirme, geçer notlu dersi tekrar alma) → `409`.
 
 Örnek:
 
@@ -167,9 +180,9 @@ TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/register \
   -H "Content-Type: application/json" \
   -d '{"email":"ogrenci@std.ieu.edu.tr","password":"gizli-sifre"}' | jq -r .token)
 
-curl -X POST http://localhost:8080/api/terms \
+curl -X PUT http://localhost:8080/api/plan \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"academicYear":2025,"season":"FALL"}'
+  -d '{"department":"ce","curriculum":"2025"}'
 
 curl http://localhost:8080/api/gpa -H "Authorization: Bearer $TOKEN"
 ```
