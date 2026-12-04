@@ -74,6 +74,39 @@ Uygulama: `http://localhost:8080`. Durdurmak için `docker compose down` (verile
 | `POSTGRES_PASSWORD` | PostgreSQL şifresi (Docker Compose) | `gpa` |
 | `SPRING_PROFILES_ACTIVE` | `prod` → PostgreSQL ayarları (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) kullanılır | — |
 
+## Müfredat verisi
+
+Bölüm öğretim programları İEÜ'nün resmi ECTS sayfalarından ([ects.ieu.edu.tr](https://ects.ieu.edu.tr/new/firstCycle.php)) bir kere çekilip projede JSON olarak saklanır: `src/main/resources/curriculum/<bölüm>.json`. Uygulama çalışırken siteye gitmez.
+
+- **Bölümler:** Mühendislik Fakültesi'nin 11 bölümü: Bilgisayar (`ce`), Yazılım (`se`), Endüstri (`ie`), Elektrik-Elektronik (`eee`), Gıda (`fe`), İnşaat (`cive`), Makine (`me`), Genetik ve Biyomühendislik (`gbe`), Biyomedikal (`bme`), Mekatronik (`mce`), Havacılık ve Uzay (`ae`).
+- **Programlar:** Her bölüm için iki öğretim programı ayrı tutulur: `2025` (2025 ve sonrası girişliler) ve `2020` (2025 öncesi, 2020–2024 girişliler).
+- **Dersler:** Her ders için kod, ad, AKTS, dönem (1–8) ve tür: `COMPULSORY` (zorunlu), `ELECTIVE` (seçmeli: `ELEC 001`, tamamlayıcı mühendislik: `TMD 001`), `POOL` (GEC/GED havuzu: `POOL 003`).
+- **Havuzlar:** Seçmeli ve havuz satırlarının yerine alınabilecek derslerin listeleri `pools` altında tutulur (`ELECTIVE`, `COMPLEMENTARY`, `POOL 003` ...).
+
+Açılışta `CurriculumLoader` bu dosyaları veritabanına yükler. Her dosyanın SHA-256 özeti saklanır: dosya değişmediyse bir şey yapılmaz, değiştiyse o bölüm silinip yeniden yazılır.
+
+### Güncelleme
+
+Üniversite programları değiştirdiğinde (Node.js 18+ gerekir):
+
+```bash
+node scripts/fetch-curriculum.mjs          # tüm bölümleri yeniden çek
+node scripts/fetch-curriculum.mjs ce se    # yalnızca seçilen bölümler
+git diff src/main/resources/curriculum     # neyin değiştiğine bakın
+./mvnw test                                # veri testleri (8 dönem, AKTS toplamları, havuzlar)
+```
+
+Sonra değişen JSON dosyalarını commit'leyin; uygulama bir sonraki açılışta yeni veriyi kendisi yükler.
+
+- **Uyarılar:** Betik her dönemin AKTS toplamını sayfadaki "Toplam" satırıyla karşılaştırır. Okuyamadığı satırları ve boş havuzları uyarı olarak yazar.
+- **Yeni bölüm:** `DEPARTMENTS` listesine eklenir; `section`, sitedeki `akademik.php?section=...` değeridir.
+- **Sertifika:** Site sertifika zincirindeki ara sertifikayı göndermiyor. Betik bu yüzden GoDaddy G2 ara sertifikasını (`scripts/godaddy-g2-intermediate.pem`) kullanır; TLS doğrulaması kapatılmaz.
+
+Sitedeki veriyle ilgili bilinen durumlar (veri olduğu gibi alınmıştır):
+- Gıda Mühendisliği'nin iki programı sitede aynıdır.
+- 2020 programlarında Elektrik-Elektronik 239, Makine ve Havacılık 241 AKTS'dir (birer dönem 29/31).
+- 2013–2019 girişlilerin programları alınmamıştır.
+
 ## Testler
 
 ```bash
