@@ -79,6 +79,38 @@ Uygulama: `http://localhost:8080`. Durdurmak için `docker compose down` (verile
 | `JWT_EXPIRATION` | Token geçerlilik süresi (ör. `24h`, `30m`) | `24h` |
 | `POSTGRES_PASSWORD` | PostgreSQL şifresi (Docker Compose) | `gpa` |
 | `SPRING_PROFILES_ACTIVE` | `prod` → PostgreSQL ayarları (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) kullanılır | — |
+| `DATABASE_URL` | `postgres://kullanıcı:şifre@host:port/db` (Heroku Postgres verir). `DB_URL` yoksa JDBC adresine çevrilir, `sslmode=require` eklenir | — |
+| `PORT` | Uygulamanın dinlediği port (Heroku verir) | `8080` |
+| `REQUIRE_HTTPS` | `true` → HTTP istekleri HTTPS'e yönlendirilir, HSTS gönderilir (`prod` profilinde) | `false` |
+| `DB_POOL_SIZE` | Veritabanı bağlantı havuzu boyutu (`prod`) | `5` |
+
+## Yayına alma (Heroku)
+
+Uygulama Heroku'ya Docker imajı olarak gider (`heroku.yml` → `Dockerfile`). Veritabanı Heroku Postgres'tir; bağlantı `DATABASE_URL`'den otomatik okunur. HTTPS'i Heroku karşılar; uygulama `X-Forwarded-Proto` başlığına bakarak HTTP'yi HTTPS'e yönlendirir.
+
+```bash
+heroku login
+heroku create ieugpa                      # uygulama adı boştaysa
+heroku stack:set container -a ieugpa      # Dockerfile ile kur
+heroku addons:create heroku-postgresql:essential-0 -a ieugpa   # DATABASE_URL'i ekler
+heroku config:set -a ieugpa   SPRING_PROFILES_ACTIVE=prod   REQUIRE_HTTPS=true   JWT_SECRET="$(openssl rand -base64 48)"
+git push heroku main                      # imajı kurar ve başlatır
+heroku logs --tail -a ieugpa
+```
+
+Kendi alan adın için (ör. `ieugpa.com`):
+
+```bash
+heroku domains:add ieugpa.com -a ieugpa
+heroku domains:add www.ieugpa.com -a ieugpa
+heroku certs:auto:enable -a ieugpa        # ücretsiz, otomatik yenilenen sertifika (ücretli dyno gerekir)
+heroku domains -a ieugpa                  # alan adı panelinde girilecek "DNS target" değerleri
+```
+
+Alan adı panelinde: `www` için **CNAME** → Heroku'nun verdiği DNS target; kök alan (`ieugpa.com`) için sağlayıcı destekliyorsa **ALIAS/ANAME** (ya da "CNAME flattening") → aynı target. Desteklemiyorsa kök alanı `www`'ye yönlendir.
+
+> Notlar: `JWT_SECRET` değişirse herkesin oturumu kapanır. Veritabanı tabloları açılışta otomatik oluşur/güncellenir; müfredat verisi de açılışta yüklenir.
+
 
 ## Müfredat verisi
 
