@@ -10,7 +10,7 @@ import {
 import { GradeSelect } from './GradeSelect';
 
 interface Props {
-  /** Notu henüz girilmemiş dersler: tek tıkla simülasyona eklenebilir. */
+  /** Şu an alınan ("Alıyorum") dersler: tek tıkla simülasyona eklenebilir. */
   pendingCourses: { courseCode: string; ects: number }[];
   onSimulate: (courses: SimulatedCourse[]) => Promise<SimulationResult>;
 }
@@ -55,7 +55,7 @@ export function Simulator({ pendingCourses, onSimulate }: Props) {
       </p>
       {pendingCourses.length > 0 && (
         <button type="button" className="link" onClick={loadPending}>
-          Notu girilmemiş {pendingCourses.length} dersimi ekle
+          Şu an aldığım {pendingCourses.length} dersi ekle
         </button>
       )}
 

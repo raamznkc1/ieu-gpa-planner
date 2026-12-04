@@ -21,7 +21,7 @@ describe('Simulator', () => {
     expect(status).toHaveTextContent('şu an 2.35');
   });
 
-  it('notu girilmemiş dersleri tek tıkla ekler', async () => {
+  it('şu an alınan dersleri tek tıkla ekler', async () => {
     const onSimulate = vi.fn().mockResolvedValue({ ...result, difference: -0.1 });
     render(
       <Simulator
@@ -33,7 +33,7 @@ describe('Simulator', () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole('button', { name: /Notu girilmemiş 2 dersimi ekle/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Şu an aldığım 2 dersi ekle/ }));
     expect(screen.getByLabelText('1. ders kodu')).toHaveValue('SE 116');
     expect(screen.getByLabelText('2. ders kodu')).toHaveValue('MATH 154');
 

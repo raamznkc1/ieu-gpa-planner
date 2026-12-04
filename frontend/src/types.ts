@@ -30,16 +30,119 @@ export interface Term {
   grades: Grade[];
 }
 
+export interface SemesterGpa {
+  semester: number;
+  label: string;
+  termGpa: number | null;
+  termEcts: number;
+  cumulativeGpa: number | null;
+}
+
 export interface GpaSummary {
   cumulativeGpa: number | null;
   countedEcts: number;
-  terms: {
-    termId: number;
-    label: string;
-    termGpa: number | null;
-    termEcts: number;
-    cumulativeGpa: number | null;
-  }[];
+  terms: SemesterGpa[];
+}
+
+// --- Müfredat ve plan ---
+
+export type CourseType = 'COMPULSORY' | 'ELECTIVE' | 'POOL';
+export type PlanStatus = 'TAKEN' | 'IN_PROGRESS' | 'NOT_TAKEN';
+
+export const STATUS_LABELS: Record<PlanStatus, string> = {
+  TAKEN: 'Aldım',
+  IN_PROGRESS: 'Alıyorum',
+  NOT_TAKEN: 'Almadım',
+};
+
+export interface ProgramSummary {
+  code: string;
+  label: string;
+  firstYear: number;
+  lastYear: number | null;
+  totalEcts: number;
+}
+
+export interface DepartmentSummary {
+  code: string;
+  name: string;
+  nameEn: string;
+  curricula: ProgramSummary[];
+}
+
+export interface CurriculumCourse {
+  semester: number;
+  code: string;
+  name: string;
+  ects: number;
+  type: CourseType;
+  poolKey: string | null;
+}
+
+export interface CurriculumPool {
+  key: string;
+  name: string;
+  courses: { code: string; name: string; ects: number }[];
+}
+
+export interface CurriculumDetail {
+  departmentCode: string;
+  departmentName: string;
+  curriculum: ProgramSummary;
+  courses: CurriculumCourse[];
+  pools: CurriculumPool[];
+}
+
+export interface PlanCourse {
+  id: number;
+  semester: number;
+  /** Müfredattaki satırın kodu (ör. "ELEC 001"); ekstra derste null. */
+  slotCode: string | null;
+  slotType: CourseType | null;
+  poolKey: string | null;
+  courseCode: string;
+  courseName: string;
+  ects: number;
+  status: PlanStatus;
+  grade: LetterGrade | null;
+  /** Müfredattan geldi: silinemez. */
+  curriculumRow: boolean;
+  /** Kod/ad/AKTS değiştirilebilir (seçmeli/GEC yeri ya da ekstra ders). */
+  editable: boolean;
+}
+
+export interface Plan {
+  departmentCode: string;
+  departmentName: string;
+  curriculumCode: string;
+  curriculumLabel: string;
+  courses: PlanCourse[];
+}
+
+export interface PlanCourseUpdate {
+  status: PlanStatus;
+  grade?: LetterGrade | null;
+  courseCode?: string;
+  courseName?: string;
+  ects?: number;
+}
+
+export interface PlanCourseInput {
+  semester: number;
+  courseCode: string;
+  courseName: string;
+  ects: number;
+  status?: PlanStatus;
+  grade?: LetterGrade | null;
+}
+
+/** Plan dersleri dönemlere göre; 1–8 her zaman vardır, ek dönemler (9+) yalnızca dersi varsa. */
+export function groupBySemester(courses: PlanCourse[]): { semester: number; courses: PlanCourse[] }[] {
+  const last = Math.max(8, ...courses.map((c) => c.semester));
+  return Array.from({ length: last }, (_, i) => i + 1).map((semester) => ({
+    semester,
+    courses: courses.filter((c) => c.semester === semester),
+  }));
 }
 
 export interface SimulatedCourse {

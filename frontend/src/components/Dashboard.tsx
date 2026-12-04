@@ -1,26 +1,22 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from '../api';
-import { formatGpa, SEASON_LABELS, type GpaSummary, type Season, type Term } from '../types';
+import { formatGpa, groupBySemester, type DepartmentSummary, type GpaSummary, type Plan } from '../types';
+import { PlanSetup } from './PlanSetup';
+import { SemesterSection } from './SemesterSection';
 import { Simulator } from './Simulator';
-import { TermCard } from './TermCard';
 
-/** Şu anki akademik yılın başladığı yıl (Eylül ve sonrası yeni yıl). */
-function currentAcademicYear() {
-  const now = new Date();
-  return now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
-}
-
-/** Ana ekran: GNO özeti, dönemler, simülasyon. */
+/** Ana ekran: bölüm/müfredat seçimi, GNO özeti, dönemler, simülasyon. */
 export function Dashboard() {
-  const [terms, setTerms] = useState<Term[]>([]);
+  /** undefined = yükleniyor, null = henüz bölüm seçilmedi. */
+  const [plan, setPlan] = useState<Plan | null | undefined>(undefined);
   const [summary, setSummary] = useState<GpaSummary | null>(null);
+  const [departments, setDepartments] = useState<DepartmentSummary[]>([]);
+  const [editingPlan, setEditingPlan] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [year, setYear] = useState(currentAcademicYear());
-  const [season, setSeason] = useState<Season>('FALL');
 
   const reload = useCallback(async () => {
-    const [t, s] = await Promise.all([api.listTerms(), api.gpa()]);
-    setTerms(t);
+    const [p, s] = await Promise.all([api.getPlan(), api.gpa()]);
+    setPlan(p);
     setSummary(s);
   }, []);
 
@@ -45,25 +41,76 @@ export function Dashboard() {
 
   useEffect(() => {
     reload().catch(() => setError('Veriler yüklenemedi'));
+    api
+      .listCurricula()
+      .then(setDepartments)
+      .catch(() => setError('Bölümler yüklenemedi'));
   }, [reload]);
 
-  function addTerm(e: FormEvent) {
-    e.preventDefault();
-    void run(() => api.createTerm(year, season));
+  async function choose(department: string, curriculum: string) {
+    await run(() => api.choosePlan(department, curriculum));
+    setEditingPlan(false);
   }
 
-  const pending = terms.flatMap((t) => t.grades.filter((g) => g.grade == null));
-  const years = Array.from({ length: 10 }, (_, i) => currentAcademicYear() + 1 - i);
+  const errorBox = error && (
+    <p className="error" role="alert">
+      {error}
+    </p>
+  );
+
+  if (plan === undefined) {
+    return errorBox || <p className="muted">Yükleniyor…</p>;
+  }
+
+  if (plan === null) {
+    return (
+      <div className="stack">
+        <section className="card">
+          <h2>Bölümünü seç</h2>
+          <p className="muted">
+            Bölümünü ve müfredat yılını seç; 8 dönemlik dersler otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum"
+            ya da "Almadım" seçip notlarını gir.
+          </p>
+          {departments.length > 0 && <PlanSetup departments={departments} onChoose={choose} />}
+        </section>
+        {errorBox}
+      </div>
+    );
+  }
+
+  const semesters = groupBySemester(plan.courses);
+  const inProgress = plan.courses.filter((c) => c.status === 'IN_PROGRESS');
+  const graded = summary?.terms.filter((t) => t.termGpa != null) ?? [];
 
   return (
     <div className="stack">
+      <section className="card plan-info">
+        <div>
+          <strong>{plan.departmentName}</strong>
+          <span className="muted"> · {plan.curriculumLabel}</span>
+        </div>
+        {!editingPlan && (
+          <button className="link" onClick={() => setEditingPlan(true)}>
+            Bölümü / müfredatı değiştir
+          </button>
+        )}
+        {editingPlan && departments.length > 0 && (
+          <PlanSetup
+            departments={departments}
+            current={plan}
+            onChoose={choose}
+            onCancel={() => setEditingPlan(false)}
+          />
+        )}
+      </section>
+
       <section className="card summary">
         <div>
           <div className="muted">Genel not ortalaması (GNO)</div>
           <div className="big">{formatGpa(summary?.cumulativeGpa)}</div>
           <div className="muted">{summary?.countedEcts ?? 0} AKTS ortalamaya giriyor</div>
         </div>
-        {summary && summary.terms.length > 0 && (
+        {graded.length > 0 && (
           <table className="compact">
             <thead>
               <tr>
@@ -73,8 +120,8 @@ export function Dashboard() {
               </tr>
             </thead>
             <tbody>
-              {summary.terms.map((t) => (
-                <tr key={t.termId}>
+              {graded.map((t) => (
+                <tr key={t.semester}>
                   <td>{t.label}</td>
                   <td className="num">{formatGpa(t.termGpa)}</td>
                   <td className="num">{formatGpa(t.cumulativeGpa)}</td>
@@ -85,47 +132,19 @@ export function Dashboard() {
         )}
       </section>
 
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {errorBox}
 
-      <form className="card row-form" onSubmit={addTerm}>
-        <strong>Yeni dönem:</strong>
-        <select value={year} onChange={(e) => setYear(Number(e.target.value))} aria-label="Akademik yıl">
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}-{y + 1}
-            </option>
-          ))}
-        </select>
-        <select value={season} onChange={(e) => setSeason(e.target.value as Season)} aria-label="Dönem">
-          {(Object.keys(SEASON_LABELS) as Season[]).map((s) => (
-            <option key={s} value={s}>
-              {SEASON_LABELS[s]}
-            </option>
-          ))}
-        </select>
-        <button type="submit" className="primary">
-          Dönem ekle
-        </button>
-      </form>
-
-      {terms.length === 0 && <p className="muted">Başlamak için bir dönem ekle, sonra derslerini ve notlarını gir.</p>}
-
-      {terms.map((term) => (
-        <TermCard
-          key={term.id}
-          term={term}
-          onAddGrade={(input) => run(() => api.addGrade(term.id, input))}
-          onUpdateGrade={(g, input) => run(() => api.updateGrade(term.id, g.id, input))}
-          onDeleteGrade={(g) => run(() => api.deleteGrade(term.id, g.id))}
-          onDeleteTerm={() => run(() => api.deleteTerm(term.id))}
+      {semesters.map(({ semester, courses }) => (
+        <SemesterSection
+          key={semester}
+          semester={semester}
+          courses={courses}
+          gpa={summary?.terms.find((t) => t.semester === semester)}
+          onUpdate={(course, update) => void run(() => api.updatePlanCourse(course.id, update))}
         />
       ))}
 
-      <Simulator pendingCourses={pending} onSimulate={api.simulate} />
+      <Simulator pendingCourses={inProgress} onSimulate={api.simulate} />
     </div>
   );
 }

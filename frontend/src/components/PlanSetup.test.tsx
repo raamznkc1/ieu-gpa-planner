@@ -1,0 +1,51 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { DepartmentSummary } from '../types';
+import { PlanSetup } from './PlanSetup';
+
+const program = (code: string, label: string) => ({ code, label, firstYear: Number(code), lastYear: null, totalEcts: 240 });
+
+const departments: DepartmentSummary[] = [
+  {
+    code: 'ce',
+    name: 'Bilgisayar Mühendisliği',
+    nameEn: 'Computer Engineering',
+    curricula: [program('2025', '2025 ve sonrası'), program('2020', '2025 öncesi (2020–2024)')],
+  },
+  {
+    code: 'se',
+    name: 'Yazılım Mühendisliği',
+    nameEn: 'Software Engineering',
+    curricula: [program('2025', '2025 ve sonrası'), program('2020', '2025 öncesi (2020–2024)')],
+  },
+];
+
+describe('PlanSetup', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('seçilen bölüm ve müfredat yılıyla plan oluşturur', async () => {
+    const onChoose = vi.fn().mockResolvedValue(undefined);
+    render(<PlanSetup departments={departments} onChoose={onChoose} />);
+
+    await userEvent.selectOptions(screen.getByLabelText('Bölüm'), 'se');
+    await userEvent.selectOptions(screen.getByLabelText('Müfredat yılı'), '2020');
+    await userEvent.click(screen.getByRole('button', { name: 'Planımı oluştur' }));
+
+    expect(onChoose).toHaveBeenCalledWith('se', '2020');
+  });
+
+  it('mevcut planı değiştirmeden önce onay ister', async () => {
+    const onChoose = vi.fn().mockResolvedValue(undefined);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(
+      <PlanSetup departments={departments} current={{ departmentCode: 'ce', curriculumCode: '2025' }} onChoose={onChoose} />,
+    );
+
+    await userEvent.selectOptions(screen.getByLabelText('Müfredat yılı'), '2020');
+    await userEvent.click(screen.getByRole('button', { name: 'Değiştir' }));
+
+    expect(confirm).toHaveBeenCalled();
+    expect(onChoose).not.toHaveBeenCalled();
+  });
+});

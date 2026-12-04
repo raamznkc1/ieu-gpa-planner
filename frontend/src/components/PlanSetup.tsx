@@ -1,0 +1,76 @@
+import { useState, type FormEvent } from 'react';
+import type { DepartmentSummary } from '../types';
+
+interface Props {
+  departments: DepartmentSummary[];
+  /** Mevcut seçim (plan varsa). */
+  current?: { departmentCode: string; curriculumCode: string };
+  onChoose: (department: string, curriculum: string) => Promise<void>;
+  onCancel?: () => void;
+}
+
+/** Bölüm ve müfredat yılı seçimi. Plan varken değiştirmek tüm durumları sıfırlar (onay istenir). */
+export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
+  const [department, setDepartment] = useState(current?.departmentCode ?? departments[0]?.code ?? '');
+  const programs = departments.find((d) => d.code === department)?.curricula ?? [];
+  const [curriculum, setCurriculum] = useState(current?.curriculumCode ?? programs[0]?.code ?? '');
+  const [busy, setBusy] = useState(false);
+
+  function changeDepartment(code: string) {
+    setDepartment(code);
+    const first = departments.find((d) => d.code === code)?.curricula[0]?.code ?? '';
+    setCurriculum(first);
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    const changed = current && (current.departmentCode !== department || current.curriculumCode !== curriculum);
+    if (
+      changed &&
+      !window.confirm('Bölüm ya da müfredat değişirse plandaki tüm ders durumları ve notlar silinir. Devam edilsin mi?')
+    ) {
+      return;
+    }
+    setBusy(true);
+    try {
+      await onChoose(department, curriculum);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="row-form plan-setup" onSubmit={handleSubmit}>
+      <label>
+        Bölüm
+        <select value={department} onChange={(e) => changeDepartment(e.target.value)}>
+          {departments.map((d) => (
+            <option key={d.code} value={d.code}>
+              {d.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Müfredat yılı
+        <select value={curriculum} onChange={(e) => setCurriculum(e.target.value)}>
+          {programs.map((p) => (
+            <option key={p.code} value={p.code}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="actions">
+        {onCancel && (
+          <button type="button" onClick={onCancel}>
+            Vazgeç
+          </button>
+        )}
+        <button type="submit" className="primary" disabled={busy || !department || !curriculum}>
+          {current ? 'Değiştir' : 'Planımı oluştur'}
+        </button>
+      </div>
+    </form>
+  );
+}

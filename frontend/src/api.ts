@@ -1,7 +1,13 @@
 import type {
+  CurriculumDetail,
+  DepartmentSummary,
   GpaSummary,
   Grade,
   GradeInput,
+  Plan,
+  PlanCourse,
+  PlanCourseInput,
+  PlanCourseUpdate,
   Season,
   SimulatedCourse,
   SimulationResult,
@@ -103,6 +109,27 @@ export const api = {
     request<Grade>(`/terms/${termId}/grades/${gradeId}`, { method: 'PUT', body: json(input) }),
   deleteGrade: (termId: number, gradeId: number) =>
     request<void>(`/terms/${termId}/grades/${gradeId}`, { method: 'DELETE' }),
+
+  listCurricula: () => request<DepartmentSummary[]>('/curricula'),
+  getCurriculum: (department: string, curriculum: string) =>
+    request<CurriculumDetail>(`/curricula/${encodeURIComponent(department)}/${encodeURIComponent(curriculum)}`),
+
+  /** Planı getirir; henüz bölüm seçilmediyse null. */
+  getPlan: async () => {
+    try {
+      return await request<Plan>('/plan');
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) return null;
+      throw err;
+    }
+  },
+  choosePlan: (department: string, curriculum: string) =>
+    request<Plan>('/plan', { method: 'PUT', body: json({ department, curriculum }) }),
+  addPlanCourse: (input: PlanCourseInput) =>
+    request<PlanCourse>('/plan/courses', { method: 'POST', body: json(input) }),
+  updatePlanCourse: (id: number, update: PlanCourseUpdate) =>
+    request<PlanCourse>(`/plan/courses/${id}`, { method: 'PUT', body: json(update) }),
+  deletePlanCourse: (id: number) => request<void>(`/plan/courses/${id}`, { method: 'DELETE' }),
 
   gpa: () => request<GpaSummary>('/gpa'),
   simulate: (courses: SimulatedCourse[]) =>

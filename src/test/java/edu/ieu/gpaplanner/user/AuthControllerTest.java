@@ -1,6 +1,5 @@
 package edu.ieu.gpaplanner.user;
 
-import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -10,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import edu.ieu.gpaplanner.support.TestAuth;
+import edu.ieu.gpaplanner.support.TestPlan;
 import edu.ieu.gpaplanner.term.TermRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -125,39 +125,23 @@ class AuthControllerTest {
         MockMvc ali = TestAuth.asUser(context, TestAuth.register(anonymous, "ali@std.ieu.edu.tr"));
         MockMvc ayse = TestAuth.asUser(context, TestAuth.register(anonymous, "ayse@std.ieu.edu.tr"));
 
-        String body = ali.perform(post("/api/terms")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"academicYear\": 2025, \"season\": \"FALL\"}"))
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-        long aliTerm = ((Number) JsonPath.read(body, "$.id")).longValue();
-        ali.perform(post("/api/terms/{id}/grades", aliTerm)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"courseCode\": \"SE 115\", \"courseName\": \"Prog\", \"ects\": 6, \"grade\": \"AA\"}"))
-                .andExpect(status().isCreated());
+        TestPlan.choose(ali, "ce", "2025");
+        TestPlan.grade(ali, 1, "SE 115", "AA");
+        long aliCourse = TestPlan.courseId(ali, 1, "SE 115");
 
         // Ayşe, Ali'nin verisini göremez, değiştiremez, silemez
-        ayse.perform(get("/api/terms")).andExpect(jsonPath("$", hasSize(0)));
+        ayse.perform(get("/api/plan")).andExpect(status().isNotFound());
         ayse.perform(get("/api/gpa")).andExpect(jsonPath("$.cumulativeGpa").isEmpty());
-        ayse.perform(get("/api/terms/{id}", aliTerm)).andExpect(status().isNotFound());
-        ayse.perform(put("/api/terms/{id}", aliTerm)
+        TestPlan.choose(ayse, "ce", "2025");
+        ayse.perform(put("/api/plan/courses/{id}", aliCourse)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"academicYear\": 2020, \"season\": \"FALL\"}"))
+                        .content("{\"status\": \"TAKEN\", \"grade\": \"FF\"}"))
                 .andExpect(status().isNotFound());
-        ayse.perform(post("/api/terms/{id}/grades", aliTerm)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"courseCode\": \"X 1\", \"courseName\": \"X\", \"ects\": 6, \"grade\": \"FF\"}"))
-                .andExpect(status().isNotFound());
-        ayse.perform(delete("/api/terms/{id}", aliTerm)).andExpect(status().isNotFound());
-
-        // Ayşe aynı dönemi kendisi için oluşturabilir (benzersizlik kullanıcı bazında)
-        ayse.perform(post("/api/terms")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"academicYear\": 2025, \"season\": \"FALL\"}"))
-                .andExpect(status().isCreated());
+        ayse.perform(delete("/api/plan/courses/{id}", aliCourse)).andExpect(status().isNotFound());
+        ayse.perform(get("/api/gpa")).andExpect(jsonPath("$.cumulativeGpa").isEmpty());
 
         // Ali'nin verisi yerinde
-        ali.perform(get("/api/terms")).andExpect(jsonPath("$", hasSize(1)));
+        ali.perform(get("/api/plan")).andExpect(jsonPath("$.courses[0].grade").value("AA"));
         ali.perform(get("/api/gpa")).andExpect(jsonPath("$.cumulativeGpa").value(4.0));
     }
 }
