@@ -157,20 +157,33 @@ export function curriculumCatalog(detail: CurriculumDetail): CatalogCourse[] {
   return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code, 'tr', { numeric: true }));
 }
 
+/** "Tekrar al" düğmesinin çıktığı notlar. */
+export const RETAKE_GRADES: readonly LetterGrade[] = ['FF', 'FD', 'NA', 'W'];
+
+/** Planın son dönemi (ek dönemlerle birlikte). */
+export const MAX_SEMESTER = 12;
+
 /**
- * Satırlara kısa notlar: "Almadım" duran ders başka dönemde alındıysa/alınıyorsa onu söyler.
- * Anahtar: satır id'si.
+ * Satırlara kısa notlar (anahtar: satır id'si):
+ * - "Almadım" duran ders başka dönemde alındıysa/alınıyorsa: "3. dönemde alındı"
+ * - "Aldım" ders sonraki bir dönemde tekrar alındıysa: "3. dönemde tekrar alındı"
  */
 export function courseNotes(courses: PlanCourse[]): Map<number, string> {
   const notes = new Map<number, string>();
   for (const c of courses) {
-    if (c.status !== 'NOT_TAKEN') continue;
-    const elsewhere = courses
-      .filter((o) => o.id !== c.id && o.courseCode === c.courseCode && o.status !== 'NOT_TAKEN')
+    if (c.status === 'IN_PROGRESS') continue;
+    const latest = courses
+      .filter(
+        (o) =>
+          o.id !== c.id &&
+          o.courseCode === c.courseCode &&
+          o.status !== 'NOT_TAKEN' &&
+          (c.status === 'NOT_TAKEN' || o.semester > c.semester),
+      )
       .sort((a, b) => b.semester - a.semester)[0];
-    if (elsewhere) {
-      notes.set(c.id, `${elsewhere.semester}. dönemde ${elsewhere.status === 'TAKEN' ? 'alındı' : 'alınıyor'}`);
-    }
+    if (!latest) continue;
+    const verb = latest.status === 'TAKEN' ? 'alındı' : 'alınıyor';
+    notes.set(c.id, `${latest.semester}. dönemde ${c.status === 'TAKEN' ? 'tekrar ' : ''}${verb}`);
   }
   return notes;
 }

@@ -8,6 +8,7 @@ interface Props {
   gpa?: SemesterGpa;
   onUpdate: (course: PlanCourse, update: PlanCourseUpdate) => void;
   onDelete: (course: PlanCourse) => void;
+  onRetake: (course: PlanCourse, semester: number) => void;
   /** Satır notları (ör. "3. dönemde alındı"), anahtar: ders id'si. */
   notes?: Map<number, string>;
   /** Dönemin altına eklenecek içerik (ör. "Ders ekle" satırı). */
@@ -21,7 +22,16 @@ function semesterTitle(semester: number) {
 }
 
 /** Bir dönemin dersleri ve DNO'su. */
-export function SemesterSection({ semester, courses, gpa, onUpdate, onDelete, notes, children }: Props) {
+export function SemesterSection({
+  semester,
+  courses,
+  gpa,
+  onUpdate,
+  onDelete,
+  onRetake,
+  notes,
+  children,
+}: Props) {
   const ects = courses.reduce((sum, c) => sum + c.ects, 0);
   return (
     <section className="card" aria-label={`${semester}. Dönem`}>
@@ -58,6 +68,7 @@ export function SemesterSection({ semester, courses, gpa, onUpdate, onDelete, no
               note={notes?.get(c.id)}
               onUpdate={(update) => onUpdate(c, update)}
               onDelete={c.curriculumRow ? undefined : () => onDelete(c)}
+              onRetake={(target) => onRetake(c, target)}
             />
           ))}
         </tbody>

@@ -46,6 +46,13 @@ public class PlanController {
         return service.updateCourse(id, request);
     }
 
+    @PostMapping("/courses/{id}/retake")
+    public ResponseEntity<PlanResponse.CourseResponse> retake(@PathVariable Long id,
+            @Valid @RequestBody PlanRequests.Retake request) {
+        PlanResponse.CourseResponse created = service.retake(id, request);
+        return ResponseEntity.created(URI.create("/api/plan/courses/" + created.id())).body(created);
+    }
+
     @DeleteMapping("/courses/{id}")
     public ResponseEntity<Void> deleteCourse(@PathVariable Long id) {
         service.deleteCourse(id);

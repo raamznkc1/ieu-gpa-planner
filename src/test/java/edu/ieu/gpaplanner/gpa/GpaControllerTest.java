@@ -80,6 +80,27 @@ class GpaControllerTest {
     }
 
     @Test
+    void retakenCourseCountsWithItsNewGradeAndOldTermAverageStays() throws Exception {
+        TestPlan.choose(mockMvc, "ce", "2025");
+        TestPlan.grade(mockMvc, 1, "MATH 153", "FF");
+        TestPlan.grade(mockMvc, 1, "SE 115", "BB");
+        mockMvc.perform(post("/api/plan/courses/{id}/retake", TestPlan.courseId(mockMvc, 1, "MATH 153"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"semester\": 3}"))
+                .andExpect(status().isCreated());
+        TestPlan.grade(mockMvc, 3, "MATH 153", "BA");
+
+        mockMvc.perform(get("/api/gpa"))
+                // GNO: SE 115 BB (3.0*6) + MATH 153 son alınış BA (3.5*6) = 39/12 = 3.25
+                .andExpect(jsonPath("$.cumulativeGpa").value(3.25))
+                .andExpect(jsonPath("$.countedEcts").value(12))
+                // 1. dönem DNO'su FF ile kalır: (0*6 + 3.0*6)/12 = 1.50
+                .andExpect(jsonPath("$.terms[0].termGpa").value(1.5))
+                .andExpect(jsonPath("$.terms[0].cumulativeGpa").value(1.5))
+                .andExpect(jsonPath("$.terms[2].termGpa").value(3.5))
+                .andExpect(jsonPath("$.terms[2].cumulativeGpa").value(3.25));
+    }
+
+    @Test
     void onlyTakenCoursesCount() throws Exception {
         TestPlan.choose(mockMvc, "ce", "2025");
         TestPlan.grade(mockMvc, 1, "SE 115", "BA");

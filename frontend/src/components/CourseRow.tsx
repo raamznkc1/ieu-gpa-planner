@@ -1,4 +1,12 @@
-import { STATUS_LABELS, type PlanCourse, type PlanCourseUpdate, type PlanStatus } from '../types';
+import { useState } from 'react';
+import {
+  MAX_SEMESTER,
+  RETAKE_GRADES,
+  STATUS_LABELS,
+  type PlanCourse,
+  type PlanCourseUpdate,
+  type PlanStatus,
+} from '../types';
 import { GradeSelect } from './GradeSelect';
 
 interface Props {
@@ -8,13 +16,24 @@ interface Props {
   onDelete?: () => void;
   /** Kısa not, ör. "3. dönemde alındı". */
   note?: string;
+  /** FF/FD/NA/W notlu dersi seçilen sonraki döneme ekler. */
+  onRetake?: (semester: number) => void;
 }
 
 const STATUSES: PlanStatus[] = ['TAKEN', 'IN_PROGRESS', 'NOT_TAKEN'];
 
 /** Plandaki bir ders: durum (Aldım / Alıyorum / Almadım) ve "Aldım" ise harf notu. */
-export function CourseRow({ course, onUpdate, onDelete, note }: Props) {
+export function CourseRow({ course, onUpdate, onDelete, note, onRetake }: Props) {
   const label = course.courseCode;
+  const [retakeTo, setRetakeTo] = useState<number | null>(null);
+  const canRetake =
+    onRetake != null &&
+    course.status === 'TAKEN' &&
+    course.grade != null &&
+    RETAKE_GRADES.includes(course.grade) &&
+    course.semester < MAX_SEMESTER &&
+    !note; // zaten tekrar alındıysa düğme çıkmaz
+  const laterSemesters = Array.from({ length: MAX_SEMESTER - course.semester }, (_, i) => course.semester + 1 + i);
 
   function changeStatus(status: PlanStatus) {
     onUpdate({ status, grade: status === 'TAKEN' ? course.grade : null });
@@ -56,7 +75,39 @@ export function CourseRow({ course, onUpdate, onDelete, note }: Props) {
           />
         )}
       </td>
-      <td>
+      <td className="row-actions">
+        {canRetake && retakeTo == null && (
+          <button className="link" onClick={() => setRetakeTo(course.semester + 1)}>
+            Tekrar al
+          </button>
+        )}
+        {canRetake && retakeTo != null && (
+          <span className="retake">
+            <select
+              aria-label={`${label} hangi dönemde tekrar alınacak`}
+              value={retakeTo}
+              onChange={(e) => setRetakeTo(Number(e.target.value))}
+            >
+              {laterSemesters.map((s) => (
+                <option key={s} value={s}>
+                  {s}. dönem
+                </option>
+              ))}
+            </select>
+            <button
+              className="primary"
+              onClick={() => {
+                onRetake(retakeTo);
+                setRetakeTo(null);
+              }}
+            >
+              Ekle
+            </button>
+            <button className="link" onClick={() => setRetakeTo(null)}>
+              Vazgeç
+            </button>
+          </span>
+        )}
         {onDelete && (
           <button className="link danger" aria-label={`${label} sil`} onClick={onDelete}>
             Sil

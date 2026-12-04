@@ -173,6 +173,10 @@ export function Dashboard() {
           gpa={summary?.terms.find((t) => t.semester === semester)}
           notes={notes}
           onUpdate={(course, update) => void run(() => api.updatePlanCourse(course.id, update))}
+          onRetake={(course, target) => {
+            setLastSemester((last) => Math.max(last, target));
+            void run(() => api.retakePlanCourse(course.id, target));
+          }}
           onDelete={(course) => {
             if (window.confirm(`${course.courseCode} bu dönemden silinsin mi?`)) {
               void run(() => api.deletePlanCourse(course.id));

@@ -42,6 +42,20 @@ describe('courseNotes', () => {
     expect(notes.has(5)).toBe(false);
     expect(notes.has(2)).toBe(false);
   });
+
+  it('sonraki dönemde tekrar alınan derse "tekrar alındı" yazar', () => {
+    const notes = courseNotes([
+      planCourse({ id: 1, semester: 1, courseCode: 'MATH 153', status: 'TAKEN', grade: 'FF' }),
+      planCourse({ id: 2, semester: 3, courseCode: 'MATH 153', status: 'TAKEN', grade: 'FF', curriculumRow: false }),
+      planCourse({ id: 3, semester: 5, courseCode: 'MATH 153', status: 'TAKEN', grade: 'CC', curriculumRow: false }),
+      planCourse({ id: 4, semester: 1, courseCode: 'PHYS 100', status: 'TAKEN', grade: 'W' }),
+      planCourse({ id: 5, semester: 2, courseCode: 'PHYS 100', status: 'IN_PROGRESS', curriculumRow: false }),
+    ]);
+    expect(notes.get(1)).toBe('5. dönemde tekrar alındı');
+    expect(notes.get(2)).toBe('5. dönemde tekrar alındı');
+    expect(notes.has(3)).toBe(false);
+    expect(notes.get(4)).toBe('2. dönemde tekrar alınıyor');
+  });
 });
 
 describe('curriculumCatalog', () => {

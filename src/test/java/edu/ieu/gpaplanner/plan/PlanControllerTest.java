@@ -203,4 +203,58 @@ class PlanControllerTest {
                 .andExpect(status().isNotFound());
         other.perform(delete("/api/plan/courses/{id}", id)).andExpect(status().isNotFound());
     }
+
+    private ResultActions retake(long id, int semester) throws Exception {
+        return mockMvc.perform(post("/api/plan/courses/{id}/retake", id).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"semester\": %d}".formatted(semester)));
+    }
+
+    @Test
+    void failedCourseCanBeRetakenInALaterSemester() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        long math = courseId("MATH 153");
+        update(math, "{\"status\": \"TAKEN\", \"grade\": \"FF\"}");
+
+        retake(math, 3)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.semester").value(3))
+                .andExpect(jsonPath("$.courseCode").value("MATH 153"))
+                .andExpect(jsonPath("$.courseName").value("Calculus I"))
+                .andExpect(jsonPath("$.ects").value(6))
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.curriculumRow").value(false));
+
+        // aynı döneme ikinci kez eklenemez, eski satır yerinde
+        retake(math, 3).andExpect(status().isConflict());
+        mockMvc.perform(get("/api/plan"))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'MATH 153')]", hasSize(2)))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'MATH 153' && @.semester == 1)].grade").value("FF"));
+    }
+
+    @Test
+    void withdrawnAndAbsentCoursesCanBeRetaken() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        update(courseId("SE 115"), "{\"status\": \"TAKEN\", \"grade\": \"W\"}");
+        update(courseId("PHYS 100"), "{\"status\": \"TAKEN\", \"grade\": \"NA\"}");
+        update(courseId("ENG 101"), "{\"status\": \"TAKEN\", \"grade\": \"FD\"}");
+        retake(courseId("SE 115"), 2).andExpect(status().isCreated());
+        retake(courseId("PHYS 100"), 12).andExpect(status().isCreated());
+        retake(courseId("ENG 101"), 9).andExpect(status().isCreated());
+    }
+
+    @Test
+    void onlyFailedOrWithdrawnCoursesCanBeRetaken() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        long se = courseId("SE 115");
+        retake(se, 2).andExpect(status().isConflict()); // "Almadım"
+        update(se, "{\"status\": \"TAKEN\", \"grade\": \"DD\"}");
+        retake(se, 2).andExpect(status().isConflict()); // geçer not
+
+        update(se, "{\"status\": \"TAKEN\", \"grade\": \"FF\"}");
+        retake(se, 1).andExpect(status().isBadRequest()); // dönem en az 2
+        long ce = courseId("CE 221"); // 3. dönem
+        update(ce, "{\"status\": \"TAKEN\", \"grade\": \"FF\"}");
+        retake(ce, 2).andExpect(status().isConflict()); // önceki döneme olmaz
+        retake(ce, 13).andExpect(status().isBadRequest());
+    }
 }

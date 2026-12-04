@@ -67,4 +67,12 @@ public final class PlanRequests {
             @Max(value = 30, message = "AKTS en fazla 30 olabilir")
             Integer ects) {
     }
+
+    /** Kalınan/çekilinen dersi sonraki bir dönemde tekrar alma. */
+    public record Retake(
+            @NotNull(message = "Dönem zorunludur")
+            @Min(value = 2, message = "Dönem en az 2 olmalı")
+            @Max(value = MAX_SEMESTER, message = "Dönem en fazla " + MAX_SEMESTER + " olabilir")
+            Integer semester) {
+    }
 }

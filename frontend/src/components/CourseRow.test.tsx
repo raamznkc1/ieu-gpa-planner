@@ -5,7 +5,11 @@ import { planCourse as course } from '../test-fixtures';
 import type { PlanCourse } from '../types';
 import { CourseRow } from './CourseRow';
 
-function renderRow(c: PlanCourse, onUpdate = vi.fn(), extra: { onDelete?: () => void; note?: string } = {}) {
+function renderRow(
+  c: PlanCourse,
+  onUpdate = vi.fn(),
+  extra: { onDelete?: () => void; note?: string; onRetake?: (s: number) => void } = {},
+) {
   render(
     <table>
       <tbody>
@@ -56,5 +60,34 @@ describe('CourseRow', () => {
     expect(screen.getByText('3. dönemde alındı')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'SE 115 sil' }));
     expect(onDelete).toHaveBeenCalled();
+  });
+
+  it('FF notlu derste "Tekrar al" seçilen sonraki döneme ekler', async () => {
+    const onRetake = vi.fn();
+    renderRow(course({ semester: 2, status: 'TAKEN', grade: 'FF' }), vi.fn(), { onRetake });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tekrar al' }));
+    const select = screen.getByLabelText('SE 115 hangi dönemde tekrar alınacak');
+    expect(select).toHaveValue('3');
+    expect(screen.getAllByRole('option', { name: /\. dönem$/ })).toHaveLength(10); // 3–12
+    await userEvent.selectOptions(select, '5');
+    await userEvent.click(screen.getByRole('button', { name: 'Ekle' }));
+    expect(onRetake).toHaveBeenCalledWith(5);
+  });
+
+  it('geçer notta ya da zaten tekrar alınmışsa "Tekrar al" çıkmaz', () => {
+    const { unmount } = render(
+      <table>
+        <tbody>
+          <CourseRow course={course({ status: 'TAKEN', grade: 'DD' })} onUpdate={vi.fn()} onRetake={vi.fn()} />
+        </tbody>
+      </table>,
+    );
+    expect(screen.queryByRole('button', { name: 'Tekrar al' })).not.toBeInTheDocument();
+    unmount();
+
+    renderRow(course({ status: 'TAKEN', grade: 'W' }), vi.fn(), { onRetake: vi.fn(), note: '3. dönemde tekrar alındı' });
+    expect(screen.queryByRole('button', { name: 'Tekrar al' })).not.toBeInTheDocument();
+    expect(screen.getByText('3. dönemde tekrar alındı')).toBeInTheDocument();
   });
 });

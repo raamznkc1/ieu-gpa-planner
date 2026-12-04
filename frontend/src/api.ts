@@ -129,6 +129,8 @@ export const api = {
     request<PlanCourse>('/plan/courses', { method: 'POST', body: json(input) }),
   updatePlanCourse: (id: number, update: PlanCourseUpdate) =>
     request<PlanCourse>(`/plan/courses/${id}`, { method: 'PUT', body: json(update) }),
+  retakePlanCourse: (id: number, semester: number) =>
+    request<PlanCourse>(`/plan/courses/${id}/retake`, { method: 'POST', body: json({ semester }) }),
   deletePlanCourse: (id: number) => request<void>(`/plan/courses/${id}`, { method: 'DELETE' }),
 
   gpa: () => request<GpaSummary>('/gpa'),

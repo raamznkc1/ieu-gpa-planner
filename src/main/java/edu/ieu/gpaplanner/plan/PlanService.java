@@ -1,7 +1,9 @@
 package edu.ieu.gpaplanner.plan;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import edu.ieu.gpaplanner.common.ConflictException;
 import edu.ieu.gpaplanner.common.CourseCodes;
@@ -9,6 +11,7 @@ import edu.ieu.gpaplanner.common.NotFoundException;
 import edu.ieu.gpaplanner.curriculum.Curriculum;
 import edu.ieu.gpaplanner.curriculum.CurriculumCourse;
 import edu.ieu.gpaplanner.curriculum.CurriculumService;
+import edu.ieu.gpaplanner.grade.LetterGrade;
 import edu.ieu.gpaplanner.user.AppUser;
 import edu.ieu.gpaplanner.user.CurrentUser;
 import org.springframework.stereotype.Service;
@@ -18,6 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional
 public class PlanService {
+
+    /** "Tekrar al" düğmesinin çıktığı notlar. */
+    static final Set<LetterGrade> RETAKE_GRADES = EnumSet.of(LetterGrade.FF, LetterGrade.FD, LetterGrade.NA, LetterGrade.W);
 
     private final StudyPlanRepository plans;
     private final CurriculumService curricula;
@@ -102,6 +108,25 @@ public class PlanService {
         }
         course.setProgress(request.status(), request.grade());
         return PlanResponse.CourseResponse.from(course);
+    }
+
+    /**
+     * Notu FF, FD, NA ya da W olan dersi, seçilen sonraki döneme ekstra satır ("Alıyorum") olarak ekler.
+     * GNO'da sonraki dönemdeki alınış "en son" sayılır; eski satır DNO'sunda kalır.
+     */
+    public PlanResponse.CourseResponse retake(Long id, PlanRequests.Retake request) {
+        StudyPlan plan = getPlan();
+        PlanCourse course = getCourse(plan, id);
+        if (course.getStatus() != PlanStatus.TAKEN || course.getGrade() == null
+                || !RETAKE_GRADES.contains(course.getGrade())) {
+            throw new ConflictException("Yalnızca FF, FD, NA ya da W notlu dersler tekrar alınabilir");
+        }
+        int semester = request.semester();
+        if (semester <= course.getSemester()) {
+            throw new ConflictException("Tekrar, dersin alındığı dönemden sonraki bir döneme eklenmeli");
+        }
+        return addCourse(new PlanRequests.AddCourse(semester, course.getCourseCode(), course.getCourseName(),
+                course.getEcts(), PlanStatus.IN_PROGRESS, null));
     }
 
     public void deleteCourse(Long id) {
