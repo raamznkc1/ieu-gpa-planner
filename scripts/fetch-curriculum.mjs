@@ -30,6 +30,15 @@ const CA = [...rootCertificates, readFileSync(join(HERE, 'godaddy-g2-intermediat
 const DEPARTMENTS = [
     { key: 'ce', section: 'ce.cs.ieu.edu.tr', name: 'Bilgisayar Mühendisliği', nameEn: 'Computer Engineering' },
     { key: 'se', section: 'se.cs.ieu.edu.tr', name: 'Yazılım Mühendisliği', nameEn: 'Software Engineering' },
+    { key: 'ie', section: 'is.cs.ieu.edu.tr', name: 'Endüstri Mühendisliği', nameEn: 'Industrial Engineering' },
+    { key: 'eee', section: 'ete.cs.ieu.edu.tr', name: 'Elektrik-Elektronik Mühendisliği', nameEn: 'Electrical and Electronics Engineering' },
+    { key: 'fe', section: 'dfe.ieu.edu.tr', name: 'Gıda Mühendisliği', nameEn: 'Food Engineering' },
+    { key: 'cive', section: 'cie.ieu.edu.tr', name: 'İnşaat Mühendisliği', nameEn: 'Civil Engineering' },
+    { key: 'me', section: 'me.ieu.edu.tr', name: 'Makine Mühendisliği', nameEn: 'Mechanical Engineering' },
+    { key: 'gbe', section: 'gbe.ieu.edu.tr', name: 'Genetik ve Biyomühendislik', nameEn: 'Genetics and Bioengineering' },
+    { key: 'bme', section: 'biomed.ieu.edu.tr', name: 'Biyomedikal Mühendisliği', nameEn: 'Biomedical Engineering' },
+    { key: 'mce', section: 'mce.ieu.edu.tr', name: 'Mekatronik Mühendisliği', nameEn: 'Mechatronics Engineering' },
+    { key: 'ae', section: 'ae.ieu.edu.tr', name: 'Havacılık ve Uzay Mühendisliği', nameEn: 'Aerospace Engineering' },
 ];
 
 /** Her bölümün iki öğretim programı: 2025 ve sonrası girişliler, 2025 öncesi (2020–2024) girişliler. */
@@ -104,7 +113,7 @@ function parseSections(html) {
             current.courses.push({ code, name: cells[2], ects: Number(cells[6]) });
         } else if (/^(Toplam|Total)\b/i.test(cells[0])) {
             current.total = Number(cells.at(-1));
-        } else if (cells.length >= 7 && code !== 'Code') {
+        } else if (cells.length >= 7 && code !== 'Code' && (code || cells[2])) {
             current.skipped.push(cells.join(' | '));
         }
     }
@@ -178,7 +187,8 @@ async function fetchCurriculum(dept, curr) {
         }
         for (const c of s.courses) courses.push({ ...c, semester, ...classify(c.code) });
     }
-    for (const s of sections) {
+    // "Diğer Notlar" gibi serbest metin tablolarındaki satırlar ders değildir
+    for (const s of sections.filter((s) => semesterOf(s.title) !== null || poolKey(s.title))) {
         for (const row of s.skipped) warn(`${where}: "${s.title}" tablosunda okunamayan satır: ${row}`);
     }
     if (courses.length === 0) throw new Error(`${where}: hiç ders bulunamadı (${url})`);
