@@ -2,6 +2,21 @@ import { useEffect, useState } from 'react';
 import { api, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
 import { AuthForm, type AuthMode } from './components/AuthForm';
 import { Dashboard } from './components/Dashboard';
+import { ThemeToggle } from './components/ThemeToggle';
+
+function Logo() {
+  return (
+    <div className="flex items-center gap-2.5">
+      <span
+        aria-hidden="true"
+        className="grid size-9 place-items-center rounded-xl bg-linear-to-br from-rose-500 via-fuchsia-500 to-indigo-500 text-sm font-black text-white shadow-md shadow-fuchsia-500/30"
+      >
+        İEÜ
+      </span>
+      <h1 className="text-lg font-bold tracking-tight sm:text-xl">GNO Planlayıcı</h1>
+    </div>
+  );
+}
 
 export function App() {
   const [session, setSession] = useState<Session | null>(() => loadSession());
@@ -24,24 +39,27 @@ export function App() {
     setSession(null);
   }
 
-  if (!session) {
-    return (
-      <main className="container">
-        <AuthForm onSubmit={authenticate} />
-      </main>
-    );
-  }
-
   return (
-    <main className="container">
-      <header className="topbar">
-        <h1>İEÜ GNO Planlayıcı</h1>
-        <span className="muted">{session.email}</span>
-        <button className="link" onClick={logout}>
-          Çıkış
-        </button>
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,var(--color-rose-100),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top,--alpha(var(--color-fuchsia-950)/60%),transparent_55%)]">
+      <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/75 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/70">
+        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+          <Logo />
+          <div className="ml-auto flex items-center gap-3">
+            {session && (
+              <>
+                <span className="muted hidden text-sm sm:inline">{session.email}</span>
+                <button className="btn" onClick={logout}>
+                  Çıkış
+                </button>
+              </>
+            )}
+            <ThemeToggle />
+          </div>
+        </div>
       </header>
-      <Dashboard />
-    </main>
+      <main className="mx-auto max-w-5xl px-3 pt-5 pb-16 sm:px-4 sm:pt-8">
+        {session ? <Dashboard /> : <AuthForm onSubmit={authenticate} />}
+      </main>
+    </div>
   );
 }

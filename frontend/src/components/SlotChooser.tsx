@@ -34,12 +34,12 @@ export function SlotChooser({ course, options, poolName, slot, onChoose }: Props
 
   if (mode === 'closed') {
     return (
-      <div className="slot-actions small">
-        <button type="button" className="link" onClick={() => setMode('search')}>
+      <div className="mt-0.5 flex gap-3">
+        <button type="button" className="btn-link text-xs" onClick={() => setMode('search')}>
           {chosen ? 'Değiştir' : 'Ders seç'}
         </button>
         {chosen && slot && (
-          <button type="button" className="link" onClick={() => onChoose(slot)}>
+          <button type="button" className="btn-link text-xs" onClick={() => onChoose(slot)}>
             Seçimi kaldır
           </button>
         )}
@@ -49,9 +49,12 @@ export function SlotChooser({ course, options, poolName, slot, onChoose }: Props
 
   if (mode === 'manual') {
     return (
-      <form className="row-form slot-manual" onSubmit={submitManual} aria-label={`${label} için elle ders yaz`}>
+      <form
+        className="mt-1.5 flex flex-wrap items-center gap-2 motion-safe:animate-pop"
+        onSubmit={submitManual} aria-label={`${label} için elle ders yaz`}>
         <input
           placeholder="Kod"
+          className="w-24"
           aria-label={`${label} yerine alınan dersin kodu`}
           value={manual.code}
           onChange={(e) => setManual({ ...manual, code: e.target.value })}
@@ -60,6 +63,7 @@ export function SlotChooser({ course, options, poolName, slot, onChoose }: Props
         />
         <input
           placeholder="Ders adı"
+          className="min-w-32 flex-1"
           aria-label={`${label} yerine alınan dersin adı`}
           value={manual.name}
           onChange={(e) => setManual({ ...manual, name: e.target.value })}
@@ -70,16 +74,16 @@ export function SlotChooser({ course, options, poolName, slot, onChoose }: Props
           type="number"
           min={1}
           max={30}
-          className="ects"
+          className="w-16"
           aria-label={`${label} yerine alınan dersin AKTS'si`}
           value={manual.ects}
           onChange={(e) => setManual({ ...manual, ects: Number(e.target.value) })}
           required
         />
-        <button type="submit" className="primary">
+        <button type="submit" className="btn-primary">
           Kaydet
         </button>
-        <button type="button" className="link" onClick={() => setMode('closed')}>
+        <button type="button" className="btn-link" onClick={() => setMode('closed')}>
           Vazgeç
         </button>
       </form>
@@ -87,18 +91,18 @@ export function SlotChooser({ course, options, poolName, slot, onChoose }: Props
   }
 
   return (
-    <div className="slot-search">
+    <div className="mt-1.5 flex flex-col gap-1 motion-safe:animate-pop">
       <CoursePicker
         options={options}
         label={`${label} için ders seç`}
         placeholder={poolName ? `${poolName} içinde ara` : 'Alınan dersi ara'}
         onPick={choose}
       />
-      <div className="slot-actions small">
-        <button type="button" className="link" onClick={() => setMode('manual')}>
+      <div className="flex gap-3">
+        <button type="button" className="btn-link text-xs" onClick={() => setMode('manual')}>
           Listede yok, elle yaz
         </button>
-        <button type="button" className="link" onClick={() => setMode('closed')}>
+        <button type="button" className="btn-link text-xs" onClick={() => setMode('closed')}>
           Vazgeç
         </button>
       </div>

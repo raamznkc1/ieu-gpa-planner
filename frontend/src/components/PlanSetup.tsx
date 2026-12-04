@@ -40,8 +40,8 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
   }
 
   return (
-    <form className="row-form plan-setup" onSubmit={handleSubmit}>
-      <label>
+    <form className="flex w-full flex-wrap items-end gap-3" onSubmit={handleSubmit}>
+      <label className="field min-w-56 flex-[2]">
         Bölüm
         <select value={department} onChange={(e) => changeDepartment(e.target.value)}>
           {departments.map((d) => (
@@ -51,7 +51,7 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
           ))}
         </select>
       </label>
-      <label>
+      <label className="field min-w-40 flex-1">
         Müfredat yılı
         <select value={curriculum} onChange={(e) => setCurriculum(e.target.value)}>
           {programs.map((p) => (
@@ -61,13 +61,13 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
           ))}
         </select>
       </label>
-      <div className="actions">
+      <div className="flex gap-2">
         {onCancel && (
-          <button type="button" onClick={onCancel}>
+          <button type="button" className="btn" onClick={onCancel}>
             Vazgeç
           </button>
         )}
-        <button type="submit" className="primary" disabled={busy || !department || !curriculum}>
+        <button type="submit" className="btn-primary" disabled={busy || !department || !curriculum}>
           {current ? 'Değiştir' : 'Planımı oluştur'}
         </button>
       </div>

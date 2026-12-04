@@ -35,25 +35,29 @@ export function AuthForm({ onSubmit }: Props) {
 
   const isLogin = mode === 'login';
   return (
-    <div className="auth">
-      <h1>İEÜ GNO Planlayıcı</h1>
-      <p className="muted">Notlarını gir, ortalamanı gör, “ya şu notları alırsam?” diye dene.</p>
+    <div className="mx-auto mt-4 flex max-w-md flex-col gap-5 sm:mt-10">
+      <div className="text-center">
+        <h2 className="bg-linear-to-r from-rose-600 via-fuchsia-600 to-indigo-600 bg-clip-text text-3xl font-black tracking-tight text-transparent dark:from-rose-400 dark:via-fuchsia-400 dark:to-indigo-400">
+          Ortalamanı planla
+        </h2>
+        <p className="muted mt-2">Bölümünü seç, notlarını gir, GNO'nu gör; “ya şu notları alırsam?” diye dene.</p>
+      </div>
 
-      <div className="tabs" role="tablist">
-        <button role="tab" aria-selected={isLogin} className={isLogin ? 'active' : ''} onClick={() => setMode('login')}>
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800" role="tablist">
+        <button role="tab" aria-selected={isLogin} className={`rounded-lg py-1.5 text-sm font-semibold transition ${isLogin ? 'bg-white text-rose-600 shadow-sm dark:bg-slate-900 dark:text-rose-400' : 'text-slate-600 dark:text-slate-400'}`} onClick={() => setMode('login')}>
           Giriş yap
         </button>
-        <button role="tab" aria-selected={!isLogin} className={!isLogin ? 'active' : ''} onClick={() => setMode('register')}>
+        <button role="tab" aria-selected={!isLogin} className={`rounded-lg py-1.5 text-sm font-semibold transition ${!isLogin ? 'bg-white text-rose-600 shadow-sm dark:bg-slate-900 dark:text-rose-400' : 'text-slate-600 dark:text-slate-400'}`} onClick={() => setMode('register')}>
           Kayıt ol
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="card stack">
-        <label>
+      <form onSubmit={handleSubmit} className="card flex flex-col gap-4">
+        <label className="field">
           E-posta
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
         </label>
-        <label>
+        <label className="field">
           Şifre
           <input
             type="password"
@@ -64,9 +68,9 @@ export function AuthForm({ onSubmit }: Props) {
             autoComplete={isLogin ? 'current-password' : 'new-password'}
           />
         </label>
-        {!isLogin && <small className="muted">En az 8 karakter.</small>}
+        {!isLogin && <small className="muted -mt-2">En az 8 karakter.</small>}
         {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit" className="primary" disabled={busy}>
+        <button type="submit" className="btn-primary py-2" disabled={busy}>
           {isLogin ? 'Giriş yap' : 'Hesap oluştur'}
         </button>
       </form>

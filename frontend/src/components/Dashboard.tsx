@@ -92,21 +92,30 @@ export function Dashboard() {
   }
 
   const errorBox = error && (
-    <p className="error" role="alert">
+    <p className="error motion-safe:animate-pop" role="alert">
       {error}
     </p>
   );
 
   if (plan === undefined) {
-    return errorBox || <p className="muted">Yükleniyor…</p>;
+    return (
+      errorBox || (
+        <div className="flex flex-col gap-4" aria-busy="true">
+          <p className="sr-only">Yükleniyor…</p>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-32 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-slate-800/70" />
+          ))}
+        </div>
+      )
+    );
   }
 
   if (plan === null) {
     return (
-      <div className="stack">
+      <div className="mx-auto flex max-w-2xl flex-col gap-4">
         <section className="card">
-          <h2>Bölümünü seç</h2>
-          <p className="muted">
+          <h2 className="text-xl font-bold tracking-tight">🎓 Bölümünü seç</h2>
+          <p className="muted mt-1 mb-4 text-sm">
             Bölümünü ve müfredat yılını seç; 8 dönemlik dersler otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum"
             ya da "Almadım" seçip notlarını gir.
           </p>
@@ -124,14 +133,15 @@ export function Dashboard() {
   const graded = summary?.terms.filter((t) => t.termGpa != null) ?? [];
 
   return (
-    <div className="stack">
-      <section className="card plan-info">
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <section className="card flex flex-wrap items-center justify-between gap-3">
         <div>
-          <strong>{plan.departmentName}</strong>
+          <div className="muted text-xs font-semibold tracking-wide uppercase">Bölüm · Müfredat</div>
+          <strong className="font-semibold">{plan.departmentName}</strong>
           <span className="muted"> · {plan.curriculumLabel}</span>
         </div>
         {!editingPlan && (
-          <button className="link" onClick={() => setEditingPlan(true)}>
+          <button className="btn" onClick={() => setEditingPlan(true)}>
             Bölümü / müfredatı değiştir
           </button>
         )}
@@ -145,27 +155,27 @@ export function Dashboard() {
         )}
       </section>
 
-      <section className="card summary">
+      <section className="card flex flex-wrap items-start justify-between gap-6">
         <div>
-          <div className="muted">Genel not ortalaması (GNO)</div>
-          <div className="big">{formatGpa(summary?.cumulativeGpa)}</div>
-          <div className="muted">{summary?.countedEcts ?? 0} AKTS ortalamaya giriyor</div>
+          <div className="muted text-sm">Genel not ortalaması (GNO)</div>
+          <div className="text-5xl font-black tracking-tight tabular-nums">{formatGpa(summary?.cumulativeGpa)}</div>
+          <div className="muted text-sm">{summary?.countedEcts ?? 0} AKTS ortalamaya giriyor</div>
         </div>
         {graded.length > 0 && (
-          <table className="compact">
+          <table className="min-w-64 text-sm">
             <thead>
-              <tr>
-                <th>Dönem</th>
-                <th className="num">DNO</th>
-                <th className="num">GNO</th>
+              <tr className="muted border-b border-slate-200 text-left text-xs uppercase dark:border-slate-700">
+                <th className="py-1.5 pr-4">Dönem</th>
+                <th className="py-1.5 text-right">DNO</th>
+                <th className="py-1.5 text-right">GNO</th>
               </tr>
             </thead>
             <tbody>
               {graded.map((t) => (
-                <tr key={t.semester}>
-                  <td>{t.label}</td>
-                  <td className="num">{formatGpa(t.termGpa)}</td>
-                  <td className="num">{formatGpa(t.cumulativeGpa)}</td>
+                <tr key={t.semester} className="border-b border-slate-100 last:border-0 dark:border-slate-800">
+                  <td className="py-1.5 pr-4">{t.label}</td>
+                  <td className="py-1.5 text-right tabular-nums">{formatGpa(t.termGpa)}</td>
+                  <td className="py-1.5 text-right font-semibold tabular-nums">{formatGpa(t.cumulativeGpa)}</td>
                 </tr>
               ))}
             </tbody>
@@ -199,7 +209,11 @@ export function Dashboard() {
       ))}
 
       {semesters.length < 12 && (
-        <button type="button" className="link" onClick={() => setLastSemester(semesters.length + 1)}>
+        <button
+          type="button"
+          className="btn self-center rounded-full px-5"
+          onClick={() => setLastSemester(semesters.length + 1)}
+        >
           + Ek dönem ekle ({semesters.length + 1}. dönem)
         </button>
       )}

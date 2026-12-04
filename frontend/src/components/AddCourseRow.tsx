@@ -28,21 +28,27 @@ export function AddCourseRow({ semester, catalog, onAdd }: Props) {
 
   if (!open) {
     return (
-      <button type="button" className="link add-course" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="mt-3 w-full rounded-xl border border-dashed border-slate-300 py-2 text-sm font-medium text-slate-500 transition hover:border-rose-400 hover:bg-rose-50/60 hover:text-rose-600 dark:border-slate-700 dark:text-slate-400 dark:hover:border-rose-500/60 dark:hover:bg-rose-500/5 dark:hover:text-rose-400"
+        onClick={() => setOpen(true)}
+      >
         + Ders ekle
       </button>
     );
   }
 
   return (
-    <form className="row-form add-course-form" onSubmit={handleSubmit} aria-label={`${semester}. döneme ders ekle`}>
+    <form
+      className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3 motion-safe:animate-pop dark:bg-slate-800/50"
+      onSubmit={handleSubmit} aria-label={`${semester}. döneme ders ekle`}>
       <CoursePicker
         options={catalog}
         label={`${semester}. dönem için müfredatta ara`}
         placeholder="Müfredatta ara (kod ya da ad)"
         onPick={(c) => setInput({ ...input, courseCode: c.code, courseName: c.name, ects: c.ects })}
       />
-      <span className="muted small">ya da elle yaz:</span>
+      <span className="muted text-xs">ya da elle yaz:</span>
       <input
         placeholder="Kod (SE 115)"
         value={input.courseCode}
@@ -50,6 +56,7 @@ export function AddCourseRow({ semester, catalog, onAdd }: Props) {
         required
         maxLength={20}
         aria-label="Ders kodu"
+        className="w-28"
       />
       <input
         placeholder="Ders adı"
@@ -58,6 +65,7 @@ export function AddCourseRow({ semester, catalog, onAdd }: Props) {
         required
         maxLength={150}
         aria-label="Ders adı"
+        className="min-w-40 flex-1"
       />
       <input
         type="number"
@@ -67,7 +75,7 @@ export function AddCourseRow({ semester, catalog, onAdd }: Props) {
         onChange={(e) => setInput({ ...input, ects: Number(e.target.value) })}
         required
         aria-label="AKTS"
-        className="ects"
+        className="w-18"
       />
       <select
         aria-label="Durum"
@@ -80,11 +88,11 @@ export function AddCourseRow({ semester, catalog, onAdd }: Props) {
           </option>
         ))}
       </select>
-      <div className="actions">
-        <button type="button" onClick={() => setOpen(false)}>
+      <div className="ml-auto flex gap-2">
+        <button type="button" className="btn" onClick={() => setOpen(false)}>
           Vazgeç
         </button>
-        <button type="submit" className="primary">
+        <button type="submit" className="btn-primary">
           Ekle
         </button>
       </div>

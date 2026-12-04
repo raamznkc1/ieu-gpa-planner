@@ -26,6 +26,15 @@ interface Props {
 
 const STATUSES: PlanStatus[] = ['TAKEN', 'IN_PROGRESS', 'NOT_TAKEN'];
 
+const CELL = 'px-2 py-2.5 align-middle max-md:p-0';
+
+const STATUS_STYLES: Record<PlanStatus, string> = {
+  TAKEN:
+    'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700/70 dark:bg-emerald-500/10 dark:text-emerald-300',
+  IN_PROGRESS: 'border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-700/70 dark:bg-sky-500/10 dark:text-sky-300',
+  NOT_TAKEN: '',
+};
+
 /** Plandaki bir ders: durum (Aldım / Alıyorum / Almadım) ve "Aldım" ise harf notu. */
 export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData }: Props) {
   const label = course.courseCode;
@@ -43,18 +52,25 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
     onUpdate({ status, grade: status === 'TAKEN' ? course.grade : null });
   }
 
+  const dim = course.status === 'NOT_TAKEN' ? 'opacity-55' : '';
   return (
-    <tr className={`status-${course.status.toLowerCase()}`}>
-      <td className="code">
+    <tr
+      className={`status-${course.status.toLowerCase()} border-b border-slate-100 transition-colors hover:bg-slate-50/80 md:last:border-0 dark:border-slate-800 dark:hover:bg-slate-800/40 max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-3 max-md:gap-y-2 max-md:rounded-xl max-md:border max-md:border-slate-200 max-md:p-3 max-md:[grid-template-areas:'code_ects'_'name_name'_'status_status'_'act_act'] dark:max-md:border-slate-800`}
+    >
+      <td className={`${CELL} whitespace-nowrap font-semibold max-md:[grid-area:code] ${dim}`}>
         {course.courseCode}
         {course.slotCode && course.slotCode !== course.courseCode && (
-          <div className="muted small">{course.slotCode}</div>
+          <div className="muted text-xs font-normal">{course.slotCode}</div>
         )}
-        {!course.curriculumRow && <div className="muted small">ekstra</div>}
+        {!course.curriculumRow && (
+          <span className="mt-0.5 block w-fit rounded-full bg-violet-100 px-1.5 text-[0.7rem] font-medium text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+            ekstra
+          </span>
+        )}
       </td>
-      <td>
-        {course.courseName}
-        {note && <div className="note small">{note}</div>}
+      <td className={`${CELL} max-md:[grid-area:name]`}>
+        <span className={dim}>{course.courseName}</span>
+        {note && <div className="text-xs font-medium text-amber-600 dark:text-amber-400">{note}</div>}
         {course.curriculumRow && course.editable && (
           <SlotChooser
             course={course}
@@ -73,37 +89,42 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
           />
         )}
       </td>
-      <td className="num">{course.ects}</td>
-      <td>
-        <select
-          aria-label={`${label} durumu`}
-          value={course.status}
-          onChange={(e) => changeStatus(e.target.value as PlanStatus)}
-        >
-          {STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {STATUS_LABELS[s]}
-            </option>
-          ))}
-        </select>
+      <td className={`${CELL} text-right tabular-nums max-md:[grid-area:ects] ${dim}`}>
+        {course.ects}
+        <span className="muted md:hidden"> AKTS</span>
       </td>
-      <td>
-        {course.status === 'TAKEN' && (
-          <GradeSelect
-            value={course.grade}
-            label={`${label} notu`}
-            onChange={(grade) => onUpdate({ status: 'TAKEN', grade })}
-          />
-        )}
+      <td className={`${CELL} max-md:[grid-area:status]`}>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label={`${label} durumu`}
+            className={STATUS_STYLES[course.status]}
+            value={course.status}
+            onChange={(e) => changeStatus(e.target.value as PlanStatus)}
+          >
+            {STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {STATUS_LABELS[s]}
+              </option>
+            ))}
+          </select>
+          {course.status === 'TAKEN' && (
+            <GradeSelect
+              value={course.grade}
+              label={`${label} notu`}
+              onChange={(grade) => onUpdate({ status: 'TAKEN', grade })}
+            />
+          )}
+        </div>
       </td>
-      <td className="row-actions">
+      <td className={`${CELL} whitespace-nowrap text-right empty:hidden max-md:[grid-area:act] max-md:text-left`}>
         {canRetake && retakeTo == null && (
-          <button className="link" onClick={() => setRetakeTo(course.semester + 1)}>
+          <button className="btn-link" onClick={() => setRetakeTo(course.semester + 1)}>
+            <span aria-hidden="true">↻ </span>
             Tekrar al
           </button>
         )}
         {canRetake && retakeTo != null && (
-          <span className="retake">
+          <span className="inline-flex items-center gap-2 motion-safe:animate-pop">
             <select
               aria-label={`${label} hangi dönemde tekrar alınacak`}
               value={retakeTo}
@@ -116,7 +137,7 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
               ))}
             </select>
             <button
-              className="primary"
+              className="btn-primary"
               onClick={() => {
                 onRetake(retakeTo);
                 setRetakeTo(null);
@@ -124,13 +145,13 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
             >
               Ekle
             </button>
-            <button className="link" onClick={() => setRetakeTo(null)}>
+            <button className="btn-link" onClick={() => setRetakeTo(null)}>
               Vazgeç
             </button>
           </span>
         )}
         {onDelete && (
-          <button className="link danger" aria-label={`${label} sil`} onClick={onDelete}>
+          <button className="btn-danger ml-3" aria-label={`${label} sil`} onClick={onDelete}>
             Sil
           </button>
         )}

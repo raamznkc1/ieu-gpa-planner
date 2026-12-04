@@ -49,7 +49,7 @@ export function CoursePicker({ options, onPick, label, placeholder = 'Ders ara (
   }
 
   return (
-    <div className="picker">
+    <div className="relative min-w-56 flex-1">
       <input
         role="combobox"
         aria-label={label}
@@ -58,6 +58,7 @@ export function CoursePicker({ options, onPick, label, placeholder = 'Ders ara (
         aria-autocomplete="list"
         autoComplete="off"
         placeholder={placeholder}
+        className="w-full"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -68,20 +69,24 @@ export function CoursePicker({ options, onPick, label, placeholder = 'Ders ara (
         onBlur={() => setOpen(false)}
       />
       {visible && (
-        <ul role="listbox" id={listId} className="picker-list">
+        <ul
+          role="listbox"
+          id={listId}
+          className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl shadow-slate-900/10 motion-safe:animate-pop dark:border-slate-700 dark:bg-slate-900"
+        >
           {matches.map((m, i) => (
             <li
               key={m.code}
               role="option"
               aria-selected={i === active}
-              className={i === active ? 'active' : undefined}
+              className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-sm ${i === active ? 'bg-rose-50 text-rose-900 dark:bg-rose-500/15 dark:text-rose-100' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
               // onBlur'dan önce çalışsın diye mouseDown
               onMouseDown={(e) => {
                 e.preventDefault();
                 pick(m);
               }}
             >
-              <strong>{m.code}</strong> {m.name} <span className="muted">· {m.ects} AKTS</span>
+              <strong className="font-semibold">{m.code}</strong> {m.name} <span className="muted">· {m.ects} AKTS</span>
             </li>
           ))}
         </ul>
