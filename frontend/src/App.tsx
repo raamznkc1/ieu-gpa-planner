@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError, EMAIL_NOT_VERIFIED, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
 import { AuthForm, type AuthMode } from './components/AuthForm';
+import { Footer } from './components/Footer';
 import { ForgotPassword } from './components/ForgotPassword';
 import { Profile } from './components/Profile';
 import { Dashboard } from './components/Dashboard';
@@ -174,10 +175,7 @@ export function App() {
       <main className="mx-auto max-w-5xl px-3 pt-5 pb-16 sm:px-4 sm:pt-8">
         {session ? signedIn(session) : authScreen()}
       </main>
-      <footer className="border-t border-slate-200/70 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
-        Bu site İzmir Ekonomi Üniversitesi'nin resmi sitesi değildir. Hesaplamalar bilgi amaçlıdır; resmi not
-        durumun için öğrenci bilgi sistemine bak.
-      </footer>
+      <Footer />
     </div>
   );
 }

@@ -69,8 +69,12 @@ export function saveSession(session: Session | null) {
 /** Oturum süresi dolunca (401) uygulamaya haber vermek için olay adı. */
 export const LOGOUT_EVENT = 'ieu-gpa:logout';
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const session = loadSession();
+/**
+ * @param anonymous true ise token gönderilmez (herkese açık uçlar: süresi dolmuş bir token
+ *   isteği bozmasın ve oturumu kapatmasın diye)
+ */
+async function request<T>(path: string, init: RequestInit = {}, anonymous = false): Promise<T> {
+  const session = anonymous ? null : loadSession();
   const headers = new Headers(init.headers);
   if (init.body) headers.set('Content-Type', 'application/json');
   if (session) headers.set('Authorization', `Bearer ${session.token}`);
@@ -101,7 +105,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 const json = (body: unknown) => JSON.stringify(body);
 
+/** Altbilgideki bağlantılar; sunucunun ortam değişkenlerinden gelir. */
+export interface SiteInfo {
+  /** Ayarlı değilse null: simge gösterilmez. */
+  linkedinUrl: string | null;
+}
+
 export const api = {
+  siteInfo: () => request<SiteInfo>('/site', {}, true),
   /** Hesap doğrulanmamış oluşur; e-postaya kod gider. Cevap her durumda aynıdır. */
   register: (email: string, password: string) =>
     request<MessageResponse>('/auth/register', { method: 'POST', body: json({ email, password }) }),
