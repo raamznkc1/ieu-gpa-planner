@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { FeedbackDialog } from './FeedbackDialog';
 
 export const GITHUB_URL = 'https://github.com/raamznkc1';
 
@@ -22,9 +23,10 @@ function LinkedInIcon() {
 const iconLink =
   'grid size-9 place-items-center rounded-full text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white';
 
-/** Sayfanın altı: geliştirici, profil bağlantıları ve resmi site olmadığı notu. */
-export function Footer() {
+/** Sayfanın altı: geliştirici, profil bağlantıları, geri bildirim formu ve resmi site olmadığı notu. */
+export function Footer({ userEmail }: { userEmail?: string }) {
   const [linkedinUrl, setLinkedinUrl] = useState<string | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -55,11 +57,15 @@ export function Footer() {
             )}
           </span>
         </div>
+        <button type="button" className="btn-link" onClick={() => setFeedbackOpen(true)}>
+          💬 Öneri / Hata bildir
+        </button>
         <p>
           Bu site İzmir Ekonomi Üniversitesi'nin resmi sitesi değildir. Hesaplamalar bilgi amaçlıdır; resmi not
           durumun için öğrenci bilgi sistemine bak.
         </p>
       </div>
+      {feedbackOpen && <FeedbackDialog defaultEmail={userEmail} onClose={() => setFeedbackOpen(false)} />}
     </footer>
   );
 }

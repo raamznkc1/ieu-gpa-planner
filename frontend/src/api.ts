@@ -111,8 +111,21 @@ export interface SiteInfo {
   linkedinUrl: string | null;
 }
 
+export type FeedbackType = 'SUGGESTION' | 'BUG' | 'OTHER';
+
+export interface FeedbackInput {
+  type: FeedbackType;
+  message: string;
+  contactEmail: string | null;
+  /** Bal küpü: formda görünmez, insanlar boş bırakır. */
+  website: string;
+}
+
 export const api = {
   siteInfo: () => request<SiteInfo>('/site', {}, true),
+  /** Giriş gerekmez; token gönderilmez. */
+  sendFeedback: (input: FeedbackInput) =>
+    request<MessageResponse>('/feedback', { method: 'POST', body: json(input) }, true),
   /** Hesap doğrulanmamış oluşur; e-postaya kod gider. Cevap her durumda aynıdır. */
   register: (email: string, password: string) =>
     request<MessageResponse>('/auth/register', { method: 'POST', body: json({ email, password }) }),

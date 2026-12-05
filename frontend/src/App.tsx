@@ -175,7 +175,7 @@ export function App() {
       <main className="mx-auto max-w-5xl px-3 pt-5 pb-16 sm:px-4 sm:pt-8">
         {session ? signedIn(session) : authScreen()}
       </main>
-      <Footer />
+      <Footer userEmail={session?.email} />
     </div>
   );
 }
