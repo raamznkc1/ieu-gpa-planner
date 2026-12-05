@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
-import { api, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
+import { api, ApiError, EMAIL_NOT_VERIFIED, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
 import { AuthForm, type AuthMode } from './components/AuthForm';
 import { Dashboard } from './components/Dashboard';
 import { ThemeToggle } from './components/ThemeToggle';
+import { VerifyEmail } from './components/VerifyEmail';
+
+/** Giriş yapılmamışken gösterilen ekran. */
+type AuthScreen = { kind: 'login' } | { kind: 'verify'; email: string; justSent: boolean };
 
 function Logo() {
   return (
@@ -20,6 +24,7 @@ function Logo() {
 
 export function App() {
   const [session, setSession] = useState<Session | null>(() => loadSession());
+  const [screen, setScreen] = useState<AuthScreen>({ kind: 'login' });
 
   // Token süresi dolarsa (401) giriş ekranına dön
   useEffect(() => {
@@ -28,15 +33,49 @@ export function App() {
     return () => window.removeEventListener(LOGOUT_EVENT, onLogout);
   }, []);
 
-  async function authenticate(mode: AuthMode, email: string, password: string) {
-    const s = mode === 'login' ? await api.login(email, password) : await api.register(email, password);
+  function signIn(s: Session) {
     saveSession(s);
     setSession(s);
+    setScreen({ kind: 'login' });
+  }
+
+  async function authenticate(mode: AuthMode, email: string, password: string) {
+    if (mode === 'register') {
+      await api.register(email, password);
+      setScreen({ kind: 'verify', email, justSent: true });
+      return;
+    }
+    try {
+      signIn(await api.login(email, password));
+    } catch (err) {
+      // Şifre doğru ama e-posta doğrulanmamış: doğrulama ekranına geç
+      if (err instanceof ApiError && err.reason === EMAIL_NOT_VERIFIED) {
+        setScreen({ kind: 'verify', email, justSent: false });
+        return;
+      }
+      throw err;
+    }
   }
 
   function logout() {
     saveSession(null);
     setSession(null);
+  }
+
+  function authScreen() {
+    if (screen.kind === 'verify') {
+      return (
+        <VerifyEmail
+          key={screen.email}
+          email={screen.email}
+          justSent={screen.justSent}
+          onVerify={async (code) => signIn(await api.verifyEmail(screen.email, code))}
+          onResend={async () => (await api.resendCode(screen.email)).message}
+          onBack={() => setScreen({ kind: 'login' })}
+        />
+      );
+    }
+    return <AuthForm onSubmit={authenticate} />;
   }
 
   return (
@@ -58,7 +97,7 @@ export function App() {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-3 pt-5 pb-16 sm:px-4 sm:pt-8">
-        {session ? <Dashboard /> : <AuthForm onSubmit={authenticate} />}
+        {session ? <Dashboard /> : authScreen()}
       </main>
       <footer className="border-t border-slate-200/70 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
         Bu site İzmir Ekonomi Üniversitesi'nin resmi sitesi değildir. Hesaplamalar bilgi amaçlıdır; resmi not

@@ -13,16 +13,25 @@ import type {
 const TOKEN_KEY = 'ieu-gpa-token';
 const EMAIL_KEY = 'ieu-gpa-email';
 
-/** Sunucudan gelen hata: mesaj ve (varsa) alan bazlı hatalar. */
+/** Sunucudan gelen hata: mesaj, (varsa) alan bazlı hatalar ve makine için neden kodu. */
 export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
     public fieldErrors: Record<string, string> = {},
+    /** Ör. "EMAIL_NOT_VERIFIED" */
+    public reason?: string,
   ) {
     super(message);
   }
 }
+
+/** Bilgi mesajı (ör. "Kod gönderildi"). */
+export interface MessageResponse {
+  message: string;
+}
+
+export const EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED';
 
 export interface Session {
   token: string;
@@ -73,14 +82,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!res.ok) {
     let message = `İstek başarısız (${res.status})`;
     let fieldErrors: Record<string, string> = {};
+    let reason: string | undefined;
     try {
       const problem = await res.json();
       message = problem.detail ?? message;
       fieldErrors = problem.errors ?? {};
+      reason = problem.reason;
     } catch {
       // gövde JSON değil
     }
-    throw new ApiError(message, res.status, fieldErrors);
+    throw new ApiError(message, res.status, fieldErrors, reason);
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
@@ -89,8 +100,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 const json = (body: unknown) => JSON.stringify(body);
 
 export const api = {
+  /** Hesap doğrulanmamış oluşur; e-postaya kod gider. Cevap her durumda aynıdır. */
   register: (email: string, password: string) =>
-    request<Session>('/auth/register', { method: 'POST', body: json({ email, password }) }),
+    request<MessageResponse>('/auth/register', { method: 'POST', body: json({ email, password }) }),
+  verifyEmail: (email: string, code: string) =>
+    request<Session>('/auth/verify', { method: 'POST', body: json({ email, code }) }),
+  resendCode: (email: string) =>
+    request<MessageResponse>('/auth/resend-code', { method: 'POST', body: json({ email }) }),
   login: (email: string, password: string) =>
     request<Session>('/auth/login', { method: 'POST', body: json({ email, password }) }),
 
