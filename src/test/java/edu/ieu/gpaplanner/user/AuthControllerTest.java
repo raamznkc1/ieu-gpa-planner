@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import edu.ieu.gpaplanner.support.RecordingEmailSender;
 import edu.ieu.gpaplanner.support.TestAuth;
 import edu.ieu.gpaplanner.support.TestPlan;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,18 +45,19 @@ class AuthControllerTest {
     }
 
     @Test
-    void registerThenLoginThenMe() throws Exception {
+    void registerVerifyThenLoginThenMe() throws Exception {
         anonymous.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(credentials(" Ali@Std.IEU.edu.tr ", TestAuth.PASSWORD)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.token").isNotEmpty())
-                .andExpect(jsonPath("$.email").value("ali@std.ieu.edu.tr"));
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.message").isNotEmpty());
 
         // Şifre düz metin saklanmıyor
         AppUser saved = users.findByEmail("ali@std.ieu.edu.tr").orElseThrow();
         org.assertj.core.api.Assertions.assertThat(saved.getPasswordHash()).doesNotContain(TestAuth.PASSWORD);
 
+        TestAuth.verify(context, anonymous, "ali@std.ieu.edu.tr");
         String body = anonymous.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(credentials("ali@std.ieu.edu.tr", TestAuth.PASSWORD)))
@@ -69,17 +71,31 @@ class AuthControllerTest {
     }
 
     @Test
-    void duplicateEmailIsRejected() throws Exception {
-        TestAuth.register(anonymous, "ali@std.ieu.edu.tr");
-        anonymous.perform(post("/api/auth/register")
+    void registeringAnExistingEmailLooksTheSameAndNotifiesTheOwner() throws Exception {
+        TestAuth.register(context, anonymous, "ali@std.ieu.edu.tr");
+        String fresh = anonymous.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(credentials("yeni@std.ieu.edu.tr", "baska-sifre-1")))
+                .andExpect(status().isAccepted())
+                .andReturn().getResponse().getContentAsString();
+        String existing = anonymous.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(credentials("ALI@std.ieu.edu.tr", "baska-sifre-1")))
-                .andExpect(status().isConflict());
+                .andExpect(status().isAccepted())
+                .andReturn().getResponse().getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(existing).isEqualTo(fresh);
+        org.assertj.core.api.Assertions.assertThat(context.getBean(RecordingEmailSender.class)
+                .last("ali@std.ieu.edu.tr").orElseThrow().subject()).contains("zaten bir hesabın var");
+        // Şifre değişmedi
+        anonymous.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(credentials("ali@std.ieu.edu.tr", TestAuth.PASSWORD)))
+                .andExpect(status().isOk());
     }
 
     @Test
     void wrongPasswordOrUnknownEmailIsUnauthorized() throws Exception {
-        TestAuth.register(anonymous, "ali@std.ieu.edu.tr");
+        TestAuth.register(context, anonymous, "ali@std.ieu.edu.tr");
         anonymous.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(credentials("ali@std.ieu.edu.tr", "yanlis-sifre")))
@@ -117,7 +133,7 @@ class AuthControllerTest {
         anonymous.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(credentials("ali@std.ieu.edu.tr", "şğüöçı2025")))
-                .andExpect(status().isCreated());
+                .andExpect(status().isAccepted());
     }
 
     @Test
@@ -131,7 +147,7 @@ class AuthControllerTest {
 
     @Test
     void tokenOfDeletedUserIsRejected() throws Exception {
-        String token = TestAuth.register(anonymous, "ali@std.ieu.edu.tr");
+        String token = TestAuth.register(context, anonymous, "ali@std.ieu.edu.tr");
         users.deleteAll();
         anonymous.perform(get("/api/plan").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isUnauthorized());
@@ -139,8 +155,8 @@ class AuthControllerTest {
 
     @Test
     void usersOnlySeeTheirOwnData() throws Exception {
-        MockMvc ali = TestAuth.asUser(context, TestAuth.register(anonymous, "ali@std.ieu.edu.tr"));
-        MockMvc ayse = TestAuth.asUser(context, TestAuth.register(anonymous, "ayse@std.ieu.edu.tr"));
+        MockMvc ali = TestAuth.asUser(context, TestAuth.register(context, anonymous, "ali@std.ieu.edu.tr"));
+        MockMvc ayse = TestAuth.asUser(context, TestAuth.register(context, anonymous, "ayse@std.ieu.edu.tr"));
 
         TestPlan.choose(ali, "ce", "2025");
         TestPlan.grade(ali, 1, "SE 115", "AA");

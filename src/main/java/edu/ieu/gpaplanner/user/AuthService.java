@@ -1,41 +1,103 @@
 package edu.ieu.gpaplanner.user;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
-import edu.ieu.gpaplanner.common.ConflictException;
+import edu.ieu.gpaplanner.common.BadRequestException;
 import edu.ieu.gpaplanner.common.UnauthorizedException;
+import edu.ieu.gpaplanner.mail.EmailSender;
+import edu.ieu.gpaplanner.mail.EmailTemplates;
 import edu.ieu.gpaplanner.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Kayıt ve giriş işlemleri.
+ * Kayıt, e-posta doğrulama ve giriş.
+ *
+ * <p>Bilgi sızdırmama: kayıt ve "kodu tekrar gönder" her durumda aynı cevabı verir; hangi e-postanın kayıtlı
+ * olduğu cevaptan ya da cevap süresinden anlaşılmaz (her dalda şifre özeti hesaplanır, e-postalar arka planda
+ * gönderilir). Giriş hatası her zaman "E-posta veya şifre hatalı"dır.
+ *
+ * <p>Hatalı kod denemesi sayılsın diye {@link BadRequestException} transaction'ı geri almaz.
  */
 @Service
-@Transactional
+@Transactional(noRollbackFor = BadRequestException.class)
 public class AuthService {
+
+    static final String REGISTERED_MESSAGE =
+            "Doğrulama kodunu e-postana gönderdik. Kod " + EmailTemplates.CODE_MINUTES + " dakika geçerli.";
+    static final String RESENT_MESSAGE =
+            "Hesabın doğrulanmayı bekliyorsa e-postana yeni bir kod gönderdik.";
+    static final String INVALID_CODE_MESSAGE =
+            "Kod hatalı ya da süresi dolmuş. Tekrar dene ya da yeni kod iste.";
 
     private final AppUserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final OneTimeCodeService codes;
+    private final EmailSender emailSender;
+    private final EmailTemplates templates;
+    private final Clock clock;
     /** Olmayan e-postayla girişte de şifre kontrolü yapılsın diye (süre farkından e-posta tahmin edilemesin). */
     private final String dummyHash;
+    /** "Zaten hesabın var" e-postası da en fazla 60 saniyede bir gitsin (e-posta bombardımanına karşı). */
+    private final Map<String, Instant> lastExistsNotice = new ConcurrentHashMap<>();
 
-    public AuthService(AppUserRepository users, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(AppUserRepository users, PasswordEncoder passwordEncoder, JwtService jwtService,
+            OneTimeCodeService codes, EmailSender emailSender, EmailTemplates templates, Clock clock) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.codes = codes;
+        this.emailSender = emailSender;
+        this.templates = templates;
+        this.clock = clock;
         this.dummyHash = passwordEncoder.encode("dummy-password-for-timing");
     }
 
-    public AuthResponse register(RegisterRequest request) {
+    /**
+     * Yeni hesap doğrulanmamış olarak oluşur ve e-postaya kod gider. E-posta zaten kayıtlıysa:
+     * doğrulanmış hesapta sahibine "zaten hesabın var" e-postası gider; doğrulanmamış hesapta şifre
+     * <b>değişmez</b>, yalnızca yeni kod gönderilir (60 saniye kuralıyla).
+     */
+    public MessageResponse register(RegisterRequest request) {
         String email = normalizeEmail(request.email());
-        if (users.existsByEmail(email)) {
-            throw new ConflictException("Bu e-posta ile kayıtlı bir kullanıcı var");
+        // Her dalda aynı maliyet: yeni hesapta kullanılır, diğerlerinde atılır
+        String passwordHash = passwordEncoder.encode(request.password());
+        AppUser existing = users.findByEmail(email).orElse(null);
+        if (existing == null) {
+            AppUser user = users.save(new AppUser(email, passwordHash));
+            sendVerificationCode(user);
+        } else if (existing.isEmailVerified()) {
+            sendAccountExistsNotice(existing);
+        } else {
+            sendVerificationCode(existing);
         }
-        AppUser user = users.save(new AppUser(email, passwordEncoder.encode(request.password())));
+        return new MessageResponse(REGISTERED_MESSAGE);
+    }
+
+    public AuthResponse verifyEmail(VerifyRequest request) {
+        AppUser user = users.findByEmail(normalizeEmail(request.email())).orElse(null);
+        if (user == null || user.isEmailVerified()) {
+            passwordEncoder.matches(request.code(), dummyHash);
+            throw new BadRequestException(INVALID_CODE_MESSAGE);
+        }
+        if (!codes.consume(user, CodePurpose.VERIFY_EMAIL, request.code())) {
+            throw new BadRequestException(INVALID_CODE_MESSAGE);
+        }
+        user.markEmailVerified(clock.instant());
         return new AuthResponse(jwtService.issue(user), user.getEmail());
+    }
+
+    public MessageResponse resendVerificationCode(EmailRequest request) {
+        users.findByEmail(normalizeEmail(request.email()))
+                .filter(u -> !u.isEmailVerified())
+                .ifPresent(this::sendVerificationCode);
+        return new MessageResponse(RESENT_MESSAGE);
     }
 
     @Transactional(readOnly = true)
@@ -45,10 +107,29 @@ public class AuthService {
         if (!passwordEncoder.matches(request.password(), hash) || user == null) {
             throw new UnauthorizedException("E-posta veya şifre hatalı");
         }
+        // Yalnızca şifreyi bilen, hesabın doğrulanmadığını öğrenir
+        if (!user.isEmailVerified()) {
+            throw new EmailNotVerifiedException();
+        }
         return new AuthResponse(jwtService.issue(user), user.getEmail());
     }
 
-    private static String normalizeEmail(String email) {
+    private void sendVerificationCode(AppUser user) {
+        codes.issue(user, CodePurpose.VERIFY_EMAIL)
+                .ifPresent(code -> emailSender.send(templates.verification(user.getEmail(), code)));
+    }
+
+    private void sendAccountExistsNotice(AppUser user) {
+        Instant now = clock.instant();
+        Instant last = lastExistsNotice.get(user.getEmail());
+        if (last != null && now.isBefore(last.plus(OneTimeCodeService.RESEND_COOLDOWN))) {
+            return;
+        }
+        lastExistsNotice.put(user.getEmail(), now);
+        emailSender.send(templates.accountExists(user.getEmail()));
+    }
+
+    static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 }

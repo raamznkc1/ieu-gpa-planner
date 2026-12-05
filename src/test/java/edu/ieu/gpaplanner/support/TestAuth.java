@@ -8,10 +8,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import edu.ieu.gpaplanner.plan.StudyPlanRepository;
 import edu.ieu.gpaplanner.user.AppUserRepository;
+import edu.ieu.gpaplanner.user.OneTimeCodeRepository;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
@@ -23,20 +25,38 @@ public final class TestAuth {
     private TestAuth() {
     }
 
-    /** Kullanıcı verisini (planlar, kullanıcılar) siler; müfredat verisi kalır. */
+    /** Kullanıcı verisini (kodlar, planlar, kullanıcılar), gönderilen e-postaları ve saati sıfırlar; müfredat kalır. */
     public static void cleanDatabase(ApplicationContext context) {
+        context.getBean(OneTimeCodeRepository.class).deleteAll();
         context.getBean(StudyPlanRepository.class).deleteAll();
         context.getBean(AppUserRepository.class).deleteAll();
+        context.getBean(RecordingEmailSender.class).clear();
+        context.getBean(MutableClock.class).reset();
     }
 
-    /** Kullanıcıyı kaydeder ve token'ını döndürür. */
-    public static String register(MockMvc mvc, String email) throws Exception {
-        String body = mvc.perform(post("/api/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\": \"%s\", \"password\": \"%s\"}".formatted(email, PASSWORD)))
-                .andExpect(status().isCreated())
+    public static ResultActions postJson(MockMvc mvc, String path, String json) throws Exception {
+        return mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    /** Kayıt isteği gönderir (202 beklenir); hesap henüz doğrulanmamıştır. */
+    public static void registerOnly(MockMvc mvc, String email, String password) throws Exception {
+        postJson(mvc, "/api/auth/register", "{\"email\": \"%s\", \"password\": \"%s\"}".formatted(email, password))
+                .andExpect(status().isAccepted());
+    }
+
+    /** E-postaya gelen son kodla doğrular ve token'ı döndürür. */
+    public static String verify(ApplicationContext context, MockMvc mvc, String email) throws Exception {
+        String code = context.getBean(RecordingEmailSender.class).lastCode(email);
+        String body = postJson(mvc, "/api/auth/verify", "{\"email\": \"%s\", \"code\": \"%s\"}".formatted(email, code))
+                .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.token");
+    }
+
+    /** Kaydeder, e-postadaki kodla doğrular ve token'ı döndürür. */
+    public static String register(ApplicationContext context, MockMvc mvc, String email) throws Exception {
+        registerOnly(mvc, email, PASSWORD);
+        return verify(context, mvc, email);
     }
 
     /** Her isteğe otomatik olarak "Authorization: Bearer <token>" ekleyen bir MockMvc. */

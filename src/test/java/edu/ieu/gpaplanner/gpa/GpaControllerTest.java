@@ -34,7 +34,7 @@ class GpaControllerTest {
     @BeforeEach
     void setUp() throws Exception {
         TestAuth.cleanDatabase(context);
-        mockMvc = TestAuth.asUser(context, TestAuth.register(anonymous, "ogrenci@std.ieu.edu.tr"));
+        mockMvc = TestAuth.asUser(context, TestAuth.register(context, anonymous, "ogrenci@std.ieu.edu.tr"));
     }
 
     /**

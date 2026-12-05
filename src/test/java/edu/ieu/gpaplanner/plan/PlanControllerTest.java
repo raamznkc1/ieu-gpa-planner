@@ -40,7 +40,7 @@ class PlanControllerTest {
     @BeforeEach
     void setUp() throws Exception {
         TestAuth.cleanDatabase(context);
-        mockMvc = TestAuth.asUser(context, TestAuth.register(anonymous, "ogrenci@std.ieu.edu.tr"));
+        mockMvc = TestAuth.asUser(context, TestAuth.register(context, anonymous, "ogrenci@std.ieu.edu.tr"));
     }
 
     private ResultActions choose(MockMvc mvc, String department, String curriculum) throws Exception {
@@ -196,7 +196,7 @@ class PlanControllerTest {
         choose(mockMvc, "ce", "2025");
         long id = courseId("SE 115");
 
-        MockMvc other = TestAuth.asUser(context, TestAuth.register(anonymous, "baska@std.ieu.edu.tr"));
+        MockMvc other = TestAuth.asUser(context, TestAuth.register(context, anonymous, "baska@std.ieu.edu.tr"));
         choose(other, "se", "2025");
         other.perform(put("/api/plan/courses/{id}", id).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\": \"TAKEN\", \"grade\": \"FF\"}"))

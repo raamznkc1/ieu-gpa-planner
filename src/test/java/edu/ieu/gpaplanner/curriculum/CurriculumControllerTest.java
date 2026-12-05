@@ -29,7 +29,7 @@ class CurriculumControllerTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mockMvc = TestAuth.asUser(context, TestAuth.register(anonymous, "mufredat-" + System.nanoTime() + "@std.ieu.edu.tr"));
+        mockMvc = TestAuth.asUser(context, TestAuth.register(context, anonymous, "mufredat-" + System.nanoTime() + "@std.ieu.edu.tr"));
     }
 
     @Test

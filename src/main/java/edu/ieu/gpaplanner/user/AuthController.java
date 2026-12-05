@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Kayıt (/api/auth/register), giriş (/api/auth/login) ve "ben kimim" (/api/auth/me).
+ * Kayıt, e-posta doğrulama, giriş ve "ben kimim".
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -26,10 +26,22 @@ public class AuthController {
         this.currentUser = currentUser;
     }
 
+    /** Her durumda 202: e-postanın kayıtlı olup olmadığı cevaptan anlaşılmaz. */
     @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public MessageResponse register(@Valid @RequestBody RegisterRequest request) {
         return authService.register(request);
+    }
+
+    @PostMapping("/verify")
+    public AuthResponse verify(@Valid @RequestBody VerifyRequest request) {
+        return authService.verifyEmail(request);
+    }
+
+    @PostMapping("/resend-code")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public MessageResponse resendCode(@Valid @RequestBody EmailRequest request) {
+        return authService.resendVerificationCode(request);
     }
 
     @PostMapping("/login")

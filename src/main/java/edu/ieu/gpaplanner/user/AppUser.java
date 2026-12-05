@@ -29,6 +29,9 @@ public class AppUser {
     @Column(nullable = false)
     private Instant createdAt;
 
+    /** E-posta doğrulandığı an; null ise hesap henüz aktif değil. */
+    private Instant emailVerifiedAt;
+
     protected AppUser() {
         // JPA için gerekli boş yapıcı
     }
@@ -53,5 +56,15 @@ public class AppUser {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
+    }
+
+    public void markEmailVerified(Instant now) {
+        if (emailVerifiedAt == null) {
+            emailVerifiedAt = now;
+        }
     }
 }
