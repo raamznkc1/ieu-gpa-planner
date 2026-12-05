@@ -13,6 +13,7 @@
 - **Mezuniyete ilerleme**: geçtiğin derslerin AKTS'si (her dersin son alınışı AA–DD, S ya da EX ise) ve 240 AKTS'ye kalan miktar.
 - **Transkriptten notları al**: OBS transkript PDF'ini yükle; dersler, notlar ve dönemler önizlenir, onaylarsan plana işlenir. PDF yalnızca tarayıcında okunur, sunucuya gönderilmez.
 - **"Ya şu notları alırsam?"**: alacağın/tekrar alacağın dersler için not tahmini gir, GNO'nun ne olacağını gör. Hiçbir şey kaydedilmez.
+- Altbilgideki **"💬 Öneri / Hata bildir"** formuyla giriş yapmadan da öneri ya da hata bildirilebilir; mesajlar yönetici sayfasında okunur.
 - Her kullanıcı kendi hesabıyla giriş yapar ve yalnızca kendi verisini görür. Hesap, e-postaya gelen **6 haneli kodla doğrulanır**; **şifremi unuttum**, **profilde şifre değiştirme** ve **tüm cihazlardan çıkış** vardır.
 
 ## GNO kuralları
@@ -97,6 +98,9 @@ Uygulama: `http://localhost:8080`, gönderilen e-postalar: `http://localhost:802
 | `MAIL_SMTP_AUTH` / `MAIL_STARTTLS` | Gerçek SMTP sağlayıcısında genelde ikisi de `true` | `false` |
 | `MAIL_FROM` | Gönderen adı ve adresi | `GNO Planlayıcı <no-reply@ieugpa.local>` |
 | `APP_BASE_URL` | E-postadaki bağlantıların başı (ör. `https://ieugpa.com`) | `http://localhost:8080` |
+| `LINKEDIN_URL` | Altbilgideki LinkedIn bağlantısı; yalnızca `https://…linkedin.com/…` kabul edilir. Boşsa simge gizlenir | boş |
+| `FEEDBACK_NOTIFY_EMAIL` | Her yeni geri bildirimde bildirim e-postasının gideceği adres. Yalnızca sunucuda tutulur, sitede gösterilmez. Boşsa e-posta gitmez | boş |
+| `ADMIN_EMAILS` | Yönetici sayfasına girebilecek hesapların e-postaları, virgülle ayrılmış (hesap doğrulanmış olmalı). Boşsa kimse giremez | boş |
 
 ## Transkriptten içe aktarma
 
@@ -127,6 +131,15 @@ E-posta adresiyle kayıt olunur:
 - **Deneme sınırı:** aynı e-postayla 15 dakikada 5 hatalı girişten sonra giriş geçici olarak kapanır (`429` ve `Retry-After`). Şifre e-postayla sıfırlanınca sayaç da sıfırlanır. Sayaçlar bellekte tutulur; tek sunuculu kurulum için yeterlidir ve uygulama yeniden başlayınca sıfırlanır.
 - **Bilgi sızdırmama:** giriş hatası her zaman "E-posta veya şifre hatalı"dır. Kayıt, "kodu tekrar gönder" ve "şifremi unuttum" bir e-postanın kayıtlı olup olmadığını cevapta ya da cevap süresinde belli etmez. Kayıtlı bir e-postayla tekrar kayıt olunursa sahibine "zaten hesabın var" e-postası gider. Doğrulanmamış bir hesaba tekrar kayıt olunursa şifre değişmez, yalnızca yeni kod gider. Kod girilirken şifre de gönderilir ve hesabın şifresi bu olur: e-postayı başkası önceden kendi şifresiyle kaydetmişse, hesap kodu alan e-posta sahibinin şifresiyle açılır.
 - **Oturumlar:** JWT içinde bir oturum sürümü (`ver`) taşınır. Şifre değişince ya da "tüm cihazlardan çık" denince sürüm artar ve eski token'lar `401` alır.
+
+## Geri bildirim ve yönetici sayfası
+
+- **Form:** altbilgideki "💬 Öneri / Hata bildir" bağlantısı açar. Alanlar: tür (öneri, hata, diğer), mesaj (en fazla 2000 karakter) ve isteğe bağlı iletişim e-postası. Giriş gerekmez; istek token'sız gönderilir.
+- **Spam koruması:** aynı IP adresinden saatte en fazla 5 gönderim (`429` ve `Retry-After`; sayaç bellekte, IP veritabanına yazılmaz). Formda ekranda ve ekran okuyucularda görünmeyen bir bal küpü (honeypot) alanı vardır; doluysa gönderim normalmiş gibi cevaplanır ama kaydedilmez.
+- **Bildirim:** mesaj veritabanına kaydedilir ve `FEEDBACK_NOTIFY_EMAIL` ayarlıysa o adrese bildirim e-postası gider (geliştirmede Mailpit'e düşer). E-postada yönetici sayfasının bağlantısı (`/?yonetim=1`) vardır. Bildirim adresi ve yönetici listesi hiçbir cevapta ya da sayfada görünmez.
+- **Yönetici sayfası:** `ADMIN_EMAILS`'teki hesaplar profil sayfasındaki "📬 Geri bildirimler" düğmesiyle ya da `/?yonetim=1` adresiyle açar. Mesajlar en yeniler önce listelenir, türe göre süzülür ve silinebilir. Diğer hesaplar `403` alır.
+
+Yerelde denemek için `.env`'e örneğin `FEEDBACK_NOTIFY_EMAIL=bildirim@ornek.test` ve `ADMIN_EMAILS=kendi-hesabin@std.ieu.edu.tr` yazıp `docker compose up --build` ile başlatın.
 
 ### E-posta akışını Mailpit ile denemek
 
@@ -222,7 +235,11 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 | POST   | `/api/auth/reset-password` | Kodla yeni şifre; eski oturumlar kapanır → `{ token, email }` |
 | POST   | `/api/auth/change-password` | Şifre değiştir; diğer oturumlar kapanır → `{ token, email }` (yanlış mevcut şifre `400`) |
 | POST   | `/api/auth/logout-all` | Bütün cihazlardaki oturumları kapat (204) |
-| GET    | `/api/auth/me` | Giriş yapan kullanıcı |
+| GET    | `/api/auth/me` | Giriş yapan kullanıcı (`admin`: yönetici sayfasına girebilir mi) |
+| GET    | `/api/site` | Herkese açık site bilgileri (`linkedinUrl`) |
+| POST   | `/api/feedback` | Geri bildirim gönder, giriş gerekmez (202); IP başına saatte 5 |
+| GET    | `/api/admin/feedback` | Yönetici: geri bildirimler, en yeniler önce (en fazla 500) |
+| DELETE | `/api/admin/feedback/{id}` | Yönetici: geri bildirimi sil (204) |
 | GET    | `/api/curricula` | Bölümler ve öğretim programları |
 | GET    | `/api/curricula/{bölüm}/{program}` | Programın dönem dersleri ve seçmeli/GEC havuzları (ör. `/api/curricula/ce/2025`) |
 | GET    | `/api/plan` | Planım: seçili bölüm/program ve tüm dersler (henüz seçilmediyse `404`) |
@@ -273,6 +290,9 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 { "courses": [ { "semester": 4, "courseCode": "SE 216", "courseName": "Fundamental Topics in Programming",
                  "ects": 6, "grade": "CB", "replacesCode": "CE 216" } ] }
 
+// POST /api/feedback  (type: SUGGESTION | BUG | OTHER; message en fazla 2000 karakter; contactEmail isteğe bağlı)
+{ "type": "BUG", "message": "Grafik mobilde taşıyor", "contactEmail": null }
+
 // POST /api/gpa/simulate  (daha önce alınmış bir ders girilirse tekrar sayılır)
 { "courses": [ { "courseCode": "MATH 153", "ects": 6, "grade": "BB" } ] }
 ```
@@ -283,7 +303,7 @@ Simülasyon cevabı:
 { "currentGpa": 2.35, "currentEcts": 13, "simulatedGpa": 3.27, "simulatedEcts": 13, "difference": 0.92 }
 ```
 
-Hata cevapları: geçersiz veri ya da hatalı/süresi dolmuş kod → `400` (alan bazlı hatalar `errors` içinde), giriş yok/hatalı → `401`, e-posta doğrulanmamış → `403`, kayıt yok ya da başkasına ait → `404`, çok fazla hatalı giriş → `429`, çakışma (dönemde aynı ders, müfredat dersini silme/değiştirme, geçer notlu dersi tekrar alma) → `409`.
+Hata cevapları: geçersiz veri ya da hatalı/süresi dolmuş kod → `400` (alan bazlı hatalar `errors` içinde), giriş yok/hatalı → `401`, e-posta doğrulanmamış ya da yönetici değil → `403`, kayıt yok ya da başkasına ait → `404`, çok fazla hatalı giriş ya da geri bildirim → `429`, çakışma (dönemde aynı ders, müfredat dersini silme/değiştirme, geçer notlu dersi tekrar alma) → `409`.
 
 Örnek:
 
