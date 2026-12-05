@@ -27,7 +27,7 @@ import org.springframework.security.web.SecurityFilterChain;
 /**
  * Güvenlik ayarları:
  * <ul>
- *   <li>Kayıt, giriş, e-posta doğrulama ve kod tekrar gönderme herkese açık.</li>
+ *   <li>Kayıt, giriş, e-posta doğrulama, kod tekrar gönderme ve şifre sıfırlama herkese açık.</li>
  *   <li>Diğer /api/** adresleri geçerli bir JWT ister (Authorization: Bearer ...).</li>
  *   <li>Arayüz dosyaları (/, /assets/...) herkese açık.</li>
  *   <li>Oturum (session) tutulmaz; her istek token ile kendini tanıtır.</li>
@@ -53,7 +53,8 @@ public class SecurityConfig {
                 // H2 konsolu iframe kullanıyor
                 .headers(h -> h.frameOptions(f -> f.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/verify", "/api/auth/resend-code")
+                        .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/verify", "/api/auth/resend-code",
+                                "/api/auth/forgot-password", "/api/auth/reset-password")
                         .permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())

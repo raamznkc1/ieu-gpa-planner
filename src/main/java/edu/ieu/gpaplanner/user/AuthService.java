@@ -32,6 +32,8 @@ public class AuthService {
             "Doğrulama kodunu e-postana gönderdik. Kod " + EmailTemplates.CODE_MINUTES + " dakika geçerli.";
     static final String RESENT_MESSAGE =
             "Hesabın doğrulanmayı bekliyorsa e-postana yeni bir kod gönderdik.";
+    static final String RESET_SENT_MESSAGE =
+            "Bu e-posta kayıtlıysa şifre sıfırlama kodu gönderildi. Gelen kutunu (ve gereksiz klasörünü) kontrol et.";
     static final String INVALID_CODE_MESSAGE =
             "Kod hatalı ya da süresi dolmuş. Tekrar dene ya da yeni kod iste.";
 
@@ -74,8 +76,9 @@ public class AuthService {
             sendVerificationCode(user);
         } else if (existing.isEmailVerified()) {
             sendAccountExistsNotice(existing);
-        } else {
-            sendVerificationCode(existing);
+            spendHashTime();
+        } else if (!sendVerificationCode(existing)) {
+            spendHashTime();
         }
         return new MessageResponse(REGISTERED_MESSAGE);
     }
@@ -94,10 +97,46 @@ public class AuthService {
     }
 
     public MessageResponse resendVerificationCode(EmailRequest request) {
-        users.findByEmail(normalizeEmail(request.email()))
+        AppUser user = users.findByEmail(normalizeEmail(request.email()))
                 .filter(u -> !u.isEmailVerified())
-                .ifPresent(this::sendVerificationCode);
+                .orElse(null);
+        if (user == null || !sendVerificationCode(user)) {
+            spendHashTime();
+        }
         return new MessageResponse(RESENT_MESSAGE);
+    }
+
+    /** E-posta kayıtlıysa sıfırlama kodu gider; cevap her durumda aynıdır. */
+    public MessageResponse forgotPassword(EmailRequest request) {
+        AppUser user = users.findByEmail(normalizeEmail(request.email())).orElse(null);
+        boolean sent = user != null && codes.issue(user, CodePurpose.RESET_PASSWORD)
+                .map(code -> {
+                    emailSender.send(templates.passwordReset(user.getEmail(), code));
+                    return true;
+                })
+                .orElse(false);
+        if (!sent) {
+            spendHashTime();
+        }
+        return new MessageResponse(RESET_SENT_MESSAGE);
+    }
+
+    /**
+     * Koddaki e-postanın sahibi yeni şifre belirler. Açık oturumların hepsi kapanır; kod e-posta sahipliğini
+     * kanıtladığı için doğrulanmamış hesap da doğrulanmış olur. Yeni oturumun token'ı döner.
+     */
+    public AuthResponse resetPassword(ResetPasswordRequest request) {
+        AppUser user = users.findByEmail(normalizeEmail(request.email())).orElse(null);
+        if (user == null) {
+            passwordEncoder.matches(request.code(), dummyHash);
+            throw new BadRequestException(INVALID_CODE_MESSAGE);
+        }
+        if (!codes.consume(user, CodePurpose.RESET_PASSWORD, request.code())) {
+            throw new BadRequestException(INVALID_CODE_MESSAGE);
+        }
+        user.changePassword(passwordEncoder.encode(request.newPassword()));
+        user.markEmailVerified(clock.instant());
+        return new AuthResponse(jwtService.issue(user), user.getEmail());
     }
 
     @Transactional(readOnly = true)
@@ -114,9 +153,19 @@ public class AuthService {
         return new AuthResponse(jwtService.issue(user), user.getEmail());
     }
 
-    private void sendVerificationCode(AppUser user) {
-        codes.issue(user, CodePurpose.VERIFY_EMAIL)
-                .ifPresent(code -> emailSender.send(templates.verification(user.getEmail(), code)));
+    /** Kod gönderildiyse true; 60 saniye dolmadıysa false. */
+    private boolean sendVerificationCode(AppUser user) {
+        return codes.issue(user, CodePurpose.VERIFY_EMAIL)
+                .map(code -> {
+                    emailSender.send(templates.verification(user.getEmail(), code));
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    /** Kod üretilmeyen dalda da bir BCrypt özeti kadar zaman harcanır (süreden bilgi sızmasın). */
+    private void spendHashTime() {
+        passwordEncoder.encode("dummy-code-for-timing");
     }
 
     private void sendAccountExistsNotice(AppUser user) {

@@ -14,12 +14,14 @@ import org.springframework.stereotype.Service;
 
 /**
  * Giriş yapan kullanıcı için imzalı (HS256) JWT üretir.
- * Token'ın "sub" alanı kullanıcı id'si, "email" alanı e-postasıdır.
+ * Token'ın "sub" alanı kullanıcı id'si, "email" alanı e-postası, "ver" alanı oturum sürümüdür.
  */
 @Service
 public class JwtService {
 
     static final String ISSUER = "ieu-gpa-planner";
+    /** Oturum sürümü claim'i; kullanıcının tokenVersion'ıyla eşleşmezse token geçersizdir. */
+    public static final String VERSION_CLAIM = "ver";
 
     private final JwtEncoder encoder;
     private final Duration expiration;
@@ -35,6 +37,7 @@ public class JwtService {
                 .issuer(ISSUER)
                 .subject(user.getId().toString())
                 .claim("email", user.getEmail())
+                .claim(VERSION_CLAIM, user.getTokenVersion())
                 .issuedAt(now)
                 .expiresAt(now.plus(expiration))
                 .build();

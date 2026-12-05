@@ -32,6 +32,13 @@ public class AppUser {
     /** E-posta doğrulandığı an; null ise hesap henüz aktif değil. */
     private Instant emailVerifiedAt;
 
+    /**
+     * Oturum sürümü: token'lara "ver" olarak yazılır. Şifre değişince ya da "her yerden çık" denince artar;
+     * böylece eski token'lar geçersiz olur.
+     */
+    @Column(nullable = false, columnDefinition = "integer default 0 not null")
+    private int tokenVersion;
+
     protected AppUser() {
         // JPA için gerekli boş yapıcı
     }
@@ -60,6 +67,21 @@ public class AppUser {
 
     public boolean isEmailVerified() {
         return emailVerifiedAt != null;
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
+    }
+
+    /** Yeni şifre; açık oturumların hepsi kapanır. */
+    public void changePassword(String newPasswordHash) {
+        this.passwordHash = newPasswordHash;
+        this.tokenVersion++;
+    }
+
+    /** Bütün cihazlardaki oturumları kapatır. */
+    public void invalidateSessions() {
+        this.tokenVersion++;
     }
 
     public void markEmailVerified(Instant now) {

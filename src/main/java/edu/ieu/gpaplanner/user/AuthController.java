@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Kayıt, e-posta doğrulama, giriş ve "ben kimim".
+ * Kayıt, e-posta doğrulama, şifre sıfırlama, giriş ve "ben kimim".
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -42,6 +42,17 @@ public class AuthController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public MessageResponse resendCode(@Valid @RequestBody EmailRequest request) {
         return authService.resendVerificationCode(request);
+    }
+
+    @PostMapping("/forgot-password")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public MessageResponse forgotPassword(@Valid @RequestBody EmailRequest request) {
+        return authService.forgotPassword(request);
+    }
+
+    @PostMapping("/reset-password")
+    public AuthResponse resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        return authService.resetPassword(request);
     }
 
     @PostMapping("/login")
