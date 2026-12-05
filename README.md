@@ -105,7 +105,7 @@ E-posta adresiyle kayıt olunur:
 - **Doğrulama:** kayıttan sonra e-postaya **6 haneli kod** gider ve kod girilene kadar hesap açılmaz. Kod 10 dakika geçerlidir ve veritabanında yalnızca özeti (BCrypt) tutulur. 5 yanlış denemeden sonra kod geçersiz olur. "Kodu tekrar gönder" en az 60 saniye arayla çalışır; yeni kod eskisini geçersiz kılar.
 - **Şifremi unuttum:** e-posta kayıtlıysa sıfırlama kodu ve formu dolduran bir bağlantı gider; ekranda her durumda aynı mesaj görünür. Şifre değişince açık oturumların hepsi kapanır.
 - **Profil:** e-postaya tıklanınca açılır. Şifre değiştirme (diğer cihazlardaki oturumlar kapanır), çıkış ve "tüm cihazlardan çık" buradadır.
-- **Deneme sınırı:** aynı e-postayla 15 dakikada 5 hatalı girişten sonra giriş geçici olarak kapanır (`429` ve `Retry-After`). Sayaçlar bellekte tutulur; tek sunuculu kurulum için yeterlidir ve uygulama yeniden başlayınca sıfırlanır.
+- **Deneme sınırı:** aynı e-postayla 15 dakikada 5 hatalı girişten sonra giriş geçici olarak kapanır (`429` ve `Retry-After`). Şifre e-postayla sıfırlanınca sayaç da sıfırlanır. Sayaçlar bellekte tutulur; tek sunuculu kurulum için yeterlidir ve uygulama yeniden başlayınca sıfırlanır.
 - **Bilgi sızdırmama:** giriş hatası her zaman "E-posta veya şifre hatalı"dır. Kayıt, "kodu tekrar gönder" ve "şifremi unuttum" bir e-postanın kayıtlı olup olmadığını cevapta ya da cevap süresinde belli etmez. Kayıtlı bir e-postayla tekrar kayıt olunursa sahibine "zaten hesabın var" e-postası gider. Doğrulanmamış bir hesaba tekrar kayıt olunursa şifre değişmez, yalnızca yeni kod gider.
 - **Oturumlar:** JWT içinde bir oturum sürümü (`ver`) taşınır. Şifre değişince ya da "tüm cihazlardan çık" denince sürüm artar ve eski token'lar `401` alır.
 

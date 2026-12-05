@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Duration;
 
 import edu.ieu.gpaplanner.support.MutableClock;
+import edu.ieu.gpaplanner.support.RecordingEmailSender;
 import edu.ieu.gpaplanner.support.TestAuth;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -74,6 +75,21 @@ class LoginRateLimitTest {
             login(EMAIL, "yanlis-sifre-" + i).andExpect(status().isUnauthorized());
         }
         login(EMAIL, TestAuth.PASSWORD).andExpect(status().isOk());
+    }
+
+    @Test
+    void resettingThePasswordLiftsTheLimit() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            login(EMAIL, "yanlis-sifre-" + i).andExpect(status().isUnauthorized());
+        }
+        login(EMAIL, TestAuth.PASSWORD).andExpect(status().isTooManyRequests());
+
+        TestAuth.postJson(mvc, "/api/auth/forgot-password", "{\"email\": \"%s\"}".formatted(EMAIL));
+        String code = context.getBean(RecordingEmailSender.class).lastCode(EMAIL);
+        TestAuth.postJson(mvc, "/api/auth/reset-password",
+                "{\"email\": \"%s\", \"code\": \"%s\", \"newPassword\": \"yeni-sifre-456\"}".formatted(EMAIL, code))
+                .andExpect(status().isOk());
+        login(EMAIL, "yeni-sifre-456").andExpect(status().isOk());
     }
 
     @Test

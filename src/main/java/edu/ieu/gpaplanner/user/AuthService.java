@@ -140,6 +140,8 @@ public class AuthService {
         }
         user.changePassword(passwordEncoder.encode(request.newPassword()));
         user.markEmailVerified(clock.instant());
+        // E-posta sahipliği kanıtlandı: hatalı giriş sayacı da sıfırlanır
+        loginLimiter.recordSuccess(user.getEmail());
         return new AuthResponse(jwtService.issue(user), user.getEmail());
     }
 
