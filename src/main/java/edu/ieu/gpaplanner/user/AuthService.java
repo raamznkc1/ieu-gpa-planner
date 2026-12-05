@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Kayıt, e-posta doğrulama ve giriş.
+ * Kayıt, e-posta doğrulama, şifre sıfırlama/değiştirme ve giriş.
  *
  * <p>Bilgi sızdırmama: kayıt ve "kodu tekrar gönder" her durumda aynı cevabı verir; hangi e-postanın kayıtlı
  * olduğu cevaptan ya da cevap süresinden anlaşılmaz (her dalda şifre özeti hesaplanır, e-postalar arka planda
@@ -34,6 +34,7 @@ public class AuthService {
             "Hesabın doğrulanmayı bekliyorsa e-postana yeni bir kod gönderdik.";
     static final String RESET_SENT_MESSAGE =
             "Bu e-posta kayıtlıysa şifre sıfırlama kodu gönderildi. Gelen kutunu (ve gereksiz klasörünü) kontrol et.";
+    static final String WRONG_CURRENT_PASSWORD_MESSAGE = "Mevcut şifre hatalı";
     static final String INVALID_CODE_MESSAGE =
             "Kod hatalı ya da süresi dolmuş. Tekrar dene ya da yeni kod iste.";
 
@@ -140,6 +141,25 @@ public class AuthService {
         user.changePassword(passwordEncoder.encode(request.newPassword()));
         user.markEmailVerified(clock.instant());
         return new AuthResponse(jwtService.issue(user), user.getEmail());
+    }
+
+    /**
+     * Mevcut şifre doğruysa şifreyi değiştirir; diğer cihazlardaki oturumlar kapanır, bu cihaz için yeni token döner.
+     * Yanlış mevcut şifre 400'dür (401 arayüzde oturumu kapatırdı).
+     */
+    public AuthResponse changePassword(Long userId, ChangePasswordRequest request) {
+        AppUser user = users.findById(userId)
+                .orElseThrow(() -> new UnauthorizedException("Oturum geçersiz, lütfen tekrar giriş yapın"));
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new BadRequestException(WRONG_CURRENT_PASSWORD_MESSAGE);
+        }
+        user.changePassword(passwordEncoder.encode(request.newPassword()));
+        return new AuthResponse(jwtService.issue(user), user.getEmail());
+    }
+
+    /** Bu cihaz dahil bütün oturumları kapatır. */
+    public void logoutEverywhere(Long userId) {
+        users.findById(userId).ifPresent(AppUser::invalidateSessions);
     }
 
     /** 15 dakikada 5 hatalı denemeden sonra geçici olarak kapanır ({@link LoginAttemptLimiter}). */

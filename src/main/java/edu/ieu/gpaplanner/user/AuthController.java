@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Kayıt, e-posta doğrulama, şifre sıfırlama, giriş ve "ben kimim".
+ * Kayıt, e-posta doğrulama, şifre sıfırlama, giriş, şifre değiştirme, her yerden çıkış ve "ben kimim".
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -58,6 +58,18 @@ public class AuthController {
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody AuthRequest request) {
         return authService.login(request);
+    }
+
+    @PostMapping("/change-password")
+    public AuthResponse changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        return authService.changePassword(currentUser.get().getId(), request);
+    }
+
+    /** Bütün cihazlardaki oturumları (bu dahil) kapatır. */
+    @PostMapping("/logout-all")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logoutAll() {
+        authService.logoutEverywhere(currentUser.get().getId());
     }
 
     @GetMapping("/me")
