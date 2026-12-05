@@ -11,6 +11,7 @@
 - FF, FD, NA ya da W aldığın derste **"Tekrar al"**: ders seçtiğin sonraki döneme eklenir, GNO'da yeni alınış sayılır, eski satırda "X. dönemde tekrar alındı" yazar.
 - Dönem ortalamanı (DNO) ve genel ortalamanı (GNO) İEÜ kurallarıyla anında gör.
 - **Mezuniyete ilerleme**: geçtiğin derslerin AKTS'si (her dersin son alınışı AA–DD, S ya da EX ise) ve 240 AKTS'ye kalan miktar.
+- **Transkriptten notları al**: OBS transkript PDF'ini yükle; dersler, notlar ve dönemler önizlenir, onaylarsan plana işlenir. PDF yalnızca tarayıcında okunur, sunucuya gönderilmez.
 - **"Ya şu notları alırsam?"**: alacağın/tekrar alacağın dersler için not tahmini gir, GNO'nun ne olacağını gör. Hiçbir şey kaydedilmez.
 - Her kullanıcı kendi hesabıyla giriş yapar ve yalnızca kendi verisini görür. Hesap, e-postaya gelen **6 haneli kodla doğrulanır**; **şifremi unuttum**, **profilde şifre değiştirme** ve **tüm cihazlardan çıkış** vardır.
 
@@ -96,6 +97,24 @@ Uygulama: `http://localhost:8080`, gönderilen e-postalar: `http://localhost:802
 | `MAIL_SMTP_AUTH` / `MAIL_STARTTLS` | Gerçek SMTP sağlayıcısında genelde ikisi de `true` | `false` |
 | `MAIL_FROM` | Gönderen adı ve adresi | `GNO Planlayıcı <no-reply@ieugpa.local>` |
 | `APP_BASE_URL` | E-postadaki bağlantıların başı (ör. `https://ieugpa.com`) | `http://localhost:8080` |
+
+## Transkriptten içe aktarma
+
+Panodaki **"📄 Transkriptten notları al"** kartına OBS'den indirilen transkript PDF'i seçilir ya da sürüklenir.
+
+- **Gizlilik:** PDF tarayıcıda [pdf.js](https://mozilla.github.io/pdf.js/) ile okunur; sunucuya gönderilmez, hiçbir yerde (localStorage dahil) saklanmaz. Sunucuya yalnızca her dersin kodu, adı, AKTS'si, plan dönemi ve notu gider. Ad, numara gibi kimlik alanları okunmaz; yalnızca bölüm kontrolü için "Program" satırı okunur.
+- **Okuma:** her akademik dönem tablosundan Kodu, Dersin Adı, Y. Ders Kod, AKTS ve Başarı Notu sütunları alınır. Tekrar işareti (`*`) atılır; notu boş olan ders "Alıyorum" olur. Okunamayan satırlar önizlemede uyarı olarak listelenir.
+- **Dönemler:** dönemler sırayla 1, 2, 3… plan dönemlerine yazılır; hazırlık atlanır. Yaz okulu dersleri bir önceki döneme eklenir; aynı ders o dönemde zaten varsa bir sonraki döneme yazılır.
+- **Eşleştirme**, sırayla:
+  1. **Tekrar:** daha önceki bir dönemde de alınmış ders yeni dönemde ekstra satır olur; GNO'da son not sayılır.
+  2. **Zorunlu ders:** müfredattaki satırına yazılır ("Y. Ders Kod" doluysa önce o koda bakılır). Satır gerekirse transkriptteki döneme taşınır, böylece DNO'lar transkriptle aynı çıkar.
+  3. **İkinci yabancı dil:** seviyesine göre müfredattaki SFL satırına gider: 101 → `SFL 1013`, 102 → `SFL 1024`, 201 → `SFL 201`, 202 → `SFL 202` (ör. `SPN 202` → `SFL 202`). Satırın kodu ve adı gerçek dersle değişir. İlgili SFL satırı yoksa ya da başka bir dersle doluysa ders ekstra olur.
+  4. **Seçmeli / GEC:** dersin bulunduğu havuzun boş bir satırına yazılır (önce aynı dönemdeki satır).
+  5. **Diğer:** müfredatta yeri olmayan ders o dönemde ekstra satır olur.
+- **Önizleme:** dönem dönem bulunan dersler, notları ve plana nereye yerleşecekleri gösterilir; **Plana işle** ya da **İptal** seçilir. Plan birleştirilir: transkriptte olmayan satırlar olduğu gibi kalır. Mevcut bir not ya da durum değişecekse uyarılır ve satır "BB → AA" diye işaretlenir. Transkriptteki program seçili bölümle uyuşmazsa da uyarılır.
+- **GNO kontrolü:** transkriptin GNO'su, önizlemede ve plana işlendikten sonra uygulamanın hesabıyla (iki hanede) karşılaştırılır; aynıysa "GNO tutuyor", farklıysa iki değer uyarıyla gösterilir.
+
+Testler, `frontend/scripts/make-sample-transcript.mjs` ile üretilen **uydurma** bir transkript kullanır (`frontend/src/transcript/__fixtures__/ornek-transkript.pdf`; `npm run make:sample-transcript` ile yeniden üretilir). Arayüz testi PDF'ten çıkan ders listesini `ornek-transkript-import.json` ile karşılaştırır; backend testi aynı listeyi içe aktarır.
 
 ## Hesap ve güvenlik
 
@@ -212,6 +231,8 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 | PUT    | `/api/plan/courses/{id}` | Durum/not; seçmeli/GEC yerinde ve ekstra derste kod/ad/AKTS |
 | POST   | `/api/plan/courses/{id}/retake` | FF/FD/NA/W notlu dersi sonraki bir döneme ekle (201) |
 | DELETE | `/api/plan/courses/{id}` | Ekstra dersi sil (204); müfredat derslerinde `409` |
+| POST   | `/api/plan/import/preview` | Transkript dersleri plana nasıl yerleşir: yerleşimler, üzerine yazılacaklar, sonuç GNO'su (hiçbir şey kaydedilmez) |
+| POST   | `/api/plan/import` | Transkript derslerini plana işler, güncel planı döner |
 | GET    | `/api/gpa` | GNO özeti: genel GNO + plandaki her dönemin DNO'su ve o döneme kadarki GNO |
 | POST   | `/api/gpa/simulate` | "Ya şu notları alırsam?" (kaydetmez) |
 
@@ -246,6 +267,11 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 
 // POST /api/plan/courses/{id}/retake  (dersin döneminden sonraki bir dönem)
 { "semester": 3 }
+
+// POST /api/plan/import/preview ve /api/plan/import  (en fazla 150 ders; semester 1–12, ects 1–30;
+// grade boşsa ders IN_PROGRESS olur; replacesCode = transkriptteki "Y. Ders Kod")
+{ "courses": [ { "semester": 4, "courseCode": "SE 216", "courseName": "Fundamental Topics in Programming",
+                 "ects": 6, "grade": "CB", "replacesCode": "CE 216" } ] }
 
 // POST /api/gpa/simulate  (daha önce alınmış bir ders girilirse tekrar sayılır)
 { "courses": [ { "courseCode": "MATH 153", "ects": 6, "grade": "BB" } ] }
