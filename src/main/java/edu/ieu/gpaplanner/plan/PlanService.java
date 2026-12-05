@@ -1,5 +1,6 @@
 package edu.ieu.gpaplanner.plan;
 
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
@@ -129,6 +130,29 @@ public class PlanService {
                 course.getEcts(), PlanStatus.IN_PROGRESS, null));
     }
 
+    /** Transkriptin plana nasıl işleneceğini gösterir; hiçbir şeyi değiştirmez. */
+    @Transactional(readOnly = true)
+    public TranscriptImportResponse previewImport(PlanRequests.ImportTranscript request) {
+        StudyPlan plan = getPlan();
+        return TranscriptImporter.plan(plan, findCurriculum(plan), request.courses()).toResponse();
+    }
+
+    /** Transkripti plana işler (birleştirerek: transkriptte olmayan satırlar olduğu gibi kalır). */
+    public PlanResponse applyImport(PlanRequests.ImportTranscript request) {
+        StudyPlan plan = getPlan();
+        TranscriptImporter.plan(plan, findCurriculum(plan), request.courses()).apply(plan);
+        plans.flush();
+        return toResponse(plan);
+    }
+
+    private Curriculum findCurriculum(StudyPlan plan) {
+        try {
+            return curricula.find(plan.getDepartmentCode(), plan.getCurriculumCode());
+        } catch (NotFoundException e) {
+            return null; // müfredat verisinden kaldırılmış program: yalnızca zorunlu/ekstra eşleşir
+        }
+    }
+
     public void deleteCourse(Long id) {
         StudyPlan plan = getPlan();
         PlanCourse course = getCourse(plan, id);
@@ -170,6 +194,10 @@ public class PlanService {
             // müfredat verisinden kaldırılmış bir program: kodları göster
         }
         return new PlanResponse(plan.getDepartmentCode(), departmentName, plan.getCurriculumCode(), curriculumLabel,
-                plan.getCourses().stream().map(PlanResponse.CourseResponse::from).toList());
+                plan.getCourses().stream()
+                        .sorted(Comparator.comparingInt(PlanCourse::getSemester)
+                                .thenComparingInt(PlanCourse::getPosition))
+                        .map(PlanResponse.CourseResponse::from)
+                        .toList());
     }
 }

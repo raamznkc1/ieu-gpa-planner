@@ -1,0 +1,260 @@
+{
+  "courses": [
+    {
+      "semester": 1,
+      "courseCode": "ENG 101",
+      "courseName": "İngilizce de Akademik Beceriler I",
+      "ects": 3,
+      "grade": "BB",
+      "replacesCode": null
+    },
+    {
+      "semester": 1,
+      "courseCode": "FENG 101",
+      "courseName": "Mühendislik Kültürünün Temelleri",
+      "ects": 4,
+      "grade": "BA",
+      "replacesCode": null
+    },
+    {
+      "semester": 1,
+      "courseCode": "GER 101",
+      "courseName": "Almanca I",
+      "ects": 3,
+      "grade": "AA",
+      "replacesCode": null
+    },
+    {
+      "semester": 1,
+      "courseCode": "IUE 100",
+      "courseName": "Oryantasyon ve Kariyer Planlama",
+      "ects": 2,
+      "grade": "AA",
+      "replacesCode": null
+    },
+    {
+      "semester": 1,
+      "courseCode": "MATH 153",
+      "courseName": "Genel Matematik I",
+      "ects": 6,
+      "grade": "CB",
+      "replacesCode": null
+    },
+    {
+      "semester": 1,
+      "courseCode": "PHYS 100",
+      "courseName": "Genel Fizik I",
+      "ects": 6,
+      "grade": "BB",
+      "replacesCode": null
+    },
+    {
+      "semester": 1,
+      "courseCode": "SE 115",
+      "courseName": "Programlamaya Giriş I",
+      "ects": 6,
+      "grade": "FF",
+      "replacesCode": null
+    },
+    {
+      "semester": 2,
+      "courseCode": "ENG 102",
+      "courseName": "İngilizce'de Akademik Beceriler II",
+      "ects": 4,
+      "grade": "BA",
+      "replacesCode": null
+    },
+    {
+      "semester": 2,
+      "courseCode": "FENG 102",
+      "courseName": "Mühendisliğe Giriş",
+      "ects": 4,
+      "grade": "CC",
+      "replacesCode": null
+    },
+    {
+      "semester": 2,
+      "courseCode": "GER 102",
+      "courseName": "Almanca II",
+      "ects": 4,
+      "grade": "BA",
+      "replacesCode": null
+    },
+    {
+      "semester": 2,
+      "courseCode": "MATH 154",
+      "courseName": "Genel Matematik II",
+      "ects": 6,
+      "grade": "BB",
+      "replacesCode": null
+    },
+    {
+      "semester": 2,
+      "courseCode": "PHYS 102",
+      "courseName": "Genel Fizik II",
+      "ects": 6,
+      "grade": "CB",
+      "replacesCode": null
+    },
+    {
+      "semester": 2,
+      "courseCode": "SE 116",
+      "courseName": "Programlamaya Giriş II",
+      "ects": 6,
+      "grade": "BB",
+      "replacesCode": null
+    },
+    {
+      "semester": 2,
+      "courseCode": "TURK 100",
+      "courseName": "Türk Dili",
+      "ects": 4,
+      "grade": "AA",
+      "replacesCode": null
+    },
+    {
+      "semester": 2,
+      "courseCode": "SE 115",
+      "courseName": "Programlamaya Giriş I",
+      "ects": 6,
+      "grade": "CC",
+      "replacesCode": null
+    },
+    {
+      "semester": 3,
+      "courseCode": "CE 215",
+      "courseName": "Bilgisayar Bilimleri için Ayrık Matematik",
+      "ects": 6,
+      "grade": "BB",
+      "replacesCode": null
+    },
+    {
+      "semester": 3,
+      "courseCode": "CE 221",
+      "courseName": "Veri Yapıları ve Algoritmalar I",
+      "ects": 7,
+      "grade": "BA",
+      "replacesCode": null
+    },
+    {
+      "semester": 3,
+      "courseCode": "EEE 215",
+      "courseName": "Blgsyr. Müh. için Elktrk. Devre & Elektroniğe Giriş",
+      "ects": 7,
+      "grade": "CC",
+      "replacesCode": null
+    },
+    {
+      "semester": 3,
+      "courseCode": "GEEC 201",
+      "courseName": "İşletmeye Giriş",
+      "ects": 4,
+      "grade": "AA",
+      "replacesCode": null
+    },
+    {
+      "semester": 3,
+      "courseCode": "GER 201",
+      "courseName": "Almanca III",
+      "ects": 4,
+      "grade": "BB",
+      "replacesCode": null
+    },
+    {
+      "semester": 3,
+      "courseCode": "MATH 240",
+      "courseName": "Mühendisler için Olasılık",
+      "ects": 6,
+      "grade": "AA",
+      "replacesCode": null
+    },
+    {
+      "semester": 4,
+      "courseCode": "CE 223",
+      "courseName": "Veri Tabanı Sistemleri",
+      "ects": 7,
+      "grade": "BB",
+      "replacesCode": null
+    },
+    {
+      "semester": 4,
+      "courseCode": "CE 345",
+      "courseName": "Makine Öğrenmesine Giriş",
+      "ects": 5,
+      "grade": "BA",
+      "replacesCode": null
+    },
+    {
+      "semester": 4,
+      "courseCode": "GER 202",
+      "courseName": "Almanca IV",
+      "ects": 4,
+      "grade": "AA",
+      "replacesCode": null
+    },
+    {
+      "semester": 4,
+      "courseCode": "MATH 207",
+      "courseName": "Diferansiyel Denklemlere Giriş I",
+      "ects": 5,
+      "grade": "DC",
+      "replacesCode": null
+    },
+    {
+      "semester": 4,
+      "courseCode": "PSYC 110",
+      "courseName": "Psikolojiye Giriş",
+      "ects": 5,
+      "grade": "BB",
+      "replacesCode": null
+    },
+    {
+      "semester": 4,
+      "courseCode": "SE 216",
+      "courseName": "Programlamada Temel Konular",
+      "ects": 6,
+      "grade": "CB",
+      "replacesCode": "CE 216"
+    },
+    {
+      "semester": 5,
+      "courseCode": "CE 315",
+      "courseName": "Otomata Kuramı ve Biçimsel Diller",
+      "ects": 7,
+      "grade": null,
+      "replacesCode": null
+    },
+    {
+      "semester": 5,
+      "courseCode": "CE 323",
+      "courseName": "İşletim Sistemi Kavramları",
+      "ects": 7,
+      "grade": null,
+      "replacesCode": null
+    },
+    {
+      "semester": 5,
+      "courseCode": "EEE 242",
+      "courseName": "Sayısal Tasarım",
+      "ects": 5,
+      "grade": null,
+      "replacesCode": null
+    },
+    {
+      "semester": 5,
+      "courseCode": "HIST 100",
+      "courseName": "Atatürk İlkeleri ve İnkılap Tarihi",
+      "ects": 4,
+      "grade": null,
+      "replacesCode": null
+    },
+    {
+      "semester": 5,
+      "courseCode": "SE 302",
+      "courseName": "Yazılım Mühendisliğinin İlkeleri",
+      "ects": 5,
+      "grade": null,
+      "replacesCode": null
+    }
+  ]
+}

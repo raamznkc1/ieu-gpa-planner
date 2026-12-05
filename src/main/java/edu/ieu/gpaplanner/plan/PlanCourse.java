@@ -119,6 +119,12 @@ public class PlanCourse {
         this.grade = status == PlanStatus.TAKEN ? grade : null;
     }
 
+    /** Satırı başka bir döneme taşır (transkriptte ders müfredattakinden farklı dönemde alındıysa). */
+    void moveTo(int semester, int position) {
+        this.semester = semester;
+        this.position = position;
+    }
+
     void setCourse(String courseCode, String courseName, int ects) {
         this.courseCode = courseCode;
         this.courseName = courseName;

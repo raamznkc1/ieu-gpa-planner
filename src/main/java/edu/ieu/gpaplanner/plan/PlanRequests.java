@@ -1,6 +1,9 @@
 package edu.ieu.gpaplanner.plan;
 
+import java.util.List;
+
 import edu.ieu.gpaplanner.grade.LetterGrade;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -66,6 +69,39 @@ public final class PlanRequests {
             @Min(value = 1, message = "AKTS en az 1 olmalı")
             @Max(value = 30, message = "AKTS en fazla 30 olabilir")
             Integer ects) {
+    }
+
+    /** Transkriptten içe aktarma: yalnızca ders kodu, adı, AKTS, dönem ve not (PDF sunucuya gelmez). */
+    public record ImportTranscript(
+            @NotNull(message = "Ders listesi zorunludur")
+            @Size(min = 1, max = 150, message = "Transkriptte 1 ile 150 arasında ders olmalı")
+            List<@Valid @NotNull ImportCourse> courses) {
+    }
+
+    /** Transkriptteki bir ders; not boşsa ders o dönem alınıyordur. */
+    public record ImportCourse(
+            @NotNull(message = "Dönem zorunludur")
+            @Min(value = 1, message = "Dönem en az 1 olmalı")
+            @Max(value = MAX_SEMESTER, message = "Dönem en fazla " + MAX_SEMESTER + " olabilir")
+            Integer semester,
+
+            @NotBlank(message = "Ders kodu boş olamaz")
+            @Size(max = 20, message = "Ders kodu en fazla 20 karakter olabilir")
+            String courseCode,
+
+            @NotBlank(message = "Ders adı boş olamaz")
+            @Size(max = 150, message = "Ders adı en fazla 150 karakter olabilir")
+            String courseName,
+
+            @NotNull(message = "AKTS zorunludur")
+            @Min(value = 1, message = "AKTS en az 1 olmalı")
+            @Max(value = 30, message = "AKTS en fazla 30 olabilir")
+            Integer ects,
+
+            LetterGrade grade,
+
+            @Size(max = 20, message = "Ders kodu en fazla 20 karakter olabilir")
+            String replacesCode) {
     }
 
     /** Kalınan/çekilinen dersi sonraki bir dönemde tekrar alma. */

@@ -53,6 +53,18 @@ public class PlanController {
         return ResponseEntity.created(URI.create("/api/plan/courses/" + created.id())).body(created);
     }
 
+    /** Transkript önizlemesi (veritabanını değiştirmez). */
+    @PostMapping("/import/preview")
+    public TranscriptImportResponse previewImport(@Valid @RequestBody PlanRequests.ImportTranscript request) {
+        return service.previewImport(request);
+    }
+
+    /** Transkripti plana işler; güncel planı döndürür. */
+    @PostMapping("/import")
+    public PlanResponse applyImport(@Valid @RequestBody PlanRequests.ImportTranscript request) {
+        return service.applyImport(request);
+    }
+
     @DeleteMapping("/courses/{id}")
     public ResponseEntity<Void> deleteCourse(@PathVariable Long id) {
         service.deleteCourse(id);

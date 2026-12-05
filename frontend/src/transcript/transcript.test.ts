@@ -4,6 +4,8 @@ import { extractLines, groupIntoLines, type PdfJs } from './pdfText';
 import { parseTranscript } from './parseTranscript';
 import { mapTerms } from './termMapping';
 import fixtureDataUrl from './__fixtures__/ornek-transkript.pdf?inline';
+// Sunucu testi (TranscriptImportTest) aynı listeyi kullanır
+import expectedImport from '../../../src/test/resources/transcript/ornek-transkript-import.json';
 
 const fixtureBytes = () => Uint8Array.from(atob(fixtureDataUrl.split(',')[1]), (c) => c.charCodeAt(0));
 
@@ -59,6 +61,7 @@ describe('uydurma örnek transkript', () => {
     expect(semesterOf('GER 202')).toEqual([4]);
     expect(semesterOf('CE 315')).toEqual([5]);
     expect(labels[2]).toEqual(['2023 - 2024 Bahar', '2023 - 2024 Yaz']);
+    expect(courses).toEqual(expectedImport.courses);
     expect(Object.keys(courses[0]).sort()).toEqual(['courseCode', 'courseName', 'ects', 'grade', 'replacesCode', 'semester']);
   });
 });
