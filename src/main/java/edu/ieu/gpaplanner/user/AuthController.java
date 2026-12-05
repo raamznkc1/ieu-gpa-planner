@@ -2,6 +2,7 @@ package edu.ieu.gpaplanner.user;
 
 import java.util.Map;
 
+import edu.ieu.gpaplanner.security.AdminAccess;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,10 +21,12 @@ public class AuthController {
 
     private final AuthService authService;
     private final CurrentUser currentUser;
+    private final AdminAccess admins;
 
-    public AuthController(AuthService authService, CurrentUser currentUser) {
+    public AuthController(AuthService authService, CurrentUser currentUser, AdminAccess admins) {
         this.authService = authService;
         this.currentUser = currentUser;
+        this.admins = admins;
     }
 
     /** Her durumda 202: e-postanın kayıtlı olup olmadığı cevaptan anlaşılmaz. */
@@ -75,6 +78,7 @@ public class AuthController {
     @GetMapping("/me")
     public Map<String, Object> me() {
         AppUser user = currentUser.get();
-        return Map.of("id", user.getId(), "email", user.getEmail());
+        // admin: arayüz yönetici sayfasının bağlantısını yalnızca yöneticilere gösterir
+        return Map.of("id", user.getId(), "email", user.getEmail(), "admin", admins.isAdmin(user));
     }
 }

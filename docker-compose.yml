@@ -47,6 +47,7 @@ services:
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
       LINKEDIN_URL: ${LINKEDIN_URL:-}
       FEEDBACK_NOTIFY_EMAIL: ${FEEDBACK_NOTIFY_EMAIL:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
     ports:
       - "8080:8080"
 
