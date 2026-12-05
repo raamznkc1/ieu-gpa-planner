@@ -160,6 +160,7 @@ export function Dashboard() {
       </section>
 
       <TranscriptImport
+        currentGpa={summary?.cumulativeGpa}
         departmentName={plan.departmentName}
         onPreview={api.previewImport}
         onApply={async (courses) => {

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api';
 import type { Transcript } from '../transcript/parseTranscript';
 import type { ImportPlacement, ImportPreview } from '../types';
-import { placementLabel, TranscriptImport } from './TranscriptImport';
+import { formatGpa, GpaCheck, placementLabel, TranscriptImport } from './TranscriptImport';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -195,5 +195,47 @@ describe('placementLabel', () => {
     expect(placementLabel(placement({ sourceCode: 'SE 216', courseCode: 'CE 216' }))).toBe('Zorunlu: CE 216 yerine');
     expect(placementLabel(placement({ kind: 'RETAKE' }))).toBe('Tekrar (ekstra satır)');
     expect(placementLabel(placement({ kind: 'EXTRA' }))).toBe('Ekstra ders');
+  });
+});
+
+describe('GNO karşılaştırması', () => {
+  it('önizlemede transkript GNO\'su uygulamanın hesabıyla aynıysa "tutuyor" der', async () => {
+    setup();
+    await upload();
+    expect(await screen.findByTestId('gpa-check')).toHaveTextContent('GNO tutuyor: transkript ve uygulama 3,20');
+  });
+
+  it('önizlemede fark varsa uyarır', async () => {
+    setup({ onPreview: vi.fn().mockResolvedValue({ ...preview, projectedGpa: 3.18 }) });
+    await upload();
+    const check = await screen.findByTestId('gpa-check');
+    expect(check).toHaveAttribute('role', 'alert');
+    expect(check).toHaveTextContent('GNO farklı: transkriptte 3,20, uygulamanın hesabı 3,18');
+  });
+
+  it('plana işledikten sonra uygulamanın GNO\'suyla da karşılaştırır', async () => {
+    const onApply = vi.fn().mockResolvedValue(undefined);
+    const { rerender } = render(
+      <TranscriptImport departmentName="Bilgisayar Mühendisliği" currentGpa={null} onPreview={vi.fn().mockResolvedValue(preview)} onApply={onApply} readTranscript={vi.fn().mockResolvedValue(transcript)} />,
+    );
+    await upload();
+    await userEvent.click(await screen.findByRole('button', { name: 'Plana işle (3 ders)' }));
+    await screen.findByRole('status');
+    rerender(
+      <TranscriptImport departmentName="Bilgisayar Mühendisliği" currentGpa={3.2} onPreview={vi.fn()} onApply={onApply} readTranscript={vi.fn()} />,
+    );
+    expect(screen.getByTestId('gpa-check')).toHaveTextContent('GNO tutuyor');
+    rerender(
+      <TranscriptImport departmentName="Bilgisayar Mühendisliği" currentGpa={2.9} onPreview={vi.fn()} onApply={onApply} readTranscript={vi.fn()} />,
+    );
+    expect(screen.getByTestId('gpa-check')).toHaveTextContent('uygulamanın hesabı 2,90');
+  });
+
+  it('transkriptte GNO yoksa karşılaştırma göstermez; yuvarlamayı iki hanede yapar', () => {
+    const { container } = render(<GpaCheck appGpa={3.2} />);
+    expect(container).toBeEmptyDOMElement();
+    render(<GpaCheck transcriptGpa={3.4} appGpa={3.4049} />);
+    expect(screen.getByTestId('gpa-check')).toHaveTextContent('GNO tutuyor');
+    expect(formatGpa(3)).toBe('3,00');
   });
 });

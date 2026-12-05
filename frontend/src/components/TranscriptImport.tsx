@@ -13,6 +13,8 @@ export async function readTranscriptFile(file: File): Promise<Transcript> {
 }
 
 interface Props {
+  /** Uygulamanın şu anki GNO'su (plana işledikten sonra transkriptle karşılaştırılır). */
+  currentGpa?: number | null;
   /** Planın bölüm adı (transkriptteki "Program" ile karşılaştırılır). */
   departmentName: string;
   onPreview: (courses: ImportCourse[]) => Promise<ImportPreview>;
@@ -26,7 +28,7 @@ type State =
   | { step: 'reading' }
   | { step: 'preview'; transcript: Transcript; mapping: TermMapping; preview: ImportPreview }
   | { step: 'applying'; transcript: Transcript; mapping: TermMapping; preview: ImportPreview }
-  | { step: 'done'; count: number };
+  | { step: 'done'; count: number; transcriptGpa?: number };
 
 const KIND_CLASSES: Record<ImportPlacement['kind'], string> = {
   COMPULSORY: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300',
@@ -67,7 +69,13 @@ function errorText(err: unknown): string {
 }
 
 /** "Transkriptten notları al": PDF seç → önizleme → onayla. */
-export function TranscriptImport({ departmentName, onPreview, onApply, readTranscript = readTranscriptFile }: Props) {
+export function TranscriptImport({
+  currentGpa,
+  departmentName,
+  onPreview,
+  onApply,
+  readTranscript = readTranscriptFile,
+}: Props) {
   const [state, setState] = useState<State>({ step: 'idle' });
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -103,7 +111,7 @@ export function TranscriptImport({ departmentName, onPreview, onApply, readTrans
     setState({ ...state, step: 'applying' });
     try {
       await onApply(state.mapping.courses);
-      setState({ step: 'done', count: state.preview.placements.length });
+      setState({ step: 'done', count: state.preview.placements.length, transcriptGpa: state.transcript.gpa });
     } catch (err) {
       setError(errorText(err));
       setState({ ...state, step: 'preview' });
@@ -157,6 +165,7 @@ export function TranscriptImport({ departmentName, onPreview, onApply, readTrans
               ✓ {state.count} ders plana işlendi.
             </p>
           )}
+          {state.step === 'done' && <GpaCheck transcriptGpa={state.transcriptGpa} appGpa={currentGpa} />}
           <label className="btn-primary cursor-pointer px-5 py-2">
             {state.step === 'reading' ? 'Okunuyor…' : 'PDF seç'}
             <input
@@ -196,6 +205,35 @@ export function TranscriptImport({ departmentName, onPreview, onApply, readTrans
   );
 }
 
+/** "3.4" → "3,40" */
+export const formatGpa = (value: number) => value.toFixed(2).replace('.', ',');
+
+/**
+ * Transkriptteki GNO ile uygulamanın hesabını karşılaştırır (iki ondalıkta).
+ * Fark varsa uyarır: ör. bir ders yanlış yere düşmüş ya da müfredatta AKTS'si farklı olabilir.
+ */
+export function GpaCheck({ transcriptGpa, appGpa }: { transcriptGpa?: number; appGpa?: number | null }) {
+  if (transcriptGpa === undefined || appGpa === undefined) return null;
+  const same = appGpa !== null && Math.round(appGpa * 100) === Math.round(transcriptGpa * 100);
+  if (same) {
+    return (
+      <p
+        className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300"
+        data-testid="gpa-check"
+      >
+        ✓ GNO tutuyor: transkript ve uygulama {formatGpa(transcriptGpa)}
+      </p>
+    );
+  }
+  return (
+    <p className="warn" role="alert" data-testid="gpa-check">
+      ⚠️ GNO farklı: transkriptte <strong>{formatGpa(transcriptGpa)}</strong>, uygulamanın hesabı{' '}
+      <strong>{appGpa === null ? '—' : formatGpa(appGpa)}</strong>. Önizlemede derslerin yerini ve notlarını kontrol et;
+      planda transkriptte olmayan notlu dersler de GNO'yu etkiler.
+    </p>
+  );
+}
+
 interface PreviewProps {
   transcript: Transcript;
   mapping: TermMapping;
@@ -213,6 +251,8 @@ function PreviewTable({ transcript, mapping, preview, departmentName, busy, onAp
 
   return (
     <div className="flex flex-col gap-3">
+      <GpaCheck transcriptGpa={transcript.gpa} appGpa={preview.projectedGpa} />
+
       <div className="flex flex-wrap gap-2 text-sm">
         <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold dark:bg-slate-800">
           {preview.placements.length} ders
