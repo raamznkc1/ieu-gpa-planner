@@ -21,7 +21,8 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "8025:8025"
+      - "8025:8025"              # web arayüzü: gönderilen e-postalar
+      - "127.0.0.1:1025:1025"    # SMTP (Docker'sız geliştirmede backend buraya gönderir)
 
   app:
     build: .

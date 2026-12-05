@@ -12,7 +12,7 @@
 - Dönem ortalamanı (DNO) ve genel ortalamanı (GNO) İEÜ kurallarıyla anında gör.
 - **Mezuniyete ilerleme**: geçtiğin derslerin AKTS'si (her dersin son alınışı AA–DD, S ya da EX ise) ve 240 AKTS'ye kalan miktar.
 - **"Ya şu notları alırsam?"**: alacağın/tekrar alacağın dersler için not tahmini gir, GNO'nun ne olacağını gör. Hiçbir şey kaydedilmez.
-- Her kullanıcı kendi hesabıyla giriş yapar ve yalnızca kendi verisini görür.
+- Her kullanıcı kendi hesabıyla giriş yapar ve yalnızca kendi verisini görür. Hesap, e-postaya gelen **6 haneli kodla doğrulanır**; **şifremi unuttum**, **profilde şifre değiştirme** ve **tüm cihazlardan çıkış** vardır.
 
 ## GNO kuralları
 
@@ -55,19 +55,27 @@ npm run dev
 
 Arayüz `/api` isteklerini otomatik olarak 8080'deki backend'e yönlendirir.
 
+E-postaları (doğrulama ve şifre sıfırlama kodları) görmek için Mailpit'i de başlatın; backend varsayılan olarak `localhost:1025`'e gönderir:
+
+```bash
+docker compose up -d mailpit    # gelen kutusu: http://localhost:8025
+```
+
+> Arayüzü Vite ile (5173) çalıştırıyorsanız, e-postadaki sıfırlama bağlantısı doğru sayfayı açsın diye backend'i `APP_BASE_URL=http://localhost:5173` ile başlatın.
+
 > Geliştirmede veritabanı bellekte tutulur; backend kapanınca veriler (kullanıcılar dahil) silinir.
 > H2 konsolu: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:gpadb`, kullanıcı: `sa`, şifre boş).
 
 ## Docker ile çalıştırma
 
-Uygulama + PostgreSQL birlikte başlar, veriler kalıcıdır.
+Uygulama + PostgreSQL + Mailpit birlikte başlar, veriler kalıcıdır.
 
 ```bash
 cp .env.example .env            # sonra .env içindeki JWT_SECRET'ı değiştirin
 docker compose up --build
 ```
 
-Uygulama: `http://localhost:8080`. Durdurmak için `docker compose down` (verileri de silmek için `docker compose down -v`).
+Uygulama: `http://localhost:8080`, gönderilen e-postalar: `http://localhost:8025` (Mailpit). Durdurmak için `docker compose down` (verileri de silmek için `docker compose down -v`).
 
 > Windows'ta Docker Desktop için WSL2 gerekir: yönetici olarak `wsl --install` çalıştırıp bilgisayarı yeniden başlatın.
 
@@ -83,6 +91,32 @@ Uygulama: `http://localhost:8080`. Durdurmak için `docker compose down` (verile
 | `PORT` | Uygulamanın dinlediği port (Heroku verir) | `8080` |
 | `REQUIRE_HTTPS` | `true` → HTTP istekleri HTTPS'e yönlendirilir, HSTS gönderilir (`prod` profilinde) | `false` |
 | `DB_POOL_SIZE` | Veritabanı bağlantı havuzu boyutu (`prod`) | `5` |
+| `MAIL_HOST` / `MAIL_PORT` | SMTP sunucusu | `localhost` / `1025` (Docker'da `mailpit`) |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | SMTP kullanıcı adı ve şifresi | boş |
+| `MAIL_SMTP_AUTH` / `MAIL_STARTTLS` | Gerçek SMTP sağlayıcısında genelde ikisi de `true` | `false` |
+| `MAIL_FROM` | Gönderen adı ve adresi | `GNO Planlayıcı <no-reply@ieugpa.local>` |
+| `APP_BASE_URL` | E-postadaki bağlantıların başı (ör. `https://ieugpa.com`) | `http://localhost:8080` |
+
+## Hesap ve güvenlik
+
+E-posta adresiyle kayıt olunur:
+
+- **Şifre:** 8–72 karakter, en az bir harf ve bir rakam içermeli. Kayıt ekranında şifre gücü gösterilir.
+- **Doğrulama:** kayıttan sonra e-postaya **6 haneli kod** gider ve kod girilene kadar hesap açılmaz. Kod 10 dakika geçerlidir ve veritabanında yalnızca özeti (BCrypt) tutulur. 5 yanlış denemeden sonra kod geçersiz olur. "Kodu tekrar gönder" en az 60 saniye arayla çalışır; yeni kod eskisini geçersiz kılar.
+- **Şifremi unuttum:** e-posta kayıtlıysa sıfırlama kodu ve formu dolduran bir bağlantı gider; ekranda her durumda aynı mesaj görünür. Şifre değişince açık oturumların hepsi kapanır.
+- **Profil:** e-postaya tıklanınca açılır. Şifre değiştirme (diğer cihazlardaki oturumlar kapanır), çıkış ve "tüm cihazlardan çık" buradadır.
+- **Deneme sınırı:** aynı e-postayla 15 dakikada 5 hatalı girişten sonra giriş geçici olarak kapanır (`429` ve `Retry-After`). Sayaçlar bellekte tutulur; tek sunuculu kurulum için yeterlidir ve uygulama yeniden başlayınca sıfırlanır.
+- **Bilgi sızdırmama:** giriş hatası her zaman "E-posta veya şifre hatalı"dır. Kayıt, "kodu tekrar gönder" ve "şifremi unuttum" bir e-postanın kayıtlı olup olmadığını cevapta ya da cevap süresinde belli etmez. Kayıtlı bir e-postayla tekrar kayıt olunursa sahibine "zaten hesabın var" e-postası gider. Doğrulanmamış bir hesaba tekrar kayıt olunursa şifre değişmez, yalnızca yeni kod gider.
+- **Oturumlar:** JWT içinde bir oturum sürümü (`ver`) taşınır. Şifre değişince ya da "tüm cihazlardan çık" denince sürüm artar ve eski token'lar `401` alır.
+
+### E-posta akışını Mailpit ile denemek
+
+1. `docker compose up --build` (ya da yalnızca `docker compose up -d mailpit` + `./mvnw spring-boot:run`).
+2. `http://localhost:8080` → **Kayıt ol** → e-posta ve şifre.
+3. `http://localhost:8025` (Mailpit) → gelen e-postayı aç, 6 haneli kodu doğrulama ekranına gir.
+4. Şifre sıfırlama: giriş ekranında **Şifremi unuttum** → Mailpit'teki e-postada **Şifremi sıfırla** bağlantısına tıkla; kod ve e-posta dolu gelir, yeni şifreyi gir.
+
+Geliştirmede hiçbir e-posta gerçek alıcıya gitmez; hepsi Mailpit'te kalır. Yayında gerçek bir SMTP sağlayıcısının bilgileri `MAIL_*` değişkenleriyle verilir.
 
 ## Yayına alma (Heroku)
 
@@ -94,6 +128,7 @@ heroku create ieugpa                      # uygulama adı boştaysa
 heroku stack:set container -a ieugpa      # Dockerfile ile kur
 heroku addons:create heroku-postgresql:essential-0 -a ieugpa   # DATABASE_URL'i ekler
 heroku config:set -a ieugpa   SPRING_PROFILES_ACTIVE=prod   REQUIRE_HTTPS=true   JWT_SECRET="$(openssl rand -base64 48)"
+heroku config:set -a ieugpa   APP_BASE_URL=https://ieugpa.com   MAIL_HOST=...   MAIL_PORT=587   MAIL_USERNAME=...   MAIL_PASSWORD=...   MAIL_SMTP_AUTH=true   MAIL_STARTTLS=true   MAIL_FROM="GNO Planlayıcı <no-reply@ieugpa.com>"
 git push heroku main                      # imajı kurar ve başlatır
 heroku logs --tail -a ieugpa
 ```
@@ -152,16 +187,22 @@ Sitedeki veriyle ilgili bilinen durumlar (veri olduğu gibi alınmıştır):
 cd frontend && npm test         # arayüz
 ```
 
-GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker imajını derler ve `docker compose` ile ayağa kaldırıp kayıt → not girişi → GNO akışını dener.
+GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker imajını derler ve `docker compose` ile ayağa kaldırıp kayıt → Mailpit'ten kodu okuyup doğrulama → not girişi → GNO akışını dener.
 
 ## API
 
-`/api/auth/register` ve `/api/auth/login` dışındaki tüm adresler `Authorization: Bearer <token>` başlığı ister; yoksa `401` döner.
+`/api/auth/register`, `/login`, `/verify`, `/resend-code`, `/forgot-password` ve `/reset-password` dışındaki tüm adresler `Authorization: Bearer <token>` başlığı ister; yoksa `401` döner.
 
 | Metot  | Adres | Açıklama |
 |--------|-------|----------|
-| POST   | `/api/auth/register` | Kayıt ol → `{ token, email }` (201) |
-| POST   | `/api/auth/login` | Giriş yap → `{ token, email }` |
+| POST   | `/api/auth/register` | Kayıt ol; e-postaya doğrulama kodu gider → `{ message }` (202, her durumda aynı) |
+| POST   | `/api/auth/verify` | E-postayı kodla doğrula → `{ token, email }` |
+| POST   | `/api/auth/resend-code` | Yeni doğrulama kodu (en az 60 sn arayla) → `{ message }` (202) |
+| POST   | `/api/auth/login` | Giriş yap → `{ token, email }`; doğrulanmamış hesapta `403` (`reason: EMAIL_NOT_VERIFIED`) |
+| POST   | `/api/auth/forgot-password` | Kayıtlıysa sıfırlama kodu gönder → `{ message }` (202, her durumda aynı) |
+| POST   | `/api/auth/reset-password` | Kodla yeni şifre; eski oturumlar kapanır → `{ token, email }` |
+| POST   | `/api/auth/change-password` | Şifre değiştir; diğer oturumlar kapanır → `{ token, email }` (yanlış mevcut şifre `400`) |
+| POST   | `/api/auth/logout-all` | Bütün cihazlardaki oturumları kapat (204) |
 | GET    | `/api/auth/me` | Giriş yapan kullanıcı |
 | GET    | `/api/curricula` | Bölümler ve öğretim programları |
 | GET    | `/api/curricula/{bölüm}/{program}` | Programın dönem dersleri ve seçmeli/GEC havuzları (ör. `/api/curricula/ce/2025`) |
@@ -177,8 +218,20 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 İstek gövdeleri:
 
 ```jsonc
-// POST /api/auth/register, /api/auth/login  (şifre 8–72 karakter)
-{ "email": "ogrenci@std.ieu.edu.tr", "password": "gizli-sifre" }
+// POST /api/auth/register, /api/auth/login  (şifre 8–72 karakter, en az bir harf ve bir rakam)
+{ "email": "ogrenci@std.ieu.edu.tr", "password": "gizli-sifre-1" }
+
+// POST /api/auth/verify
+{ "email": "ogrenci@std.ieu.edu.tr", "code": "123456" }
+
+// POST /api/auth/resend-code, /api/auth/forgot-password
+{ "email": "ogrenci@std.ieu.edu.tr" }
+
+// POST /api/auth/reset-password
+{ "email": "ogrenci@std.ieu.edu.tr", "code": "123456", "newPassword": "yeni-sifre-2" }
+
+// POST /api/auth/change-password
+{ "currentPassword": "gizli-sifre-1", "newPassword": "yeni-sifre-2" }
 
 // PUT /api/plan  (bölüm: ce, se, ie, eee, fe, cive, me, gbe, bme, mce, ae; program: 2025 | 2020)
 { "department": "ce", "curriculum": "2025" }
@@ -204,14 +257,19 @@ Simülasyon cevabı:
 { "currentGpa": 2.35, "currentEcts": 13, "simulatedGpa": 3.27, "simulatedEcts": 13, "difference": 0.92 }
 ```
 
-Hata cevapları: geçersiz veri → `400` (alan bazlı hatalar `errors` içinde), giriş yok/hatalı → `401`, kayıt yok ya da başkasına ait → `404`, çakışma (aynı e-posta, dönemde aynı ders, müfredat dersini silme/değiştirme, geçer notlu dersi tekrar alma) → `409`.
+Hata cevapları: geçersiz veri ya da hatalı/süresi dolmuş kod → `400` (alan bazlı hatalar `errors` içinde), giriş yok/hatalı → `401`, e-posta doğrulanmamış → `403`, kayıt yok ya da başkasına ait → `404`, çok fazla hatalı giriş → `429`, çakışma (dönemde aynı ders, müfredat dersini silme/değiştirme, geçer notlu dersi tekrar alma) → `409`.
 
 Örnek:
 
 ```bash
-TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/register \
+curl -X POST http://localhost:8080/api/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"email":"ogrenci@std.ieu.edu.tr","password":"gizli-sifre"}' | jq -r .token)
+  -d '{"email":"ogrenci@std.ieu.edu.tr","password":"gizli-sifre-1"}'
+
+# Kodu Mailpit'ten (http://localhost:8025) al:
+TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/verify \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ogrenci@std.ieu.edu.tr","code":"123456"}' | jq -r .token)
 
 curl -X PUT http://localhost:8080/api/plan \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
