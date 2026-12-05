@@ -45,6 +45,7 @@ services:
       MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
       MAIL_FROM: ${MAIL_FROM:-GNO Planlayıcı <no-reply@ieugpa.local>}
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      LINKEDIN_URL: ${LINKEDIN_URL:-}
     ports:
       - "8080:8080"
 

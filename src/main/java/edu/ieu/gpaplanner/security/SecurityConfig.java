@@ -9,6 +9,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -28,6 +29,7 @@ import org.springframework.security.web.SecurityFilterChain;
  * Güvenlik ayarları:
  * <ul>
  *   <li>Kayıt, giriş, e-posta doğrulama, kod tekrar gönderme ve şifre sıfırlama herkese açık.</li>
+ *   <li>Site bilgileri ({@code GET /api/site}) herkese açık.</li>
  *   <li>Diğer /api/** adresleri geçerli bir JWT ister (Authorization: Bearer ...).</li>
  *   <li>Arayüz dosyaları (/, /assets/...) herkese açık.</li>
  *   <li>Oturum (session) tutulmaz; her istek token ile kendini tanıtır.</li>
@@ -56,6 +58,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/verify", "/api/auth/resend-code",
                                 "/api/auth/forgot-password", "/api/auth/reset-password")
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/site").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()));
