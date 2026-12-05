@@ -11,7 +11,8 @@ import { clearResetLink, readResetLink } from './resetLink';
 /** Giriş yapılmamışken gösterilen ekran. */
 type AuthScreen =
   | { kind: 'login' }
-  | { kind: 'verify'; email: string; justSent: boolean }
+  /** password: kayıt/giriş ekranında yazılan şifre; doğrulamada hesabın şifresi olur (yalnızca bellekte). */
+  | { kind: 'verify'; email: string; password: string; justSent: boolean }
   | { kind: 'forgot'; email: string; code?: string };
 
 /** E-postadaki sıfırlama bağlantısıyla gelindiyse doğrudan yeni şifre ekranı açılır. */
@@ -60,7 +61,7 @@ export function App() {
   async function authenticate(mode: AuthMode, email: string, password: string) {
     if (mode === 'register') {
       await api.register(email, password);
-      setScreen({ kind: 'verify', email, justSent: true });
+      setScreen({ kind: 'verify', email, password, justSent: true });
       return;
     }
     try {
@@ -68,7 +69,7 @@ export function App() {
     } catch (err) {
       // Şifre doğru ama e-posta doğrulanmamış: doğrulama ekranına geç
       if (err instanceof ApiError && err.reason === EMAIL_NOT_VERIFIED) {
-        setScreen({ kind: 'verify', email, justSent: false });
+        setScreen({ kind: 'verify', email, password, justSent: false });
         return;
       }
       throw err;
@@ -116,7 +117,7 @@ export function App() {
           key={screen.email}
           email={screen.email}
           justSent={screen.justSent}
-          onVerify={async (code) => signIn(await api.verifyEmail(screen.email, code))}
+          onVerify={async (code) => signIn(await api.verifyEmail(screen.email, code, screen.password))}
           onResend={async () => (await api.resendCode(screen.email)).message}
           onBack={() => setScreen({ kind: 'login' })}
         />

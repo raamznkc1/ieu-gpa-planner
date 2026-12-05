@@ -106,7 +106,7 @@ E-posta adresiyle kayıt olunur:
 - **Şifremi unuttum:** e-posta kayıtlıysa sıfırlama kodu ve formu dolduran bir bağlantı gider; ekranda her durumda aynı mesaj görünür. Şifre değişince açık oturumların hepsi kapanır.
 - **Profil:** e-postaya tıklanınca açılır. Şifre değiştirme (diğer cihazlardaki oturumlar kapanır), çıkış ve "tüm cihazlardan çık" buradadır.
 - **Deneme sınırı:** aynı e-postayla 15 dakikada 5 hatalı girişten sonra giriş geçici olarak kapanır (`429` ve `Retry-After`). Şifre e-postayla sıfırlanınca sayaç da sıfırlanır. Sayaçlar bellekte tutulur; tek sunuculu kurulum için yeterlidir ve uygulama yeniden başlayınca sıfırlanır.
-- **Bilgi sızdırmama:** giriş hatası her zaman "E-posta veya şifre hatalı"dır. Kayıt, "kodu tekrar gönder" ve "şifremi unuttum" bir e-postanın kayıtlı olup olmadığını cevapta ya da cevap süresinde belli etmez. Kayıtlı bir e-postayla tekrar kayıt olunursa sahibine "zaten hesabın var" e-postası gider. Doğrulanmamış bir hesaba tekrar kayıt olunursa şifre değişmez, yalnızca yeni kod gider.
+- **Bilgi sızdırmama:** giriş hatası her zaman "E-posta veya şifre hatalı"dır. Kayıt, "kodu tekrar gönder" ve "şifremi unuttum" bir e-postanın kayıtlı olup olmadığını cevapta ya da cevap süresinde belli etmez. Kayıtlı bir e-postayla tekrar kayıt olunursa sahibine "zaten hesabın var" e-postası gider. Doğrulanmamış bir hesaba tekrar kayıt olunursa şifre değişmez, yalnızca yeni kod gider. Kod girilirken şifre de gönderilir ve hesabın şifresi bu olur: e-postayı başkası önceden kendi şifresiyle kaydetmişse, hesap kodu alan e-posta sahibinin şifresiyle açılır.
 - **Oturumlar:** JWT içinde bir oturum sürümü (`ver`) taşınır. Şifre değişince ya da "tüm cihazlardan çık" denince sürüm artar ve eski token'lar `401` alır.
 
 ### E-posta akışını Mailpit ile denemek
@@ -196,7 +196,7 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 | Metot  | Adres | Açıklama |
 |--------|-------|----------|
 | POST   | `/api/auth/register` | Kayıt ol; e-postaya doğrulama kodu gider → `{ message }` (202, her durumda aynı) |
-| POST   | `/api/auth/verify` | E-postayı kodla doğrula → `{ token, email }` |
+| POST   | `/api/auth/verify` | E-postayı kodla doğrula; hesabın şifresi istekteki şifre olur → `{ token, email }` |
 | POST   | `/api/auth/resend-code` | Yeni doğrulama kodu (en az 60 sn arayla) → `{ message }` (202) |
 | POST   | `/api/auth/login` | Giriş yap → `{ token, email }`; doğrulanmamış hesapta `403` (`reason: EMAIL_NOT_VERIFIED`) |
 | POST   | `/api/auth/forgot-password` | Kayıtlıysa sıfırlama kodu gönder → `{ message }` (202, her durumda aynı) |
@@ -221,8 +221,8 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 // POST /api/auth/register, /api/auth/login  (şifre 8–72 karakter, en az bir harf ve bir rakam)
 { "email": "ogrenci@std.ieu.edu.tr", "password": "gizli-sifre-1" }
 
-// POST /api/auth/verify
-{ "email": "ogrenci@std.ieu.edu.tr", "code": "123456" }
+// POST /api/auth/verify  (kod doğruysa hesabın şifresi bu şifre olur)
+{ "email": "ogrenci@std.ieu.edu.tr", "code": "123456", "password": "gizli-sifre-1" }
 
 // POST /api/auth/resend-code, /api/auth/forgot-password
 { "email": "ogrenci@std.ieu.edu.tr" }
@@ -269,7 +269,7 @@ curl -X POST http://localhost:8080/api/auth/register \
 # Kodu Mailpit'ten (http://localhost:8025) al:
 TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/verify \
   -H "Content-Type: application/json" \
-  -d '{"email":"ogrenci@std.ieu.edu.tr","code":"123456"}' | jq -r .token)
+  -d '{"email":"ogrenci@std.ieu.edu.tr","code":"123456","password":"gizli-sifre-1"}' | jq -r .token)
 
 curl -X PUT http://localhost:8080/api/plan \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \

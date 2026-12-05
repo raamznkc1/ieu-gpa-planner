@@ -75,7 +75,7 @@ jobs:
           done
           test -n "$CODE"
           TOKEN=$(curl -sf -X POST $B/api/auth/verify -H "$J" \
-            -d "{\"email\":\"ci@example.com\",\"code\":\"$CODE\"}" | jq -r .token)
+            -d "{\"email\":\"ci@example.com\",\"code\":\"$CODE\",\"password\":\"ci-password-123\"}" | jq -r .token)
           H="Authorization: Bearer $TOKEN"
           curl -sf -X PUT $B/api/plan -H "$H" -H "$J" -d '{"department":"ce","curriculum":"2025"}' > plan.json
           test "$(jq '.courses | length' plan.json)" = 46

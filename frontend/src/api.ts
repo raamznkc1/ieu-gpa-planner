@@ -103,8 +103,9 @@ export const api = {
   /** Hesap doğrulanmamış oluşur; e-postaya kod gider. Cevap her durumda aynıdır. */
   register: (email: string, password: string) =>
     request<MessageResponse>('/auth/register', { method: 'POST', body: json({ email, password }) }),
-  verifyEmail: (email: string, code: string) =>
-    request<Session>('/auth/verify', { method: 'POST', body: json({ email, code }) }),
+  /** Kod doğruysa hesabın şifresi bu şifre olur (kayıtta/girişte yazılan). */
+  verifyEmail: (email: string, code: string, password: string) =>
+    request<Session>('/auth/verify', { method: 'POST', body: json({ email, code, password }) }),
   resendCode: (email: string) =>
     request<MessageResponse>('/auth/resend-code', { method: 'POST', body: json({ email }) }),
   /** E-posta kayıtlıysa sıfırlama kodu gider; cevap her durumda aynıdır. */

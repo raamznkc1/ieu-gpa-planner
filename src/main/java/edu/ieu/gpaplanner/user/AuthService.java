@@ -87,6 +87,10 @@ public class AuthService {
         return new MessageResponse(REGISTERED_MESSAGE);
     }
 
+    /**
+     * Kod doğruysa hesap açılır ve şifresi istekteki şifre olur (oturum sürümü artar). Böylece e-postayı başkası
+     * önceden kendi şifresiyle kaydettiyse, o şifre kodu bilen e-posta sahibinin şifresiyle değişir.
+     */
     public AuthResponse verifyEmail(VerifyRequest request) {
         AppUser user = users.findByEmail(normalizeEmail(request.email())).orElse(null);
         if (user == null || user.isEmailVerified()) {
@@ -96,6 +100,7 @@ public class AuthService {
         if (!codes.consume(user, CodePurpose.VERIFY_EMAIL, request.code())) {
             throw new BadRequestException(INVALID_CODE_MESSAGE);
         }
+        user.changePassword(passwordEncoder.encode(request.password()));
         user.markEmailVerified(clock.instant());
         return new AuthResponse(jwtService.issue(user), user.getEmail());
     }

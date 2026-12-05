@@ -46,13 +46,17 @@ public final class TestAuth {
                 .andExpect(status().isAccepted());
     }
 
-    /** E-postaya gelen son kodla doğrular ve token'ı döndürür. */
+    /** E-postaya gelen son kodla ({@link #PASSWORD} şifresiyle) doğrular ve token'ı döndürür. */
     public static String verify(ApplicationContext context, MockMvc mvc, String email) throws Exception {
         String code = context.getBean(RecordingEmailSender.class).lastCode(email);
-        String body = postJson(mvc, "/api/auth/verify", "{\"email\": \"%s\", \"code\": \"%s\"}".formatted(email, code))
+        String body = postJson(mvc, "/api/auth/verify", verifyJson(email, code, PASSWORD))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.token");
+    }
+
+    public static String verifyJson(String email, String code, String password) {
+        return "{\"email\": \"%s\", \"code\": \"%s\", \"password\": \"%s\"}".formatted(email, code, password);
     }
 
     /** Kaydeder, e-postadaki kodla doğrular ve token'ı döndürür. */

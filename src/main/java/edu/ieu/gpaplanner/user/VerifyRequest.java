@@ -5,7 +5,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** E-posta doğrulama: e-posta ve 6 haneli kod. */
+/**
+ * E-posta doğrulama: e-posta, 6 haneli kod ve şifre. Kod doğruysa hesabın şifresi bu şifre olur; böylece
+ * e-postayı başkası önceden kendi şifresiyle kaydettiyse, hesap e-postanın gerçek sahibinin şifresiyle açılır.
+ */
 public record VerifyRequest(
         @NotBlank(message = "E-posta boş olamaz")
         @Email(message = "Geçerli bir e-posta girin")
@@ -14,7 +17,10 @@ public record VerifyRequest(
 
         @NotBlank(message = "Kod boş olamaz")
         @Pattern(regexp = "\\d{6}", message = "Kod 6 haneli olmalı")
-        String code
+        String code,
+
+        @ValidPassword
+        String password
 ) {
 
     public VerifyRequest {

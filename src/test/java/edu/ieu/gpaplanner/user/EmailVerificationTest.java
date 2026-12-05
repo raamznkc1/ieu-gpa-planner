@@ -50,7 +50,11 @@ class EmailVerificationTest {
     }
 
     private ResultActions verify(String code) throws Exception {
-        return TestAuth.postJson(mvc, "/api/auth/verify", "{\"email\": \"%s\", \"code\": \"%s\"}".formatted(EMAIL, code));
+        return verify(code, TestAuth.PASSWORD);
+    }
+
+    private ResultActions verify(String code, String password) throws Exception {
+        return TestAuth.postJson(mvc, "/api/auth/verify", TestAuth.verifyJson(EMAIL, code, password));
     }
 
     private ResultActions resend() throws Exception {
@@ -152,7 +156,7 @@ class EmailVerificationTest {
         assertThat(known).isEqualTo(unknown);
         assertThat(mail.sentTo("yok@std.ieu.edu.tr")).isEmpty();
 
-        TestAuth.postJson(mvc, "/api/auth/verify", "{\"email\": \"yok@std.ieu.edu.tr\", \"code\": \"123456\"}")
+        TestAuth.postJson(mvc, "/api/auth/verify", TestAuth.verifyJson("yok@std.ieu.edu.tr", "123456", TestAuth.PASSWORD))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("Kod hatalı ya da süresi dolmuş. Tekrar dene ya da yeni kod iste."));
     }
@@ -170,9 +174,33 @@ class EmailVerificationTest {
         TestAuth.registerOnly(mvc, EMAIL, "baska-sifre-2");
         assertThat(mail.sentTo(EMAIL)).hasSize(2);
 
-        verify(mail.lastCode(EMAIL)).andExpect(status().isOk());
+        // Şifre değişmedi: ilk şifre doğru sayılır (doğrulanmamış → 403), ikincisi hatalı (401)
+        login("ilk-sifre-1").andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.reason").value("EMAIL_NOT_VERIFIED"));
         login("baska-sifre-2").andExpect(status().isUnauthorized());
-        login("ilk-sifre-1").andExpect(status().isOk());
+    }
+
+    @Test
+    void ownerWhoVerifiesTheCodeSetsThePasswordNotWhoeverRegisteredFirst() throws Exception {
+        // A, B'nin e-postasıyla kendi şifresiyle kaydolur
+        TestAuth.registerOnly(mvc, EMAIL, "saldirgan-sifre-1");
+        // B (e-postanın sahibi) aynı e-postayla kendi şifresiyle kaydolur (60 sn sonra yeni kod gider)
+        clock.advance(Duration.ofSeconds(61));
+        TestAuth.registerOnly(mvc, EMAIL, "sahibin-sifresi-2");
+        // B kodu kendi şifresiyle doğrular
+        verify(mail.lastCode(EMAIL), "sahibin-sifresi-2").andExpect(status().isOk());
+
+        login("sahibin-sifresi-2").andExpect(status().isOk());
+        login("saldirgan-sifre-1").andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void verifyNeedsAValidPassword() throws Exception {
+        TestAuth.registerOnly(mvc, EMAIL, TestAuth.PASSWORD);
+        verify(mail.lastCode(EMAIL), "sadeceharf").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.password").value("Şifre en az bir harf ve bir rakam içermeli"));
+        // Geçersiz istek kodu harcamaz
+        verify(mail.lastCode(EMAIL)).andExpect(status().isOk());
     }
 
     @Test
