@@ -278,3 +278,32 @@ export function gpaTone(gpa: number | null | undefined): Tone {
   if (gpa >= 1) return 'orange';
   return 'red';
 }
+
+/** Transkript önizlemesinde bir dersin plandaki yeri. */
+export type ImportKind = 'COMPULSORY' | 'LANGUAGE' | 'POOL' | 'RETAKE' | 'EXTRA';
+
+export interface ImportPlacement {
+  /** Transkriptteki kod ("Y. Ders Kod" yüzünden courseCode'dan farklı olabilir). */
+  sourceCode: string;
+  semester: number;
+  courseCode: string;
+  courseName: string;
+  ects: number;
+  status: PlanStatus;
+  grade: LetterGrade | null;
+  kind: ImportKind;
+  slotCode: string | null;
+  poolName: string | null;
+  /** Satır başka bir dönemden taşınıyorsa eski dönemi. */
+  fromSemester: number | null;
+  /** Üzerine yazılacak satırın önceki hâli. */
+  overwrite: { status: PlanStatus; grade: LetterGrade | null; courseCode: string } | null;
+}
+
+export interface ImportPreview {
+  placements: ImportPlacement[];
+  projectedGpa: number | null;
+  projectedCompletedEcts: number;
+  overwriteCount: number;
+  warnings: string[];
+}

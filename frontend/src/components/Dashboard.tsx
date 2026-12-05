@@ -18,6 +18,7 @@ import { GpaHero } from './GpaHero';
 import { PlanSetup } from './PlanSetup';
 import { SemesterSection } from './SemesterSection';
 import { Simulator } from './Simulator';
+import { TranscriptImport } from './TranscriptImport';
 
 /** Ana ekran: bölüm/müfredat seçimi, GNO özeti, dönemler, simülasyon. */
 export function Dashboard() {
@@ -158,6 +159,14 @@ export function Dashboard() {
         )}
       </section>
 
+      <TranscriptImport
+        departmentName={plan.departmentName}
+        onPreview={api.previewImport}
+        onApply={async (courses) => {
+          await api.importTranscript(courses);
+          await reload();
+        }}
+      />
 
       {errorBox}
 

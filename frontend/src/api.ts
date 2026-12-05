@@ -1,7 +1,9 @@
+import type { ImportCourse } from './transcript/termMapping';
 import type {
   CurriculumDetail,
   DepartmentSummary,
   GpaSummary,
+  ImportPreview,
   Plan,
   PlanCourse,
   PlanCourseInput,
@@ -144,6 +146,12 @@ export const api = {
   deletePlanCourse: (id: number) => request<void>(`/plan/courses/${id}`, { method: 'DELETE' }),
 
   gpa: () => request<GpaSummary>('/gpa'),
+  /** Transkriptten gelen derslerin plana nasıl işleneceği (hiçbir şey kaydedilmez). */
+  previewImport: (courses: ImportCourse[]) =>
+    request<ImportPreview>('/plan/import/preview', { method: 'POST', body: json({ courses }) }),
+  /** Transkripti plana işler. PDF değil, yalnızca ders kodu/adı/AKTS/dönem/not gider. */
+  importTranscript: (courses: ImportCourse[]) =>
+    request<Plan>('/plan/import', { method: 'POST', body: json({ courses }) }),
   simulate: (courses: SimulatedCourse[]) =>
     request<SimulationResult>('/gpa/simulate', { method: 'POST', body: json({ courses }) }),
 };
