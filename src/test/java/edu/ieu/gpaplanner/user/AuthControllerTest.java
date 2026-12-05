@@ -101,6 +101,26 @@ class AuthControllerTest {
     }
 
     @Test
+    void passwordMustContainLettersAndDigits() throws Exception {
+        for (String[] c : new String[][] {
+                {"sadeceharf", "Şifre en az bir harf ve bir rakam içermeli"},
+                {"12345678", "Şifre en az bir harf ve bir rakam içermeli"},
+                {"abc1", "Şifre 8 ile 72 karakter arasında olmalı"},
+                {"a1".repeat(37), "Şifre 8 ile 72 karakter arasında olmalı"}}) {
+            anonymous.perform(post("/api/auth/register")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(credentials("ali@std.ieu.edu.tr", c[0])))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.errors.password").value(c[1]));
+        }
+        // Türkçe harf de harf sayılır
+        anonymous.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(credentials("ali@std.ieu.edu.tr", "şğüöçı2025")))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     void protectedEndpointsRequireValidToken() throws Exception {
         anonymous.perform(get("/api/plan")).andExpect(status().isUnauthorized());
         anonymous.perform(get("/api/gpa")).andExpect(status().isUnauthorized());

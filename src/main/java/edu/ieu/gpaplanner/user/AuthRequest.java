@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** Kayıt ve giriş için e-posta + şifre. */
+/** Giriş için e-posta + şifre. Şifre kuralları burada denetlenmez (giriş ekranı kural sızdırmasın). */
 public record AuthRequest(
         @NotBlank(message = "E-posta boş olamaz")
         @Email(message = "Geçerli bir e-posta girin")
@@ -12,7 +12,7 @@ public record AuthRequest(
         String email,
 
         @NotBlank(message = "Şifre boş olamaz")
-        @Size(min = 8, max = 72, message = "Şifre 8 ile 72 karakter arasında olmalı")
+        @Size(max = 72, message = "Şifre en fazla 72 karakter olabilir")
         String password
 ) {
 
