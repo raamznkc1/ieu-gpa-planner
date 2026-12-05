@@ -31,7 +31,7 @@ function Logo() {
       >
         İEÜ
       </span>
-      <h1 className="text-lg font-bold tracking-tight sm:text-xl">GNO Planlayıcı</h1>
+      <h1 className="text-lg font-bold tracking-tight whitespace-nowrap sm:text-xl">GNO Planlayıcı</h1>
     </div>
   );
 }
@@ -160,7 +160,8 @@ export function App() {
                   <span className="sm:hidden">Profil</span>
                   <span className="sr-only"> – profil</span>
                 </button>
-                <button className="btn" onClick={logout}>
+                {/* Mobilde yer kalsın diye gizli: profil sayfasında "Çıkış yap" var */}
+                <button className="btn hidden sm:inline-flex" onClick={logout}>
                   Çıkış
                 </button>
               </>
