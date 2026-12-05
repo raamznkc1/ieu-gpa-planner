@@ -44,13 +44,15 @@ public class AuthService {
     private final EmailSender emailSender;
     private final EmailTemplates templates;
     private final Clock clock;
+    private final LoginAttemptLimiter loginLimiter;
     /** Olmayan e-postayla girişte de şifre kontrolü yapılsın diye (süre farkından e-posta tahmin edilemesin). */
     private final String dummyHash;
     /** "Zaten hesabın var" e-postası da en fazla 60 saniyede bir gitsin (e-posta bombardımanına karşı). */
     private final Map<String, Instant> lastExistsNotice = new ConcurrentHashMap<>();
 
     public AuthService(AppUserRepository users, PasswordEncoder passwordEncoder, JwtService jwtService,
-            OneTimeCodeService codes, EmailSender emailSender, EmailTemplates templates, Clock clock) {
+            OneTimeCodeService codes, EmailSender emailSender, EmailTemplates templates, Clock clock,
+            LoginAttemptLimiter loginLimiter) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -58,6 +60,7 @@ public class AuthService {
         this.emailSender = emailSender;
         this.templates = templates;
         this.clock = clock;
+        this.loginLimiter = loginLimiter;
         this.dummyHash = passwordEncoder.encode("dummy-password-for-timing");
     }
 
@@ -139,13 +142,18 @@ public class AuthService {
         return new AuthResponse(jwtService.issue(user), user.getEmail());
     }
 
+    /** 15 dakikada 5 hatalı denemeden sonra geçici olarak kapanır ({@link LoginAttemptLimiter}). */
     @Transactional(readOnly = true)
     public AuthResponse login(AuthRequest request) {
-        AppUser user = users.findByEmail(normalizeEmail(request.email())).orElse(null);
+        String email = normalizeEmail(request.email());
+        loginLimiter.checkAllowed(email);
+        AppUser user = users.findByEmail(email).orElse(null);
         String hash = user == null ? dummyHash : user.getPasswordHash();
         if (!passwordEncoder.matches(request.password(), hash) || user == null) {
+            loginLimiter.recordFailure(email);
             throw new UnauthorizedException("E-posta veya şifre hatalı");
         }
+        loginLimiter.recordSuccess(email);
         // Yalnızca şifreyi bilen, hesabın doğrulanmadığını öğrenir
         if (!user.isEmailVerified()) {
             throw new EmailNotVerifiedException();

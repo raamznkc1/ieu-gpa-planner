@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import edu.ieu.gpaplanner.plan.StudyPlanRepository;
 import edu.ieu.gpaplanner.user.AppUserRepository;
+import edu.ieu.gpaplanner.user.LoginAttemptLimiter;
 import edu.ieu.gpaplanner.user.OneTimeCodeRepository;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpHeaders;
@@ -25,13 +26,14 @@ public final class TestAuth {
     private TestAuth() {
     }
 
-    /** Kullanıcı verisini (kodlar, planlar, kullanıcılar), gönderilen e-postaları ve saati sıfırlar; müfredat kalır. */
+    /** Kullanıcı verisini, gönderilen e-postaları, saati ve giriş sayaçlarını sıfırlar; müfredat kalır. */
     public static void cleanDatabase(ApplicationContext context) {
         context.getBean(OneTimeCodeRepository.class).deleteAll();
         context.getBean(StudyPlanRepository.class).deleteAll();
         context.getBean(AppUserRepository.class).deleteAll();
         context.getBean(RecordingEmailSender.class).clear();
         context.getBean(MutableClock.class).reset();
+        context.getBean(LoginAttemptLimiter.class).clear();
     }
 
     public static ResultActions postJson(MockMvc mvc, String path, String json) throws Exception {
