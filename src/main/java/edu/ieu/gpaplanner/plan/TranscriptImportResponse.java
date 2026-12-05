@@ -41,11 +41,13 @@ public record TranscriptImportResponse(
     }
 
     /**
+     * @param sourceCode   transkriptteki ders kodu (zorunlu satırda "Y. Ders Kod" yüzünden {@code courseCode}'dan farklı olabilir)
      * @param slotCode     müfredat satırının kodu (ör. "SFL 1013", "ELEC 001", "SE 115"); ekstra satırda {@code null}
      * @param poolName     havuz satırında havuzun adı
      * @param fromSemester satır başka bir dönemden taşınacaksa eski dönemi
      */
     public record Placement(
+            String sourceCode,
             int semester,
             String courseCode,
             String courseName,

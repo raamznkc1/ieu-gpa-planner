@@ -111,7 +111,8 @@ class TranscriptImportTest {
 
         // Y. Ders Kod: SE 216, CE 216'nın yerine geçer
         assertThat(placements(body, "CE 216")).singleElement()
-                .satisfies(p -> assertThat(p).containsEntry("kind", "COMPULSORY").containsEntry("grade", "CB"));
+                .satisfies(p -> assertThat(p).containsEntry("kind", "COMPULSORY").containsEntry("grade", "CB")
+                        .containsEntry("sourceCode", "SE 216"));
 
         // Havuzlar: seçmeli ve GEC
         assertThat(placements(body, "CE 345")).singleElement()

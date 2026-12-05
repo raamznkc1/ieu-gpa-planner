@@ -49,12 +49,12 @@ final class TranscriptImporter {
     }
 
     /** Bir yerleşim: {@code target} null ise yeni ekstra satır açılır. */
-    record Move(PlanCourse target, int semester, String code, String name, int ects, PlanStatus status,
+    record Move(String sourceCode, PlanCourse target, int semester, String code, String name, int ects, PlanStatus status,
             LetterGrade grade, Kind kind, String poolName, Integer fromSemester, Overwrite overwrite,
             boolean changeCourse) {
 
         TranscriptImportResponse.Placement toResponse() {
-            return new TranscriptImportResponse.Placement(semester, code, name, ects, status, grade, kind,
+            return new TranscriptImportResponse.Placement(sourceCode, semester, code, name, ects, status, grade, kind,
                     target == null ? null : target.getSlotCode(), poolName, fromSemester, overwrite);
         }
 
@@ -153,7 +153,7 @@ final class TranscriptImporter {
             if (compulsory.isPresent()) {
                 PlanCourse slot = compulsory.get();
                 used.add(slot);
-                moves.add(move(slot, semester, slot.getCourseCode(), slot.getCourseName(), in.ects(), status, grade,
+                moves.add(move(code, slot, semester, slot.getCourseCode(), slot.getCourseName(), in.ects(), status, grade,
                         Kind.COMPULSORY, null, false));
                 continue;
             }
@@ -172,7 +172,7 @@ final class TranscriptImporter {
                             .findFirst();
                     if (free.isPresent()) {
                         used.add(free.get());
-                        moves.add(move(free.get(), semester, code, name, in.ects(), status, grade, Kind.LANGUAGE,
+                        moves.add(move(code, free.get(), semester, code, name, in.ects(), status, grade, Kind.LANGUAGE,
                                 null, true));
                         continue;
                     }
@@ -196,7 +196,7 @@ final class TranscriptImporter {
                     used.add(s);
                     String poolName = pools.stream().filter(p -> p.getPoolKey().equals(s.getPoolKey()))
                             .map(PoolCourse::getPoolName).findFirst().orElse(null);
-                    moves.add(move(s, semester, code, name, in.ects(), status, grade, Kind.POOL, poolName, true));
+                    moves.add(move(code, s, semester, code, name, in.ects(), status, grade, Kind.POOL, poolName, true));
                     continue;
                 }
             }
@@ -219,7 +219,7 @@ final class TranscriptImporter {
                 .findFirst();
         if (existing.isPresent()) {
             used.add(existing.get());
-            moves.add(move(existing.get(), semester, code, name, ects, status, grade, kind, null, true));
+            moves.add(move(code, existing.get(), semester, code, name, ects, status, grade, kind, null, true));
             return;
         }
         boolean takenInPlan = plan.getCourses().stream()
@@ -228,10 +228,10 @@ final class TranscriptImporter {
             warnings.add(code + " " + semester + ". dönemde zaten var; bu satır atlandı");
             return;
         }
-        moves.add(new Move(null, semester, code, name, ects, status, grade, kind, null, null, null, true));
+        moves.add(new Move(code, null, semester, code, name, ects, status, grade, kind, null, null, null, true));
     }
 
-    private static Move move(PlanCourse target, int semester, String code, String name, int ects, PlanStatus status,
+    private static Move move(String sourceCode, PlanCourse target, int semester, String code, String name, int ects, PlanStatus status,
             LetterGrade grade, Kind kind, String poolName, boolean changeCourse) {
         Integer from = target.getSemester() == semester ? null : target.getSemester();
         Overwrite overwrite = null;
@@ -240,7 +240,7 @@ final class TranscriptImporter {
         if (target.getStatus() != PlanStatus.NOT_TAKEN && changes) {
             overwrite = new Overwrite(target.getStatus(), target.getGrade(), target.getCourseCode());
         }
-        return new Move(target, semester, code, name, ects, status, grade, kind, poolName, from, overwrite,
+        return new Move(sourceCode, target, semester, code, name, ects, status, grade, kind, poolName, from, overwrite,
                 changeCourse);
     }
 
