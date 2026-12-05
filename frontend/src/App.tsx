@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError, EMAIL_NOT_VERIFIED, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
 import { AuthForm, type AuthMode } from './components/AuthForm';
+import { AdminFeedback, clearAdminLink, readAdminLink } from './components/AdminFeedback';
 import { Footer } from './components/Footer';
 import { ForgotPassword } from './components/ForgotPassword';
 import { Profile } from './components/Profile';
@@ -42,12 +43,19 @@ export function App() {
   const [session, setSession] = useState<Session | null>(() => loadSession());
   const [screen, setScreen] = useState<AuthScreen>(initialScreen);
   const [showProfile, setShowProfile] = useState(false);
+  /** Yönetici sayfası; bildirim e-postasındaki `/?yonetim=1` bağlantısıyla da açılır (giriş gerekir). */
+  const [showAdmin, setShowAdmin] = useState(() => {
+    const open = readAdminLink(window.location.search);
+    if (open) clearAdminLink();
+    return open;
+  });
 
   // Token süresi dolarsa (401) giriş ekranına dön
   useEffect(() => {
     const onLogout = () => {
       setSession(null);
       setShowProfile(false);
+      setShowAdmin(false);
     };
     window.addEventListener(LOGOUT_EVENT, onLogout);
     return () => window.removeEventListener(LOGOUT_EVENT, onLogout);
@@ -81,6 +89,7 @@ export function App() {
     saveSession(null);
     setSession(null);
     setShowProfile(false);
+    setShowAdmin(false);
   }
 
   async function logoutEverywhere() {
@@ -93,6 +102,9 @@ export function App() {
 
   function signedIn(s: Session) {
     if (screen.kind === 'forgot') return authScreen();
+    if (showAdmin) {
+      return <AdminFeedback onBack={() => setShowAdmin(false)} />;
+    }
     if (showProfile) {
       return (
         <Profile
@@ -105,6 +117,10 @@ export function App() {
           onLogout={logout}
           onLogoutAll={logoutEverywhere}
           onBack={() => setShowProfile(false)}
+          onOpenAdmin={() => {
+            setShowProfile(false);
+            setShowAdmin(true);
+          }}
         />
       );
     }

@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { ApiError } from '../api';
+import { useEffect, useState, type FormEvent } from 'react';
+import { api, ApiError } from '../api';
 import { passwordStrength } from '../password';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 
@@ -9,10 +9,25 @@ interface Props {
   onLogout: () => void;
   onLogoutAll: () => Promise<void>;
   onBack: () => void;
+  /** Yöneticiyse (sunucu söyler) geri bildirim sayfasının bağlantısı gösterilir. */
+  onOpenAdmin?: () => void;
 }
 
 /** Profil: e-posta, şifre değiştirme, çıkış ve bütün cihazlardan çıkış. */
-export function Profile({ email, onChangePassword, onLogout, onLogoutAll, onBack }: Props) {
+export function Profile({ email, onChangePassword, onLogout, onLogoutAll, onBack, onOpenAdmin }: Props) {
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .me()
+      .then((me) => active && setIsAdmin(me.admin))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +74,11 @@ export function Profile({ email, onChangePassword, onLogout, onLogoutAll, onBack
           <h2 className="text-2xl font-black tracking-tight">Profil</h2>
           <p className="muted truncate text-sm">{email}</p>
         </div>
+        {isAdmin && onOpenAdmin && (
+          <button type="button" className="btn ml-auto shrink-0" onClick={onOpenAdmin}>
+            📬 Geri bildirimler
+          </button>
+        )}
       </section>
 
       <section className="card flex flex-col gap-4" aria-labelledby="change-password-title">

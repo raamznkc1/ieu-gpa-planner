@@ -121,6 +121,16 @@ export interface FeedbackInput {
   website: string;
 }
 
+/** Yönetici sayfasında bir geri bildirim. */
+export interface FeedbackItem {
+  id: number;
+  type: FeedbackType;
+  message: string;
+  contactEmail: string | null;
+  /** ISO zaman */
+  createdAt: string;
+}
+
 export const api = {
   siteInfo: () => request<SiteInfo>('/site', {}, true),
   /** Giriş gerekmez; token gönderilmez. */
@@ -143,6 +153,10 @@ export const api = {
   changePassword: (currentPassword: string, newPassword: string) =>
     request<Session>('/auth/change-password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
   logoutAll: () => request<void>('/auth/logout-all', { method: 'POST' }),
+  /** admin: yönetici sayfasına girebilir mi (yönetici listesi sunucuda kalır). */
+  me: () => request<{ id: number; email: string; admin: boolean }>('/auth/me'),
+  adminFeedback: () => request<FeedbackItem[]>('/admin/feedback'),
+  deleteFeedback: (id: number) => request<void>(`/admin/feedback/${id}`, { method: 'DELETE' }),
   login: (email: string, password: string) =>
     request<Session>('/auth/login', { method: 'POST', body: json({ email, password }) }),
 

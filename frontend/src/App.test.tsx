@@ -10,6 +10,17 @@ afterEach(() => {
 });
 
 describe('App', () => {
+  it('bildirim e-postasındaki /?yonetim=1 bağlantısı yönetici sayfasını açar ve adresten silinir', async () => {
+    localStorage.setItem('ieu-gpa-token', 't');
+    localStorage.setItem('ieu-gpa-email', 'yonetici@ornek.test');
+    window.history.replaceState(null, '', '/?yonetim=1');
+    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+    vi.spyOn(api, 'adminFeedback').mockResolvedValue([]);
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: '📬 Geri bildirimler' })).toBeInTheDocument();
+    expect(window.location.search).toBe('');
+  });
+
   it('altta resmi site olmadığı notu görünür', () => {
     render(<App />);
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
