@@ -82,6 +82,34 @@ public class EmailTemplates {
         return new EmailMessage(to, "GNO Planlayıcı: zaten bir hesabın var", html, text);
     }
 
+    /** Yönetici sayfasının adresi (arayüz bu parametreyle yönetici sayfasını açar). */
+    public String adminPageUrl() {
+        return baseUrl + "/?yonetim=1";
+    }
+
+    /** Siteden yeni bir geri bildirim geldiğinde site sahibine giden bildirim. Mesaj HTML'e kaçışlanarak konur. */
+    public EmailMessage feedbackNotification(String to, String typeLabel, String message, String contactEmail, long id) {
+        String contact = contactEmail == null ? "belirtilmedi" : contactEmail;
+        String html = layout("Yeni geri bildirim",
+                "<p style=\"margin:0 0 8px\"><strong>Tür:</strong> " + HtmlUtils.htmlEscape(typeLabel) + "</p>"
+                        + "<p style=\"margin:0 0 16px\"><strong>İletişim:</strong> " + HtmlUtils.htmlEscape(contact) + "</p>"
+                        + "<div style=\"padding:14px 16px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;"
+                        + "white-space:pre-wrap;word-break:break-word\">" + HtmlUtils.htmlEscape(message) + "</div>"
+                        + button(adminPageUrl(), "Bütün mesajları gör"),
+                "Bu e-posta sitedeki \"Öneri / Hata bildir\" formundan gönderildi (#" + id + ").");
+        String text = """
+                Yeni geri bildirim (#%d)
+
+                Tür: %s
+                İletişim: %s
+
+                %s
+
+                Bütün mesajlar: %s
+                """.formatted(id, typeLabel, contact, message, adminPageUrl());
+        return new EmailMessage(to, "Yeni geri bildirim: " + typeLabel + " (#" + id + ")", html, text);
+    }
+
     private static String codeBox(String code) {
         return "<div style=\"margin:24px 0;padding:18px;border-radius:14px;background:#fdf2f8;border:1px solid #fbcfe8;"
                 + "text-align:center;font-size:34px;font-weight:800;letter-spacing:10px;color:#86198f;"
