@@ -112,6 +112,10 @@ export const api = {
     request<MessageResponse>('/auth/forgot-password', { method: 'POST', body: json({ email }) }),
   resetPassword: (email: string, code: string, newPassword: string) =>
     request<Session>('/auth/reset-password', { method: 'POST', body: json({ email, code, newPassword }) }),
+  /** Yeni token döner; diğer cihazlardaki oturumlar kapanır. */
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<Session>('/auth/change-password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
+  logoutAll: () => request<void>('/auth/logout-all', { method: 'POST' }),
   login: (email: string, password: string) =>
     request<Session>('/auth/login', { method: 'POST', body: json({ email, password }) }),
 

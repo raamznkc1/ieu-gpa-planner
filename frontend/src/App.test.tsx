@@ -84,4 +84,30 @@ describe('App', () => {
     expect(await screen.findByRole('button', { name: 'Çıkış' })).toBeInTheDocument();
     expect(localStorage.getItem('ieu-gpa-token')).toBe('t2');
   });
+
+  it('profilde şifre değişince yeni token saklanır; tüm cihazlardan çıkış oturumu kapatır', async () => {
+    localStorage.setItem('ieu-gpa-token', 'eski');
+    localStorage.setItem('ieu-gpa-email', 'ali@std.ieu.edu.tr');
+    vi.spyOn(api, 'getPlan').mockResolvedValue(null);
+    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, terms: [] });
+    vi.spyOn(api, 'listCurricula').mockResolvedValue([]);
+    const change = vi.spyOn(api, 'changePassword').mockResolvedValue({ token: 'yeni', email: 'ali@std.ieu.edu.tr' });
+    const logoutAll = vi.spyOn(api, 'logoutAll').mockResolvedValue(undefined);
+    render(<App />);
+
+    await userEvent.click(screen.getByRole('button', { name: /profil/ }));
+    expect(screen.getByRole('heading', { name: 'Profil' })).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Mevcut şifre'), 'eski-sifre-1');
+    await userEvent.type(screen.getByLabelText('Yeni şifre'), 'yeni-sifre-2');
+    await userEvent.click(screen.getByRole('button', { name: 'Şifreyi değiştir' }));
+    expect(change).toHaveBeenCalledWith('eski-sifre-1', 'yeni-sifre-2');
+    expect(await screen.findByRole('status')).toHaveTextContent('Şifren değişti');
+    expect(localStorage.getItem('ieu-gpa-token')).toBe('yeni');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tüm cihazlardan çık' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Evet, hepsinden çık' }));
+    expect(logoutAll).toHaveBeenCalled();
+    expect(await screen.findByRole('tab', { name: 'Giriş yap' })).toBeInTheDocument();
+    expect(localStorage.getItem('ieu-gpa-token')).toBeNull();
+  });
 });

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, ApiError, EMAIL_NOT_VERIFIED, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
 import { AuthForm, type AuthMode } from './components/AuthForm';
 import { ForgotPassword } from './components/ForgotPassword';
+import { Profile } from './components/Profile';
 import { Dashboard } from './components/Dashboard';
 import { ThemeToggle } from './components/ThemeToggle';
 import { VerifyEmail } from './components/VerifyEmail';
@@ -38,10 +39,14 @@ function Logo() {
 export function App() {
   const [session, setSession] = useState<Session | null>(() => loadSession());
   const [screen, setScreen] = useState<AuthScreen>(initialScreen);
+  const [showProfile, setShowProfile] = useState(false);
 
   // Token süresi dolarsa (401) giriş ekranına dön
   useEffect(() => {
-    const onLogout = () => setSession(null);
+    const onLogout = () => {
+      setSession(null);
+      setShowProfile(false);
+    };
     window.addEventListener(LOGOUT_EVENT, onLogout);
     return () => window.removeEventListener(LOGOUT_EVENT, onLogout);
   }, []);
@@ -73,6 +78,35 @@ export function App() {
   function logout() {
     saveSession(null);
     setSession(null);
+    setShowProfile(false);
+  }
+
+  async function logoutEverywhere() {
+    try {
+      await api.logoutAll();
+    } finally {
+      logout();
+    }
+  }
+
+  function signedIn(s: Session) {
+    if (screen.kind === 'forgot') return authScreen();
+    if (showProfile) {
+      return (
+        <Profile
+          email={s.email}
+          onChangePassword={async (current, next) => {
+            const fresh = await api.changePassword(current, next);
+            saveSession(fresh);
+            setSession(fresh);
+          }}
+          onLogout={logout}
+          onLogoutAll={logoutEverywhere}
+          onBack={() => setShowProfile(false)}
+        />
+      );
+    }
+    return <Dashboard />;
   }
 
   function authScreen() {
@@ -110,7 +144,22 @@ export function App() {
           <div className="ml-auto flex items-center gap-3">
             {session && (
               <>
-                <span className="muted hidden text-sm sm:inline">{session.email}</span>
+                <button
+                  className="btn flex items-center gap-2"
+                  onClick={() => setShowProfile(true)}
+                  aria-current={showProfile ? 'page' : undefined}
+                  title={session.email}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="grid size-6 place-items-center rounded-full bg-linear-to-br from-rose-500 to-indigo-500 text-xs font-bold text-white uppercase"
+                  >
+                    {session.email.charAt(0)}
+                  </span>
+                  <span className="hidden max-w-48 truncate sm:inline">{session.email}</span>
+                  <span className="sm:hidden">Profil</span>
+                  <span className="sr-only"> – profil</span>
+                </button>
                 <button className="btn" onClick={logout}>
                   Çıkış
                 </button>
@@ -121,7 +170,7 @@ export function App() {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-3 pt-5 pb-16 sm:px-4 sm:pt-8">
-        {session && screen.kind !== 'forgot' ? <Dashboard /> : authScreen()}
+        {session ? signedIn(session) : authScreen()}
       </main>
       <footer className="border-t border-slate-200/70 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
         Bu site İzmir Ekonomi Üniversitesi'nin resmi sitesi değildir. Hesaplamalar bilgi amaçlıdır; resmi not
