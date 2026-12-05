@@ -1,7 +1,7 @@
 # Kullanım:
 #   1) .env.example dosyasını .env olarak kopyalayıp JWT_SECRET'ı değiştirin
 #   2) docker compose up --build
-#   3) http://localhost:8080
+#   3) http://localhost:8080  (gönderilen e-postalar: http://localhost:8025, Mailpit)
 services:
   db:
     image: postgres:18-alpine
@@ -17,17 +17,33 @@ services:
       timeout: 3s
       retries: 10
 
+  # Geliştirme için sahte e-posta sunucusu: e-postalar dışarı gitmez, http://localhost:8025 adresinde görünür
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+
   app:
     build: .
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:postgresql://db:5432/gpa
       DB_USERNAME: gpa
       DB_PASSWORD: ${POSTGRES_PASSWORD:-gpa}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET ayarlanmalı (en az 32 karakter), bkz. .env.example}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-GNO Planlayıcı <no-reply@ieugpa.local>}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
     ports:
       - "8080:8080"
 
