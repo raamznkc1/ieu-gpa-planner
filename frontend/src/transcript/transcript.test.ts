@@ -5,7 +5,7 @@ import { parseTranscript } from './parseTranscript';
 import { mapTerms } from './termMapping';
 import fixtureDataUrl from './__fixtures__/ornek-transkript.pdf?inline';
 // Sunucu testi (TranscriptImportTest) aynı listeyi kullanır
-import expectedImport from '../../../src/test/resources/transcript/ornek-transkript-import.json';
+import expectedImport from './__fixtures__/ornek-transkript-import.json';
 
 const fixtureBytes = () => Uint8Array.from(atob(fixtureDataUrl.split(',')[1]), (c) => c.charCodeAt(0));
 

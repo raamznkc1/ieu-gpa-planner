@@ -8,8 +8,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
@@ -26,8 +27,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.context.WebApplicationContext;
 
 /**
- * Transkript içe aktarma. Ders listesi, arayüzün uydurma örnek PDF'ten (frontend/src/transcript/__fixtures__)
- * çıkardığı listeyle aynıdır (arayüz testi bunu doğrular).
+ * Transkript içe aktarma. Ders listesi, arayüzün uydurma örnek PDF'ten çıkardığı listedir
+ * ({@code frontend/src/transcript/__fixtures__/ornek-transkript-import.json}).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -52,10 +53,11 @@ class TranscriptImportTest {
                 .content("{\"department\": \"ce\", \"curriculum\": \"2020\"}")).andExpect(status().isOk());
     }
 
+    /** Arayüzün uydurma örnek PDF'ten çıkardığı ders listesi (arayüz testi bu dosyayı PDF'le karşılaştırır). */
+    private static final Path SAMPLE = Path.of("frontend/src/transcript/__fixtures__/ornek-transkript-import.json");
+
     private static String sample() throws IOException {
-        try (InputStream in = TranscriptImportTest.class.getResourceAsStream("/transcript/ornek-transkript-import.json")) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        }
+        return Files.readString(SAMPLE, StandardCharsets.UTF_8);
     }
 
     private ResultActions preview(String json) throws Exception {
