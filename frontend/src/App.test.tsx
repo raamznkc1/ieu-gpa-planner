@@ -54,4 +54,34 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: '← Girişe dön' }));
     expect(screen.getByRole('tab', { name: 'Giriş yap' })).toBeInTheDocument();
   });
+
+  it('"Şifremi unuttum" yazılı e-postayla sıfırlama ekranını açar', async () => {
+    const forgot = vi.spyOn(api, 'forgotPassword').mockResolvedValue({ message: 'Bu e-posta kayıtlıysa kod gönderildi.' });
+    render(<App />);
+    await userEvent.type(screen.getByLabelText('E-posta'), 'ali@std.ieu.edu.tr');
+    await userEvent.click(screen.getByRole('button', { name: 'Şifremi unuttum' }));
+
+    expect(screen.getByRole('heading', { name: 'Şifreni mi unuttun?' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Sıfırlama kodu gönder' }));
+    expect(forgot).toHaveBeenCalledWith('ali@std.ieu.edu.tr');
+    expect(await screen.findByRole('heading', { name: 'Yeni şifre belirle' })).toBeInTheDocument();
+  });
+
+  it('e-postadaki sıfırlama bağlantısı formu doldurur ve kodu adresten siler', async () => {
+    window.history.replaceState(null, '', '/?sifirla=1&email=ali%40std.ieu.edu.tr&kod=123456');
+    const reset = vi.spyOn(api, 'resetPassword').mockResolvedValue({ token: 't2', email: 'ali@std.ieu.edu.tr' });
+    vi.spyOn(api, 'getPlan').mockResolvedValue(null);
+    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, terms: [] });
+    vi.spyOn(api, 'listCurricula').mockResolvedValue([]);
+    render(<App />);
+
+    expect(window.location.search).toBe('');
+    expect(screen.getByLabelText('Sıfırlama kodu')).toHaveValue('123456');
+    await userEvent.type(screen.getByLabelText('Yeni şifre'), 'yeni-sifre-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Şifreyi değiştir ve giriş yap' }));
+
+    expect(reset).toHaveBeenCalledWith('ali@std.ieu.edu.tr', '123456', 'yeni-sifre-1');
+    expect(await screen.findByRole('button', { name: 'Çıkış' })).toBeInTheDocument();
+    expect(localStorage.getItem('ieu-gpa-token')).toBe('t2');
+  });
 });

@@ -1,12 +1,25 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError, EMAIL_NOT_VERIFIED, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
 import { AuthForm, type AuthMode } from './components/AuthForm';
+import { ForgotPassword } from './components/ForgotPassword';
 import { Dashboard } from './components/Dashboard';
 import { ThemeToggle } from './components/ThemeToggle';
 import { VerifyEmail } from './components/VerifyEmail';
+import { clearResetLink, readResetLink } from './resetLink';
 
 /** Giriş yapılmamışken gösterilen ekran. */
-type AuthScreen = { kind: 'login' } | { kind: 'verify'; email: string; justSent: boolean };
+type AuthScreen =
+  | { kind: 'login' }
+  | { kind: 'verify'; email: string; justSent: boolean }
+  | { kind: 'forgot'; email: string; code?: string };
+
+/** E-postadaki sıfırlama bağlantısıyla gelindiyse doğrudan yeni şifre ekranı açılır. */
+function initialScreen(): AuthScreen {
+  const link = readResetLink(window.location.search);
+  if (!link) return { kind: 'login' };
+  clearResetLink();
+  return { kind: 'forgot', email: link.email, code: link.code };
+}
 
 function Logo() {
   return (
@@ -24,7 +37,7 @@ function Logo() {
 
 export function App() {
   const [session, setSession] = useState<Session | null>(() => loadSession());
-  const [screen, setScreen] = useState<AuthScreen>({ kind: 'login' });
+  const [screen, setScreen] = useState<AuthScreen>(initialScreen);
 
   // Token süresi dolarsa (401) giriş ekranına dön
   useEffect(() => {
@@ -75,7 +88,18 @@ export function App() {
         />
       );
     }
-    return <AuthForm onSubmit={authenticate} />;
+    if (screen.kind === 'forgot') {
+      return (
+        <ForgotPassword
+          initialEmail={screen.email}
+          initialCode={screen.code}
+          onRequest={async (email) => (await api.forgotPassword(email)).message}
+          onReset={async (email, code, password) => signIn(await api.resetPassword(email, code, password))}
+          onBack={() => setScreen({ kind: 'login' })}
+        />
+      );
+    }
+    return <AuthForm onSubmit={authenticate} onForgot={(email) => setScreen({ kind: 'forgot', email })} />;
   }
 
   return (
@@ -97,7 +121,7 @@ export function App() {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-3 pt-5 pb-16 sm:px-4 sm:pt-8">
-        {session ? <Dashboard /> : authScreen()}
+        {session && screen.kind !== 'forgot' ? <Dashboard /> : authScreen()}
       </main>
       <footer className="border-t border-slate-200/70 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800/70 dark:text-slate-400">
         Bu site İzmir Ekonomi Üniversitesi'nin resmi sitesi değildir. Hesaplamalar bilgi amaçlıdır; resmi not

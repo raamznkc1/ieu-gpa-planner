@@ -107,6 +107,11 @@ export const api = {
     request<Session>('/auth/verify', { method: 'POST', body: json({ email, code }) }),
   resendCode: (email: string) =>
     request<MessageResponse>('/auth/resend-code', { method: 'POST', body: json({ email }) }),
+  /** E-posta kayıtlıysa sıfırlama kodu gider; cevap her durumda aynıdır. */
+  forgotPassword: (email: string) =>
+    request<MessageResponse>('/auth/forgot-password', { method: 'POST', body: json({ email }) }),
+  resetPassword: (email: string, code: string, newPassword: string) =>
+    request<Session>('/auth/reset-password', { method: 'POST', body: json({ email, code, newPassword }) }),
   login: (email: string, password: string) =>
     request<Session>('/auth/login', { method: 'POST', body: json({ email, password }) }),
 

@@ -7,10 +7,12 @@ export type AuthMode = 'login' | 'register';
 
 interface Props {
   onSubmit: (mode: AuthMode, email: string, password: string) => Promise<void>;
+  /** "Şifremi unuttum": yazılmış e-postayla sıfırlama ekranını açar. */
+  onForgot?: (email: string) => void;
 }
 
 /** Giriş / kayıt formu. */
-export function AuthForm({ onSubmit }: Props) {
+export function AuthForm({ onSubmit, onForgot }: Props) {
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -70,6 +72,11 @@ export function AuthForm({ onSubmit }: Props) {
           />
         </label>
         {!isLogin && <PasswordStrengthMeter password={password} />}
+        {isLogin && onForgot && (
+          <button type="button" className="btn-link -mt-2 self-end text-sm" onClick={() => onForgot(email)}>
+            Şifremi unuttum
+          </button>
+        )}
         {error && <p className="error" role="alert">{error}</p>}
         <button
           type="submit"
