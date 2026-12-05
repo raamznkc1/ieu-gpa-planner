@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
+import { passwordStrength } from '../password';
+import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 
 export type AuthMode = 'login' | 'register';
 
@@ -64,13 +66,16 @@ export function AuthForm({ onSubmit }: Props) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            minLength={isLogin ? undefined : 8}
             autoComplete={isLogin ? 'current-password' : 'new-password'}
           />
         </label>
-        {!isLogin && <small className="muted -mt-2">En az 8 karakter.</small>}
+        {!isLogin && <PasswordStrengthMeter password={password} />}
         {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit" className="btn-primary py-2" disabled={busy}>
+        <button
+          type="submit"
+          className="btn-primary py-2"
+          disabled={busy || (!isLogin && !passwordStrength(password).valid)}
+        >
           {isLogin ? 'Giriş yap' : 'Hesap oluştur'}
         </button>
       </form>
