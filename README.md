@@ -114,7 +114,7 @@ E-posta adresiyle kayıt olunur:
 1. `docker compose up --build` (ya da yalnızca `docker compose up -d mailpit` + `./mvnw spring-boot:run`).
 2. `http://localhost:8080` → **Kayıt ol** → e-posta ve şifre.
 3. `http://localhost:8025` (Mailpit) → gelen e-postayı aç, 6 haneli kodu doğrulama ekranına gir.
-4. Şifre sıfırlama: giriş ekranında **Şifremi unuttum** → Mailpit'teki e-postada **Şifremi sıfırla** bağlantısına tıkla; kod ve e-posta dolu gelir, yeni şifreyi gir.
+4. Şifre sıfırlama: giriş ekranında **Şifremi unuttum** → Mailpit'teki e-postada **Yeni şifre belirle** düğmesine tıkla; kod ve e-posta dolu gelir, yeni şifreyi gir.
 
 Geliştirmede hiçbir e-posta gerçek alıcıya gitmez; hepsi Mailpit'te kalır. Yayında gerçek bir SMTP sağlayıcısının bilgileri `MAIL_*` değişkenleriyle verilir.
 
