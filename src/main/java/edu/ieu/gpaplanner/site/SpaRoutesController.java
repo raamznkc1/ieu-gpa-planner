@@ -11,8 +11,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class SpaRoutesController {
 
-    /** Arayüzdeki sayfalar; {@code frontend/src/routes.ts} ile aynı tutulmalı. */
-    @GetMapping({"/donemler", "/hedef", "/simulasyon", "/mezuniyet", "/transkript", "/ayarlar", "/profil", "/yonetim"})
+    /** Arayüzdeki sayfalar (giriş, kayıt ve uygulama sayfaları); {@code frontend/src/routes.ts} ile aynı tutulmalı. */
+    @GetMapping({"/giris", "/kayit", "/donemler", "/hedef", "/simulasyon", "/mezuniyet", "/transkript", "/ayarlar",
+            "/profil", "/yonetim"})
     public String page() {
         return "forward:/index.html";
     }

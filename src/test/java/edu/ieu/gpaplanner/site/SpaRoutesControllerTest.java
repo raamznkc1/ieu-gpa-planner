@@ -19,7 +19,7 @@ class SpaRoutesControllerTest {
     private MockMvc mvc;
 
     @ParameterizedTest
-    @ValueSource(strings = {"/donemler", "/hedef", "/simulasyon", "/mezuniyet", "/transkript", "/ayarlar", "/profil",
+    @ValueSource(strings = {"/giris", "/kayit", "/donemler", "/hedef", "/simulasyon", "/mezuniyet", "/transkript", "/ayarlar", "/profil",
             "/yonetim"})
     void pageAddressesServeTheFrontendWithoutLogin(String path) throws Exception {
         mvc.perform(get(path)).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
