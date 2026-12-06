@@ -7,6 +7,7 @@ import { Footer } from './components/Footer';
 import { ForgotPassword } from './components/ForgotPassword';
 import { Icon } from './components/icons';
 import { Profile } from './components/Profile';
+import { SearchPalette } from './components/SearchPalette';
 import { VerifyEmail } from './components/VerifyEmail';
 import { GraduationPage } from './pages/GraduationPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -107,7 +108,11 @@ function SignedIn({ session, onPasswordChanged, onLogout, onLogoutAll }: SignedI
     return planPage(route, plan);
   }
 
-  return <AppShell route={route}>{page(route)}</AppShell>;
+  return (
+    <AppShell route={route} search={<SearchPalette />}>
+      {page(route)}
+    </AppShell>
+  );
 }
 
 function planPage(route: Route, plan: Plan): ReactNode {
