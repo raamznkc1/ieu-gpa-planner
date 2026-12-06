@@ -2,7 +2,7 @@ import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
 import { PlanSetup } from '../components/PlanSetup';
 import { usePlanData } from '../planData';
-import type { Plan } from '../types';
+import { semesterTermLabel, type Plan } from '../types';
 import { ErrorBox } from './shared';
 
 /** Ayarlar: bölüm ve müfredat. */
@@ -32,6 +32,43 @@ export function SettingsPage({ plan }: { plan: Plan }) {
           />
         )}
       </section>
+
+      <section className="card flex flex-col gap-3" aria-labelledby="start-year-title">
+        <div>
+          <h2 id="start-year-title" className="text-lg font-bold">
+            Başlangıç yılı
+          </h2>
+          <p className="muted text-sm">
+            1. dönemine (hazırlık hariç) hangi akademik yılda başladın? Dönemlerin yanında "2023-24 Güz" gibi yazar ve
+            tahmini mezuniyet yıl olarak gösterilir.
+          </p>
+        </div>
+        <label className="field max-w-xs">
+          1. dönem
+          <select
+            value={plan.startYear ?? ''}
+            onChange={(e) => {
+              const value = e.target.value ? Number(e.target.value) : null;
+              void run(() => api.setStartYear(value));
+            }}
+          >
+            <option value="">Belirtilmedi</option>
+            {startYearOptions(plan.startYear).map((year) => (
+              <option key={year} value={year}>
+                {semesterTermLabel(1, year)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </section>
     </div>
   );
+}
+
+/** Son 10 akademik yıl (en yenisi önce); kayıtlı yıl daha eskiyse o da eklenir. */
+export function startYearOptions(current: number | null, today = new Date()): number[] {
+  const latest = today.getMonth() >= 8 ? today.getFullYear() : today.getFullYear() - 1;
+  const years = Array.from({ length: 10 }, (_, i) => latest - i);
+  if (current != null && !years.includes(current)) years.push(current);
+  return years;
 }
