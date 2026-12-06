@@ -13,6 +13,7 @@ import { SemestersPage } from './pages/SemestersPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ChooseProgram, LoadingSkeleton } from './pages/shared';
 import { SimulationPage } from './pages/SimulationPage';
+import { TargetPage } from './pages/TargetPage';
 import { TranscriptPage } from './pages/TranscriptPage';
 import { PlanDataProvider, usePlanData } from './planData';
 import { clearResetLink, readResetLink } from './resetLink';
@@ -112,6 +113,8 @@ function planPage(route: Route, plan: Plan): ReactNode {
   switch (route) {
     case 'semesters':
       return <SemestersPage plan={plan} />;
+    case 'target':
+      return <TargetPage plan={plan} />;
     case 'simulation':
       return <SimulationPage plan={plan} />;
     case 'transcript':

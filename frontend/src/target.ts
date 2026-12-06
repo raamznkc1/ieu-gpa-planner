@@ -1,0 +1,100 @@
+// Hedef GNO hesabı: hedefe ulaşmak için gereken ortalama (sunucudaki GpaCalculator kuralıyla aynı temel)
+import type { GpaSummary, LetterGrade, Plan, PlanCourse } from './types';
+
+/** Ortalamaya giren notların katsayıları (W, S, U, EX, I ortalamaya girmez). */
+export const GRADE_POINTS: Partial<Record<LetterGrade, number>> = {
+  AA: 4,
+  BA: 3.5,
+  BB: 3,
+  CB: 2.5,
+  CC: 2,
+  DC: 1.5,
+  DD: 1,
+  FD: 0.5,
+  FF: 0,
+  NA: 0,
+};
+
+/** Geçer notlar, düşükten yükseğe (gereken ortalamaya en yakın harf için). */
+const PASSING_LADDER: LetterGrade[] = ['DD', 'DC', 'CC', 'CB', 'BB', 'BA', 'AA'];
+const PASSING: ReadonlySet<LetterGrade> = new Set<LetterGrade>([...PASSING_LADDER, 'S', 'EX']);
+
+export interface Totals {
+  /** Σ katsayı × AKTS */
+  points: number;
+  /** Ortalamaya giren AKTS */
+  ects: number;
+}
+
+/**
+ * Her dersin en son notlu alınışı (dönem sırasıyla); sunucunun GNO'suyla aynı küme.
+ * @param skip bu kodlar sayılmaz (ör. şu an tekrar alınan dersler: yeni not eskisinin yerine geçecek)
+ * @param passingOnly yalnızca geçer notlar (kalınan dersler mezuniyete kadar tekrar alınacağı için)
+ */
+export function gpaTotals(courses: PlanCourse[], skip: ReadonlySet<string> = new Set(), passingOnly = false): Totals {
+  const latest = new Map<string, PlanCourse>();
+  [...courses]
+    .filter((c) => c.status === 'TAKEN' && c.grade != null)
+    .sort((a, b) => a.semester - b.semester)
+    .forEach((c) => latest.set(c.courseCode, c));
+  let points = 0;
+  let ects = 0;
+  for (const c of latest.values()) {
+    const p = GRADE_POINTS[c.grade!];
+    if (p == null || skip.has(c.courseCode) || (passingOnly && !PASSING.has(c.grade!))) continue;
+    points += p * c.ects;
+    ects += c.ects;
+  }
+  return { points, ects };
+}
+
+export const gpaOf = (t: Totals): number | null => (t.ects ? Math.round((t.points / t.ects) * 100) / 100 : null);
+
+export type Requirement =
+  /** Gereken ortalama 0 ya da altında: hangi notu alırsan al hedef tutar. */
+  | { kind: 'secured'; ects: number }
+  /** Gereken ortalama 4'ü aşıyor; hepsi AA olsa ulaşılacak en yüksek GNO. */
+  | { kind: 'unreachable'; ects: number; best: number }
+  /** Gereken ortalama ve onu karşılayan en düşük harf notu. */
+  | { kind: 'needed'; ects: number; average: number; letter: LetterGrade };
+
+/** base üzerine `ects` AKTS eklenince GNO'nun `target` olması için gereken ortalama. */
+export function requirement(base: Totals, ects: number, target: number): Requirement {
+  // Yuvarlama payı: GNO iki ondalığa yuvarlanır, 2,995 → 3,00 (sunucuda HALF_UP)
+  const goal = target - 0.005;
+  const needed = (goal * (base.ects + ects) - base.points) / ects;
+  if (needed <= 0) return { kind: 'secured', ects };
+  if (needed > 4 + 1e-9) {
+    return { kind: 'unreachable', ects, best: gpaOf({ points: base.points + 4 * ects, ects: base.ects + ects })! };
+  }
+  const average = Math.ceil(needed * 100 - 1e-9) / 100;
+  const letter = PASSING_LADDER.find((g) => GRADE_POINTS[g]! >= needed - 1e-9) ?? 'AA';
+  return { kind: 'needed', ects, average, letter };
+}
+
+/** Bu dönem: "Alıyorum" derslerinden gereken ortalama. Alınan ders yoksa null. */
+export function termRequirement(plan: Plan, target: number): Requirement | null {
+  const current = plan.courses.filter((c) => c.status === 'IN_PROGRESS');
+  const ects = current.reduce((sum, c) => sum + c.ects, 0);
+  if (ects === 0) return null;
+  const base = gpaTotals(plan.courses, new Set(current.map((c) => c.courseCode)));
+  return requirement(base, ects, target);
+}
+
+/**
+ * Mezuniyete kadar: kalan bütün AKTS'den gereken ortalama (yaklaşık). Kalınan dersler tekrar alınacağı için
+ * temele katılmaz; kalan AKTS = gereken − tamamlanan. Mezuniyet tamamsa null.
+ */
+export function graduationRequirement(plan: Plan, summary: GpaSummary | null, target: number): Requirement | null {
+  const required = summary?.requiredEcts ?? 240;
+  const remaining = required - (summary?.completedEcts ?? 0);
+  if (remaining <= 0) return null;
+  return requirement(gpaTotals(plan.courses, new Set(), true), remaining, target);
+}
+
+/** "3,25" ya da "3.25" → 3.25; 0–4 dışı ya da sayı değilse null. */
+export function parseTarget(text: string): number | null {
+  const value = Number(text.trim().replace(',', '.'));
+  if (!text.trim() || !Number.isFinite(value) || value < 0 || value > 4) return null;
+  return Math.round(value * 100) / 100;
+}
