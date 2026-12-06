@@ -81,13 +81,15 @@ interface SignedInProps {
 /** Giriş yapılmışken: menülü çerçeve ve adrese göre sayfa. */
 function SignedIn({ session, onPasswordChanged, onLogout, onLogoutAll }: SignedInProps) {
   const route = useRoute();
-  const { plan, error } = usePlanData();
+  const { plan, error, me, setMe } = usePlanData();
 
   function page(route: Route): ReactNode {
     if (route === 'profile') {
       return (
         <Profile
           email={session.email}
+          displayName={me?.displayName}
+          onSaveName={async (name) => setMe(await api.updateProfile(name))}
           onChangePassword={async (current, next) => onPasswordChanged(await api.changePassword(current, next))}
           onLogout={onLogout}
           onLogoutAll={onLogoutAll}

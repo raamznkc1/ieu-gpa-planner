@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from '../api';
 import { App } from '../App';
 import { mockSignedIn, sampleMe } from '../test/fixtures';
 import { initials } from './AppShell';
@@ -59,6 +60,31 @@ describe('AppShell', () => {
     expect(card).toHaveTextContent('AK');
     await userEvent.click(card);
     expect(await screen.findByRole('heading', { name: 'Profil' })).toBeInTheDocument();
+  });
+
+  it('profilde ad kaydedilince menü ve selamlama güncellenir; boş ad siler', async () => {
+    window.history.replaceState(null, '', '/profil');
+    mockSignedIn({ me: { ...sampleMe, displayName: null } });
+    const save = vi
+      .spyOn(api, 'updateProfile')
+      .mockImplementation(async (displayName) => ({ ...sampleMe, displayName }));
+    render(<App />);
+    const input = await screen.findByRole('textbox', { name: 'Ad soyad' });
+    expect(screen.getByRole('button', { name: 'Kaydet' })).toBeDisabled();
+    await userEvent.type(input, '  Zeynep Arslan ');
+    await userEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+    expect(save).toHaveBeenCalledWith('Zeynep Arslan');
+    expect(await screen.findByRole('status')).toHaveTextContent('Adın kaydedildi.');
+    expect(screen.getByRole('link', { name: /Zeynep Arslan.*Profil ve çıkış/ })).toHaveTextContent('ZA');
+
+    await userEvent.click(screen.getByRole('link', { name: 'Genel Bakış' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Merhaba Zeynep' })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: /Profil ve çıkış/ }));
+    await userEvent.clear(await screen.findByRole('textbox', { name: 'Ad soyad' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+    expect(save).toHaveBeenLastCalledWith(null);
+    expect(await screen.findByRole('status')).toHaveTextContent('Adın silindi.');
   });
 
   it('"Geri bildirimler" yalnızca yöneticiye görünür', async () => {

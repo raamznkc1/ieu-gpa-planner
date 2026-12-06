@@ -1,17 +1,77 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
 import { passwordStrength } from '../password';
+import { initials } from './AppShell';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
+
+/** Sunucudaki sınır (AppUser.MAX_DISPLAY_NAME). */
+export const MAX_DISPLAY_NAME = 50;
 
 interface Props {
   email: string;
+  /** null: ad yok; undefined: henüz bilinmiyor (ad formu gösterilmez). */
+  displayName?: string | null;
+  /** Boş ad, adı siler. */
+  onSaveName?: (displayName: string | null) => Promise<void>;
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   onLogout: () => void;
   onLogoutAll: () => Promise<void>;
 }
 
 /** Profil: e-posta, şifre değiştirme, çıkış ve bütün cihazlardan çıkış. */
-export function Profile({ email, onChangePassword, onLogout, onLogoutAll }: Props) {
+/** İsteğe bağlı ad: selamlamada ve menüde görünür. */
+function DisplayNameForm({ initial, onSave }: { initial: string; onSave: (name: string | null) => Promise<void> }) {
+  const [name, setName] = useState(initial);
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setStatus(null);
+    try {
+      await onSave(name.trim() || null);
+      setStatus({ ok: true, text: name.trim() ? 'Adın kaydedildi.' : 'Adın silindi.' });
+    } catch (err) {
+      setStatus({ ok: false, text: err instanceof ApiError ? err.message : 'Sunucuya ulaşılamadı' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card flex flex-col gap-3" aria-labelledby="name-title">
+      <div>
+        <h2 id="name-title" className="text-lg font-bold">
+          Adın
+        </h2>
+        <p className="muted text-sm">İsteğe bağlı. Yalnızca sana görünür: selamlamada ve menüde kullanılır.</p>
+      </div>
+      <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+        <label className="field min-w-0 flex-1">
+          Ad soyad
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={MAX_DISPLAY_NAME}
+            autoComplete="name"
+            placeholder="ör. Ayşe Kaya"
+          />
+        </label>
+        <button type="submit" className="btn-primary" disabled={busy || name.trim() === initial.trim()}>
+          Kaydet
+        </button>
+      </form>
+      {status && (
+        <p className={status.ok ? 'text-sm font-medium text-emerald-700 dark:text-emerald-400' : 'error'} role="status">
+          {status.text}
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function Profile({ email, displayName, onSaveName, onChangePassword, onLogout, onLogoutAll }: Props) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -46,15 +106,19 @@ export function Profile({ email, onChangePassword, onLogout, onLogoutAll }: Prop
       <section className="card flex items-center gap-4">
         <div
           aria-hidden="true"
-          className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-2xl font-black text-orange-800 uppercase dark:bg-orange-500/20 dark:text-orange-300 "
+          className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-xl font-black text-orange-800 dark:bg-orange-500/20 dark:text-orange-300"
         >
-          {email.charAt(0)}
+          {initials(displayName, email)}
         </div>
         <div className="min-w-0">
           <h1 className="text-2xl font-black tracking-tight">Profil</h1>
+          {displayName && <p className="truncate font-semibold">{displayName}</p>}
           <p className="muted truncate text-sm">{email}</p>
         </div>
       </section>
+
+      {/* displayName undefined: profil henüz yüklenmedi */}
+      {onSaveName && displayName !== undefined && <DisplayNameForm initial={displayName ?? ''} onSave={onSaveName} />}
 
       <section className="card flex flex-col gap-4" aria-labelledby="change-password-title">
         <div>
