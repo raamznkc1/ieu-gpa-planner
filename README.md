@@ -21,11 +21,14 @@
 
 ## Sayfalar
 
+Giriş yapmamış ziyaretçi `/` adresinde **tanıtım sayfasını** görür: başlık, uygulamanın ekran görüntüleri, özellik kartları (transkript yükleme, hedef GNO, mezuniyet takibi, gizlilik) ve "Ücretsiz başla" / "Giriş yap" düğmeleri. Giriş formu `/giris`, kayıt formu `/kayit` adresindedir. Uygulama içi bir adrese (ör. `/yonetim`) giriş yapmadan gelinirse giriş formu açılır ve giriş yapınca aynı sayfada kalınır. Sayfanın başlığı, açıklaması ve Open Graph etiketleri `frontend/index.html`'de; ekran görüntüleri `frontend/public/screens/` altında, uydurma bir örnek hesaptan alınmıştır.
+
 Giriş yapınca solda bir menü (mobilde ☰ ile açılan çekmece), üstte arama (Ctrl K), bölüm/müfredat kutusu ve açık/koyu mod anahtarı vardır. Her sayfanın kendi adresi olduğundan yenileme, geri tuşu ve yer imleri çalışır; sunucu bu adreslerin hepsinde arayüzü döndürür.
 
 | Adres | Sayfa |
 |-------|-------|
-| `/` | Genel Bakış |
+| `/` | Genel Bakış (giriş yapılmamışsa tanıtım sayfası) |
+| `/giris`, `/kayit` | Giriş ve kayıt formları |
 | `/donemler` | Dönemlerim: dönem dönem dersler, durumlar ve notlar (`/donemler#donem-3` o döneme kaydırır) |
 | `/hedef` | Hedef GNO |
 | `/simulasyon` | Not Simülasyonu |
