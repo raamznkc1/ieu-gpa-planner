@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { LetterGrade } from '../types';
 import type { Season, TranscriptTerm } from './parseTranscript';
 
@@ -44,7 +45,7 @@ export function mapTerms(terms: TranscriptTerm[]): TermMapping {
       let target = semester;
       if (isSummer && courses.some((x) => x.semester === target && x.courseCode === c.code)) target++;
       if (target > MAX_SEMESTER) {
-        throw new Error(`Transkript ${MAX_SEMESTER} dönemden uzun; plan en fazla ${MAX_SEMESTER} dönem tutabilir.`);
+        throw new Error(t('Transkript {n} dönemden uzun; plan en fazla {n} dönem tutabilir.', { n: MAX_SEMESTER }));
       }
       courses.push({
         semester: target,
@@ -59,7 +60,7 @@ export function mapTerms(terms: TranscriptTerm[]): TermMapping {
     if (term.courses.length === 0 && !isSummer) (labels[semester] ??= []).push(term.label);
   }
   if (semester > MAX_SEMESTER) {
-    throw new Error(`Transkript ${MAX_SEMESTER} dönemden uzun; plan en fazla ${MAX_SEMESTER} dönem tutabilir.`);
+    throw new Error(t('Transkript {n} dönemden uzun; plan en fazla {n} dönem tutabilir.', { n: MAX_SEMESTER }));
   }
   const first = ordered[0];
   return { courses, labels, startYear: first?.season === 'Güz' ? first.year : null };

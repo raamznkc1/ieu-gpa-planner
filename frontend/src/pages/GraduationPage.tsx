@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { curriculumRowStates, type CurriculumRowState } from '../academic';
 import { PageHeader } from '../components/AppShell';
 import { GraduationCard } from '../components/GraduationCard';
@@ -15,20 +16,20 @@ function StateBadge({ item }: { item: CurriculumRowState }) {
   if (item.state === 'ongoing') {
     return (
       <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-900 dark:bg-sky-400/15 dark:text-sky-300">
-        Alıyorsun · {item.semester}. dönem
+        {t('Alıyorsun')} · {t('{n}. dönem', { n: item.semester })}
       </span>
     );
   }
   if (item.state === 'failed') {
     return (
       <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-400/15 dark:text-red-300">
-        Tekrar alınmalı · {item.lastGrade}
+        {t('Tekrar alınmalı')} · {item.lastGrade}
       </span>
     );
   }
   return (
     <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-      Alınmadı
+      {t('Alınmadı')}
     </span>
   );
 }
@@ -47,24 +48,24 @@ export function GraduationPage({ plan }: { plan: Plan }) {
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
       <PageHeader
-        title="Mezuniyet Takibi"
-        subtitle="Müfredatındaki derslerden hangileri tamam, hangileri eksik?"
+        title={t('Mezuniyet Takibi')}
+        subtitle={t('Müfredatındaki derslerden hangileri tamam, hangileri eksik?')}
       />
       <div className="grid gap-4 lg:grid-cols-3">
         <GraduationCard plan={plan} showLink={false} />
-        <section className="card grid grid-cols-3 content-center gap-3 text-center lg:col-span-2" aria-label="Müfredat dersleri">
+        <section className="card grid grid-cols-3 content-center gap-3 text-center lg:col-span-2" aria-label={t('Müfredat dersleri')}>
           {[
-            ['Tamamlanan', count('done'), 'text-emerald-700 dark:text-emerald-400'],
-            ['Devam eden', count('ongoing'), 'text-sky-700 dark:text-sky-400'],
-            ['Eksik', count('missing') + count('failed'), 'text-slate-900 dark:text-white'],
+            [t('Tamamlanan ders'), count('done'), 'text-emerald-700 dark:text-emerald-400'],
+            [t('Devam eden ders'), count('ongoing'), 'text-sky-700 dark:text-sky-400'],
+            [t('Eksik ders'), count('missing') + count('failed'), 'text-slate-900 dark:text-white'],
           ].map(([label, value, tone]) => (
             <div key={label as string} className="flex flex-col gap-1">
               <span className={`text-3xl font-extrabold tabular-nums sm:text-4xl ${tone}`}>{value}</span>
-              <span className="muted text-sm">{label} ders</span>
+              <span className="muted text-sm">{label}</span>
             </div>
           ))}
           <p className="muted col-span-3 text-xs">
-            Müfredattaki {states.length} dersten. Seçmeli ve havuz yerleri ayrı birer ders sayılır.
+            {t('Müfredattaki {n} dersten. Seçmeli ve havuz yerleri ayrı birer ders sayılır.', { n: states.length })}
           </p>
         </section>
       </div>
@@ -72,21 +73,21 @@ export function GraduationPage({ plan }: { plan: Plan }) {
       <section className="flex flex-col gap-3" aria-labelledby="missing-title">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="missing-title" className="text-lg font-bold tracking-tight">
-            Tamamlanmamış dersler
+            {t('Tamamlanmamış dersler')}
           </h2>
-          {missingEcts > 0 && <span className="muted text-sm">Henüz alınmamış: {missingEcts} AKTS</span>}
+          {missingEcts > 0 && <span className="muted text-sm">{t('Henüz alınmamış: {n} AKTS', { n: missingEcts })}</span>}
         </div>
         {open.length === 0 ? (
-          <p className="card text-center font-semibold">🎓 Müfredatındaki bütün dersler tamam!</p>
+          <p className="card text-center font-semibold">🎓 {t('Müfredatındaki bütün dersler tamam!')}</p>
         ) : (
           [...bySemester.entries()]
             .sort(([a], [b]) => a - b)
             .map(([semester, items]) => (
-              <section key={semester} className="card flex flex-col gap-2" aria-label={`${semester}. dönem`}>
+              <section key={semester} className="card flex flex-col gap-2" aria-label={t('{n}. dönem', { n: semester })}>
                 <div className="flex items-center justify-between">
-                  <h3 className="font-bold">{semester}. dönem</h3>
+                  <h3 className="font-bold">{t('{n}. dönem', { n: semester })}</h3>
                   <RouteLink route="semesters" hash={`donem-${semester}`} className="btn-link text-sm">
-                    Döneme git →
+                    {t('Döneme git')} →
                   </RouteLink>
                 </div>
                 <ul className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -97,12 +98,12 @@ export function GraduationPage({ plan }: { plan: Plan }) {
                         {item.row.courseName}
                         {item.row.slotType && item.row.slotType !== 'COMPULSORY' && (
                           <span className="muted block text-xs">
-                            {TYPE_LABELS[item.row.slotType]}
-                            {poolName(item.row.poolKey) ? ` · ${poolName(item.row.poolKey)}` : ''}
+                            {t(TYPE_LABELS[item.row.slotType])}
+                            {poolName(item.row.poolKey) ? ` · ${t(poolName(item.row.poolKey)!)}` : ''}
                           </span>
                         )}
                       </span>
-                      <span className="muted ml-auto text-sm tabular-nums sm:ml-0">{item.row.ects} AKTS</span>
+                      <span className="muted ml-auto text-sm tabular-nums sm:ml-0">{t('{n} AKTS', { n: item.row.ects })}</span>
                       <StateBadge item={item} />
                     </li>
                   ))}

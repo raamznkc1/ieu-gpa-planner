@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
 import { passwordStrength } from '../password';
@@ -31,9 +32,9 @@ function DisplayNameForm({ initial, onSave }: { initial: string; onSave: (name: 
     setStatus(null);
     try {
       await onSave(name.trim() || null);
-      setStatus({ ok: true, text: name.trim() ? 'Adın kaydedildi.' : 'Adın silindi.' });
+      setStatus({ ok: true, text: name.trim() ? t('Adın kaydedildi.') : t('Adın silindi.') });
     } catch (err) {
-      setStatus({ ok: false, text: err instanceof ApiError ? err.message : 'Sunucuya ulaşılamadı' });
+      setStatus({ ok: false, text: err instanceof ApiError ? err.message : t('Sunucuya ulaşılamadı') });
     } finally {
       setBusy(false);
     }
@@ -43,23 +44,23 @@ function DisplayNameForm({ initial, onSave }: { initial: string; onSave: (name: 
     <section className="card flex flex-col gap-3" aria-labelledby="name-title">
       <div>
         <h2 id="name-title" className="text-lg font-bold">
-          Adın
+          {t('Adın')}
         </h2>
-        <p className="muted text-sm">İsteğe bağlı. Yalnızca sana görünür: selamlamada ve menüde kullanılır.</p>
+        <p className="muted text-sm">{t('İsteğe bağlı. Yalnızca sana görünür: selamlamada ve menüde kullanılır.')}</p>
       </div>
       <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
         <label className="field min-w-0 flex-1">
-          Ad soyad
+          {t('Ad soyad')}
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={MAX_DISPLAY_NAME}
             autoComplete="name"
-            placeholder="ör. Ayşe Kaya"
+            placeholder={t('ör. Ayşe Kaya')}
           />
         </label>
         <button type="submit" className="btn-primary" disabled={busy || name.trim() === initial.trim()}>
-          Kaydet
+          {t('Kaydet')}
         </button>
       </form>
       {status && (
@@ -94,7 +95,7 @@ export function Profile({ email, displayName, onSaveName, onChangePassword, onLo
         const fields = Object.values(err.fieldErrors);
         setError(fields.length > 0 ? fields.join(' · ') : err.message);
       } else {
-        setError('Sunucuya ulaşılamadı');
+        setError(t('Sunucuya ulaşılamadı'));
       }
     } finally {
       setBusy(false);
@@ -111,7 +112,7 @@ export function Profile({ email, displayName, onSaveName, onChangePassword, onLo
           {initials(displayName, email)}
         </div>
         <div className="min-w-0">
-          <h1 className="text-2xl font-black tracking-tight">Profil</h1>
+          <h1 className="text-2xl font-black tracking-tight">{t('Profil')}</h1>
           {displayName && <p className="truncate font-semibold">{displayName}</p>}
           <p className="muted truncate text-sm">{email}</p>
         </div>
@@ -123,13 +124,13 @@ export function Profile({ email, displayName, onSaveName, onChangePassword, onLo
       <section className="card flex flex-col gap-4" aria-labelledby="change-password-title">
         <div>
           <h3 id="change-password-title" className="text-lg font-bold">
-            Şifre değiştir
+            {t('Şifre değiştir')}
           </h3>
-          <p className="muted text-sm">Şifren değişince diğer cihazlardaki oturumların kapanır; bu cihazda açık kalır.</p>
+          <p className="muted text-sm">{t('Şifren değişince diğer cihazlardaki oturumların kapanır; bu cihazda açık kalır.')}</p>
         </div>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <label className="field">
-            Mevcut şifre
+            {t('Mevcut şifre')}
             <input
               type="password"
               value={current}
@@ -139,7 +140,7 @@ export function Profile({ email, displayName, onSaveName, onChangePassword, onLo
             />
           </label>
           <label className="field">
-            Yeni şifre
+            {t('Yeni şifre')}
             <input
               type="password"
               value={next}
@@ -159,7 +160,7 @@ export function Profile({ email, displayName, onSaveName, onChangePassword, onLo
               className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 motion-safe:animate-pop dark:bg-emerald-500/10 dark:text-emerald-300"
               role="status"
             >
-              Şifren değişti. Diğer cihazlardaki oturumlar kapatıldı.
+              {t('Şifren değişti. Diğer cihazlardaki oturumlar kapatıldı.')}
             </p>
           )}
           <button
@@ -167,37 +168,37 @@ export function Profile({ email, displayName, onSaveName, onChangePassword, onLo
             className="btn-primary self-start px-5 py-2"
             disabled={busy || current.length === 0 || !passwordStrength(next).valid}
           >
-            Şifreyi değiştir
+            {t('Şifreyi değiştir')}
           </button>
         </form>
       </section>
 
       <section className="card flex flex-col gap-3" aria-labelledby="sessions-title">
         <h3 id="sessions-title" className="text-lg font-bold">
-          Oturum
+          {t('Oturum')}
         </h3>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn" onClick={onLogout}>
-            Çıkış yap
+            {t('Çıkış yap')}
           </button>
           {confirmAll ? (
             <span className="flex flex-wrap items-center gap-2">
-              <span className="text-sm">Bu cihaz dahil her yerden çıkılsın mı?</span>
+              <span className="text-sm">{t('Bu cihaz dahil her yerden çıkılsın mı?')}</span>
               <button type="button" className="btn-danger" onClick={() => void onLogoutAll()}>
-                Evet, hepsinden çık
+                {t('Evet, hepsinden çık')}
               </button>
               <button type="button" className="btn" onClick={() => setConfirmAll(false)}>
-                Vazgeç
+                {t('Vazgeç')}
               </button>
             </span>
           ) : (
             <button type="button" className="btn-danger" onClick={() => setConfirmAll(true)}>
-              Tüm cihazlardan çık
+              {t('Tüm cihazlardan çık')}
             </button>
           )}
         </div>
         <p className="muted text-xs">
-          Telefonunda ya da ortak bir bilgisayarda açık kalan oturumların varsa "Tüm cihazlardan çık" hepsini kapatır.
+          {t('Telefonunda ya da ortak bir bilgisayarda açık kalan oturumların varsa "Tüm cihazlardan çık" hepsini kapatır.')}
         </p>
       </section>
     </div>

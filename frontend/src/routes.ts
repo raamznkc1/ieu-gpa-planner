@@ -1,3 +1,4 @@
+import { t, termName } from './i18n';
 import { useSyncExternalStore } from 'react';
 
 /** Uygulamanın sayfaları. Adresler (ve /giris, /kayit) sunucudaki SpaRoutesController ile aynı tutulmalı. */
@@ -35,6 +36,11 @@ export const ROUTE_TITLES: Record<Route, string> = {
   profile: 'Profil',
   admin: 'Geri bildirimler',
 };
+
+/** Sayfanın geçerli dildeki adı. */
+export function routeTitle(route: Route): string {
+  return t(ROUTE_TITLES[route]);
+}
 
 /** Bilinmeyen adres Genel Bakış'a düşer. */
 export function routeFromPath(pathname: string): Route {
@@ -81,10 +87,10 @@ export function useHash(): string {
 export function currentAcademicTerm(date = new Date()): string {
   const year = date.getFullYear();
   const month = date.getMonth() + 1;
-  if (month >= 9) return `${year}-${year + 1} Güz`;
-  if (month === 1) return `${year - 1}-${year} Güz`;
-  if (month <= 6) return `${year - 1}-${year} Bahar`;
-  return `${year - 1}-${year} Yaz`;
+  if (month >= 9) return termName(`${year}-${year + 1}`, 'Güz');
+  if (month === 1) return termName(`${year - 1}-${year}`, 'Güz');
+  if (month <= 6) return termName(`${year - 1}-${year}`, 'Bahar');
+  return termName(`${year - 1}-${year}`, 'Yaz');
 }
 
 // --- Giriş yapmamış ziyaretçinin adresleri ---

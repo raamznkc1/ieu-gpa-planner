@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
 import {
@@ -41,21 +42,22 @@ export function Simulator({ pendingCourses, onSimulate }: Props) {
     try {
       setResult(await onSimulate(rows));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Hesaplanamadı');
+      setError(err instanceof ApiError ? err.message : t('Hesaplanamadı'));
     }
   }
 
   const diff = result?.difference ?? null;
   return (
     <section className="card">
-      <h2 className="text-lg font-bold tracking-tight">🔮 Ya şu notları alırsam?</h2>
+      <h2 className="text-lg font-bold tracking-tight">🔮 {t('Ya şu notları alırsam?')}</h2>
       <p className="muted mt-1 text-sm">
-        Alacağın ya da tekrar alacağın dersleri ve beklediğin notu gir. Daha önce aldığın bir dersi girersen eski notun
-        yerine geçer. Hiçbir şey kaydedilmez.
+        {t(
+          'Alacağın ya da tekrar alacağın dersleri ve beklediğin notu gir. Daha önce aldığın bir dersi girersen eski notun yerine geçer. Hiçbir şey kaydedilmez.',
+        )}
       </p>
       {pendingCourses.length > 0 && (
         <button type="button" className="btn-link mt-2" onClick={loadPending}>
-          Şu an aldığım {pendingCourses.length} dersi ekle
+          {t('Şu an aldığım {n} dersi ekle', { n: pendingCourses.length })}
         </button>
       )}
 
@@ -63,13 +65,13 @@ export function Simulator({ pendingCourses, onSimulate }: Props) {
         {rows.map((r, i) => (
           <div className="flex flex-wrap items-center gap-2 motion-safe:animate-pop" key={i}>
             <input
-              placeholder="Kod (MATH 153)"
+              placeholder={t('Kod (MATH 153)')}
               value={r.courseCode}
               onChange={(e) => update(i, { courseCode: e.target.value })}
               required
               maxLength={20}
               className="min-w-32 flex-1"
-              aria-label={`${i + 1}. ders kodu`}
+              aria-label={t('{n}. ders kodu', { n: i + 1 })}
             />
             <input
               type="number"
@@ -79,27 +81,27 @@ export function Simulator({ pendingCourses, onSimulate }: Props) {
               onChange={(e) => update(i, { ects: Number(e.target.value) })}
               required
               className="w-18"
-              aria-label={`${i + 1}. ders AKTS`}
+              aria-label={t('{n}. ders AKTS', { n: i + 1 })}
             />
             <GradeSelect
               value={r.grade}
               allowEmpty={false}
-              label={`${i + 1}. ders notu`}
+              label={t('{n}. ders notu', { n: i + 1 })}
               onChange={(grade) => grade && update(i, { grade })}
             />
             {rows.length > 1 && (
               <button type="button" className="btn-danger" onClick={() => setRows(rows.filter((_, j) => j !== i))}>
-                Kaldır
+                {t('Kaldır')}
               </button>
             )}
           </div>
         ))}
         <div className="mt-1 flex justify-end gap-2">
           <button type="button" className="btn" onClick={() => setRows([...rows, newRow()])}>
-            + Satır
+            + {t('Satır')}
           </button>
           <button type="submit" className="btn-primary">
-            Hesapla
+            {t('Hesapla')}
           </button>
         </div>
       </form>
@@ -114,7 +116,7 @@ export function Simulator({ pendingCourses, onSimulate }: Props) {
           className="mt-4 rounded-xl bg-orange-50 px-4 py-3 text-base motion-safe:animate-pop dark:bg-orange-500/10"
           role="status"
         >
-          GNO şu olur: <strong className="text-xl tabular-nums">{formatGpa(result.simulatedGpa)}</strong>
+          {t('GNO şu olur:')} <strong className="text-xl tabular-nums">{formatGpa(result.simulatedGpa)}</strong>
           {diff != null && (
             <span
               className={`font-semibold ${diff > 0 ? 'text-emerald-600 dark:text-emerald-400' : diff < 0 ? 'text-red-600 dark:text-red-400' : ''}`}
@@ -123,7 +125,7 @@ export function Simulator({ pendingCourses, onSimulate }: Props) {
               ({formatDiff(diff)})
             </span>
           )}
-          <span className="muted"> · şu an {formatGpa(result.currentGpa)}</span>
+          <span className="muted"> · {t('şu an {gpa}', { gpa: formatGpa(result.currentGpa) })}</span>
         </p>
       )}
     </section>

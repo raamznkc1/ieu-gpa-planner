@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { passwordStrength } from '../password';
 
 const BAR_COLORS = ['', 'bg-red-500', 'bg-amber-500', 'bg-lime-500', 'bg-emerald-500'];
@@ -26,7 +27,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
           ))}
         </div>
         <span className={`w-14 text-right text-xs font-semibold ${TEXT_COLORS[s.score]}`} aria-live="polite">
-          {s.label && <span className="sr-only">Şifre gücü: </span>}
+          {s.label && <span className="sr-only">{t('Şifre gücü:')} </span>}
           {s.label}
         </span>
       </div>
@@ -38,7 +39,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
           >
             <span aria-hidden="true">{r.ok ? '✓' : '○'} </span>
             {r.label}
-            <span className="sr-only">{r.ok ? ' (sağlandı)' : ' (eksik)'}</span>
+            <span className="sr-only">{r.ok ? ` (${t('sağlandı')})` : ` (${t('eksik')})`}</span>
           </li>
         ))}
       </ul>

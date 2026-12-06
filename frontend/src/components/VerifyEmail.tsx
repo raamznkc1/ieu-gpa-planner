@@ -1,3 +1,4 @@
+import { t, tn, translateServerMessage } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
 import { useCountdown } from '../useCountdown';
@@ -31,7 +32,7 @@ export function VerifyEmail({ email, justSent, onVerify, onResend, onBack }: Pro
     try {
       await onVerify(code);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Sunucuya ulaşılamadı');
+      setError(err instanceof ApiError ? err.message : t('Sunucuya ulaşılamadı'));
       setBusy(false);
     }
   }
@@ -40,26 +41,27 @@ export function VerifyEmail({ email, justSent, onVerify, onResend, onBack }: Pro
     setError(null);
     restart(RESEND_SECONDS);
     try {
-      setInfo(await onResend());
+      setInfo(translateServerMessage(await onResend()));
       setCode('');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Sunucuya ulaşılamadı');
+      setError(err instanceof ApiError ? err.message : t('Sunucuya ulaşılamadı'));
     }
   }
 
   return (
     <AuthCard
       icon="📬"
-      title="E-postanı doğrula"
+      title={t('E-postanı doğrula')}
       subtitle={
         <>
-          <strong className="text-slate-700 dark:text-slate-200">{email}</strong> adresine 6 haneli bir kod gönderdik.
-          Kod 10 dakika geçerli.
+          {tn('{email} adresine 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.', {
+            email: <strong className="text-slate-700 dark:text-slate-200">{email}</strong>,
+          })}
         </>
       }
       footer={
         <button type="button" className="btn-link" onClick={onBack}>
-          ← Girişe dön
+          ← {t('Girişe dön')}
         </button>
       }
     >
@@ -76,13 +78,13 @@ export function VerifyEmail({ email, justSent, onVerify, onResend, onBack }: Pro
           </p>
         )}
         <button type="submit" className="btn-primary py-2" disabled={busy || code.length !== 6}>
-          Doğrula ve giriş yap
+          {t('Doğrula ve giriş yap')}
         </button>
       </form>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
-        <span className="muted">Kod gelmedi mi? Gereksiz klasörüne de bak.</span>
+        <span className="muted">{t('Kod gelmedi mi? Gereksiz klasörüne de bak.')}</span>
         <button type="button" className="btn" disabled={remaining > 0} onClick={() => void resend()}>
-          {remaining > 0 ? `Tekrar gönder (${remaining} sn)` : 'Kodu tekrar gönder'}
+          {remaining > 0 ? t('Tekrar gönder ({n} sn)', { n: remaining }) : t('Kodu tekrar gönder')}
         </button>
       </div>
       <MailpitHint />

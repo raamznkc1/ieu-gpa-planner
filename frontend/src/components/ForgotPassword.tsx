@@ -1,3 +1,4 @@
+import { t, tn, translateServerMessage } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
 import { passwordStrength } from '../password';
@@ -12,7 +13,7 @@ function errorText(err: unknown): string {
     const fields = Object.values(err.fieldErrors);
     return fields.length > 0 ? fields.join(' · ') : err.message;
   }
-  return 'Sunucuya ulaşılamadı';
+  return t('Sunucuya ulaşılamadı');
 }
 
 interface Props {
@@ -43,7 +44,7 @@ export function ForgotPassword({ initialEmail = '', initialCode, onRequest, onRe
     setError(null);
     setBusy(true);
     try {
-      setInfo(await onRequest(email));
+      setInfo(translateServerMessage(await onRequest(email)));
       restart(RESEND_SECONDS);
       setStep('reset');
     } catch (err) {
@@ -67,7 +68,7 @@ export function ForgotPassword({ initialEmail = '', initialCode, onRequest, onRe
 
   const back = (
     <button type="button" className="btn-link" onClick={onBack}>
-      ← Girişe dön
+      ← {t('Girişe dön')}
     </button>
   );
 
@@ -75,13 +76,13 @@ export function ForgotPassword({ initialEmail = '', initialCode, onRequest, onRe
     return (
       <AuthCard
         icon="🔑"
-        title="Şifreni mi unuttun?"
-        subtitle="E-postanı yaz; kayıtlıysa şifreni sıfırlaman için bir kod gönderelim."
+        title={t('Şifreni mi unuttun?')}
+        subtitle={t('E-postanı yaz; kayıtlıysa şifreni sıfırlaman için bir kod gönderelim.')}
         footer={back}
       >
         <form onSubmit={requestCode} className="flex flex-col gap-4">
           <label className="field">
-            E-posta
+            {t('E-posta')}
             <input
               type="email"
               value={email}
@@ -97,7 +98,7 @@ export function ForgotPassword({ initialEmail = '', initialCode, onRequest, onRe
             </p>
           )}
           <button type="submit" className="btn-primary py-2" disabled={busy}>
-            Sıfırlama kodu gönder
+            {t('Sıfırlama kodu gönder')}
           </button>
         </form>
       </AuthCard>
@@ -107,11 +108,12 @@ export function ForgotPassword({ initialEmail = '', initialCode, onRequest, onRe
   return (
     <AuthCard
       icon="🛡️"
-      title="Yeni şifre belirle"
+      title={t('Yeni şifre belirle')}
       subtitle={
         <>
-          <strong className="text-slate-700 dark:text-slate-200">{email}</strong> adresine gelen kodu ve yeni şifreni
-          gir. Şifren değişince diğer cihazlardaki oturumların kapanır.
+          {tn('{email} adresine gelen kodu ve yeni şifreni gir. Şifren değişince diğer cihazlardaki oturumların kapanır.', {
+            email: <strong className="text-slate-700 dark:text-slate-200">{email}</strong>,
+          })}
         </>
       }
       footer={back}
@@ -125,9 +127,9 @@ export function ForgotPassword({ initialEmail = '', initialCode, onRequest, onRe
         </p>
       )}
       <form onSubmit={submitReset} className="flex flex-col gap-4">
-        <CodeInput value={code} onChange={setCode} label="Sıfırlama kodu" autoFocus={!initialCode} />
+        <CodeInput value={code} onChange={setCode} label={t('Sıfırlama kodu')} autoFocus={!initialCode} />
         <label className="field">
-          Yeni şifre
+          {t('Yeni şifre')}
           <input
             type="password"
             value={password}
@@ -148,13 +150,13 @@ export function ForgotPassword({ initialEmail = '', initialCode, onRequest, onRe
           className="btn-primary py-2"
           disabled={busy || code.length !== 6 || !passwordStrength(password).valid}
         >
-          Şifreyi değiştir ve giriş yap
+          {t('Şifreyi değiştir ve giriş yap')}
         </button>
       </form>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
-        <span className="muted">Kod gelmedi mi?</span>
+        <span className="muted">{t('Kod gelmedi mi?')}</span>
         <button type="button" className="btn" disabled={busy || remaining > 0} onClick={() => void requestCode()}>
-          {remaining > 0 ? `Tekrar gönder (${remaining} sn)` : 'Kodu tekrar gönder'}
+          {remaining > 0 ? t('Tekrar gönder ({n} sn)', { n: remaining }) : t('Kodu tekrar gönder')}
         </button>
       </div>
       <MailpitHint />

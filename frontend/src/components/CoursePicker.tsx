@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useId, useState, type KeyboardEvent } from 'react';
 import type { CatalogCourse } from '../types';
 
@@ -14,7 +15,7 @@ interface Props {
 const simplify = (s: string) => s.toLocaleLowerCase('tr').replace(/\s+/g, '');
 
 /** Ders kodu ya da adına göre arama yapan, klavyeyle de kullanılabilen seçim kutusu. */
-export function CoursePicker({ options, onPick, label, placeholder = 'Ders ara (kod ya da ad)', limit = 8 }: Props) {
+export function CoursePicker({ options, onPick, label, placeholder = t('Ders ara (kod ya da ad)'), limit = 8 }: Props) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -86,7 +87,7 @@ export function CoursePicker({ options, onPick, label, placeholder = 'Ders ara (
                 pick(m);
               }}
             >
-              <strong className="font-semibold">{m.code}</strong> {m.name} <span className="muted">· {m.ects} AKTS</span>
+              <strong className="font-semibold">{m.code}</strong> {m.name} <span className="muted">· {t('{n} AKTS', { n: m.ects })}</span>
             </li>
           ))}
         </ul>

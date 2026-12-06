@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
 import { TranscriptImport } from '../components/TranscriptImport';
@@ -10,8 +11,8 @@ export function TranscriptPage({ plan }: { plan: Plan }) {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
-        title="Transkript Yükle"
-        subtitle="OBS'den indirdiğin transkript PDF'inden dersler ve notlar plana otomatik işlenir."
+        title={t('Transkript Yükle')}
+        subtitle={t("OBS'den indirdiğin transkript PDF'inden dersler ve notlar plana otomatik işlenir.")}
       />
       <TranscriptImport
         currentGpa={summary?.cumulativeGpa}

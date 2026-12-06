@@ -1,3 +1,4 @@
+import { t, translateServerMessage } from '../i18n';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, type FeedbackInput, type FeedbackType } from '../api';
 
@@ -52,7 +53,7 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!message.trim()) {
-      setFieldErrors({ message: 'Mesaj boş olamaz' });
+      setFieldErrors({ message: t('Mesaj boş olamaz') });
       return;
     }
     setBusy(true);
@@ -65,13 +66,13 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
         contactEmail: contactEmail.trim() || null,
         website,
       });
-      setThanks(res.message);
+      setThanks(translateServerMessage(res.message));
     } catch (err) {
       if (err instanceof ApiError) {
         setFieldErrors(err.fieldErrors);
         setError(Object.keys(err.fieldErrors).length > 0 ? null : err.message);
       } else {
-        setError('Sunucuya ulaşılamadı. Biraz sonra tekrar dene.');
+        setError(t('Sunucuya ulaşılamadı. Biraz sonra tekrar dene.'));
       }
     } finally {
       setBusy(false);
@@ -91,9 +92,9 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
       >
         <div className="mb-3 flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            💬 Öneri / Hata bildir
+            💬 {t('Öneri / Hata bildir')}
           </h2>
-          <button type="button" className="btn px-2.5" onClick={onClose} aria-label="Kapat">
+          <button type="button" className="btn px-2.5" onClick={onClose} aria-label={t('Kapat')}>
             ✕
           </button>
         </div>
@@ -107,19 +108,19 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
               ✓ {thanks}
             </p>
             <button type="button" className="btn-primary self-end px-5 py-2" onClick={onClose}>
-              Kapat
+              {t('Kapat')}
             </button>
           </div>
         ) : (
           <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
             <fieldset>
-              <legend className="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">Tür</legend>
+              <legend className="mb-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">{t('Tür')}</legend>
               <div className="flex flex-wrap gap-2">
-                {TYPES.map((t) => (
+                {TYPES.map((option) => (
                   <label
-                    key={t.value}
+                    key={option.value}
                     className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-medium transition has-focus-visible:outline-2 has-focus-visible:outline-orange-500 ${
-                      type === t.value
+                      type === option.value
                         ? 'border-orange-400 bg-orange-50 text-orange-700 dark:border-orange-500/70 dark:bg-orange-500/15 dark:text-orange-300'
                         : 'border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
                     }`}
@@ -127,19 +128,19 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
                     <input
                       type="radio"
                       name="feedback-type"
-                      value={t.value}
-                      checked={type === t.value}
-                      onChange={() => setType(t.value)}
+                      value={option.value}
+                      checked={type === option.value}
+                      onChange={() => setType(option.value)}
                       className="sr-only"
                     />
-                    {t.label}
+                    {t(option.label)}
                   </label>
                 ))}
               </div>
             </fieldset>
 
             <div className="field">
-              <label htmlFor={messageId}>Mesaj</label>
+              <label htmlFor={messageId}>{t('Mesaj')}</label>
               <textarea
                 id={messageId}
                 aria-describedby={counterId}
@@ -150,7 +151,7 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
                 rows={6}
                 required
                 aria-invalid={fieldErrors.message ? true : undefined}
-                placeholder="Ne önerirsin ya da ne ters gitti?"
+                placeholder={t('Ne önerirsin ya da ne ters gitti?')}
                 className="min-h-32 resize-y rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-normal shadow-xs focus:border-orange-500 focus:ring-2 focus:ring-orange-500/25 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
               />
               <span className="flex justify-between gap-2 text-xs font-normal">
@@ -163,7 +164,7 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
 
             <label className="field">
               <span>
-                İletişim e-postası <span className="muted font-normal">(isteğe bağlı)</span>
+                {t('İletişim e-postası')} <span className="muted font-normal">({t('isteğe bağlı')})</span>
               </span>
               <input
                 type="email"
@@ -172,7 +173,7 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
                 maxLength={254}
                 autoComplete="email"
                 aria-invalid={fieldErrors.contactEmail ? true : undefined}
-                placeholder="Cevap almak istersen"
+                placeholder={t('Cevap almak istersen')}
               />
               {fieldErrors.contactEmail && (
                 <span className="text-xs font-normal text-red-600 dark:text-red-400">{fieldErrors.contactEmail}</span>
@@ -182,7 +183,7 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
             {/* Bal küpü: ekranda ve ekran okuyucularda görünmez; botlar doldurur */}
             <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
               <label>
-                Web siteniz
+                {t('Web siteniz')}
                 <input
                   type="text"
                   name="website"
@@ -202,10 +203,10 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
 
             <div className="flex justify-end gap-2">
               <button type="button" className="btn" onClick={onClose}>
-                Vazgeç
+                {t('Vazgeç')}
               </button>
               <button type="submit" className="btn-primary px-5 py-2" disabled={busy}>
-                {busy ? 'Gönderiliyor…' : 'Gönder'}
+                {busy ? t('Gönderiliyor…') : t('Gönder')}
               </button>
             </div>
           </form>

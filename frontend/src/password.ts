@@ -1,3 +1,5 @@
+import { t } from './i18n';
+
 /** Şifre kuralları (backend'deki @ValidPassword ile aynı) ve güç tahmini. */
 
 export interface PasswordRule {
@@ -18,20 +20,20 @@ const LABELS = ['', 'Zayıf', 'Orta', 'İyi', 'Güçlü'] as const;
 
 export function passwordStrength(password: string): PasswordStrength {
   const rules: PasswordRule[] = [
-    { label: 'En az 8 karakter', ok: password.length >= 8 && password.length <= 72 },
-    { label: 'En az bir harf', ok: /\p{L}/u.test(password) },
-    { label: 'En az bir rakam', ok: /\p{Nd}/u.test(password) },
+    { label: t('En az 8 karakter'), ok: password.length >= 8 && password.length <= 72 },
+    { label: t('En az bir harf'), ok: /\p{L}/u.test(password) },
+    { label: t('En az bir rakam'), ok: /\p{Nd}/u.test(password) },
   ];
   const valid = rules.every((r) => r.ok);
   if (password.length === 0) return { score: 0, label: '', rules, valid };
 
   // Zorunlu kurallar sağlanmadıkça en fazla "Zayıf"
-  if (!valid) return { score: 1, label: LABELS[1], rules, valid };
+  if (!valid) return { score: 1, label: t(LABELS[1]), rules, valid };
 
   let bonus = 0;
   if (password.length >= 12) bonus++;
   if (/\p{Lu}/u.test(password) && /\p{Ll}/u.test(password)) bonus++;
   if (/[^\p{L}\p{Nd}]/u.test(password)) bonus++;
   const score = Math.min(4, 2 + bonus) as 2 | 3 | 4;
-  return { score, label: LABELS[score], rules, valid };
+  return { score, label: t(LABELS[score]), rules, valid };
 }

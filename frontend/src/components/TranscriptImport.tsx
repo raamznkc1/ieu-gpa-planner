@@ -1,3 +1,4 @@
+import { formatDecimal, t, tn } from '../i18n';
 import { useRef, useState, type DragEvent } from 'react';
 import { ApiError } from '../api';
 import { extractLines, loadBrowserPdfJs } from '../transcript/pdfText';
@@ -43,15 +44,15 @@ const KIND_CLASSES: Record<ImportPlacement['kind'], string> = {
 export function placementLabel(p: ImportPlacement): string {
   switch (p.kind) {
     case 'COMPULSORY':
-      return p.sourceCode !== p.courseCode ? `Zorunlu: ${p.courseCode} yerine` : 'Zorunlu ders';
+      return p.sourceCode !== p.courseCode ? t('Zorunlu: {code} yerine', { code: p.courseCode }) : t('Zorunlu ders');
     case 'LANGUAGE':
-      return `2. yabancı dil → ${p.slotCode}`;
+      return `${t('2. yabancı dil')} → ${p.slotCode}`;
     case 'POOL':
-      return `${p.poolName ?? 'Havuz'} → ${p.slotCode}`;
+      return `${p.poolName ?? t('Havuz')} → ${p.slotCode}`;
     case 'RETAKE':
-      return 'Tekrar (ekstra satır)';
+      return t('Tekrar (ekstra satır)');
     case 'EXTRA':
-      return 'Ekstra ders';
+      return t('Ekstra ders');
   }
 }
 
@@ -64,9 +65,9 @@ function errorText(err: unknown): string {
   }
   // pdf.js'in "geçersiz/bozuk PDF" hataları
   if (err instanceof Error && /PDFException|FormatError|PasswordException/.test(err.name)) {
-    return 'Bu dosya okunamadı. OBS\'den indirdiğin transkript PDF\'ini seç.';
+    return t("Bu dosya okunamadı. OBS'den indirdiğin transkript PDF'ini seç.");
   }
-  return err instanceof Error ? err.message : 'Beklenmeyen bir hata oluştu';
+  return err instanceof Error ? err.message : t('Beklenmeyen bir hata oluştu');
 }
 
 /** "Transkriptten notları al": PDF seç → önizleme → onayla. */
@@ -86,7 +87,7 @@ export function TranscriptImport({
     if (!file) return;
     setError(null);
     if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-      setError('Lütfen PDF dosyası seç.');
+      setError(t('Lütfen PDF dosyası seç.'));
       return;
     }
     setState({ step: 'reading' });
@@ -94,7 +95,7 @@ export function TranscriptImport({
       const transcript = await readTranscript(file);
       const mapping = mapTerms(transcript.terms);
       if (mapping.courses.length === 0) {
-        throw new Error('Bu PDF\'te ders bulunamadı. İEÜ OBS transkriptini yüklediğinden emin ol.');
+        throw new Error(t("Bu PDF'te ders bulunamadı. İEÜ OBS transkriptini yüklediğinden emin ol."));
       }
       const preview = await onPreview(mapping.courses);
       setState({ step: 'preview', transcript, mapping, preview });
@@ -129,8 +130,8 @@ export function TranscriptImport({
     <p className="flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
       <span aria-hidden="true">🔒</span>
       <span>
-        <strong>Transkriptin cihazından çıkmaz.</strong> PDF tarayıcında okunur; sunucuya yalnızca ders kodu, adı, AKTS,
-        dönem ve not gider. Dosya hiçbir yerde saklanmaz.
+        <strong>{t('Transkriptin cihazından çıkmaz.')}</strong>{' '}
+        {t('PDF tarayıcında okunur; sunucuya yalnızca ders kodu, adı, AKTS, dönem ve not gider. Dosya hiçbir yerde saklanmaz.')}
       </span>
     </p>
   );
@@ -139,10 +140,10 @@ export function TranscriptImport({
     <section className="card flex flex-col gap-4" aria-labelledby="transcript-title">
       <div>
         <h2 id="transcript-title" className="text-base font-bold tracking-tight">
-          📄 Transkriptten notları al
+          📄 {t('Transkriptten notları al')}
         </h2>
         <p className="muted text-sm">
-          OBS'den indirdiğin transkript PDF'ini yükle; dersler ve notlar önce önizlenir, onaylarsan plana işlenir.
+          {t("OBS'den indirdiğin transkript PDF'ini yükle; dersler ve notlar önce önizlenir, onaylarsan plana işlenir.")}
         </p>
       </div>
       {privacy}
@@ -163,12 +164,12 @@ export function TranscriptImport({
         >
           {state.step === 'done' && (
             <p className="font-semibold text-emerald-700 motion-safe:animate-pop dark:text-emerald-300" role="status">
-              ✓ {state.count} ders plana işlendi.
+              ✓ {t('{n} ders plana işlendi.', { n: state.count })}
             </p>
           )}
           {state.step === 'done' && <GpaCheck transcriptGpa={state.transcriptGpa} appGpa={currentGpa} />}
           <label className="btn-primary cursor-pointer px-5 py-2">
-            {state.step === 'reading' ? 'Okunuyor…' : 'PDF seç'}
+            {state.step === 'reading' ? t('Okunuyor…') : t('PDF seç')}
             <input
               ref={inputRef}
               type="file"
@@ -178,7 +179,7 @@ export function TranscriptImport({
               onChange={(e) => void handleFile(e.target.files?.[0])}
             />
           </label>
-          <span className="muted text-xs">ya da dosyayı buraya sürükle</span>
+          <span className="muted text-xs">{t('ya da dosyayı buraya sürükle')}</span>
         </div>
       )}
 
@@ -206,8 +207,8 @@ export function TranscriptImport({
   );
 }
 
-/** "3.4" → "3,40" */
-export const formatGpa = (value: number) => value.toFixed(2).replace('.', ',');
+/** "3.4" → "3,40" (İngilizcede "3.40") */
+export const formatGpa = (value: number) => formatDecimal(value, 2);
 
 /**
  * Transkriptteki GNO ile uygulamanın hesabını karşılaştırır (iki ondalıkta).
@@ -222,15 +223,20 @@ export function GpaCheck({ transcriptGpa, appGpa }: { transcriptGpa?: number; ap
         className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300"
         data-testid="gpa-check"
       >
-        ✓ GNO tutuyor: transkript ve uygulama {formatGpa(transcriptGpa)}
+        ✓ {t('GNO tutuyor: transkript ve uygulama {gpa}', { gpa: formatGpa(transcriptGpa) })}
       </p>
     );
   }
   return (
     <p className="warn" role="alert" data-testid="gpa-check">
-      ⚠️ GNO farklı: transkriptte <strong>{formatGpa(transcriptGpa)}</strong>, uygulamanın hesabı{' '}
-      <strong>{appGpa === null ? '—' : formatGpa(appGpa)}</strong>. Önizlemede derslerin yerini ve notlarını kontrol et;
-      planda transkriptte olmayan notlu dersler de GNO'yu etkiler.
+      ⚠️{' '}
+      {tn(
+        "GNO farklı: transkriptte {transcript}, uygulamanın hesabı {app}. Önizlemede derslerin yerini ve notlarını kontrol et; planda transkriptte olmayan notlu dersler de GNO'yu etkiler.",
+        {
+          transcript: <strong>{formatGpa(transcriptGpa)}</strong>,
+          app: <strong>{appGpa === null ? '—' : formatGpa(appGpa)}</strong>,
+        },
+      )}
     </p>
   );
 }
@@ -256,27 +262,29 @@ function PreviewTable({ transcript, mapping, preview, departmentName, busy, onAp
 
       <div className="flex flex-wrap gap-2 text-sm">
         <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold dark:bg-slate-800">
-          {preview.placements.length} ders
+          {t('{n} ders', { n: preview.placements.length })}
         </span>
         <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold dark:bg-slate-800">
-          {semesters.length} dönem
+          {t('{n} dönem', { n: semesters.length })}
         </span>
       </div>
 
       {programMismatch && (
         <p className="warn" role="alert">
-          Transkriptteki program ("{transcript.program}") seçili bölümünle ("{departmentName}") aynı değil. Doğru
-          bölümü seçtiğinden emin ol.
+          {t('Transkriptteki program ("{program}") seçili bölümünle ("{department}") aynı değil. Doğru bölümü seçtiğinden emin ol.', {
+            program: transcript.program ?? '',
+            department: departmentName,
+          })}
         </p>
       )}
       {preview.overwriteCount > 0 && (
         <p className="warn" role="alert">
-          ⚠️ {preview.overwriteCount} dersin mevcut notu ya da durumu değişecek (aşağıda sarıyla işaretli).
+          ⚠️ {t('{n} dersin mevcut notu ya da durumu değişecek (aşağıda sarıyla işaretli).', { n: preview.overwriteCount })}
         </p>
       )}
       {[...transcript.warnings, ...preview.warnings].length > 0 && (
         <div className="warn" role="alert">
-          <p className="font-semibold">Bazı satırlar plana işlenmeyecek:</p>
+          <p className="font-semibold">{t('Bazı satırlar plana işlenmeyecek:')}</p>
           <ul className="list-disc pl-5">
             {[...transcript.warnings, ...preview.warnings].map((w) => (
               <li key={w}>{w}</li>
@@ -285,11 +293,11 @@ function PreviewTable({ transcript, mapping, preview, departmentName, busy, onAp
         </div>
       )}
 
-      <div className="flex flex-col gap-3" aria-label="Transkript önizlemesi">
+      <div className="flex flex-col gap-3" aria-label={t('Transkript önizlemesi')}>
         {semesters.map((semester) => (
           <div key={semester} className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800">
             <h3 className="flex flex-wrap items-baseline gap-x-2 bg-slate-50 px-3 py-2 text-sm font-bold dark:bg-slate-800/60">
-              {semester}. dönem
+              {t('{n}. dönem', { n: semester })}
               <span className="muted text-xs font-normal">{(mapping.labels[semester] ?? []).join(' + ')}</span>
             </h3>
             <ul className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -305,10 +313,10 @@ function PreviewTable({ transcript, mapping, preview, departmentName, busy, onAp
 
       <div className="flex flex-wrap justify-end gap-2">
         <button type="button" className="btn" onClick={onCancel} disabled={busy}>
-          İptal
+          {t('İptal')}
         </button>
         <button type="button" className="btn-primary px-5 py-2" onClick={onApply} disabled={busy}>
-          {busy ? 'İşleniyor…' : `Plana işle (${preview.placements.length} ders)`}
+          {busy ? t('İşleniyor…') : t('Plana işle ({n} ders)', { n: preview.placements.length })}
         </button>
       </div>
     </div>
@@ -317,9 +325,9 @@ function PreviewTable({ transcript, mapping, preview, departmentName, busy, onAp
 
 function PreviewRow({ placement: p }: { placement: ImportPlacement }) {
   const before = p.overwrite
-    ? p.overwrite.grade ?? STATUS_LABELS[p.overwrite.status]
+    ? p.overwrite.grade ?? t(STATUS_LABELS[p.overwrite.status])
     : null;
-  const after = p.grade ?? STATUS_LABELS[p.status];
+  const after = p.grade ?? t(STATUS_LABELS[p.status]);
   return (
     <li
       className={`grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-3 py-2 text-sm sm:grid-cols-[6.5rem_1fr_3rem_4rem_minmax(10rem,14rem)] ${
@@ -335,17 +343,17 @@ function PreviewRow({ placement: p }: { placement: ImportPlacement }) {
           </span>
         ) : (
           <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800 dark:bg-sky-500/15 dark:text-sky-300">
-            Alıyorum
+            {t('Alıyorum')}
           </span>
         )}
       </span>
       <span className="col-span-2 truncate sm:order-2 sm:col-span-1" title={p.courseName}>
         {p.courseName}
       </span>
-      <span className="muted hidden tabular-nums sm:order-3 sm:block">{p.ects} AKTS</span>
+      <span className="muted hidden tabular-nums sm:order-3 sm:block">{t('{n} AKTS', { n: p.ects })}</span>
       <span className="col-span-2 flex flex-wrap items-center gap-1.5 sm:order-5 sm:col-span-1">
         <span className={`rounded-md px-1.5 py-0.5 text-xs font-semibold ${KIND_CLASSES[p.kind]}`}>{placementLabel(p)}</span>
-        {p.fromSemester != null && <span className="muted text-xs">müfredatta {p.fromSemester}. dönem</span>}
+        {p.fromSemester != null && <span className="muted text-xs">{t('müfredatta {n}. dönem', { n: p.fromSemester })}</span>}
         {before && (
           <span className="text-xs font-semibold text-amber-700 dark:text-amber-300">
             {before} → {after}

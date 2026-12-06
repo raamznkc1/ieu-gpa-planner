@@ -1,3 +1,5 @@
+import { getLang } from './i18n';
+import { t } from './i18n';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, ApiError } from './api';
 import {
@@ -41,6 +43,14 @@ export interface PlanData {
 
 const PlanDataContext = createContext<PlanData | null>(null);
 
+/** Planın bölüm adı geçerli dilde (İngilizcede müfredat verisindeki İngilizce ad). */
+export function useDepartmentName(): string {
+  const { plan, departments } = usePlanData();
+  if (!plan) return '';
+  if (getLang() === 'tr') return plan.departmentName;
+  return departments.find((d) => d.code === plan.departmentCode)?.nameEn ?? plan.departmentName;
+}
+
 export function usePlanData(): PlanData {
   const data = useContext(PlanDataContext);
   if (!data) throw new Error('usePlanData, PlanDataProvider içinde kullanılmalı');
@@ -76,7 +86,7 @@ export function PlanDataProvider({ children }: { children: ReactNode }) {
           const fields = Object.values(err.fieldErrors);
           setError(fields.length > 0 ? fields.join(' · ') : err.message);
         } else {
-          setError('Sunucuya ulaşılamadı');
+          setError(t('Sunucuya ulaşılamadı'));
         }
       }
       await reload().catch(() => undefined);
@@ -86,11 +96,11 @@ export function PlanDataProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    reload().catch(() => setError('Veriler yüklenemedi'));
+    reload().catch(() => setError(t('Veriler yüklenemedi')));
     api
       .listCurricula()
       .then(setDepartments)
-      .catch(() => setError('Bölümler yüklenemedi'));
+      .catch(() => setError(t('Bölümler yüklenemedi')));
     api
       .me()
       .then(setMe)

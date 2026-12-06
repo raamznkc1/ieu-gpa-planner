@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type FeedbackItem, type FeedbackType } from '../api';
 
@@ -34,7 +35,7 @@ export function AdminFeedback() {
     } catch (err) {
       setLoad({
         state: 'error',
-        message: err instanceof ApiError ? err.message : 'Mesajlar yüklenemedi',
+        message: err instanceof ApiError ? err.message : t('Mesajlar yüklenemedi'),
       });
     }
   }, []);
@@ -44,12 +45,12 @@ export function AdminFeedback() {
   }, [reload]);
 
   async function remove(item: FeedbackItem) {
-    if (!window.confirm('Bu mesaj silinsin mi?')) return;
+    if (!window.confirm(t('Bu mesaj silinsin mi?'))) return;
     setActionError(null);
     try {
       await api.deleteFeedback(item.id);
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : 'Silinemedi');
+      setActionError(err instanceof ApiError ? err.message : t('Silinemedi'));
     }
     await reload();
   }
@@ -61,24 +62,24 @@ export function AdminFeedback() {
   return (
     <div className="flex max-w-3xl flex-col gap-4 motion-safe:animate-fade-up">
       <section className="card">
-        <h1 className="text-2xl font-black tracking-tight">📬 Geri bildirimler</h1>
-        <p className="muted text-sm">"Öneri / Hata bildir" formundan gelen mesajlar, en yeniler önce.</p>
+        <h1 className="text-2xl font-black tracking-tight">📬 {t('Geri bildirimler')}</h1>
+        <p className="muted text-sm">{t('"Öneri / Hata bildir" formundan gelen mesajlar, en yeniler önce.')}</p>
 
         {load.state === 'ready' && items.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Türe göre süz">
-            {(['ALL', 'SUGGESTION', 'BUG', 'OTHER'] as const).map((t) => (
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={t('Türe göre süz')}>
+            {(['ALL', 'SUGGESTION', 'BUG', 'OTHER'] as const).map((kind) => (
               <button
-                key={t}
+                key={kind}
                 type="button"
-                aria-pressed={filter === t}
-                onClick={() => setFilter(t)}
+                aria-pressed={filter === kind}
+                onClick={() => setFilter(kind)}
                 className={`rounded-full border px-3 py-1 text-sm font-medium transition ${
-                  filter === t
+                  filter === kind
                     ? 'border-orange-400 bg-orange-50 text-orange-700 dark:border-orange-500/70 dark:bg-orange-500/15 dark:text-orange-300'
                     : 'border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
-                {t === 'ALL' ? `Tümü (${items.length})` : `${FEEDBACK_LABELS[t]} (${count(t)})`}
+                {kind === 'ALL' ? `${t('Tümü')} (${items.length})` : `${t(FEEDBACK_LABELS[kind])} (${count(kind)})`}
               </button>
             ))}
           </div>
@@ -87,7 +88,7 @@ export function AdminFeedback() {
 
       {load.state === 'loading' && (
         <p className="muted text-sm" aria-busy="true">
-          Yükleniyor…
+          {t('Yükleniyor…')}
         </p>
       )}
       {load.state === 'error' && (
@@ -100,32 +101,32 @@ export function AdminFeedback() {
           {actionError}
         </p>
       )}
-      {load.state === 'ready' && items.length === 0 && <p className="card muted text-sm">Henüz mesaj yok.</p>}
+      {load.state === 'ready' && items.length === 0 && <p className="card muted text-sm">{t('Henüz mesaj yok.')}</p>}
 
-      <ul className="flex flex-col gap-3" aria-label="Mesajlar">
+      <ul className="flex flex-col gap-3" aria-label={t('Mesajlar')}>
         {shown.map((item) => (
           <li key={item.id} className="card flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${TYPE_CLASSES[item.type]}`}>
-                {FEEDBACK_LABELS[item.type]}
+                {t(FEEDBACK_LABELS[item.type])}
               </span>
               <time className="muted text-xs" dateTime={item.createdAt}>
                 {dateFormat.format(new Date(item.createdAt))}
               </time>
               <span className="muted text-xs">#{item.id}</span>
               <button type="button" className="btn-danger ml-auto" onClick={() => void remove(item)}>
-                Sil
+                {t('Sil')}
               </button>
             </div>
             <p className="text-sm break-words whitespace-pre-wrap">{item.message}</p>
             <p className="muted text-xs">
-              İletişim:{' '}
+              {t('İletişim:')}{' '}
               {item.contactEmail ? (
                 <a className="btn-link text-xs" href={`mailto:${item.contactEmail}`}>
                   {item.contactEmail}
                 </a>
               ) : (
-                'belirtilmedi'
+                t('belirtilmedi')
               )}
             </p>
           </li>

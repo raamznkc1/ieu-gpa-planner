@@ -1,4 +1,5 @@
 // Backend'in döndürdüğü veri tipleri
+import { formatDecimal, t, termName } from './i18n';
 
 export const GPA_GRADES = ['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'FD', 'FF', 'NA'] as const;
 export const NON_GPA_GRADES = ['W', 'S', 'U', 'EX', 'I'] as const;
@@ -127,7 +128,7 @@ export interface Plan {
 export function semesterTermLabel(semester: number, startYear: number | null | undefined): string | null {
   if (startYear == null) return null;
   const year = startYear + Math.floor((semester - 1) / 2);
-  return `${year}-${String((year + 1) % 100).padStart(2, '0')} ${semester % 2 === 1 ? 'Güz' : 'Bahar'}`;
+  return termName(`${year}-${String((year + 1) % 100).padStart(2, '0')}`, semester % 2 === 1 ? 'Güz' : 'Bahar');
 }
 
 export interface PlanCourseUpdate {
@@ -209,8 +210,18 @@ export function courseNotes(courses: PlanCourse[]): Map<number, string> {
       )
       .sort((a, b) => b.semester - a.semester)[0];
     if (!latest) continue;
-    const verb = latest.status === 'TAKEN' ? 'alındı' : 'alınıyor';
-    notes.set(c.id, `${latest.semester}. dönemde ${c.status === 'TAKEN' ? 'tekrar ' : ''}${verb}`);
+    const n = latest.semester;
+    const retake = c.status === 'TAKEN';
+    notes.set(
+      c.id,
+      latest.status === 'TAKEN'
+        ? retake
+          ? t('{n}. dönemde tekrar alındı', { n })
+          : t('{n}. dönemde alındı', { n })
+        : retake
+          ? t('{n}. dönemde tekrar alınıyor', { n })
+          : t('{n}. dönemde alınıyor', { n }),
+    );
   }
   return notes;
 }
@@ -219,10 +230,7 @@ export function courseNotes(courses: PlanCourse[]): Map<number, string> {
  * Plan dersleri dönemlere göre; 1–8 her zaman vardır, ek dönemler (9+) dersi varsa ya da
  * {@code minLast} ile istendiyse.
  */
-export function groupBySemester(
-  courses: PlanCourse[],
-  minLast = 8,
-): { semester: number; courses: PlanCourse[] }[] {
+export function groupBySemester(courses: PlanCourse[], minLast = 8): { semester: number; courses: PlanCourse[] }[] {
   const last = Math.max(8, minLast, ...courses.map((c) => c.semester));
   return Array.from({ length: last }, (_, i) => i + 1).map((semester) => ({
     semester,
@@ -244,9 +252,9 @@ export interface SimulationResult {
   difference: number | null;
 }
 
-/** Türkçe ondalık virgülüyle: 3.5 → "3,50", null → "—" */
+/** Türkçede ondalık virgülüyle: 3.5 → "3,50" (İngilizcede "3.50"), null → "—" */
 export function formatGpa(value: number | null | undefined): string {
-  return value == null ? '—' : value.toFixed(2).replace('.', ',');
+  return value == null ? '—' : formatDecimal(value, 2);
 }
 
 /** 0.12 → "+0,12", -0.3 → "−0,30" */
@@ -254,7 +262,7 @@ export function formatDiff(value: number | null | undefined): string {
   if (value == null) return '';
   if (value > 0) return `+${formatGpa(value)}`;
   if (value < 0) return `−${formatGpa(Math.abs(value))}`;
-  return '±0,00';
+  return `±${formatGpa(0)}`;
 }
 
 /** Not rozeti renkleri. */

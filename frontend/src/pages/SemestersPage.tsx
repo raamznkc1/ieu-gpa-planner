@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect } from 'react';
 import { api } from '../api';
 import { AddCourseRow } from '../components/AddCourseRow';
@@ -26,8 +27,8 @@ export function SemestersPage({ plan }: { plan: Plan }) {
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
       <PageHeader
-        title="Dönemlerim"
-        subtitle={'Her ders için "Aldım", "Alıyorum" ya da "Almadım" seç, aldığın derslerin notunu gir.'}
+        title={t('Dönemlerim')}
+        subtitle={t('Her ders için "Aldım", "Alıyorum" ya da "Almadım" seç, aldığın derslerin notunu gir.')}
       />
       <ErrorBox />
       {semesters.map(({ semester, courses }) => (
@@ -36,7 +37,7 @@ export function SemestersPage({ plan }: { plan: Plan }) {
             semester={semester}
             startYear={plan.startYear}
             courses={courses}
-            gpa={summary?.terms.find((t) => t.semester === semester)}
+            gpa={summary?.terms.find((term) => term.semester === semester)}
             notes={notes}
             slotData={slots}
             onUpdate={(course, update) => void run(() => api.updatePlanCourse(course.id, update))}
@@ -45,7 +46,7 @@ export function SemestersPage({ plan }: { plan: Plan }) {
               void run(() => api.retakePlanCourse(course.id, target));
             }}
             onDelete={(course) => {
-              if (window.confirm(`${course.courseCode} bu dönemden silinsin mi?`)) {
+              if (window.confirm(t('{code} bu dönemden silinsin mi?', { code: course.courseCode }))) {
                 void run(() => api.deletePlanCourse(course.id));
               }
             }}
@@ -60,7 +61,7 @@ export function SemestersPage({ plan }: { plan: Plan }) {
           className="btn self-center rounded-full px-5"
           onClick={() => setLastSemester(() => semesters.length + 1)}
         >
-          <Icon name="plus" className="size-4" /> Ek dönem ekle ({semesters.length + 1}. dönem)
+          <Icon name="plus" className="size-4" /> {t('Ek dönem ekle ({n}. dönem)', { n: semesters.length + 1 })}
         </button>
       )}
     </div>

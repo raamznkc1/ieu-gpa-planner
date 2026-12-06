@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { FeedbackDialog } from './FeedbackDialog';
@@ -44,7 +45,7 @@ export function Footer({ userEmail }: { userEmail?: string }) {
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-3">
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
           <span className="text-sm font-medium text-slate-600 dark:text-slate-300">
-            Ramazan Koç tarafından geliştirildi
+            {t('{name} tarafından geliştirildi', { name: 'Ramazan Koç' })}
           </span>
           <span className="flex items-center">
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={iconLink} aria-label="GitHub" title="GitHub">
@@ -58,11 +59,12 @@ export function Footer({ userEmail }: { userEmail?: string }) {
           </span>
         </div>
         <button type="button" className="btn-link" onClick={() => setFeedbackOpen(true)}>
-          💬 Öneri / Hata bildir
+          💬 {t('Öneri / Hata bildir')}
         </button>
         <p>
-          Bu site İzmir Ekonomi Üniversitesi'nin resmi sitesi değildir. Hesaplamalar bilgi amaçlıdır; resmi not
-          durumun için öğrenci bilgi sistemine bak.
+          {t(
+            "Bu site İzmir Ekonomi Üniversitesi'nin resmi sitesi değildir. Hesaplamalar bilgi amaçlıdır; resmi not durumun için öğrenci bilgi sistemine bak.",
+          )}
         </p>
       </div>
       {feedbackOpen && <FeedbackDialog defaultEmail={userEmail} onClose={() => setFeedbackOpen(false)} />}

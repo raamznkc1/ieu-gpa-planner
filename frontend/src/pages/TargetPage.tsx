@@ -1,3 +1,4 @@
+import { t, tn } from '../i18n';
 import { useId, useState } from 'react';
 import { PageHeader } from '../components/AppShell';
 import { RouteLink } from '../components/RouteLink';
@@ -31,7 +32,7 @@ function ResultCard({ title, requirement, scope }: { title: string; requirement:
   return (
     <section className={`card flex flex-col gap-2 ${tone}`} aria-label={title}>
       <h2 className="muted text-sm font-medium">
-        {title} · {requirement.ects} AKTS
+        {title} · {t('{n} AKTS', { n: requirement.ects })}
       </h2>
       {requirement.kind === 'needed' && (
         <>
@@ -42,28 +43,31 @@ function ResultCard({ title, requirement, scope }: { title: string; requirement:
             </span>
           </p>
           <p className="muted text-sm">
-            {scope} ortalaması en az <strong className="text-slate-900 dark:text-white">{formatGpa(requirement.average)}</strong>{' '}
-            olmalı; yani derslerin ortalama <strong className="text-slate-900 dark:text-white">{requirement.letter}</strong>{' '}
-            ya da üstü.
+            {tn('{scope} ortalaması en az {average} olmalı; yani derslerin ortalama {letter} ya da üstü.', {
+              scope,
+              average: <strong className="text-slate-900 dark:text-white">{formatGpa(requirement.average)}</strong>,
+              letter: <strong className="text-slate-900 dark:text-white">{requirement.letter}</strong>,
+            })}
           </p>
         </>
       )}
       {requirement.kind === 'secured' && (
         <>
           <p className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
-            <span aria-hidden="true">✓ </span>Hedef güvende
+            <span aria-hidden="true">✓ </span>{t('Hedef güvende')}
           </p>
-          <p className="muted text-sm">Hangi notu alırsan al GNO'n hedefin altına düşmez.</p>
+          <p className="muted text-sm">{t("Hangi notu alırsan al GNO'n hedefin altına düşmez.")}</p>
         </>
       )}
       {requirement.kind === 'unreachable' && (
         <>
           <p className="text-2xl font-extrabold text-red-700 dark:text-red-400">
-            <span aria-hidden="true">✕ </span>Yetmiyor
+            <span aria-hidden="true">✕ </span>{t('Yetmiyor')}
           </p>
           <p className="muted text-sm">
-            Hepsinden AA alsan bile GNO en fazla{' '}
-            <strong className="text-slate-900 dark:text-white">{formatGpa(requirement.best)}</strong> olur.
+            {tn('Hepsinden AA alsan bile GNO en fazla {best} olur.', {
+              best: <strong className="text-slate-900 dark:text-white">{formatGpa(requirement.best)}</strong>,
+            })}
           </p>
         </>
       )}
@@ -91,14 +95,14 @@ export function TargetPage({ plan }: { plan: Plan }) {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <PageHeader
-        title="Hedef GNO"
-        subtitle="Ulaşmak istediğin GNO'yu yaz; bu dönem ve mezuniyete kadar hangi ortalamayı tutturman gerektiğini gör."
+        title={t('Hedef GNO')}
+        subtitle={t("Ulaşmak istediğin GNO'yu yaz; bu dönem ve mezuniyete kadar hangi ortalamayı tutturman gerektiğini gör.")}
       />
-      <section className="card flex flex-col gap-4" aria-label="Hedef">
+      <section className="card flex flex-col gap-4" aria-label={t('Hedef')}>
         <div className="flex flex-wrap items-end gap-4">
           <div className="flex flex-col gap-1">
             <label htmlFor={inputId} className="text-sm font-semibold">
-              Hedef GNO
+              {t('Hedef GNO')}
             </label>
             <input
               id={inputId}
@@ -111,11 +115,11 @@ export function TargetPage({ plan }: { plan: Plan }) {
             />
           </div>
           <p className="muted pb-2 text-sm">
-            Şu anki GNO:{' '}
+            {t('Şu anki GNO:')}{' '}
             <strong className="text-slate-900 tabular-nums dark:text-white">{formatGpa(summary?.cumulativeGpa)}</strong>
           </p>
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Hazır hedefler">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('Hazır hedefler')}>
           {PRESETS.map((p) => (
             <button
               key={p.value}
@@ -124,34 +128,34 @@ export function TargetPage({ plan }: { plan: Plan }) {
               aria-pressed={target === p.value}
               onClick={() => change(formatGpa(p.value))}
             >
-              {p.label} · {formatGpa(p.value)}
+              {t(p.label)} · {formatGpa(p.value)}
             </button>
           ))}
         </div>
         <p id={`${inputId}-hint`} className={target == null ? 'error' : 'muted text-xs'}>
           {target == null
-            ? '0 ile 4 arasında bir sayı yaz (ör. 3,25).'
-            : 'Hesap yaklaşıktır: tekrar alınan derslerde yeni not eskisinin yerine geçer, S/W gibi notlar ortalamaya girmez.'}
+            ? t('0 ile 4 arasında bir sayı yaz (ör. {example}).', { example: formatGpa(3.25) })
+            : t('Hesap yaklaşıktır: tekrar alınan derslerde yeni not eskisinin yerine geçer, S/W gibi notlar ortalamaya girmez.')}
         </p>
       </section>
 
       {target != null && (
         <div className="grid gap-4 sm:grid-cols-2">
           {term ? (
-            <ResultCard title="Bu dönem" requirement={term} scope="Bu dönem aldığın derslerin" />
+            <ResultCard title={t('Bu dönem')} requirement={term} scope={t('Bu dönem aldığın derslerin')} />
           ) : (
-            <section className="card muted text-sm" aria-label="Bu dönem">
-              Bu dönem "Alıyorum" olarak işaretlenmiş ders yok.{' '}
+            <section className="card muted text-sm" aria-label={t('Bu dönem')}>
+              {t('Bu dönem "Alıyorum" olarak işaretlenmiş ders yok.')}{' '}
               <RouteLink route="semesters" className="btn-link">
-                Dönemlerim'den seç →
+                {t("Dönemlerim'den seç")} →
               </RouteLink>
             </section>
           )}
           {graduation ? (
-            <ResultCard title="Mezuniyete kadar" requirement={graduation} scope="Kalan bütün derslerin" />
+            <ResultCard title={t('Mezuniyete kadar')} requirement={graduation} scope={t('Kalan bütün derslerin')} />
           ) : (
-            <section className="card muted text-sm" aria-label="Mezuniyete kadar">
-              Mezuniyet için gereken AKTS tamam 🎓
+            <section className="card muted text-sm" aria-label={t('Mezuniyete kadar')}>
+              {t('Mezuniyet için gereken AKTS tamam')} 🎓
             </section>
           )}
         </div>

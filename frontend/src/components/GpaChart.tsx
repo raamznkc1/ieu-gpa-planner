@@ -1,3 +1,4 @@
+import { formatDecimal, t as tr } from '../i18n';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { formatGpa, type SemesterGpa } from '../types';
 
@@ -126,7 +127,8 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
               <line x1="1" y1="4" x2="17" y2="4" stroke={s.color} strokeWidth="2" strokeLinecap="round" />
             </svg>
             <span className="text-slate-700 dark:text-slate-300">
-              {s.name} <span className="muted">· {s.key === 'termGpa' ? 'dönem ortalaması' : 'o döneme kadarki genel'}</span>
+              {tr(s.name)}{' '}
+              <span className="muted">· {s.key === 'termGpa' ? tr('dönem ortalaması') : tr('o döneme kadarki genel')}</span>
             </span>
           </span>
         ))}
@@ -138,9 +140,10 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
           height={HEIGHT}
           role="img"
           tabIndex={0}
-          aria-label={`Dönemlere göre ${SERIES.map((s) => s.name).join(' ve ')} grafiği. ${ends
-            .map((e) => `Son ${e.name} ${formatGpa(e.value)}`)
-            .join(', ')}. Değerler için sağ/sol ok tuşları.`}
+          aria-label={tr('Dönemlere göre {series} grafiği. {ends}. Değerler için sağ/sol ok tuşları.', {
+            series: SERIES.map((s) => tr(s.name)).join(tr(' ve ')),
+            ends: ends.map((e) => tr('Son {name} {value}', { name: tr(e.name), value: formatGpa(e.value) })).join(', '),
+          })}
           className="block max-w-full rounded-lg focus-visible:outline-2"
           onKeyDown={onKeyDown}
           onBlur={() => setActive(null)}
@@ -150,7 +153,7 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
             <g key={t}>
               <line x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} stroke="var(--viz-grid)" strokeWidth="1" />
               <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="var(--viz-text-2)">
-                {t.toFixed(1).replace('.', ',')}
+                {formatDecimal(t, 1)}
               </text>
             </g>
           ))}
@@ -221,7 +224,7 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
               fill="var(--viz-text)"
               fontWeight={e.key === 'cumulativeGpa' ? 700 : 500}
             >
-              {e.name} {formatGpa(e.value)}
+              {tr(e.name)} {formatGpa(e.value)}
             </text>
           ))}
 
@@ -243,14 +246,14 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
             className="pointer-events-none absolute top-1 z-10 w-32 rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-xs shadow-lg motion-safe:animate-pop dark:border-slate-700 dark:bg-slate-900/95"
             style={{ left: tooltipLeft }}
           >
-            <div className="mb-1 font-semibold">{activeTerm.label}</div>
+            <div className="mb-1 font-semibold">{tr('{n}. Dönem', { n: activeTerm.semester })}</div>
             {SERIES.map((s) => (
               <div key={s.key} className="flex items-center gap-1.5">
                 <svg width="12" height="6" aria-hidden="true">
                   <line x1="1" y1="3" x2="11" y2="3" stroke={s.color} strokeWidth="2" strokeLinecap="round" />
                 </svg>
                 <strong className="tabular-nums">{formatGpa(activeTerm[s.key])}</strong>
-                <span className="muted">{s.name}</span>
+                <span className="muted">{tr(s.name)}</span>
               </div>
             ))}
           </div>
@@ -258,19 +261,19 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
       </div>
 
       <details className="mt-3 text-sm">
-        <summary className="btn-link w-fit cursor-pointer">Tablo olarak göster</summary>
+        <summary className="btn-link w-fit cursor-pointer">{tr('Tablo olarak göster')}</summary>
         <table className="mt-2 w-full max-w-md">
           <thead>
             <tr className="muted border-b border-slate-200 text-left text-xs uppercase dark:border-slate-700">
-              <th className="py-1.5 pr-4">Dönem</th>
-              <th className="py-1.5 text-right">DNO</th>
-              <th className="py-1.5 text-right">GNO</th>
+              <th className="py-1.5 pr-4">{tr('Dönem')}</th>
+              <th className="py-1.5 text-right">{tr('DNO')}</th>
+              <th className="py-1.5 text-right">{tr('GNO')}</th>
             </tr>
           </thead>
           <tbody>
             {data.map((t) => (
               <tr key={t.semester} className="border-b border-slate-100 last:border-0 dark:border-slate-800">
-                <td className="py-1.5 pr-4">{t.label}</td>
+                <td className="py-1.5 pr-4">{tr('{n}. Dönem', { n: t.semester })}</td>
                 <td className="py-1.5 text-right tabular-nums">{formatGpa(t.termGpa)}</td>
                 <td className="py-1.5 text-right font-semibold tabular-nums">{formatGpa(t.cumulativeGpa)}</td>
               </tr>

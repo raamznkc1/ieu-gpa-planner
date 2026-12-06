@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 interface Props {
   value: string;
   onChange: (code: string) => void;
@@ -6,7 +8,7 @@ interface Props {
 }
 
 /** 6 haneli kod kutusu: telefonda sayı klavyesi açılır, gelen SMS/e-posta kodu önerilebilir. */
-export function CodeInput({ value, onChange, label = 'Doğrulama kodu', autoFocus }: Props) {
+export function CodeInput({ value, onChange, label = t('Doğrulama kodu'), autoFocus }: Props) {
   return (
     <label className="field">
       {label}

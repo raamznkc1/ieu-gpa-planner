@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import { STATUS_LABELS, type CatalogCourse, type PlanCourseInput, type PlanStatus } from '../types';
 import { CoursePicker } from './CoursePicker';
@@ -33,7 +34,7 @@ export function AddCourseRow({ semester, catalog, onAdd }: Props) {
         className="mt-3 w-full rounded-xl border border-dashed border-slate-300 py-2 text-sm font-medium text-slate-500 transition hover:border-orange-400 hover:bg-orange-50/60 hover:text-orange-700 dark:border-slate-700 dark:text-slate-400 dark:hover:border-orange-500/60 dark:hover:bg-orange-500/5 dark:hover:text-orange-400"
         onClick={() => setOpen(true)}
       >
-        + Ders ekle
+        + {t('Ders ekle')}
       </button>
     );
   }
@@ -41,30 +42,30 @@ export function AddCourseRow({ semester, catalog, onAdd }: Props) {
   return (
     <form
       className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3 motion-safe:animate-pop dark:bg-slate-800/50"
-      onSubmit={handleSubmit} aria-label={`${semester}. döneme ders ekle`}>
+      onSubmit={handleSubmit} aria-label={t('{n}. döneme ders ekle', { n: semester })}>
       <CoursePicker
         options={catalog}
-        label={`${semester}. dönem için müfredatta ara`}
-        placeholder="Müfredatta ara (kod ya da ad)"
+        label={t('{n}. dönem için müfredatta ara', { n: semester })}
+        placeholder={t('Müfredatta ara (kod ya da ad)')}
         onPick={(c) => setInput({ ...input, courseCode: c.code, courseName: c.name, ects: c.ects })}
       />
-      <span className="muted text-xs">ya da elle yaz:</span>
+      <span className="muted text-xs">{t('ya da elle yaz:')}</span>
       <input
-        placeholder="Kod (SE 115)"
+        placeholder={t('Kod (SE 115)')}
         value={input.courseCode}
         onChange={(e) => setInput({ ...input, courseCode: e.target.value })}
         required
         maxLength={20}
-        aria-label="Ders kodu"
+        aria-label={t('Ders kodu')}
         className="w-28"
       />
       <input
-        placeholder="Ders adı"
+        placeholder={t('Ders adı')}
         value={input.courseName}
         onChange={(e) => setInput({ ...input, courseName: e.target.value })}
         required
         maxLength={150}
-        aria-label="Ders adı"
+        aria-label={t('Ders adı')}
         className="min-w-40 flex-1"
       />
       <input
@@ -74,26 +75,26 @@ export function AddCourseRow({ semester, catalog, onAdd }: Props) {
         value={input.ects}
         onChange={(e) => setInput({ ...input, ects: Number(e.target.value) })}
         required
-        aria-label="AKTS"
+        aria-label={t('AKTS')}
         className="w-18"
       />
       <select
-        aria-label="Durum"
+        aria-label={t('Durum')}
         value={input.status}
         onChange={(e) => setInput({ ...input, status: e.target.value as PlanStatus })}
       >
         {(['IN_PROGRESS', 'TAKEN', 'NOT_TAKEN'] as PlanStatus[]).map((s) => (
           <option key={s} value={s}>
-            {STATUS_LABELS[s]}
+            {t(STATUS_LABELS[s])}
           </option>
         ))}
       </select>
       <div className="ml-auto flex gap-2">
         <button type="button" className="btn" onClick={() => setOpen(false)}>
-          Vazgeç
+          {t('Vazgeç')}
         </button>
         <button type="submit" className="btn-primary">
-          Ekle
+          {t('Ekle')}
         </button>
       </div>
     </form>

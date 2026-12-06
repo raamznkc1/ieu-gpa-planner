@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useId, useState, type ReactNode } from 'react';
 import { formatGpa, gpaTone, semesterTermLabel, type PlanCourse, type PlanCourseUpdate, type SemesterGpa, type SlotData } from '../types';
 import { CourseRow } from './CourseRow';
@@ -24,10 +25,12 @@ const YEAR_STRIPES = ['border-l-orange-500', 'border-l-amber-500', 'border-l-sky
 
 function semesterTitle(semester: number, startYear?: number | null) {
   const term = semesterTermLabel(semester, startYear);
-  if (term) return `${semester}. Dönem · ${term}${semester > 8 ? ' (ek)' : ''}`;
-  if (semester > 8) return `${semester}. Dönem (ek)`;
+  const name = t('{n}. Dönem', { n: semester });
+  const extra = semester > 8 ? ` (${t('ek')})` : '';
+  if (term) return `${name} · ${term}${extra}`;
+  if (semester > 8) return `${name}${extra}`;
   const year = Math.ceil(semester / 2);
-  return `${semester}. Dönem · ${year}. yıl ${semester % 2 === 1 ? 'Güz' : 'Bahar'}`;
+  return `${name} · ${semester % 2 === 1 ? t('{n}. yıl Güz', { n: year }) : t('{n}. yıl Bahar', { n: year })}`;
 }
 
 /** Bir dönemin dersleri ve DNO'su. */
@@ -57,7 +60,7 @@ export function SemesterSection({
   }
 
   return (
-    <section className={`card border-l-4 ${stripe}`} aria-label={`${semester}. Dönem`}>
+    <section className={`card border-l-4 ${stripe}`} aria-label={t('{n}. Dönem', { n: semester })}>
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h3 className="text-base font-bold tracking-tight">
           <button
@@ -77,13 +80,13 @@ export function SemesterSection({
           </button>
         </h3>
         <span className="muted text-sm">
-          {ects} AKTS · {taken}/{courses.length} ders alındı
+          {t('{n} AKTS', { n: ects })} · {t('{taken}/{total} ders alındı', { taken, total: courses.length })}
         </span>
         <span
           className={`ml-auto rounded-full border px-3 py-0.5 text-sm font-bold tabular-nums ${TONE_CLASSES[gpaTone(gpa?.termGpa)]}`}
-          title="Dönem not ortalaması"
+          title={t('Dönem not ortalaması')}
         >
-          DNO {formatGpa(gpa?.termGpa)}
+          {t('DNO')} {formatGpa(gpa?.termGpa)}
         </span>
       </header>
       <div
@@ -97,18 +100,18 @@ export function SemesterSection({
             <table className="w-full text-sm max-md:block">
               <thead className="max-md:hidden">
                 <tr className="border-b border-slate-200 text-left text-xs font-semibold tracking-wide text-slate-500 uppercase dark:border-slate-700 dark:text-slate-400">
-                  <th className="px-2 py-2">Kod</th>
-                  <th className="px-2 py-2">Ders</th>
-                  <th className="px-2 py-2 text-right">AKTS</th>
-                  <th className="px-2 py-2">Durum · Not</th>
-                  <th className="px-2 py-2" aria-label="İşlemler" />
+                  <th className="px-2 py-2">{t('Kod')}</th>
+                  <th className="px-2 py-2">{t('Ders')}</th>
+                  <th className="px-2 py-2 text-right">{t('AKTS')}</th>
+                  <th className="px-2 py-2">{t('Durum · Not')}</th>
+                  <th className="px-2 py-2" aria-label={t('İşlemler')} />
                 </tr>
               </thead>
               <tbody className="max-md:flex max-md:flex-col max-md:gap-2">
                 {courses.length === 0 && (
                   <tr className="max-md:block">
                     <td colSpan={5} className="muted px-2 py-3 max-md:block">
-                      Bu dönemde ders yok.
+                      {t('Bu dönemde ders yok.')}
                     </td>
                   </tr>
                 )}

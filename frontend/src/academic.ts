@@ -1,4 +1,5 @@
 // Genel Bakış ve Mezuniyet Takibi hesapları (saf fonksiyonlar; sunucudaki GNO özetini ve planı kullanır)
+import { t, termName } from './i18n';
 import {
   semesterTermLabel,
   type GpaSummary,
@@ -94,7 +95,7 @@ export function termCards(plan: Plan, summary: GpaSummary | null): TermCard[] {
 export function calendarTermLabel(semester: number, startYear: number | null | undefined): string | null {
   if (startYear == null) return null;
   const academicYear = startYear + Math.floor((semester - 1) / 2);
-  return semester % 2 === 1 ? `${academicYear} Güz` : `${academicYear + 1} Bahar`;
+  return semester % 2 === 1 ? termName(academicYear, 'Güz') : termName(academicYear + 1, 'Bahar');
 }
 
 export interface GraduationEstimate {
@@ -117,7 +118,7 @@ export function estimateGraduation(plan: Plan, summary: GpaSummary | null): Grad
   const completed = summary?.completedEcts ?? 0;
   const current = inProgress(plan);
   if (completed >= required) {
-    return { done: true, semester: null, label: 'Tamamlandı', remainingAfterCurrent: 0 };
+    return { done: true, semester: null, label: t('Tamamlandı'), remainingAfterCurrent: 0 };
   }
   const remainingAfterCurrent = Math.max(0, required - completed - current.ects);
   const lastGraded = gradedTerms(summary).at(-1)?.semester ?? 0;
@@ -126,7 +127,7 @@ export function estimateGraduation(plan: Plan, summary: GpaSummary | null): Grad
   return {
     done: false,
     semester,
-    label: calendarTermLabel(semester, plan.startYear) ?? `${semester}. dönem sonu`,
+    label: calendarTermLabel(semester, plan.startYear) ?? t('{n}. dönem sonu', { n: semester }),
     remainingAfterCurrent,
   };
 }

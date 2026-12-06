@@ -1,3 +1,4 @@
+import { t, translateServerMessage } from './i18n';
 import type { Me } from './planData';
 import type { ImportCourse } from './transcript/termMapping';
 import type {
@@ -87,13 +88,16 @@ async function request<T>(path: string, init: RequestInit = {}, anonymous = fals
     window.dispatchEvent(new Event(LOGOUT_EVENT));
   }
   if (!res.ok) {
-    let message = `İstek başarısız (${res.status})`;
+    let message = t('İstek başarısız ({status})', { status: res.status });
     let fieldErrors: Record<string, string> = {};
     let reason: string | undefined;
     try {
       const problem = await res.json();
-      message = problem.detail ?? message;
-      fieldErrors = problem.errors ?? {};
+      // Sunucu mesajları Türkçedir; seçili dile burada çevrilir
+      if (problem.detail) message = translateServerMessage(problem.detail);
+      fieldErrors = Object.fromEntries(
+        Object.entries((problem.errors ?? {}) as Record<string, string>).map(([k, v]) => [k, translateServerMessage(v)]),
+      );
       reason = problem.reason;
     } catch {
       // gövde JSON değil

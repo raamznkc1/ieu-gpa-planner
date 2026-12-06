@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
-import { usePlanData } from '../planData';
-import { currentAcademicTerm, navigate, ROUTE_PATHS, ROUTE_TITLES, type Route } from '../routes';
+import { getLang, setLang, t, type Lang } from '../i18n';
+import { usePlanData, useDepartmentName } from '../planData';
+import { currentAcademicTerm, navigate, ROUTE_PATHS, routeTitle, type Route } from '../routes';
 import { applyTheme, initialTheme, type Theme } from '../theme';
 import { Footer } from './Footer';
 import { Icon, type IconName } from './icons';
@@ -29,7 +30,7 @@ function NavLink({
   icon,
   current,
   onNavigate,
-  label = ROUTE_TITLES[route],
+  label = routeTitle(route),
 }: {
   route: Route;
   icon: IconName;
@@ -71,8 +72,8 @@ function Brand() {
         <Icon name="cap" className="size-5.5" />
       </span>
       <div className="leading-tight">
-        <div className="font-bold tracking-tight text-slate-900 dark:text-white">GNO Planlayıcı</div>
-        <div className="muted text-xs">İEÜ öğrencileri için</div>
+        <div className="font-bold tracking-tight text-slate-900 dark:text-white">{t('GNO Planlayıcı')}</div>
+        <div className="muted text-xs">{t('İEÜ öğrencileri için')}</div>
       </div>
     </div>
   );
@@ -84,7 +85,7 @@ function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: (
   return (
     <div className="flex h-full flex-col gap-6 p-4">
       <Brand />
-      <nav aria-label="Ana menü" className="flex flex-1 flex-col gap-1">
+      <nav aria-label={t('Ana menü')} className="flex flex-1 flex-col gap-1">
         {MAIN_NAV.map((item) => (
           <NavLink key={item.route} {...item} current={current} onNavigate={onNavigate} />
         ))}
@@ -113,7 +114,7 @@ function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: (
           <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">
             {me?.displayName || email}
           </span>
-          <span className="muted block text-xs">Profil ve çıkış</span>
+          <span className="muted block text-xs">{t('Profil ve çıkış')}</span>
         </span>
       </a>
     </div>
@@ -148,18 +149,37 @@ export function ThemeSwitch() {
   return (
     <div
       role="group"
-      aria-label="Tema"
+      aria-label={t('Tema')}
       className="flex shrink-0 gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
     >
-      {button('light', 'sun', 'Açık mod')}
-      {button('dark', 'moon', 'Koyu mod')}
+      {button('light', 'sun', t('Açık mod'))}
+      {button('dark', 'moon', t('Koyu mod'))}
     </div>
+  );
+}
+
+/** Dil: tek düğme, diğer dile geçer (TR ↔ EN). Tercih tarayıcıda saklanır. */
+export function LangSwitch() {
+  const next: Lang = getLang() === 'tr' ? 'en' : 'tr';
+  const label = next === 'en' ? 'Switch to English' : 'Türkçeye geç';
+  return (
+    <button
+      type="button"
+      onClick={() => setLang(next)}
+      aria-label={label}
+      title={label}
+      lang={next}
+      className="grid h-[2.875rem] shrink-0 place-items-center rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-bold tracking-wide text-slate-700 transition hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-white"
+    >
+      {next.toUpperCase()}
+    </button>
   );
 }
 
 /** Üst bardaki bölüm/müfredat kutusu; tıklanınca Ayarlar açılır. */
 function ProgramChip() {
   const { plan } = usePlanData();
+  const departmentName = useDepartmentName();
   if (!plan) return null;
   return (
     <a
@@ -168,14 +188,14 @@ function ProgramChip() {
         e.preventDefault();
         navigate('settings');
       }}
-      title="Bölümü / müfredatı değiştir"
+      title={t('Bölümü / müfredatı değiştir')}
       className="hidden min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 transition hover:border-slate-300 md:flex dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
     >
       <Icon name="building" className="size-4.5 text-slate-500" />
       <span className="min-w-0 leading-tight">
-        <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">{plan.departmentName}</span>
+        <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">{departmentName}</span>
         <span className="muted block truncate text-xs">
-          {plan.curriculumCode} müfredatı · {currentAcademicTerm()}
+          {t('{code} müfredatı', { code: plan.curriculumCode })} · {currentAcademicTerm()}
         </span>
       </span>
     </a>
@@ -202,7 +222,7 @@ export function AppShell({ route, search, children }: Props) {
   }, [drawerOpen]);
 
   useEffect(() => {
-    document.title = `${ROUTE_TITLES[route]} · GNO Planlayıcı`;
+    document.title = `${routeTitle(route)} · ${t('GNO Planlayıcı')}`;
   }, [route]);
 
   return (
@@ -217,14 +237,14 @@ export function AppShell({ route, search, children }: Props) {
           <aside
             role="dialog"
             aria-modal="true"
-            aria-label="Menü"
+            aria-label={t('Menü')}
             className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-white shadow-xl motion-safe:animate-fade-up dark:bg-slate-900"
           >
             <button
               type="button"
               className="absolute top-4 right-3 grid size-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
               onClick={() => setDrawerOpen(false)}
-              aria-label="Menüyü kapat"
+              aria-label={t('Menüyü kapat')}
             >
               <Icon name="close" />
             </button>
@@ -239,16 +259,17 @@ export function AppShell({ route, search, children }: Props) {
             type="button"
             className="grid size-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 lg:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
             onClick={() => setDrawerOpen(true)}
-            aria-label="Menüyü aç"
+            aria-label={t('Menüyü aç')}
             aria-expanded={drawerOpen}
           >
             <Icon name="menu" />
           </button>
           <div className="min-w-0 flex-1">{search}</div>
           <ProgramChip />
+          <LangSwitch />
           <ThemeSwitch />
         </header>
-        <main className="flex-1 pt-2 pb-10 lg:pt-4" aria-label={ROUTE_TITLES[route]}>
+        <main className="flex-1 pt-2 pb-10 lg:pt-4" aria-label={routeTitle(route)}>
           {children}
         </main>
         <Footer userEmail={me?.email} />

@@ -1,7 +1,8 @@
+import { t } from '../i18n';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { usePlanData } from '../planData';
-import { navigate, ROUTE_TITLES, type Route } from '../routes';
+import { navigate, routeTitle, type Route } from '../routes';
 import type { PlanCourse } from '../types';
 import { Icon } from './icons';
 
@@ -28,12 +29,12 @@ type Result =
 export function searchResults(query: string, courses: PlanCourse[], pages: Route[]): Result[] {
   const q = normalize(query);
   const pageHits = pages
-    .filter((r) => !q || normalize(ROUTE_TITLES[r]).includes(q))
+    .filter((r) => !q || normalize(routeTitle(r)).includes(q))
     .map((route): Result => ({
       kind: 'page',
       key: `page-${route}`,
       route,
-      label: ROUTE_TITLES[route],
+      label: routeTitle(route),
     }));
   if (!q) return pageHits;
   // Aynı kodun tekrarları ayrı ayrı listelenir (farklı dönemler)
@@ -111,10 +112,10 @@ export function SearchPalette() {
         type="button"
         onClick={() => setOpen(true)}
         className="flex w-full max-w-md items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-500 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-slate-700"
-        aria-label="Ders veya sayfa ara (Ctrl K)"
+        aria-label={t('Ders veya sayfa ara (Ctrl K)')}
       >
         <Icon name="search" className="size-4.5" />
-        <span className="flex-1 truncate">Ders veya kod ara</span>
+        <span className="flex-1 truncate">{t('Ders veya kod ara')}</span>
         <kbd className="hidden rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-sans text-xs text-slate-500 sm:inline dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
           Ctrl K
         </kbd>
@@ -128,7 +129,7 @@ export function SearchPalette() {
             <div
               role="dialog"
               aria-modal="true"
-              aria-label="Ara"
+              aria-label={t('Ara')}
               className="relative flex max-h-[70vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200 motion-safe:animate-pop dark:bg-slate-900 dark:ring-slate-800"
             >
               <div className="flex items-center gap-2.5 border-b border-slate-200 px-4 dark:border-slate-800">
@@ -139,8 +140,8 @@ export function SearchPalette() {
                   aria-expanded="true"
                   aria-controls={listId}
                   aria-activedescendant={results[active] ? `${listId}-${results[active].key}` : undefined}
-                  aria-label="Ders kodu, ders adı ya da sayfa"
-                  placeholder="Ders kodu, ders adı ya da sayfa…"
+                  aria-label={t('Ders kodu, ders adı ya da sayfa')}
+                  placeholder={t('Ders kodu, ders adı ya da sayfa…')}
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value);
@@ -153,8 +154,8 @@ export function SearchPalette() {
                   Esc
                 </kbd>
               </div>
-              <ul id={listId} role="listbox" aria-label="Sonuçlar" className="overflow-y-auto p-2">
-                {results.length === 0 && <li className="muted px-3 py-6 text-center text-sm">Sonuç yok</li>}
+              <ul id={listId} role="listbox" aria-label={t('Sonuçlar')} className="overflow-y-auto p-2">
+                {results.length === 0 && <li className="muted px-3 py-6 text-center text-sm">{t('Sonuç yok')}</li>}
                 {results.map((r, i) => (
                   <li
                     key={r.key}
@@ -171,13 +172,13 @@ export function SearchPalette() {
                       <>
                         <span className="w-20 shrink-0 font-mono text-sm font-semibold">{r.course.courseCode}</span>
                         <span className="min-w-0 flex-1 truncate text-sm">{r.course.courseName}</span>
-                        <span className="muted shrink-0 text-xs">{r.course.semester}. dönem</span>
+                        <span className="muted shrink-0 text-xs">{t('{n}. dönem', { n: r.course.semester })}</span>
                       </>
                     ) : (
                       <>
                         <Icon name="arrowRight" className="size-4 text-slate-400" />
                         <span className="flex-1 text-sm font-medium">{r.label}</span>
-                        <span className="muted text-xs">Sayfa</span>
+                        <span className="muted text-xs">{t('Sayfa')}</span>
                       </>
                     )}
                   </li>

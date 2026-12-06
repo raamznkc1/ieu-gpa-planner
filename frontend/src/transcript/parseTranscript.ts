@@ -1,3 +1,4 @@
+import { t as tr } from '../i18n';
 import { GPA_GRADES, NON_GPA_GRADES, type LetterGrade } from '../types';
 import type { Line, LineItem } from './pdfText';
 
@@ -144,11 +145,11 @@ export function parseTranscript(lines: Line[]): Transcript {
     const ects = /^\d+$/.test(ectsText) ? Number(ectsText) : NaN;
 
     if (!CODE_RE.test(code) || !Number.isInteger(ects) || ects < 1 || ects > 30) {
-      result.warnings.push(`${term.label}: "${code}" satırı okunamadı`);
+      result.warnings.push(`${term.label}: ${tr('"{code}" satırı okunamadı', { code })}`);
       continue;
     }
     if (gradeText && !GRADES.has(gradeText)) {
-      result.warnings.push(`${term.label}: ${code} dersinin notu tanınmadı ("${gradeText}")`);
+      result.warnings.push(`${term.label}: ${tr('{code} dersinin notu tanınmadı ("{grade}")', { code, grade: gradeText })}`);
       continue;
     }
     term.courses.push({

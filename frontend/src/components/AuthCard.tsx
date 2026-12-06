@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { ReactNode } from 'react';
 
 interface Props {
@@ -34,11 +35,11 @@ export function MailpitHint() {
   if (!local) return null;
   return (
     <p className="rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:bg-sky-500/10 dark:text-sky-300">
-      Geliştirme ortamı: e-postalar gerçekten gönderilmez,{' '}
+      {t('Geliştirme ortamı: e-postalar gerçekten gönderilmez,')}{' '}
       <a className="font-semibold underline" href="http://localhost:8025" target="_blank" rel="noreferrer">
-        Mailpit'te (localhost:8025)
+        {t("Mailpit'te (localhost:8025)")}
       </a>{' '}
-      görünür.
+      {t('görünür.')}
     </p>
   );
 }

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { useState } from 'react';
 import {
   MAX_SEMESTER,
@@ -91,26 +92,26 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
       </td>
       <td className={`${CELL} text-right tabular-nums max-md:[grid-area:ects] ${dim}`}>
         {course.ects}
-        <span className="muted md:hidden"> AKTS</span>
+        <span className="muted md:hidden"> {t('AKTS')}</span>
       </td>
       <td className={`${CELL} max-md:[grid-area:status]`}>
         <div className="flex flex-wrap items-center gap-2">
           <select
-            aria-label={`${label} durumu`}
+            aria-label={t('{code} durumu', { code: label })}
             className={STATUS_STYLES[course.status]}
             value={course.status}
             onChange={(e) => changeStatus(e.target.value as PlanStatus)}
           >
             {STATUSES.map((s) => (
               <option key={s} value={s}>
-                {STATUS_LABELS[s]}
+                {t(STATUS_LABELS[s])}
               </option>
             ))}
           </select>
           {course.status === 'TAKEN' && (
             <GradeSelect
               value={course.grade}
-              label={`${label} notu`}
+              label={t('{code} notu', { code: label })}
               onChange={(grade) => onUpdate({ status: 'TAKEN', grade })}
             />
           )}
@@ -120,19 +121,19 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
         {canRetake && retakeTo == null && (
           <button className="btn-link" onClick={() => setRetakeTo(course.semester + 1)}>
             <span aria-hidden="true">↻ </span>
-            Tekrar al
+            {t('Tekrar al')}
           </button>
         )}
         {canRetake && retakeTo != null && (
           <span className="inline-flex items-center gap-2 motion-safe:animate-pop">
             <select
-              aria-label={`${label} hangi dönemde tekrar alınacak`}
+              aria-label={t('{code} hangi dönemde tekrar alınacak', { code: label })}
               value={retakeTo}
               onChange={(e) => setRetakeTo(Number(e.target.value))}
             >
               {laterSemesters.map((s) => (
                 <option key={s} value={s}>
-                  {s}. dönem
+                  {t('{n}. dönem', { n: s })}
                 </option>
               ))}
             </select>
@@ -143,16 +144,16 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
                 setRetakeTo(null);
               }}
             >
-              Ekle
+              {t('Ekle')}
             </button>
             <button className="btn-link" onClick={() => setRetakeTo(null)}>
-              Vazgeç
+              {t('Vazgeç')}
             </button>
           </span>
         )}
         {onDelete && (
-          <button className="btn-danger ml-3" aria-label={`${label} sil`} onClick={onDelete}>
-            Sil
+          <button className="btn-danger ml-3" aria-label={t('{code} sil', { code: label })} onClick={onDelete}>
+            {t('Sil')}
           </button>
         )}
       </td>

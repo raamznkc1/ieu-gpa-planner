@@ -1,7 +1,8 @@
+import { t } from './i18n';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError, EMAIL_NOT_VERIFIED, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
 import { AdminFeedback, readAdminLink } from './components/AdminFeedback';
-import { AppShell, ThemeSwitch } from './components/AppShell';
+import { AppShell, LangSwitch, ThemeSwitch } from './components/AppShell';
 import { AuthForm, type AuthMode } from './components/AuthForm';
 import { Footer } from './components/Footer';
 import { ForgotPassword } from './components/ForgotPassword';
@@ -84,22 +85,23 @@ function AuthLayout({ page, children }: { page: PublicPage; children: ReactNode 
             <Icon name="cap" className="size-5.5" />
           </span>
           <div className="leading-tight">
-            <div className="font-bold tracking-tight text-slate-900 dark:text-white">GNO Planlayıcı</div>
-            <div className="muted text-xs">İEÜ öğrencileri için</div>
+            <div className="font-bold tracking-tight text-slate-900 dark:text-white">{t('GNO Planlayıcı')}</div>
+            <div className="muted text-xs">{t('İEÜ öğrencileri için')}</div>
           </div>
         </PublicLink>
-        <nav aria-label="Hesap" className="ml-auto flex items-center gap-2">
+        <nav aria-label={t('Hesap')} className="ml-auto flex items-center gap-2">
           {page !== 'login' && (
             <PublicLink page="login" className="btn-link hidden px-2 text-sm font-semibold sm:inline">
-              Giriş yap
+              {t('Giriş yap')}
             </PublicLink>
           )}
           {page === 'landing' && (
             <PublicLink page="register" className="btn-primary hidden rounded-xl px-4 py-2 min-[400px]:inline-flex">
-              Ücretsiz başla
+              {t('Ücretsiz başla')}
             </PublicLink>
           )}
         </nav>
+        <LangSwitch />
         <ThemeSwitch />
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-16 sm:px-6 sm:pt-10">{children}</main>
@@ -293,7 +295,7 @@ const AUTH_TITLES: Record<string, string> = {
 /** Giriş ekranlarında sekme başlığı (tanıtım sayfası kendi başlığını koyar). */
 function AuthTitle({ page }: { page: string }) {
   useEffect(() => {
-    if (AUTH_TITLES[page]) document.title = `${AUTH_TITLES[page]} · GNO Planlayıcı`;
+    if (AUTH_TITLES[page]) document.title = `${t(AUTH_TITLES[page])} · ${t('GNO Planlayıcı')}`;
   }, [page]);
   return null;
 }

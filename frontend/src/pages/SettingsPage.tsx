@@ -1,25 +1,27 @@
+import { t } from '../i18n';
 import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
 import { PlanSetup } from '../components/PlanSetup';
-import { usePlanData } from '../planData';
+import { useDepartmentName, usePlanData } from '../planData';
 import { semesterTermLabel, type Plan } from '../types';
 import { ErrorBox } from './shared';
 
 /** Ayarlar: bölüm ve müfredat. */
 export function SettingsPage({ plan }: { plan: Plan }) {
   const { departments, run } = usePlanData();
+  const departmentName = useDepartmentName();
   return (
     <div className="flex max-w-2xl flex-col gap-4">
-      <PageHeader title="Ayarlar" subtitle="Bölümün, müfredatın ve planla ilgili tercihlerin." />
+      <PageHeader title={t('Ayarlar')} subtitle={t('Bölümün, müfredatın ve planla ilgili tercihlerin.')} />
       <ErrorBox />
       <section className="card flex flex-col gap-3" aria-labelledby="program-title">
         <div>
           <h2 id="program-title" className="text-lg font-bold">
-            Bölüm ve müfredat
+            {t('Bölüm ve müfredat')}
           </h2>
           <p className="muted text-sm">
-            Şu an: <strong className="text-slate-800 dark:text-slate-200">{plan.departmentName}</strong> ·{' '}
-            {plan.curriculumLabel}
+            {t('Şu an:')} <strong className="text-slate-800 dark:text-slate-200">{departmentName}</strong> ·{' '}
+            {t(plan.curriculumLabel)}
           </p>
         </div>
         {departments.length > 0 && (
@@ -36,15 +38,16 @@ export function SettingsPage({ plan }: { plan: Plan }) {
       <section className="card flex flex-col gap-3" aria-labelledby="start-year-title">
         <div>
           <h2 id="start-year-title" className="text-lg font-bold">
-            Başlangıç yılı
+            {t('Başlangıç yılı')}
           </h2>
           <p className="muted text-sm">
-            1. dönemine (hazırlık hariç) hangi akademik yılda başladın? Dönemlerin yanında "2023-24 Güz" gibi yazar ve
-            tahmini mezuniyet yıl olarak gösterilir.
+            {t(
+              '1. dönemine (hazırlık hariç) hangi akademik yılda başladın? Dönemlerin yanında "2023-24 Güz" gibi yazar ve tahmini mezuniyet yıl olarak gösterilir.',
+            )}
           </p>
         </div>
         <label className="field max-w-xs">
-          1. dönem
+          {t('{n}. dönem', { n: 1 })}
           <select
             value={plan.startYear ?? ''}
             onChange={(e) => {
@@ -52,7 +55,7 @@ export function SettingsPage({ plan }: { plan: Plan }) {
               void run(() => api.setStartYear(value));
             }}
           >
-            <option value="">Belirtilmedi</option>
+            <option value="">{t('Belirtilmedi')}</option>
             {startYearOptions(plan.startYear).map((year) => (
               <option key={year} value={year}>
                 {semesterTermLabel(1, year)}

@@ -1,3 +1,4 @@
+import { formatPercent, t } from '../i18n';
 import { useState, type ReactNode } from 'react';
 import { gpaTrend, gradedTerms, inProgress, termCards, type TermCard } from '../academic';
 import { PageHeader } from '../components/AppShell';
@@ -10,7 +11,6 @@ import type { Route } from '../routes';
 import { formatDiff, formatGpa, graduationProgress, type Plan } from '../types';
 import { ErrorBox } from './shared';
 
-const percent = (v: number) => `%${Math.round(v)}`;
 
 function StatCard({ label, children, foot }: { label: string; children: ReactNode; foot: ReactNode }) {
   return (
@@ -29,9 +29,9 @@ function GpaCard({ gpa, delta, previousGpa }: { gpa: number | null; delta: numbe
   return (
     <section
       className="col-span-2 flex flex-col gap-1.5 rounded-2xl bg-slate-900 p-5 text-white shadow-sm ring-1 ring-slate-900 xl:col-span-1 dark:bg-orange-500/10 dark:ring-orange-500/40"
-      aria-label="Genel not ortalaması"
+      aria-label={t('Genel not ortalaması')}
     >
-      <h2 className="text-sm font-medium text-slate-300">Genel not ortalaması (GNO)</h2>
+      <h2 className="text-sm font-medium text-slate-300">{t('Genel not ortalaması (GNO)')}</h2>
       <div className="flex items-baseline gap-2.5">
         <span className="text-4xl font-extrabold tracking-tight tabular-nums" data-testid="gno">
           {formatGpa(gpa)}
@@ -47,7 +47,9 @@ function GpaCard({ gpa, delta, previousGpa }: { gpa: number | null; delta: numbe
         )}
       </div>
       <p className="text-sm text-slate-300">
-        {previousGpa != null ? `Önceki dönem sonu: ${formatGpa(previousGpa)}` : 'Notlarını girdikçe hesaplanır'}
+        {previousGpa != null
+          ? t('Önceki dönem sonu: {gpa}', { gpa: formatGpa(previousGpa) })
+          : t('Notlarını girdikçe hesaplanır')}
       </p>
     </section>
   );
@@ -76,18 +78,18 @@ function ChartCard({ plan }: { plan: Plan }) {
     <section className="card flex flex-col gap-3 lg:col-span-2" aria-labelledby="chart-title">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="chart-title" className="text-lg font-bold tracking-tight">
-          Ortalama gelişimi
+          {t('Ortalama gelişimi')}
         </h2>
         <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-800 dark:bg-orange-500/15 dark:text-orange-300">
-          {latest.semester}. dönem · GNO {formatGpa(summary.cumulativeGpa)}
+          {t('{n}. dönem', { n: latest.semester })} · {t('GNO')} {formatGpa(summary.cumulativeGpa)}
         </span>
         <div
           role="group"
-          aria-label="Gösterilen ortalama"
+          aria-label={t('Gösterilen ortalama')}
           className="ml-auto flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800"
         >
-          {option('cumulativeGpa', 'GNO')}
-          {option('termGpa', 'DNO')}
+          {option('cumulativeGpa', t('GNO'))}
+          {option('termGpa', t('DNO'))}
         </div>
       </div>
       <GpaChart key={`${series}-${plan.courses.length}`} terms={summary.terms} series={[series]} />
@@ -104,15 +106,15 @@ function TermTile({ card }: { card: TermCard }) {
       className="flex w-44 shrink-0 snap-start flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-orange-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-500/50"
     >
       <span className="flex items-center gap-1.5">
-        <span className="text-sm font-semibold text-slate-900 dark:text-white">{card.semester}. dönem</span>
+        <span className="text-sm font-semibold text-slate-900 dark:text-white">{t('{n}. dönem', { n: card.semester })}</span>
         {card.best && (
           <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-amber-900 dark:bg-amber-400/15 dark:text-amber-300">
-            ★ En iyi
+            ★ {t('En iyi')}
           </span>
         )}
         {card.ongoing && (
           <span className="rounded-full bg-sky-100 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-sky-900 dark:bg-sky-400/15 dark:text-sky-300">
-            Devam
+            {t('Devam')}
           </span>
         )}
       </span>
@@ -122,7 +124,7 @@ function TermTile({ card }: { card: TermCard }) {
         <span className="block h-full rounded-full bg-orange-600" style={{ width: `${width}%` }} />
       </span>
       <span className="muted text-xs">
-        {card.ongoing ? `${card.ects} AKTS alınıyor` : `DNO · ${card.ects} AKTS`}
+        {card.ongoing ? t('{n} AKTS alınıyor', { n: card.ects }) : `${t('DNO')} · ${t('{n} AKTS', { n: card.ects })}`}
       </span>
     </RouteLink>
   );
@@ -149,29 +151,35 @@ export function OverviewPage({ plan }: { plan: Plan }) {
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
       <PageHeader
-        title={firstName ? `Merhaba ${firstName}` : 'Merhaba'}
-        subtitle="Akademik durumun tek bakışta. Notlarını girdikçe her şey kendiliğinden güncellenir."
+        title={firstName ? t('Merhaba {name}', { name: firstName }) : t('Merhaba')}
+        subtitle={t('Akademik durumun tek bakışta. Notlarını girdikçe her şey kendiliğinden güncellenir.')}
       />
       <ErrorBox />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <GpaCard gpa={summary?.cumulativeGpa ?? null} delta={trend.delta} previousGpa={trend.previousGpa} />
         <StatCard
-          label="Son dönemin DNO'su"
-          foot={trend.latest ? `${trend.latest.semester}. dönem · ${trend.latest.termEcts} AKTS` : 'Henüz notlu dönem yok'}
+          label={t("Son dönemin DNO'su")}
+          foot={
+            trend.latest
+              ? `${t('{n}. dönem', { n: trend.latest.semester })} · ${t('{n} AKTS', { n: trend.latest.termEcts })}`
+              : t('Henüz notlu dönem yok')
+          }
         >
           {formatGpa(trend.latest?.termGpa)}
         </StatCard>
         <StatCard
-          label="Tamamlanan AKTS"
-          foot={`Mezuniyetin ${percent(graduationProgress(completed, 0, required).completedPercent)}'si`}
+          label={t('Tamamlanan AKTS')}
+          foot={t("Mezuniyetin {percent}'si", {
+            percent: formatPercent(graduationProgress(completed, 0, required).completedPercent),
+          })}
         >
           {completed}
           <span className="muted text-lg font-semibold"> / {required}</span>
         </StatCard>
         <StatCard
-          label="Kalan AKTS"
-          foot={current.ects > 0 ? `Bu dönem ${current.ects} AKTS alıyorsun` : 'Bu dönem ders seçilmedi'}
+          label={t('Kalan AKTS')}
+          foot={current.ects > 0 ? t('Bu dönem {n} AKTS alıyorsun', { n: current.ects }) : t('Bu dönem ders seçilmedi')}
         >
           {Math.max(0, required - completed)}
         </StatCard>
@@ -186,10 +194,10 @@ export function OverviewPage({ plan }: { plan: Plan }) {
         <section className="flex flex-col gap-3" aria-labelledby="terms-title">
           <div className="flex items-center justify-between">
             <h2 id="terms-title" className="text-lg font-bold tracking-tight">
-              Dönemlerim
+              {t('Dönemlerim')}
             </h2>
             <RouteLink route="semesters" className="btn-link text-sm">
-              Tümünü gör →
+              {t('Tümünü gör')} →
             </RouteLink>
           </div>
           <div className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-2 sm:mx-0 sm:px-0">
@@ -202,7 +210,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
 
       <section aria-labelledby="actions-title" className="flex flex-col gap-3">
         <h2 id="actions-title" className="text-lg font-bold tracking-tight">
-          Hızlı işlemler
+          {t('Hızlı işlemler')}
         </h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {ACTIONS.map((a) => (
@@ -214,8 +222,8 @@ export function OverviewPage({ plan }: { plan: Plan }) {
               <span className="grid size-9 place-items-center rounded-xl bg-orange-50 text-orange-700 transition group-hover:bg-orange-100 dark:bg-orange-500/15 dark:text-orange-300">
                 <Icon name={a.icon} className="size-4.5" />
               </span>
-              <span className="text-sm font-semibold text-slate-900 dark:text-white">{a.label}</span>
-              <span className="muted -mt-1 text-xs">{a.hint}</span>
+              <span className="text-sm font-semibold text-slate-900 dark:text-white">{t(a.label)}</span>
+              <span className="muted -mt-1 text-xs">{t(a.hint)}</span>
             </RouteLink>
           ))}
         </div>

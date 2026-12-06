@@ -1,3 +1,4 @@
+import { getLang, t } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import type { DepartmentSummary } from '../types';
 
@@ -27,7 +28,7 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
     const changed = current && (current.departmentCode !== department || current.curriculumCode !== curriculum);
     if (
       changed &&
-      !window.confirm('Bölüm ya da müfredat değişirse plandaki tüm ders durumları ve notlar silinir. Devam edilsin mi?')
+      !window.confirm(t('Bölüm ya da müfredat değişirse plandaki tüm ders durumları ve notlar silinir. Devam edilsin mi?'))
     ) {
       return;
     }
@@ -42,21 +43,21 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
   return (
     <form className="flex w-full flex-wrap items-end gap-3" onSubmit={handleSubmit}>
       <label className="field min-w-56 flex-[2]">
-        Bölüm
+        {t('Bölüm')}
         <select value={department} onChange={(e) => changeDepartment(e.target.value)}>
           {departments.map((d) => (
             <option key={d.code} value={d.code}>
-              {d.name}
+              {getLang() === 'tr' ? d.name : d.nameEn}
             </option>
           ))}
         </select>
       </label>
       <label className="field min-w-40 flex-1">
-        Müfredat yılı
+        {t('Müfredat yılı')}
         <select value={curriculum} onChange={(e) => setCurriculum(e.target.value)}>
           {programs.map((p) => (
             <option key={p.code} value={p.code}>
-              {p.label}
+              {t(p.label)}
             </option>
           ))}
         </select>
@@ -64,11 +65,11 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
       <div className="flex gap-2">
         {onCancel && (
           <button type="button" className="btn" onClick={onCancel}>
-            Vazgeç
+            {t('Vazgeç')}
           </button>
         )}
         <button type="submit" className="btn-primary" disabled={busy || !department || !curriculum}>
-          {current ? 'Değiştir' : 'Planımı oluştur'}
+          {current ? t('Değiştir') : t('Planımı oluştur')}
         </button>
       </div>
     </form>

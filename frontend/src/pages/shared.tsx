@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { PageHeader } from '../components/AppShell';
 import { PlanSetup } from '../components/PlanSetup';
 import { usePlanData } from '../planData';
@@ -18,7 +19,7 @@ export function ErrorBox() {
 export function LoadingSkeleton() {
   return (
     <div className="flex flex-col gap-4" aria-busy="true">
-      <p className="sr-only">Yükleniyor…</p>
+      <p className="sr-only">{t('Yükleniyor…')}</p>
       <div className="h-9 w-64 animate-pulse rounded-lg bg-slate-200/70 dark:bg-slate-800/70" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
@@ -35,11 +36,12 @@ export function ChooseProgram() {
   const { departments, run } = usePlanData();
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
-      <PageHeader title="🎓 Bölümünü seç" />
+      <PageHeader title={`🎓 ${t('Bölümünü seç')}`} />
       <section className="card">
         <p className="muted mb-4 text-sm">
-          Bölümünü ve müfredat yılını seç; 8 dönemlik dersler otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum"
-          ya da "Almadım" seçip notlarını gir.
+          {t(
+            'Bölümünü ve müfredat yılını seç; 8 dönemlik dersler otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum" ya da "Almadım" seçip notlarını gir.',
+          )}
         </p>
         {departments.length > 0 && (
           <PlanSetup

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { GPA_GRADES, gradeTone, NON_GPA_GRADES, type LetterGrade } from '../types';
 import { TONE_CLASSES } from './tones';
 
@@ -9,7 +10,7 @@ interface Props {
 }
 
 /** Harf notu seçici; seçili not renkli bir rozet gibi görünür. Boş seçenek = "henüz not yok". */
-export function GradeSelect({ value, onChange, allowEmpty = true, label = 'Not' }: Props) {
+export function GradeSelect({ value, onChange, allowEmpty = true, label = t('Not') }: Props) {
   return (
     <select
       aria-label={label}
@@ -19,14 +20,14 @@ export function GradeSelect({ value, onChange, allowEmpty = true, label = 'Not' 
       onChange={(e) => onChange(e.target.value === '' ? null : (e.target.value as LetterGrade))}
     >
       {allowEmpty && <option value="">—</option>}
-      <optgroup label="Ortalamaya girer">
+      <optgroup label={t('Ortalamaya girer')}>
         {GPA_GRADES.map((g) => (
           <option key={g} value={g}>
             {g}
           </option>
         ))}
       </optgroup>
-      <optgroup label="Ortalamaya girmez">
+      <optgroup label={t('Ortalamaya girmez')}>
         {NON_GPA_GRADES.map((g) => (
           <option key={g} value={g}>
             {g}

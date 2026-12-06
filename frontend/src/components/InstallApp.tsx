@@ -1,3 +1,4 @@
+import { t, tn } from '../i18n';
 import { useState } from 'react';
 import { promptInstall, useInstallState } from '../install';
 import { Icon } from './icons';
@@ -16,12 +17,14 @@ export function InstallApp({ className = '' }: { className?: string }) {
         aria-expanded={state === 'ios' ? showIosHelp : undefined}
         onClick={() => (state === 'prompt' ? void promptInstall() : setShowIosHelp((v) => !v))}
       >
-        <Icon name="download" className="size-4.5" /> Uygulamayı yükle
+        <Icon name="download" className="size-4.5" /> {t('Uygulamayı yükle')}
       </button>
       {state === 'ios' && showIosHelp && (
         <p className="muted rounded-xl bg-slate-100 p-3 text-xs leading-relaxed dark:bg-slate-800" role="note">
-          Safari'de alttaki <strong>Paylaş</strong> düğmesine dokun, sonra <strong>Ana Ekrana Ekle</strong>'yi seç.
-          Simge ana ekranına gelir, uygulama gibi açılır.
+          {tn("Safari'de alttaki {share} düğmesine dokun, sonra {add}'yi seç. Simge ana ekranına gelir, uygulama gibi açılır.", {
+            share: <strong>{t('Paylaş')}</strong>,
+            add: <strong>{t('Ana Ekrana Ekle')}</strong>,
+          })}
         </p>
       )}
     </div>
