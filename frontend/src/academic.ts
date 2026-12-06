@@ -1,0 +1,125 @@
+// Genel Bakış ve Mezuniyet Takibi hesapları (saf fonksiyonlar; sunucudaki GNO özetini ve planı kullanır)
+import { semesterTermLabel, type GpaSummary, type Plan, type SemesterGpa } from './types';
+
+/** Tahmini mezuniyet hesabında bir dönemde alınan AKTS (İEÜ lisans programlarında dönem başına 30). */
+export const ECTS_PER_TERM = 30;
+
+const round2 = (v: number) => Math.round(v * 100) / 100;
+
+/** Notu olan dönemler (DNO'su hesaplanmış). */
+export function gradedTerms(summary: GpaSummary | null): SemesterGpa[] {
+  return summary?.terms.filter((t) => t.termGpa != null) ?? [];
+}
+
+export interface GpaTrend {
+  /** Bir önceki notlu dönemin sonundaki GNO. */
+  previousGpa: number | null;
+  /** Şu anki GNO − önceki dönem sonu GNO (iki ondalıkta); önceki dönem yoksa null. */
+  delta: number | null;
+  /** En son notlu dönem (DNO'su ve AKTS'si için). */
+  latest: SemesterGpa | null;
+}
+
+export function gpaTrend(summary: GpaSummary | null): GpaTrend {
+  const graded = gradedTerms(summary);
+  const latest = graded.at(-1) ?? null;
+  const previous = graded.at(-2) ?? null;
+  const current = summary?.cumulativeGpa ?? null;
+  const previousGpa = previous?.cumulativeGpa ?? null;
+  return {
+    latest,
+    previousGpa,
+    delta: current != null && previousGpa != null ? round2(round2(current) - round2(previousGpa)) : null,
+  };
+}
+
+/** Şu an alınan ("Alıyorum") dersler: AKTS toplamı ve en geç dönemleri. */
+export function inProgress(plan: Plan): { ects: number; semester: number | null } {
+  const courses = plan.courses.filter((c) => c.status === 'IN_PROGRESS');
+  return {
+    ects: courses.reduce((sum, c) => sum + c.ects, 0),
+    semester: courses.length ? Math.max(...courses.map((c) => c.semester)) : null,
+  };
+}
+
+export interface TermCard {
+  semester: number;
+  /** "2023-24 Güz"; başlangıç yılı bilinmiyorsa null. */
+  termLabel: string | null;
+  /** DNO; notlu ders yoksa null. */
+  gpa: number | null;
+  /** Notlu dönemde ortalamaya giren AKTS, devam eden dönemde alınan AKTS. */
+  ects: number;
+  /** Notu yok ama "Alıyorum" dersi var. */
+  ongoing: boolean;
+  /** En yüksek DNO'lu dönem (en az iki notlu dönem varsa). */
+  best: boolean;
+}
+
+/** Genel Bakış'taki dönem kartları: notlu ya da devam eden dönemler. */
+export function termCards(plan: Plan, summary: GpaSummary | null): TermCard[] {
+  const graded = gradedTerms(summary);
+  const bestGpa = graded.length >= 2 ? Math.max(...graded.map((t) => t.termGpa!)) : null;
+  const semesters = new Set<number>([
+    ...graded.map((t) => t.semester),
+    ...plan.courses.filter((c) => c.status === 'IN_PROGRESS').map((c) => c.semester),
+  ]);
+  return [...semesters]
+    .sort((a, b) => a - b)
+    .map((semester) => {
+      const term = graded.find((t) => t.semester === semester);
+      const ongoingEcts = plan.courses
+        .filter((c) => c.semester === semester && c.status === 'IN_PROGRESS')
+        .reduce((sum, c) => sum + c.ects, 0);
+      const gpa = term?.termGpa ?? null;
+      return {
+        semester,
+        termLabel: semesterTermLabel(semester, plan.startYear),
+        gpa,
+        ects: gpa != null ? term!.termEcts : ongoingEcts,
+        ongoing: gpa == null,
+        best: gpa != null && gpa === bestGpa && graded.filter((t) => t.termGpa === bestGpa).length === 1,
+      };
+    });
+}
+
+/** Plan dönemi → takvim dönemi: başlangıç 2023 ise 1 → "2023 Güz", 2 → "2024 Bahar". */
+export function calendarTermLabel(semester: number, startYear: number | null | undefined): string | null {
+  if (startYear == null) return null;
+  const academicYear = startYear + Math.floor((semester - 1) / 2);
+  return semester % 2 === 1 ? `${academicYear} Güz` : `${academicYear + 1} Bahar`;
+}
+
+export interface GraduationEstimate {
+  /** Gereken AKTS tamam. */
+  done: boolean;
+  /** Mezuniyetin beklendiği plan dönemi. */
+  semester: number | null;
+  /** "2028 Bahar" ya da (yıl bilinmiyorsa) "8. dönem sonu". */
+  label: string;
+  /** Şu an alınanlardan sonra kalan AKTS. */
+  remainingAfterCurrent: number;
+}
+
+/**
+ * Tahmini mezuniyet dönemi: bu dönem alınan dersler geçilirse kalan AKTS, her dönem {@link ECTS_PER_TERM} AKTS
+ * alınarak tamamlanır. Kaba bir tahmindir: ön koşullar ve dersin hangi dönemde açıldığı hesaba katılmaz.
+ */
+export function estimateGraduation(plan: Plan, summary: GpaSummary | null): GraduationEstimate {
+  const required = summary?.requiredEcts ?? 240;
+  const completed = summary?.completedEcts ?? 0;
+  const current = inProgress(plan);
+  if (completed >= required) {
+    return { done: true, semester: null, label: 'Tamamlandı', remainingAfterCurrent: 0 };
+  }
+  const remainingAfterCurrent = Math.max(0, required - completed - current.ects);
+  const lastGraded = gradedTerms(summary).at(-1)?.semester ?? 0;
+  const base = current.semester ?? lastGraded;
+  const semester = Math.max(1, base + Math.ceil(remainingAfterCurrent / ECTS_PER_TERM));
+  return {
+    done: false,
+    semester,
+    label: calendarTermLabel(semester, plan.startYear) ?? `${semester}. dönem sonu`,
+    remainingAfterCurrent,
+  };
+}
