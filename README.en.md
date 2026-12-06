@@ -1,0 +1,60 @@
+# IUE GPA Planner
+
+**Upload your transcript, see your CGPA in seconds.** A GPA planner for Izmir University of Economics (IUE) students: semester GPAs, a target CGPA and the courses left until graduation, using each department's official curriculum and IUE grading rules.
+
+[![CI](https://github.com/raamznkc1/ieu-gpa-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/raamznkc1/ieu-gpa-planner/actions/workflows/ci.yml)
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4-6DB33F?logo=springboot&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)
+
+**Live site:** coming soon. · **[Türkçe README](README.md)** (full documentation)
+
+![Overview screen: CGPA, last semester's GPA, completed and remaining ECTS, GPA trend chart and graduation progress](frontend/public/screens/en/genel-bakis.jpg)
+
+<table>
+  <tr>
+    <td width="40%"><img src="frontend/public/screens/en/hedef-gno.jpg" alt="Target CGPA screen"></td>
+    <td width="40%"><img src="frontend/public/screens/en/mezuniyet.jpg" alt="Graduation Tracker screen"></td>
+    <td width="20%" rowspan="2"><img src="frontend/public/screens/en/mobil.jpg" alt="Overview screen on a phone"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Target CGPA</b>: the average you need</td>
+    <td align="center"><b>Graduation Tracker</b>: missing courses and estimated graduation</td>
+  </tr>
+</table>
+
+## Features
+
+- **Pick your department and curriculum year** (all 11 departments of the Faculty of Engineering): 8 semesters of courses load from the official curriculum.
+- Mark each course **Taken / In progress / Not taken** and enter your letter grade; choose the actual course for elective and general-education slots from their pools.
+- **Import your transcript**: drop the OBS transcript PDF; courses, grades and semesters are previewed and added to your plan only after you confirm. The PDF is parsed **in the browser** and never uploaded.
+- **Overview**: CGPA and its change, last semester's GPA, completed/remaining ECTS, a GPA trend chart and graduation progress.
+- **Target CGPA**: enter a target and see the average (and roughly the letter grade) you need this semester and until graduation.
+- **Graduation Tracker**: completed ECTS, estimated graduation term and the curriculum courses you still need.
+- **Grade simulator** ("what if I get these grades?"), retakes that replace the old grade, **Ctrl K** search.
+- Accounts with **email verification codes**, password reset, password change and sign out of all devices; every user sees only their own data.
+- **Turkish and English interface** and an **installable PWA** with offline start-up.
+
+## Tech stack
+
+- **Backend:** Java 21, Spring Boot 4 (Web MVC, Data JPA, Validation, Security, OAuth2 Resource Server / JWT), PostgreSQL (H2 in development)
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, pdf.js; PWA (web app manifest + service worker)
+- **Quality:** JUnit 5 + MockMvc, Vitest + Testing Library, GitHub Actions CI (tests, build, Docker image smoke test)
+- **Runtime:** Docker / Docker Compose, Mailpit for local email
+
+## Running locally
+
+```bash
+docker compose up --build
+```
+
+The app runs at http://localhost:8080 and the local mail inbox (Mailpit) at http://localhost:8025. For development without Docker, testing, environment variables and the API reference, see the [Turkish README](README.md).
+
+---
+
+This is not an official Izmir University of Economics website. Calculations are for information only; check the student information system for your official grades.
