@@ -21,7 +21,7 @@
 
 ## Sayfalar
 
-Giriş yapmamış ziyaretçi `/` adresinde **tanıtım sayfasını** görür: başlık, uygulamanın ekran görüntüleri, özellik kartları (transkript yükleme, hedef GNO, mezuniyet takibi, gizlilik) ve "Ücretsiz başla" / "Giriş yap" düğmeleri. Giriş formu `/giris`, kayıt formu `/kayit` adresindedir. Uygulama içi bir adrese (ör. `/yonetim`) giriş yapmadan gelinirse giriş formu açılır ve giriş yapınca aynı sayfada kalınır. Sayfanın başlığı, açıklaması ve Open Graph etiketleri `frontend/index.html`'de; ekran görüntüleri `frontend/public/screens/` altında, uydurma bir örnek hesaptan alınmıştır.
+Giriş yapmamış ziyaretçi `/` adresinde **tanıtım sayfasını** görür: başlık, uygulamanın ekran görüntüleri, özellik kartları (transkript yükleme, hedef GNO, mezuniyet takibi, gizlilik) ve "Ücretsiz başla" / "Giriş yap" düğmeleri. Giriş formu `/giris`, kayıt formu `/kayit` adresindedir. Uygulama içi bir adrese (ör. `/yonetim`) giriş yapmadan gelinirse giriş formu açılır ve giriş yapınca aynı sayfada kalınır. Sayfanın başlığı, açıklaması ve Open Graph etiketleri `frontend/index.html`'de; ekran görüntüleri `frontend/public/screens/` altında, uydurma bir örnek hesaptan alınmıştır (bkz. [Tanıtım sayfasının ekran görüntüleri](#tanıtım-sayfasının-ekran-görüntüleri)).
 
 Giriş yapınca solda bir menü (mobilde ☰ ile açılan çekmece), üstte arama (Ctrl K), bölüm/müfredat kutusu ve açık/koyu mod anahtarı vardır. Her sayfanın kendi adresi olduğundan yenileme, geri tuşu ve yer imleri çalışır; sunucu bu adreslerin hepsinde arayüzü döndürür.
 
@@ -236,6 +236,22 @@ Sitedeki veriyle ilgili bilinen durumlar (veri olduğu gibi alınmıştır):
 - Gıda Mühendisliği'nin iki programı sitede aynıdır.
 - 2020 programlarında Elektrik-Elektronik 239, Makine ve Havacılık 241 AKTS'dir (birer dönem 29/31).
 - 2013–2019 girişlilerin programları alınmamıştır.
+
+## Tanıtım sayfasının ekran görüntüleri
+
+Tanıtım sayfasındaki görüntüler (`frontend/public/screens/*.jpg`) betikle yeniden üretilir; tasarım değişince çalıştırın:
+
+```bash
+docker compose up --build -d      # uygulama (http://localhost:8080) ve Mailpit (http://localhost:8025)
+cd frontend
+npm run screenshots
+```
+
+- **Yalnızca uydurma örnek hesap:** betik her çalıştırmada `ornek-<zaman>@ornek.test` adresiyle yeni bir hesap açar (`.test` hiçbir zaman gerçek bir adres değildir). Doğrulama kodunu Mailpit'ten okur, "Deniz Yılmaz" adını, Bilgisayar Mühendisliği 2020 müfredatını, 2023 başlangıç yılını ve sabit notları girer. Görüntüler yalnızca bu hesapla, her biri boş bir tarayıcı bağlamında alınır. Tarayıcınızdaki oturumlara ya da başka hesaplara dokunulmaz.
+- **Yalnızca yerelde çalışır:** `APP_URL` ve `MAILPIT_URL` yerel değilse (`localhost`, `127.0.0.1`) betik hiçbir şey yapmadan durur. Böylece yayındaki sitede örnek hesap açılmaz.
+- **Tarayıcı:** [Playwright](https://playwright.dev/) (`playwright-core`) bilgisayardaki Edge'i kullanır, ayrıca tarayıcı indirmez. Chrome için `SCREENSHOT_BROWSER=chrome npm run screenshots`.
+- **Çıktı:** masaüstü (1280×800, 1,5 kat) açık ve koyu Genel Bakış, Hedef GNO, Mezuniyet Takibi; telefon (390×844, 2 kat) Genel Bakış. Üst bardaki "2026-2027 Güz" gibi dönem yazısı çalıştırıldığı tarihe göre değişir.
+- Örnek hesaplar yerel veritabanında kalır; `docker compose down -v` ile veritabanı sıfırlanınca silinir.
 
 ## Testler
 
