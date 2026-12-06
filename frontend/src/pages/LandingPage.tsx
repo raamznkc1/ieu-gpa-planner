@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { Icon, type IconName } from '../components/icons';
+import { InstallApp } from '../components/InstallApp';
 import { navigatePublic, PUBLIC_PATHS, type PublicPage } from '../routes';
 
 /** Arama motorları ve sekme başlığı için (index.html'deki <title> ile aynı). */
@@ -132,6 +133,7 @@ export function LandingPage() {
               </li>
             ))}
           </ul>
+          <InstallApp className="w-full max-w-xs" />
         </div>
         <Screenshot
           light="/screens/genel-bakis.jpg"

@@ -4,6 +4,7 @@ import { currentAcademicTerm, navigate, ROUTE_PATHS, ROUTE_TITLES, type Route } 
 import { applyTheme, initialTheme, type Theme } from '../theme';
 import { Footer } from './Footer';
 import { Icon, type IconName } from './icons';
+import { InstallApp } from './InstallApp';
 
 const MAIN_NAV: { route: Route; icon: IconName }[] = [
   { route: 'overview', icon: 'home' },
@@ -91,6 +92,7 @@ function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: (
         <NavLink route="settings" icon="settings" current={current} onNavigate={onNavigate} />
         {me?.admin && <NavLink route="admin" icon="inbox" current={current} onNavigate={onNavigate} />}
       </nav>
+      <InstallApp />
       <a
         href={ROUTE_PATHS.profile}
         onClick={(e) => {

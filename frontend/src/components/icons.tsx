@@ -70,6 +70,13 @@ const PATHS: Record<string, ReactNode> = {
   ),
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  download: (
+    <>
+      <path d="M12 4v12" />
+      <path d="m7 11 5 5 5-5" />
+      <path d="M4 20h16" />
+    </>
+  ),
   arrowRight: <path d="M5 12h14m-5-5 5 5-5 5" />,
   building: (
     <>
