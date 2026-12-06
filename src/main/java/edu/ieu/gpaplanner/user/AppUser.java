@@ -16,6 +16,8 @@ import jakarta.persistence.Table;
 @Table(name = "users")
 public class AppUser {
 
+    public static final int MAX_DISPLAY_NAME = 50;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -38,6 +40,10 @@ public class AppUser {
      */
     @Column(nullable = false, columnDefinition = "integer default 0 not null")
     private int tokenVersion;
+
+    /** Selamlamada kullanılan ad ("Merhaba Ayşe"); isteğe bağlı. */
+    @Column(length = MAX_DISPLAY_NAME)
+    private String displayName;
 
     protected AppUser() {
         // JPA için gerekli boş yapıcı
@@ -63,6 +69,14 @@ public class AppUser {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
     }
 
     public boolean isEmailVerified() {

@@ -169,6 +169,14 @@ public class AuthService {
         users.findById(userId).ifPresent(AppUser::invalidateSessions);
     }
 
+    @Transactional
+    public AppUser updateProfile(Long userId, ProfileRequest request) {
+        AppUser user = users.findById(userId)
+                .orElseThrow(() -> new UnauthorizedException("Oturum geçersiz, lütfen tekrar giriş yapın"));
+        user.setDisplayName(request.displayName());
+        return user;
+    }
+
     /** 15 dakikada 5 hatalı denemeden sonra geçici olarak kapanır ({@link LoginAttemptLimiter}). */
     @Transactional(readOnly = true)
     public AuthResponse login(AuthRequest request) {

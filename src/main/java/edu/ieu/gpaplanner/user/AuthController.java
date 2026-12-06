@@ -1,19 +1,18 @@
 package edu.ieu.gpaplanner.user;
 
-import java.util.Map;
-
 import edu.ieu.gpaplanner.security.AdminAccess;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Kayıt, e-posta doğrulama, şifre sıfırlama, giriş, şifre değiştirme, her yerden çıkış ve "ben kimim".
+ * Kayıt, e-posta doğrulama, şifre sıfırlama, giriş, şifre değiştirme, her yerden çıkış, "ben kimim" ve profil.
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -76,9 +75,17 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public Map<String, Object> me() {
-        AppUser user = currentUser.get();
-        // admin: arayüz yönetici sayfasının bağlantısını yalnızca yöneticilere gösterir
-        return Map.of("id", user.getId(), "email", user.getEmail(), "admin", admins.isAdmin(user));
+    public MeResponse me() {
+        return toMe(currentUser.get());
+    }
+
+    @PutMapping("/profile")
+    public MeResponse updateProfile(@Valid @RequestBody ProfileRequest request) {
+        return toMe(authService.updateProfile(currentUser.get().getId(), request));
+    }
+
+    /** admin: arayüz yönetici sayfasının bağlantısını yalnızca yöneticilere gösterir. */
+    private MeResponse toMe(AppUser user) {
+        return new MeResponse(user.getId(), user.getEmail(), user.getDisplayName(), admins.isAdmin(user));
     }
 }
