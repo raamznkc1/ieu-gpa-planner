@@ -25,7 +25,7 @@ describe('SemesterSection', () => {
     renderSection(3.5);
     expect(screen.getByRole('button', { name: /3\. Dönem · 2\. yıl Güz/ })).toBeInTheDocument();
     expect(screen.getByText('11 AKTS · 1/2 ders alındı')).toBeInTheDocument();
-    expect(screen.getByTitle('Dönem not ortalaması')).toHaveTextContent('DNO 3.50');
+    expect(screen.getByTitle('Dönem not ortalaması')).toHaveTextContent('DNO 3,50');
     expect(screen.getByTitle('Dönem not ortalaması').className).toContain('emerald');
   });
 

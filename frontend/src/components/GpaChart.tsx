@@ -131,7 +131,7 @@ export function GpaChart({ terms }: Props) {
             <g key={t}>
               <line x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} stroke="var(--viz-grid)" strokeWidth="1" />
               <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="var(--viz-text-2)">
-                {t.toFixed(1)}
+                {t.toFixed(1).replace('.', ',')}
               </text>
             </g>
           ))}

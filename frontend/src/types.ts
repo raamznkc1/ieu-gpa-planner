@@ -244,17 +244,17 @@ export interface SimulationResult {
   difference: number | null;
 }
 
-/** 3.5 → "3.50", null → "—" */
+/** Türkçe ondalık virgülüyle: 3.5 → "3,50", null → "—" */
 export function formatGpa(value: number | null | undefined): string {
-  return value == null ? '—' : value.toFixed(2);
+  return value == null ? '—' : value.toFixed(2).replace('.', ',');
 }
 
-/** 0.12 → "+0.12", -0.3 → "−0.30" */
+/** 0.12 → "+0,12", -0.3 → "−0,30" */
 export function formatDiff(value: number | null | undefined): string {
   if (value == null) return '';
-  if (value > 0) return `+${value.toFixed(2)}`;
-  if (value < 0) return `−${Math.abs(value).toFixed(2)}`;
-  return '±0.00';
+  if (value > 0) return `+${formatGpa(value)}`;
+  if (value < 0) return `−${formatGpa(Math.abs(value))}`;
+  return '±0,00';
 }
 
 /** Not rozeti renkleri. */

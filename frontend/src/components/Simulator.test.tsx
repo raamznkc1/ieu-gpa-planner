@@ -16,9 +16,9 @@ describe('Simulator', () => {
 
     expect(onSimulate).toHaveBeenCalledWith([{ courseCode: 'MATH 153', ects: 6, grade: 'AA' }]);
     const status = await screen.findByRole('status');
-    expect(status).toHaveTextContent('GNO şu olur: 3.27');
-    expect(status).toHaveTextContent('+0.92');
-    expect(status).toHaveTextContent('şu an 2.35');
+    expect(status).toHaveTextContent('GNO şu olur: 3,27');
+    expect(status).toHaveTextContent('+0,92');
+    expect(status).toHaveTextContent('şu an 2,35');
   });
 
   it('şu an alınan dersleri tek tıkla ekler', async () => {
@@ -42,6 +42,6 @@ describe('Simulator', () => {
       { courseCode: 'SE 116', ects: 7, grade: 'BB' },
       { courseCode: 'MATH 154', ects: 6, grade: 'BB' },
     ]);
-    expect(await screen.findByRole('status')).toHaveTextContent('−0.10');
+    expect(await screen.findByRole('status')).toHaveTextContent('−0,10');
   });
 });

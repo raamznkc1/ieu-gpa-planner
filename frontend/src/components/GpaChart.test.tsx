@@ -30,8 +30,8 @@ describe('GpaChart', () => {
     const { container } = render(<GpaChart terms={terms} />);
     // her seri 2 parça (1–2 ve 4)
     expect(container.querySelectorAll('path')).toHaveLength(4);
-    expect(screen.getByText('GNO 3.00')).toBeInTheDocument();
-    expect(screen.getByText('DNO 3.00')).toBeInTheDocument();
+    expect(screen.getByText('GNO 3,00')).toBeInTheDocument();
+    expect(screen.getByText('DNO 3,00')).toBeInTheDocument();
   });
 
   it('ok tuşlarıyla dönemler arasında gezilir', () => {
@@ -41,7 +41,7 @@ describe('GpaChart', () => {
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
     const tip = screen.getByRole('status');
     expect(within(tip).getByText('2. Dönem')).toBeInTheDocument();
-    expect(within(tip).getByText('3.50')).toBeInTheDocument();
+    expect(within(tip).getByText('3,50')).toBeInTheDocument();
     fireEvent.keyDown(chart, { key: 'Escape' });
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });

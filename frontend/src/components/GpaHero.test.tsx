@@ -10,7 +10,7 @@ describe('GpaHero', () => {
         inProgressEcts={30}
       />,
     );
-    expect(screen.getByTestId('gno')).toHaveTextContent('3.25');
+    expect(screen.getByTestId('gno')).toHaveTextContent('3,25');
     expect(screen.getByText('66 AKTS')).toBeInTheDocument();
     const bar = screen.getByRole('progressbar', { name: 'Mezuniyete ilerleme' });
     expect(bar).toHaveAttribute('aria-valuenow', '60');
