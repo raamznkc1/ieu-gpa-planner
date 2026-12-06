@@ -5,12 +5,17 @@ import java.util.List;
 import edu.ieu.gpaplanner.curriculum.CourseType;
 import edu.ieu.gpaplanner.grade.LetterGrade;
 
-/** Öğrencinin planı: seçili bölüm/program ve tüm dersler (dönem ve sıraya göre). */
+/**
+ * Öğrencinin planı: seçili bölüm/program, başlangıç yılı ve tüm dersler (dönem ve sıraya göre).
+ *
+ * @param startYear 1. dönemin başladığı akademik yıl (ör. 2023 → 2023-24 Güz); bilinmiyorsa {@code null}
+ */
 public record PlanResponse(
         String departmentCode,
         String departmentName,
         String curriculumCode,
         String curriculumLabel,
+        Integer startYear,
         List<CourseResponse> courses
 ) {
 

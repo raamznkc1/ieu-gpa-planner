@@ -17,6 +17,10 @@ public final class PlanRequests {
     /** Planın 1–8. dönemleri; 9–12 ek dönemler (uzayan öğrenim, tekrarlar). */
     public static final int MAX_SEMESTER = 12;
 
+    static final int MIN_START_YEAR = 1990;
+    static final int MAX_START_YEAR = 2100;
+    static final String START_YEAR_MESSAGE = "Başlangıç yılı 1990 ile 2100 arasında olmalı";
+
     private PlanRequests() {
     }
 
@@ -72,10 +76,23 @@ public final class PlanRequests {
     }
 
     /** Transkriptten içe aktarma: yalnızca ders kodu, adı, AKTS, dönem ve not (PDF sunucuya gelmez). */
+    /**
+     * @param startYear transkriptin ilk (hazırlık dışı) Güz döneminin yılı; verilirse planın başlangıç yılı olur
+     */
     public record ImportTranscript(
             @NotNull(message = "Ders listesi zorunludur")
             @Size(min = 1, max = 150, message = "Transkriptte 1 ile 150 arasında ders olmalı")
-            List<@Valid @NotNull ImportCourse> courses) {
+            List<@Valid @NotNull ImportCourse> courses,
+            @Min(value = MIN_START_YEAR, message = START_YEAR_MESSAGE)
+            @Max(value = MAX_START_YEAR, message = START_YEAR_MESSAGE)
+            Integer startYear) {
+    }
+
+    /** Planın başlangıç yılı; {@code null} siler. */
+    public record StartYear(
+            @Min(value = MIN_START_YEAR, message = START_YEAR_MESSAGE)
+            @Max(value = MAX_START_YEAR, message = START_YEAR_MESSAGE)
+            Integer startYear) {
     }
 
     /** Transkriptteki bir ders; not boşsa ders o dönem alınıyordur. */

@@ -43,6 +43,12 @@ public class StudyPlan {
     @Column(nullable = false, length = 10)
     private String curriculumCode;
 
+    /**
+     * 1. dönemin (hazırlık hariç) başladığı akademik yılın ilk yılı, ör. 2023 → 1. dönem 2023-24 Güz.
+     * İsteğe bağlı; dönemlere yıl etiketi ve tahmini mezuniyet dönemi için kullanılır. Program değişince korunur.
+     */
+    private Integer startYear;
+
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("semester, position")
     private List<PlanCourse> courses = new ArrayList<>();
@@ -94,6 +100,14 @@ public class StudyPlan {
 
     public String getCurriculumCode() {
         return curriculumCode;
+    }
+
+    public Integer getStartYear() {
+        return startYear;
+    }
+
+    void setStartYear(Integer startYear) {
+        this.startYear = startYear;
     }
 
     public List<PlanCourse> getCourses() {

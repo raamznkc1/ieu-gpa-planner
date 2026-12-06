@@ -53,6 +53,11 @@ public class PlanController {
         return ResponseEntity.created(URI.create("/api/plan/courses/" + created.id())).body(created);
     }
 
+    @PutMapping("/start-year")
+    public PlanResponse setStartYear(@Valid @RequestBody PlanRequests.StartYear request) {
+        return service.setStartYear(request);
+    }
+
     /** Transkript önizlemesi (veritabanını değiştirmez). */
     @PostMapping("/import/preview")
     public TranscriptImportResponse previewImport(@Valid @RequestBody PlanRequests.ImportTranscript request) {

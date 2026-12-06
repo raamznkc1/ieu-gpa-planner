@@ -130,6 +130,13 @@ public class PlanService {
                 course.getEcts(), PlanStatus.IN_PROGRESS, null));
     }
 
+    /** Başlangıç yılını kaydeder ya da ({@code null}) siler. */
+    public PlanResponse setStartYear(PlanRequests.StartYear request) {
+        StudyPlan plan = getPlan();
+        plan.setStartYear(request.startYear());
+        return toResponse(plan);
+    }
+
     /** Transkriptin plana nasıl işleneceğini gösterir; hiçbir şeyi değiştirmez. */
     @Transactional(readOnly = true)
     public TranscriptImportResponse previewImport(PlanRequests.ImportTranscript request) {
@@ -141,6 +148,9 @@ public class PlanService {
     public PlanResponse applyImport(PlanRequests.ImportTranscript request) {
         StudyPlan plan = getPlan();
         TranscriptImporter.plan(plan, findCurriculum(plan), request.courses()).apply(plan);
+        if (request.startYear() != null) {
+            plan.setStartYear(request.startYear());
+        }
         plans.flush();
         return toResponse(plan);
     }
@@ -194,6 +204,7 @@ public class PlanService {
             // müfredat verisinden kaldırılmış bir program: kodları göster
         }
         return new PlanResponse(plan.getDepartmentCode(), departmentName, plan.getCurriculumCode(), curriculumLabel,
+                plan.getStartYear(),
                 plan.getCourses().stream()
                         .sorted(Comparator.comparingInt(PlanCourse::getSemester)
                                 .thenComparingInt(PlanCourse::getPosition))
