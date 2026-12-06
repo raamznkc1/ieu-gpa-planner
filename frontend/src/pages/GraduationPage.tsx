@@ -93,7 +93,7 @@ export function GraduationPage({ plan }: { plan: Plan }) {
                   {items.map((item) => (
                     <li key={item.row.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                       <span className="w-24 shrink-0 font-mono text-sm font-semibold">{item.row.courseCode}</span>
-                      <span className="min-w-0 flex-1 text-sm">
+                      <span className="order-last min-w-0 basis-full text-sm sm:order-none sm:basis-0 sm:flex-1">
                         {item.row.courseName}
                         {item.row.slotType && item.row.slotType !== 'COMPULSORY' && (
                           <span className="muted block text-xs">
@@ -102,7 +102,7 @@ export function GraduationPage({ plan }: { plan: Plan }) {
                           </span>
                         )}
                       </span>
-                      <span className="muted text-sm tabular-nums">{item.row.ects} AKTS</span>
+                      <span className="muted ml-auto text-sm tabular-nums sm:ml-0">{item.row.ects} AKTS</span>
                       <StateBadge item={item} />
                     </li>
                   ))}
