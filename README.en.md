@@ -28,6 +28,14 @@
   </tr>
 </table>
 
+## Why I built it
+
+I'm a third-year Computer Engineering student. At the end of every semester I ran into the same problem: OBS showed my grades, but I couldn't add next semester's courses and work out "if I get these grades, what will my CGPA be?". The GPA calculators I found online didn't know my department's curriculum, its elective pools, or that only the latest grade counts when you retake a course. Every time, I had to enter everything by hand, one course at a time.
+
+So I decided to build my own tool. Now I upload the transcript I download from OBS, and within seconds all my grades fall into place in the curriculum. On a single screen I can see what average I need this semester to reach my target CGPA and how many ECTS I have left until graduation.
+
+This was also the first project where I learned what it takes to build a web application from start to finish. Here I learned how to bring together a Spring Boot backend and a React frontend, run the app with Docker, build a sign-in system with email verification, set up a CI pipeline that runs the tests on every change, and manage a project step by step with Git.
+
 ## Features
 
 - **Pick your department and curriculum year** (all 11 departments of the Faculty of Engineering): 8 semesters of courses load from the official curriculum.

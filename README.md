@@ -32,9 +32,11 @@
 
 ## Neden yaptım?
 
-<!-- Taslak: bu bölümü kendi cümlelerinle yeniden yaz. -->
+Bilgisayar Mühendisliği'nde 3. sınıftayım. Her dönem sonu aynı şeyi yaşıyordum: OBS notlarımı gösteriyor ama gelecek dönem alacağım dersleri ekleyip "bunlardan şu notları alırsam GNO'm kaç olur?" diye hesaplayamıyordum. İnternetteki GNO hesaplayıcılar da bölümümün müfredatını, seçmeli havuzlarını ya da tekrar alınan derste son notun sayıldığını bilmiyordu. Her seferinde her şeyi elle tek tek girmek zorunda kalıyordum.
 
-İEÜ'de ortalamamızı çoğunlukla Excel tablolarıyla ya da genel amaçlı GNO hesaplayıcılarıyla takip ediyoruz. Bunlar bölümün müfredatını, seçmeli havuzlarını, tekrar alınan derslerde son notun sayılmasını ve 240 AKTS'lik mezuniyet şartını bilmiyor; her dönem aynı hesabı elle yeniden yapmak gerekiyor. Bu proje, OBS transkriptini tek adımda okuyan, müfredatı ve not kurallarını bilen ve "hedefime ulaşmak için bu dönem kaç ortalama yapmalıyım?" sorusuna cevap veren bir araç olsun diye ortaya çıktı. Aynı zamanda kimlik doğrulamadan CI'ya, Docker'dan erişilebilirliğe kadar uçtan uca bir web uygulaması geliştirme pratiği.
+Bu yüzden kendi aracımı yapmaya karar verdim. Artık OBS'den indirdiğim transkripti yüklüyorum, bütün notlarım saniyeler içinde müfredattaki yerlerine oturuyor. Hedef GNO'ma ulaşmak için bu dönem kaç ortalama yapmam gerektiğini ve mezuniyete kaç AKTS kaldığını tek ekranda görüyorum.
+
+Bu proje benim için aynı zamanda baştan sona bir web uygulaması geliştirmenin nasıl bir şey olduğunu öğrendiğim ilk proje oldu. Spring Boot ile backend'i ve React ile arayüzü bir araya getirmeyi, Docker ile uygulamayı çalıştırmayı, e-posta doğrulamalı bir giriş sistemi kurmayı, her değişiklikte testlerin otomatik çalıştığı bir CI süreci oluşturmayı ve bir projeyi Git ile adım adım yönetmeyi burada öğrendim.
 
 ## Özellikler
 
