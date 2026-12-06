@@ -10,11 +10,32 @@
 - Her dönemin altındaki **"Ders ekle"** satırıyla alttan/üstten aldığın ya da müfredat dışı bir dersi müfredatta arayarak veya elle ekle. Müfredat dersleri silinmez (yalnızca "Almadım" yapılır); eklediğin dersler silinebilir.
 - FF, FD, NA ya da W aldığın derste **"Tekrar al"**: ders seçtiğin sonraki döneme eklenir, GNO'da yeni alınış sayılır, eski satırda "X. dönemde tekrar alındı" yazar.
 - Dönem ortalamanı (DNO) ve genel ortalamanı (GNO) İEÜ kurallarıyla anında gör.
-- **Mezuniyete ilerleme**: geçtiğin derslerin AKTS'si (her dersin son alınışı AA–DD, S ya da EX ise) ve 240 AKTS'ye kalan miktar.
+- **Genel Bakış**: GNO ve önceki dönem sonuna göre değişimi, son dönemin DNO'su, tamamlanan/kalan AKTS, GNO/DNO gelişim grafiği, mezuniyet ilerlemesi ve dönem kartları tek ekranda.
+- **Hedef GNO**: ulaşmak istediğin GNO'yu yaz; bu dönem aldığın derslerden ve mezuniyete kadar kalan derslerden hangi ortalamayı (ve yaklaşık hangi harf notunu) tutturman gerektiğini gör.
+- **Mezuniyet Takibi**: geçtiğin derslerin AKTS'si (her dersin son alınışı AA–DD, S ya da EX ise), 240 AKTS'ye kalan miktar, tahmini mezuniyet dönemi ve müfredatta henüz tamamlanmamış dersler (alınmadı / alıyorsun / tekrar alınmalı).
+- **Ctrl K araması**: üst bardaki aramayla ders kodu, ders adı ya da sayfa bul; derse tıklayınca o dönemine gidilir.
 - **Transkriptten notları al**: OBS transkript PDF'ini yükle; dersler, notlar ve dönemler önizlenir, onaylarsan plana işlenir. PDF yalnızca tarayıcında okunur, sunucuya gönderilmez.
 - **"Ya şu notları alırsam?"**: alacağın/tekrar alacağın dersler için not tahmini gir, GNO'nun ne olacağını gör. Hiçbir şey kaydedilmez.
 - Altbilgideki **"💬 Öneri / Hata bildir"** formuyla giriş yapmadan da öneri ya da hata bildirilebilir; mesajlar yönetici sayfasında okunur.
 - Her kullanıcı kendi hesabıyla giriş yapar ve yalnızca kendi verisini görür. Hesap, e-postaya gelen **6 haneli kodla doğrulanır**; **şifremi unuttum**, **profilde şifre değiştirme** ve **tüm cihazlardan çıkış** vardır.
+
+## Sayfalar
+
+Giriş yapınca solda bir menü (mobilde ☰ ile açılan çekmece), üstte arama (Ctrl K), bölüm/müfredat kutusu ve açık/koyu mod anahtarı vardır. Her sayfanın kendi adresi olduğundan yenileme, geri tuşu ve yer imleri çalışır; sunucu bu adreslerin hepsinde arayüzü döndürür.
+
+| Adres | Sayfa |
+|-------|-------|
+| `/` | Genel Bakış |
+| `/donemler` | Dönemlerim: dönem dönem dersler, durumlar ve notlar (`/donemler#donem-3` o döneme kaydırır) |
+| `/hedef` | Hedef GNO |
+| `/simulasyon` | Not Simülasyonu |
+| `/mezuniyet` | Mezuniyet Takibi |
+| `/transkript` | Transkript Yükle |
+| `/ayarlar` | Ayarlar: bölüm, müfredat ve başlangıç yılı |
+| `/profil` | Profil |
+| `/yonetim` | Geri bildirimler (yalnızca yöneticiler) |
+
+Başlangıç yılı biliniyorsa dönemlerin yanında akademik dönem yazar (1. dönem "2023-24 Güz", 2. dönem "2023-24 Bahar"…) ve tahmini mezuniyet "2027 Bahar" gibi gösterilir. Tahmini mezuniyet kaba bir hesaptır: bu dönem alınan dersler geçilirse kalan AKTS, dönem başına 30 AKTS ile tamamlanır; ön koşullar ve dersin hangi dönemde açıldığı hesaba katılmaz.
 
 ## GNO kuralları
 
@@ -104,7 +125,7 @@ Uygulama: `http://localhost:8080`, gönderilen e-postalar: `http://localhost:802
 
 ## Transkriptten içe aktarma
 
-Panodaki **"📄 Transkriptten notları al"** kartına OBS'den indirilen transkript PDF'i seçilir ya da sürüklenir.
+**Transkript Yükle** sayfasında (`/transkript`) OBS'den indirilen transkript PDF'i seçilir ya da sürüklenir.
 
 - **Gizlilik:** PDF tarayıcıda [pdf.js](https://mozilla.github.io/pdf.js/) ile okunur; sunucuya gönderilmez, hiçbir yerde (localStorage dahil) saklanmaz. Sunucuya yalnızca her dersin kodu, adı, AKTS'si, plan dönemi ve notu gider. Ad, numara gibi kimlik alanları okunmaz; yalnızca bölüm kontrolü için "Program" satırı okunur.
 - **Okuma:** her akademik dönem tablosundan Kodu, Dersin Adı, Y. Ders Kod, AKTS ve Başarı Notu sütunları alınır. Tekrar işareti (`*`) atılır; notu boş olan ders "Alıyorum" olur. Okunamayan satırlar önizlemede uyarı olarak listelenir.
@@ -116,6 +137,7 @@ Panodaki **"📄 Transkriptten notları al"** kartına OBS'den indirilen transkr
   4. **Seçmeli / GEC:** dersin bulunduğu havuzun boş bir satırına yazılır (önce aynı dönemdeki satır).
   5. **Diğer:** müfredatta yeri olmayan ders o dönemde ekstra satır olur.
 - **Önizleme:** dönem dönem bulunan dersler, notları ve plana nereye yerleşecekleri gösterilir; **Plana işle** ya da **İptal** seçilir. Plan birleştirilir: transkriptte olmayan satırlar olduğu gibi kalır. Mevcut bir not ya da durum değişecekse uyarılır ve satır "BB → AA" diye işaretlenir. Transkriptteki program seçili bölümle uyuşmazsa da uyarılır.
+- **Başlangıç yılı:** transkriptin ilk (hazırlık dışı) dönemi Güz ise o akademik yıl planın başlangıç yılı olarak kaydedilir (Ayarlar'dan değiştirilebilir).
 - **GNO kontrolü:** transkriptin GNO'su, önizlemede ve plana işlendikten sonra uygulamanın hesabıyla (iki hanede) karşılaştırılır; aynıysa "GNO tutuyor", farklıysa iki değer uyarıyla gösterilir.
 
 Testler, `frontend/scripts/make-sample-transcript.mjs` ile üretilen **uydurma** bir transkript kullanır (`frontend/src/transcript/__fixtures__/ornek-transkript.pdf`; `npm run make:sample-transcript` ile yeniden üretilir). Arayüz testi PDF'ten çıkan ders listesini `ornek-transkript-import.json` ile karşılaştırır; backend testi aynı listeyi içe aktarır.
@@ -127,7 +149,7 @@ E-posta adresiyle kayıt olunur:
 - **Şifre:** 8–72 karakter, en az bir harf ve bir rakam içermeli. Kayıt ekranında şifre gücü gösterilir.
 - **Doğrulama:** kayıttan sonra e-postaya **6 haneli kod** gider ve kod girilene kadar hesap açılmaz. Kod 10 dakika geçerlidir ve veritabanında yalnızca özeti (BCrypt) tutulur. 5 yanlış denemeden sonra kod geçersiz olur. "Kodu tekrar gönder" en az 60 saniye arayla çalışır; yeni kod eskisini geçersiz kılar.
 - **Şifremi unuttum:** e-posta kayıtlıysa sıfırlama kodu ve formu dolduran bir bağlantı gider; ekranda her durumda aynı mesaj görünür. Şifre değişince açık oturumların hepsi kapanır.
-- **Profil:** e-postaya tıklanınca açılır. Şifre değiştirme (diğer cihazlardaki oturumlar kapanır), çıkış ve "tüm cihazlardan çık" buradadır.
+- **Profil:** sol menünün altındaki profil kartından açılır. İsteğe bağlı ad (en fazla 50 karakter; selamlamada ve menüde görünür, yalnızca kullanıcının kendisine), şifre değiştirme (diğer cihazlardaki oturumlar kapanır), çıkış ve "tüm cihazlardan çık" buradadır.
 - **Deneme sınırı:** aynı e-postayla 15 dakikada 5 hatalı girişten sonra giriş geçici olarak kapanır (`429` ve `Retry-After`). Şifre e-postayla sıfırlanınca sayaç da sıfırlanır. Sayaçlar bellekte tutulur; tek sunuculu kurulum için yeterlidir ve uygulama yeniden başlayınca sıfırlanır.
 - **Bilgi sızdırmama:** giriş hatası her zaman "E-posta veya şifre hatalı"dır. Kayıt, "kodu tekrar gönder" ve "şifremi unuttum" bir e-postanın kayıtlı olup olmadığını cevapta ya da cevap süresinde belli etmez. Kayıtlı bir e-postayla tekrar kayıt olunursa sahibine "zaten hesabın var" e-postası gider. Doğrulanmamış bir hesaba tekrar kayıt olunursa şifre değişmez, yalnızca yeni kod gider. Kod girilirken şifre de gönderilir ve hesabın şifresi bu olur: e-postayı başkası önceden kendi şifresiyle kaydetmişse, hesap kodu alan e-posta sahibinin şifresiyle açılır.
 - **Oturumlar:** JWT içinde bir oturum sürümü (`ver`) taşınır. Şifre değişince ya da "tüm cihazlardan çık" denince sürüm artar ve eski token'lar `401` alır.
@@ -136,8 +158,8 @@ E-posta adresiyle kayıt olunur:
 
 - **Form:** altbilgideki "💬 Öneri / Hata bildir" bağlantısı açar. Alanlar: tür (öneri, hata, diğer), mesaj (en fazla 2000 karakter) ve isteğe bağlı iletişim e-postası. Giriş gerekmez; istek token'sız gönderilir.
 - **Spam koruması:** aynı IP adresinden saatte en fazla 5 gönderim (`429` ve `Retry-After`; sayaç bellekte, IP veritabanına yazılmaz). Formda ekranda ve ekran okuyucularda görünmeyen bir bal küpü (honeypot) alanı vardır; doluysa gönderim normalmiş gibi cevaplanır ama kaydedilmez.
-- **Bildirim:** mesaj veritabanına kaydedilir ve `FEEDBACK_NOTIFY_EMAIL` ayarlıysa o adrese bildirim e-postası gider (geliştirmede Mailpit'e düşer). E-postada yönetici sayfasının bağlantısı (`/?yonetim=1`) vardır. Bildirim adresi ve yönetici listesi hiçbir cevapta ya da sayfada görünmez.
-- **Yönetici sayfası:** `ADMIN_EMAILS`'teki hesaplar profil sayfasındaki "📬 Geri bildirimler" düğmesiyle ya da `/?yonetim=1` adresiyle açar. Mesajlar en yeniler önce listelenir, türe göre süzülür ve silinebilir. Diğer hesaplar `403` alır.
+- **Bildirim:** mesaj veritabanına kaydedilir ve `FEEDBACK_NOTIFY_EMAIL` ayarlıysa o adrese bildirim e-postası gider (geliştirmede Mailpit'e düşer). E-postada yönetici sayfasının bağlantısı (`/yonetim`) vardır. Bildirim adresi ve yönetici listesi hiçbir cevapta ya da sayfada görünmez.
+- **Yönetici sayfası:** `ADMIN_EMAILS`'teki hesaplar sol menüdeki "Geri bildirimler" bağlantısıyla ya da `/yonetim` adresiyle açar (eski `/?yonetim=1` bağlantıları da buraya yönlenir). Mesajlar en yeniler önce listelenir, türe göre süzülür ve silinebilir. Diğer hesaplar `403` alır.
 
 Yerelde denemek için `.env`'e örneğin `FEEDBACK_NOTIFY_EMAIL=bildirim@ornek.test` ve `ADMIN_EMAILS=kendi-hesabin@std.ieu.edu.tr` yazıp `docker compose up --build` ile başlatın.
 
@@ -235,7 +257,8 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 | POST   | `/api/auth/reset-password` | Kodla yeni şifre; eski oturumlar kapanır → `{ token, email }` |
 | POST   | `/api/auth/change-password` | Şifre değiştir; diğer oturumlar kapanır → `{ token, email }` (yanlış mevcut şifre `400`) |
 | POST   | `/api/auth/logout-all` | Bütün cihazlardaki oturumları kapat (204) |
-| GET    | `/api/auth/me` | Giriş yapan kullanıcı (`admin`: yönetici sayfasına girebilir mi) |
+| GET    | `/api/auth/me` | Giriş yapan kullanıcı: `email`, `displayName`, `admin` (yönetici sayfasına girebilir mi) |
+| PUT    | `/api/auth/profile` | İsteğe bağlı adı kaydet; boş ad siler → `/api/auth/me` cevabı |
 | GET    | `/api/site` | Herkese açık site bilgileri (`linkedinUrl`) |
 | POST   | `/api/feedback` | Geri bildirim gönder, giriş gerekmez (202); IP başına saatte 5 |
 | GET    | `/api/admin/feedback` | Yönetici: geri bildirimler, en yeniler önce (en fazla 500) |
@@ -244,6 +267,7 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 | GET    | `/api/curricula/{bölüm}/{program}` | Programın dönem dersleri ve seçmeli/GEC havuzları (ör. `/api/curricula/ce/2025`) |
 | GET    | `/api/plan` | Planım: seçili bölüm/program ve tüm dersler (henüz seçilmediyse `404`) |
 | PUT    | `/api/plan` | Bölüm ve program seç; plan müfredattan kurulur (program değişirse dersler sıfırlanır) |
+| PUT    | `/api/plan/start-year` | Planın başlangıç yılı (1. dönemin akademik yılı); `null` siler → güncel plan |
 | POST   | `/api/plan/courses` | Bir döneme ekstra ders ekle (201) |
 | PUT    | `/api/plan/courses/{id}` | Durum/not; seçmeli/GEC yerinde ve ekstra derste kod/ad/AKTS |
 | POST   | `/api/plan/courses/{id}/retake` | FF/FD/NA/W notlu dersi sonraki bir döneme ekle (201) |
@@ -282,13 +306,21 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 // POST /api/plan/courses  (semester 1–12, ects 1–30; status verilmezse IN_PROGRESS)
 { "semester": 3, "courseCode": "MATH 153", "courseName": "Calculus I", "ects": 6, "status": "TAKEN", "grade": "CC" }
 
+// PUT /api/auth/profile  (en fazla 50 karakter; boşluklar sadeleşir, boş ya da null ad siler)
+{ "displayName": "Ayşe Kaya" }
+
+// PUT /api/plan/start-year  (1990–2100; null siler)
+{ "startYear": 2023 }
+
 // POST /api/plan/courses/{id}/retake  (dersin döneminden sonraki bir dönem)
 { "semester": 3 }
 
 // POST /api/plan/import/preview ve /api/plan/import  (en fazla 150 ders; semester 1–12, ects 1–30;
-// grade boşsa ders IN_PROGRESS olur; replacesCode = transkriptteki "Y. Ders Kod")
+// grade boşsa ders IN_PROGRESS olur; replacesCode = transkriptteki "Y. Ders Kod";
+// startYear yalnızca /api/plan/import'ta, isteğe bağlı: verilirse planın başlangıç yılı olur)
 { "courses": [ { "semester": 4, "courseCode": "SE 216", "courseName": "Fundamental Topics in Programming",
-                 "ects": 6, "grade": "CB", "replacesCode": "CE 216" } ] }
+                 "ects": 6, "grade": "CB", "replacesCode": "CE 216" } ],
+  "startYear": 2023 }
 
 // POST /api/feedback  (type: SUGGESTION | BUG | OTHER; message en fazla 2000 karakter; contactEmail isteğe bağlı)
 { "type": "BUG", "message": "Grafik mobilde taşıyor", "contactEmail": null }
