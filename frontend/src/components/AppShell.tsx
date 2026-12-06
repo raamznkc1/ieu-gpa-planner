@@ -1,19 +1,35 @@
-import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useId, useState, type MouseEvent, type ReactNode } from 'react';
 import { getLang, setLang, t, type Lang } from '../i18n';
 import { usePlanData, useDepartmentName } from '../planData';
 import { currentAcademicTerm, navigate, ROUTE_PATHS, routeTitle, type Route } from '../routes';
 import { applyTheme, initialTheme, type Theme } from '../theme';
+import { FeedbackDialog } from './FeedbackDialog';
 import { Footer } from './Footer';
 import { Icon, type IconName } from './icons';
 import { InstallApp } from './InstallApp';
+import { TargetProgressCard } from './TargetProgressCard';
 
-const MAIN_NAV: { route: Route; icon: IconName }[] = [
-  { route: 'overview', icon: 'home' },
-  { route: 'semesters', icon: 'layers' },
-  { route: 'target', icon: 'target' },
-  { route: 'simulation', icon: 'chart' },
-  { route: 'graduation', icon: 'cap' },
-  { route: 'transcript', icon: 'upload' },
+type NavItem = { route: Route; icon: IconName; label?: string; highlight?: boolean };
+
+/** Menü grupları. "Ders ekle" Dönemlerim'e gider; orada etkin görünmesin diye highlight: false. */
+const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
+  {
+    title: 'Ana menü',
+    items: [
+      { route: 'overview', icon: 'home' },
+      { route: 'semesters', icon: 'layers' },
+      { route: 'target', icon: 'target' },
+      { route: 'graduation', icon: 'cap' },
+    ],
+  },
+  {
+    title: 'Araçlar',
+    items: [
+      { route: 'simulation', icon: 'chart' },
+      { route: 'transcript', icon: 'upload' },
+      { route: 'semesters', icon: 'plus', label: 'Ders ekle', highlight: false },
+    ],
+  },
 ];
 
 /** Ad ya da e-postadan baş harfler: "Ayşe Nur Kaya" → "AK", "ali@..." → "A". */
@@ -30,15 +46,10 @@ function NavLink({
   icon,
   current,
   onNavigate,
-  label = routeTitle(route),
-}: {
-  route: Route;
-  icon: IconName;
-  current: Route;
-  onNavigate: () => void;
-  label?: string;
-}) {
-  const active = route === current;
+  label,
+  highlight = true,
+}: NavItem & { current: Route; onNavigate: () => void }) {
+  const active = highlight && route === current;
   function onClick(e: MouseEvent<HTMLAnchorElement>) {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -50,15 +61,29 @@ function NavLink({
       href={ROUTE_PATHS[route]}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.9375rem] font-medium transition ${
+      className={`${NAV_ITEM} ${
         active
-          ? 'bg-orange-50 font-semibold text-orange-800 dark:bg-orange-500/15 dark:text-orange-300'
-          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+          ? 'bg-orange-600 font-semibold text-white shadow-md shadow-orange-900/30'
+          : 'text-slate-300 hover:bg-white/[0.07] hover:text-white'
       }`}
     >
-      <Icon name={icon} />
-      {label}
+      <Icon name={icon} className="size-[1.1875rem]" />
+      {label ? t(label) : routeTitle(route)}
     </a>
+  );
+}
+
+const NAV_ITEM = 'flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[0.9375rem] font-medium transition';
+
+function NavGroup({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id} className="flex flex-col gap-0.5">
+      <p id={id} className="px-3 pb-1 text-[0.6875rem] font-semibold tracking-[0.08em] text-slate-500 uppercase">
+        {title}
+      </p>
+      {children}
+    </div>
   );
 }
 
@@ -67,56 +92,73 @@ function Brand() {
     <div className="flex items-center gap-3 px-2">
       <span
         aria-hidden="true"
-        className="grid size-10 place-items-center rounded-xl bg-slate-900 text-orange-400 shadow-sm dark:bg-slate-800"
+        className="grid size-10 place-items-center rounded-xl bg-orange-500 text-white shadow-md shadow-orange-900/30"
       >
         <Icon name="cap" className="size-5.5" />
       </span>
       <div className="leading-tight">
-        <div className="font-bold tracking-tight text-slate-900 dark:text-white">{t('GNO Planlayıcı')}</div>
-        <div className="muted text-xs">{t('İEÜ öğrencileri için')}</div>
+        <div className="font-bold tracking-tight text-white">{t('GNO Planlayıcı')}</div>
+        <div className="text-xs text-slate-400">{t('İEÜ öğrencileri için')}</div>
       </div>
     </div>
   );
 }
 
+/** Lacivert menü: gruplar, hedef kartı, uygulamayı yükle ve profil. */
 function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: () => void }) {
   const { me } = usePlanData();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const email = me?.email ?? '';
   return (
-    <div className="flex h-full flex-col gap-6 p-4">
+    <div className="flex min-h-full flex-col gap-5 p-4">
       <Brand />
-      <nav aria-label={t('Ana menü')} className="flex flex-1 flex-col gap-1">
-        {MAIN_NAV.map((item) => (
-          <NavLink key={item.route} {...item} current={current} onNavigate={onNavigate} />
+      <nav aria-label={t('Ana menü')} className="flex flex-col gap-4">
+        {NAV_GROUPS.map((group) => (
+          <NavGroup key={group.title} title={t(group.title)}>
+            {group.items.map((item) => (
+              <NavLink key={item.label ?? item.route} {...item} current={current} onNavigate={onNavigate} />
+            ))}
+          </NavGroup>
         ))}
-        <hr className="my-3 border-slate-200 dark:border-slate-800" />
-        <NavLink route="settings" icon="settings" current={current} onNavigate={onNavigate} />
-        {me?.admin && <NavLink route="admin" icon="inbox" current={current} onNavigate={onNavigate} />}
+        <NavGroup title={t('Diğer')}>
+          <NavLink route="settings" icon="settings" current={current} onNavigate={onNavigate} />
+          {me?.admin && <NavLink route="admin" icon="inbox" current={current} onNavigate={onNavigate} />}
+          <button
+            type="button"
+            onClick={() => setFeedbackOpen(true)}
+            className={`${NAV_ITEM} text-slate-300 hover:bg-white/[0.07] hover:text-white`}
+          >
+            <Icon name="help" className="size-[1.1875rem]" />
+            {t('Öneri / Hata bildir')}
+          </button>
+        </NavGroup>
       </nav>
-      <InstallApp />
-      <a
-        href={ROUTE_PATHS.profile}
-        onClick={(e) => {
-          e.preventDefault();
-          navigate('profile');
-          onNavigate();
-        }}
-        aria-current={current === 'profile' ? 'page' : undefined}
-        className="flex items-center gap-3 rounded-2xl border border-slate-200 p-3 transition hover:bg-slate-50 aria-[current=page]:border-orange-300 dark:border-slate-800 dark:hover:bg-slate-800"
-      >
-        <span
-          aria-hidden="true"
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-orange-100 text-sm font-bold text-orange-800 dark:bg-orange-500/20 dark:text-orange-300"
+      <div className="mt-auto flex flex-col gap-3">
+        <TargetProgressCard onNavigate={onNavigate} />
+        <InstallApp />
+        <a
+          href={ROUTE_PATHS.profile}
+          onClick={(e) => {
+            e.preventDefault();
+            navigate('profile');
+            onNavigate();
+          }}
+          aria-current={current === 'profile' ? 'page' : undefined}
+          className="-mx-4 flex items-center gap-3 border-t border-white/10 px-6 pt-4 pb-1 transition hover:bg-white/[0.04] aria-[current=page]:bg-white/[0.06]"
         >
-          {initials(me?.displayName, email || '?')}
-        </span>
-        <span className="min-w-0 leading-tight">
-          <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">
-            {me?.displayName || email}
+          <span
+            aria-hidden="true"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-orange-500 text-sm font-bold text-white"
+          >
+            {initials(me?.displayName, email || '?')}
           </span>
-          <span className="muted block text-xs">{t('Profil ve çıkış')}</span>
-        </span>
-      </a>
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-sm font-semibold text-white">{me?.displayName || email}</span>
+            <span className="block text-xs text-slate-400">{t('Profil ve çıkış')}</span>
+          </span>
+        </a>
+      </div>
+      {feedbackOpen && <FeedbackDialog defaultEmail={me?.email} onClose={() => setFeedbackOpen(false)} />}
     </div>
   );
 }
@@ -227,7 +269,7 @@ export function AppShell({ route, search, children }: Props) {
 
   return (
     <div className="min-h-screen bg-slate-50 lg:pl-64 dark:bg-slate-950">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200 bg-white lg:block dark:border-slate-800 dark:bg-slate-900">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 overflow-y-auto bg-slate-900 lg:block dark:border-r dark:border-slate-800">
         <SidebarContent current={route} onNavigate={() => undefined} />
       </aside>
 
@@ -238,11 +280,11 @@ export function AppShell({ route, search, children }: Props) {
             role="dialog"
             aria-modal="true"
             aria-label={t('Menü')}
-            className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-white shadow-xl motion-safe:animate-fade-up dark:bg-slate-900"
+            className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-slate-900 shadow-xl motion-safe:animate-fade-up"
           >
             <button
               type="button"
-              className="absolute top-4 right-3 grid size-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="absolute top-4 right-3 grid size-9 place-items-center rounded-lg text-slate-400 hover:bg-white/10 hover:text-white"
               onClick={() => setDrawerOpen(false)}
               aria-label={t('Menüyü kapat')}
             >

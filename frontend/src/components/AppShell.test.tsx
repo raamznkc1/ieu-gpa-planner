@@ -135,6 +135,57 @@ describe('AppShell', () => {
   });
 });
 
+describe('Sol menü', () => {
+  it('Ana menü, Araçlar ve Diğer gruplarını gösterir; geri bildirim penceresi menüden açılır', async () => {
+    mockSignedIn();
+    render(<App />);
+    const tools = await screen.findByRole('group', { name: 'Araçlar' });
+    expect(within(tools).getAllByRole('link').map((l) => l.textContent)).toEqual([
+      'Not Simülasyonu',
+      'Transkript Yükle',
+      'Ders ekle',
+    ]);
+    expect(within(screen.getByRole('group', { name: 'Ana menü' })).getByRole('link', { name: 'Hedef GNO' })).toBeInTheDocument();
+    const other = screen.getByRole('group', { name: 'Diğer' });
+    expect(within(other).getByRole('link', { name: 'Ayarlar' })).toBeInTheDocument();
+    await userEvent.click(within(other).getByRole('button', { name: 'Öneri / Hata bildir' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it("'Ders ekle' Dönemlerim'e gider ama etkin öğe Dönemlerim kalır", async () => {
+    mockSignedIn();
+    render(<App />);
+    await userEvent.click(await screen.findByRole('link', { name: 'Ders ekle' }));
+    expect(window.location.pathname).toBe('/donemler');
+    expect(screen.getByRole('link', { name: 'Dönemlerim' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Ders ekle' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('hedef belirlenmemişse "Hedef belirle" kartı Hedef GNO sayfasını açar', async () => {
+    mockSignedIn();
+    render(<App />);
+    const card = await screen.findByRole('region', { name: 'Hedef belirle' });
+    await userEvent.click(within(card).getByRole('link', { name: /Hedef belirle/ }));
+    expect(window.location.pathname).toBe('/hedef');
+  });
+
+  it('kayıtlı hedefe kalan farkı ve ilerlemeyi gösterir', async () => {
+    localStorage.setItem('ieu-gpa-target', '3,50');
+    mockSignedIn();
+    render(<App />);
+    const card = await screen.findByRole('region', { name: 'Hedefine 0,33 kaldı' });
+    expect(card).toHaveTextContent('Hedef GNO: 3,50 · Şu an: 3,17');
+    expect(within(card).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '91');
+  });
+
+  it('hedefe ulaşıldıysa bunu söyler', async () => {
+    localStorage.setItem('ieu-gpa-target', '3,00');
+    mockSignedIn();
+    render(<App />);
+    expect(await screen.findByRole('region', { name: 'Hedefine ulaştın' })).toBeInTheDocument();
+  });
+});
+
 describe('initials', () => {
   it('addan ya da e-postadan baş harfleri çıkarır', () => {
     expect(initials('Ayşe Nur Kaya', 'a@b.c')).toBe('AK');
