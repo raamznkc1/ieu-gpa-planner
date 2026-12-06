@@ -1,12 +1,13 @@
 import { formatPercent, t, tn } from '../i18n';
 import { useState, type ReactNode } from 'react';
-import { gpaTrend, gradedTerms, inProgress, termCards, type TermCard } from '../academic';
+import { estimateGraduation, gpaTrend, gradedTerms, termCards, type TermCard } from '../academic';
 import { PageHeader } from '../components/AppShell';
 import { GpaChart, type SeriesKey } from '../components/GpaChart';
 import { Icon, type IconName } from '../components/icons';
 import { GraduationCard } from '../components/GraduationCard';
 import { GraduationIllustration } from '../components/GraduationIllustration';
 import { RouteLink } from '../components/RouteLink';
+import { Sparkline } from '../components/Sparkline';
 import { usePlanData } from '../planData';
 import type { Route } from '../routes';
 import { termRequirement, useSavedTarget } from '../target';
@@ -14,26 +15,80 @@ import { formatDiff, formatGpa, graduationProgress, type Plan } from '../types';
 import { ErrorBox } from './shared';
 
 
-function StatCard({ label, children, foot }: { label: string; children: ReactNode; foot: ReactNode }) {
+type Tone = 'blue' | 'green' | 'amber';
+
+const TILE: Record<Tone, string> = {
+  blue: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+  green: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+  amber: 'bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300',
+};
+
+const BAR: Record<Tone, string> = { blue: 'bg-blue-600', green: 'bg-emerald-500', amber: 'bg-amber-500' };
+
+/** Başlığında renkli simge kutucuğu olan istatistik kartı; altında isteğe bağlı küçük grafik ya da çubuk. */
+function StatCard({
+  label,
+  icon,
+  tone,
+  children,
+  foot,
+  sparkline,
+  percent,
+}: {
+  label: string;
+  icon: IconName;
+  tone: Tone;
+  children: ReactNode;
+  foot: ReactNode;
+  sparkline?: number[];
+  /** İlerleme çubuğu (0–100). */
+  percent?: number;
+}) {
   return (
-    <section className="card flex flex-col gap-1.5 last:col-span-2 xl:last:col-span-1" aria-label={label}>
-      <h2 className="muted text-sm font-medium">{label}</h2>
+    <section className="card flex flex-col gap-2 last:col-span-2 xl:last:col-span-1" aria-label={label}>
+      <h2 className="flex items-center gap-2.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${TILE[tone]}`}>
+          <Icon name={icon} className="size-4.5" />
+        </span>
+        {label}
+      </h2>
       <div className="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-3xl dark:text-white">
         {children}
       </div>
-      <p className="muted text-sm">{foot}</p>
+      {sparkline && sparkline.length >= 2 && <Sparkline values={sparkline} color="var(--series-dno)" />}
+      {percent != null && (
+        <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <span className={`block h-full rounded-full ${BAR[tone]}`} style={{ width: `${Math.min(100, percent)}%` }} />
+        </span>
+      )}
+      <p className="muted mt-auto text-sm">{foot}</p>
     </section>
   );
 }
 
 /** Koyu, öne çıkan GNO kartı. */
-function GpaCard({ gpa, delta, previousGpa }: { gpa: number | null; delta: number | null; previousGpa: number | null }) {
+function GpaCard({
+  gpa,
+  delta,
+  previousGpa,
+  history,
+}: {
+  gpa: number | null;
+  delta: number | null;
+  previousGpa: number | null;
+  history: number[];
+}) {
   return (
     <section
-      className="col-span-2 flex flex-col gap-1.5 rounded-2xl bg-slate-900 p-5 text-white shadow-sm ring-1 ring-slate-900 xl:col-span-1 dark:bg-orange-500/10 dark:ring-orange-500/40"
+      className="col-span-2 flex flex-col gap-2 rounded-2xl bg-slate-900 p-5 text-white shadow-sm ring-1 ring-slate-900 xl:col-span-1 dark:bg-slate-900 dark:ring-orange-500/40"
       aria-label={t('Genel not ortalaması')}
     >
-      <h2 className="text-sm font-medium text-slate-300">{t('Genel not ortalaması (GNO)')}</h2>
+      <h2 className="flex items-center gap-2.5 text-sm font-medium text-slate-300">
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-orange-500 text-white">
+          <Icon name="trophy" className="size-4.5" />
+        </span>
+        {t('Genel not ortalaması (GNO)')}
+      </h2>
       <div className="flex items-baseline gap-2.5">
         <span className="text-4xl font-extrabold tracking-tight tabular-nums" data-testid="gno">
           {formatGpa(gpa)}
@@ -48,7 +103,8 @@ function GpaCard({ gpa, delta, previousGpa }: { gpa: number | null; delta: numbe
           </span>
         )}
       </div>
-      <p className="text-sm text-slate-300">
+      <Sparkline values={history} color="var(--series-gno)" area />
+      <p className="mt-auto text-sm text-slate-300">
         {previousGpa != null
           ? t('Önceki dönem sonu: {gpa}', { gpa: formatGpa(previousGpa) })
           : t('Notlarını girdikçe hesaplanır')}
@@ -179,10 +235,12 @@ export function OverviewPage({ plan }: { plan: Plan }) {
   const { summary, me } = usePlanData();
   const firstName = me?.displayName?.trim().split(/\s+/)[0];
   const trend = gpaTrend(summary);
-  const current = inProgress(plan);
   const required = summary?.requiredEcts ?? 240;
   const completed = summary?.completedEcts ?? 0;
   const cards = termCards(plan, summary);
+  const graded = gradedTerms(summary);
+  const progress = graduationProgress(completed, 0, required);
+  const estimate = estimateGraduation(plan, summary);
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
@@ -194,9 +252,17 @@ export function OverviewPage({ plan }: { plan: Plan }) {
       <ErrorBox />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <GpaCard gpa={summary?.cumulativeGpa ?? null} delta={trend.delta} previousGpa={trend.previousGpa} />
+        <GpaCard
+          gpa={summary?.cumulativeGpa ?? null}
+          delta={trend.delta}
+          previousGpa={trend.previousGpa}
+          history={graded.map((term) => term.cumulativeGpa!).filter((v) => v != null)}
+        />
         <StatCard
           label={t("Son dönemin DNO'su")}
+          icon="chart"
+          tone="blue"
+          sparkline={graded.map((term) => term.termGpa!)}
           foot={
             trend.latest
               ? `${t('{n}. dönem', { n: trend.latest.semester })} · ${t('{n} AKTS', { n: trend.latest.termEcts })}`
@@ -207,16 +273,24 @@ export function OverviewPage({ plan }: { plan: Plan }) {
         </StatCard>
         <StatCard
           label={t('Tamamlanan AKTS')}
-          foot={t("Mezuniyetin {percent}'si", {
-            percent: formatPercent(graduationProgress(completed, 0, required).completedPercent),
-          })}
+          icon="check"
+          tone="green"
+          percent={progress.completedPercent}
+          foot={t("Mezuniyetin {percent}'si", { percent: formatPercent(progress.completedPercent) })}
         >
           {completed}
           <span className="muted text-lg font-semibold"> / {required}</span>
         </StatCard>
         <StatCard
           label={t('Kalan AKTS')}
-          foot={current.ects > 0 ? t('Bu dönem {n} AKTS alıyorsun', { n: current.ects }) : t('Bu dönem ders seçilmedi')}
+          icon="clock"
+          tone="amber"
+          percent={100 - progress.completedPercent}
+          foot={
+            estimate.done
+              ? t('Mezuniyet için gereken AKTS tamam')
+              : t('Tahmini mezuniyet: {term}', { term: estimate.label })
+          }
         >
           {Math.max(0, required - completed)}
         </StatCard>

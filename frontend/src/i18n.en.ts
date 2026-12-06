@@ -288,6 +288,7 @@ export const EN: Record<string, string> = {
   'Bu dönem alınan': 'This semester',
   Kalan: 'Remaining',
   'Tahmini mezuniyet': 'Estimated graduation',
+  'Tahmini mezuniyet: {term}': 'Estimated graduation: {term}',
   Tamamlandı: 'Completed',
   '{n}. dönem sonu': 'End of semester {n}',
   'Eksik derslerini gör': 'See your missing courses',

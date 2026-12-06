@@ -52,7 +52,16 @@ describe('Genel Bakış', () => {
 
     expect(screen.getByRole('region', { name: "Son dönemin DNO'su" })).toHaveTextContent('2,502. dönem · 6 AKTS');
     expect(screen.getByRole('region', { name: 'Tamamlanan AKTS' })).toHaveTextContent('18 / 240');
-    expect(screen.getByRole('region', { name: 'Kalan AKTS' })).toHaveTextContent('222Bu dönem 6 AKTS alıyorsun');
+    expect(screen.getByRole('region', { name: 'Kalan AKTS' })).toHaveTextContent('222Tahmini mezuniyet: 2028 Bahar');
+  });
+
+  it('GNO ve DNO kartlarında son dönemlerin gidişatını küçük grafikle gösterir', async () => {
+    mockSignedIn();
+    render(<App />);
+    const gpa = await screen.findByRole('region', { name: 'Genel not ortalaması' });
+    expect(within(gpa).getByTestId('sparkline')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: "Son dönemin DNO'su" })).getByTestId('sparkline')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Tamamlanan AKTS' })).queryByTestId('sparkline')).toBeNull();
   });
 
   it('ad yoksa yalnızca "Merhaba" der', async () => {
