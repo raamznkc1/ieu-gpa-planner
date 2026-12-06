@@ -15,9 +15,9 @@ export function GpaHero({ summary, inProgressEcts }: Props) {
   return (
     <section
       aria-label="Genel durum"
-      className="grid overflow-hidden rounded-3xl shadow-lg shadow-fuchsia-900/10 motion-safe:animate-fade-up md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] dark:shadow-black/30"
+      className="grid overflow-hidden rounded-3xl shadow-lg shadow-slate-900/10 motion-safe:animate-fade-up md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] dark:shadow-black/30"
     >
-      <div className="relative bg-linear-to-br from-rose-500 via-fuchsia-600 to-indigo-600 p-6 text-white sm:p-7">
+      <div className="relative bg-slate-900 p-6 text-white sm:p-7">
         <div aria-hidden="true" className="absolute -top-10 -right-10 size-40 rounded-full bg-white/10 blur-2xl" />
         <div className="text-sm font-medium text-white/80">Genel not ortalaması</div>
         <div className="mt-1 text-6xl font-black tracking-tight tabular-nums sm:text-7xl" data-testid="gno">
@@ -32,7 +32,7 @@ export function GpaHero({ summary, inProgressEcts }: Props) {
         <div className="grid grid-cols-3 gap-3 text-center sm:text-left">
           <Stat label="Tamamlanan" value={completed} tone="text-emerald-600 dark:text-emerald-400" />
           <Stat label="Alınıyor" value={inProgressEcts} tone="text-sky-600 dark:text-sky-400" />
-          <Stat label="Kalan" value={progress.remainingEcts} tone="text-rose-600 dark:text-rose-400" />
+          <Stat label="Kalan" value={progress.remainingEcts} tone="text-orange-700 dark:text-orange-400" />
         </div>
         <div>
           <div className="mb-1.5 flex justify-between text-sm">

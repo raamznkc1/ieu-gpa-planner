@@ -118,9 +118,9 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
                 {TYPES.map((t) => (
                   <label
                     key={t.value}
-                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-medium transition has-focus-visible:outline-2 has-focus-visible:outline-rose-500 ${
+                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-medium transition has-focus-visible:outline-2 has-focus-visible:outline-orange-500 ${
                       type === t.value
-                        ? 'border-rose-400 bg-rose-50 text-rose-700 dark:border-rose-500/70 dark:bg-rose-500/15 dark:text-rose-300'
+                        ? 'border-orange-400 bg-orange-50 text-orange-700 dark:border-orange-500/70 dark:bg-orange-500/15 dark:text-orange-300'
                         : 'border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -151,7 +151,7 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
                 required
                 aria-invalid={fieldErrors.message ? true : undefined}
                 placeholder="Ne önerirsin ya da ne ters gitti?"
-                className="min-h-32 resize-y rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-normal shadow-xs focus:border-rose-500 focus:ring-2 focus:ring-rose-500/25 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
+                className="min-h-32 resize-y rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm font-normal shadow-xs focus:border-orange-500 focus:ring-2 focus:ring-orange-500/25 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
               />
               <span className="flex justify-between gap-2 text-xs font-normal">
                 <span className="text-red-600 dark:text-red-400">{fieldErrors.message}</span>

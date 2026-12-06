@@ -15,7 +15,7 @@ export function AuthCard({ icon, title, subtitle, children, footer }: Props) {
       <div className="text-center">
         <div
           aria-hidden="true"
-          className="mx-auto mb-3 grid size-14 place-items-center rounded-2xl bg-linear-to-br from-rose-500 via-fuchsia-500 to-indigo-500 text-2xl shadow-lg shadow-fuchsia-500/30"
+          className="mx-auto mb-3 grid size-14 place-items-center rounded-2xl bg-slate-900 text-2xl shadow-lg shadow-slate-900/20 dark:bg-slate-800"
         >
           {icon}
         </div>

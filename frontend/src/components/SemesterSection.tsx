@@ -18,7 +18,7 @@ interface Props {
 }
 
 /** Kartın sol şeridi: her yıl başka renk. */
-const YEAR_STRIPES = ['border-l-rose-500', 'border-l-fuchsia-500', 'border-l-violet-500', 'border-l-indigo-500'];
+const YEAR_STRIPES = ['border-l-orange-500', 'border-l-amber-500', 'border-l-sky-600', 'border-l-slate-700'];
 
 function semesterTitle(semester: number) {
   if (semester > 8) return `${semester}. Dönem (ek)`;

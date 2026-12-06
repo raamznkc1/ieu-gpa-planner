@@ -66,7 +66,7 @@ export function Profile({ email, onChangePassword, onLogout, onLogoutAll, onBack
       <section className="card flex items-center gap-4">
         <div
           aria-hidden="true"
-          className="grid size-14 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-rose-500 via-fuchsia-500 to-indigo-500 text-2xl font-black text-white uppercase shadow-lg shadow-fuchsia-500/30"
+          className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-2xl font-black text-orange-800 uppercase dark:bg-orange-500/20 dark:text-orange-300 shadow-lg shadow-orange-500/30"
         >
           {email.charAt(0)}
         </div>

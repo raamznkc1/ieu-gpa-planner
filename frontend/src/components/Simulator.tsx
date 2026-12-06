@@ -111,7 +111,7 @@ export function Simulator({ pendingCourses, onSimulate }: Props) {
       )}
       {result && (
         <p
-          className="mt-4 rounded-xl bg-linear-to-r from-violet-50 to-fuchsia-50 px-4 py-3 text-base motion-safe:animate-pop dark:from-violet-500/10 dark:to-fuchsia-500/10"
+          className="mt-4 rounded-xl bg-orange-50 px-4 py-3 text-base motion-safe:animate-pop dark:bg-orange-500/10"
           role="status"
         >
           GNO şu olur: <strong className="text-xl tabular-nums">{formatGpa(result.simulatedGpa)}</strong>

@@ -41,17 +41,17 @@ export function AuthForm({ onSubmit, onForgot }: Props) {
   return (
     <div className="mx-auto mt-4 flex max-w-md flex-col gap-5 sm:mt-10">
       <div className="text-center">
-        <h2 className="bg-linear-to-r from-rose-600 via-fuchsia-600 to-indigo-600 bg-clip-text text-3xl font-black tracking-tight text-transparent dark:from-rose-400 dark:via-fuchsia-400 dark:to-indigo-400">
+        <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
           Ortalamanı planla
         </h2>
         <p className="muted mt-2">Bölümünü seç, notlarını gir, GNO'nu gör; “ya şu notları alırsam?” diye dene.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800" role="tablist">
-        <button role="tab" aria-selected={isLogin} className={`rounded-lg py-1.5 text-sm font-semibold transition ${isLogin ? 'bg-white text-rose-600 shadow-sm dark:bg-slate-900 dark:text-rose-400' : 'text-slate-600 dark:text-slate-400'}`} onClick={() => setMode('login')}>
+        <button role="tab" aria-selected={isLogin} className={`rounded-lg py-1.5 text-sm font-semibold transition ${isLogin ? 'bg-white text-orange-700 shadow-sm dark:bg-slate-900 dark:text-orange-400' : 'text-slate-600 dark:text-slate-400'}`} onClick={() => setMode('login')}>
           Giriş yap
         </button>
-        <button role="tab" aria-selected={!isLogin} className={`rounded-lg py-1.5 text-sm font-semibold transition ${!isLogin ? 'bg-white text-rose-600 shadow-sm dark:bg-slate-900 dark:text-rose-400' : 'text-slate-600 dark:text-slate-400'}`} onClick={() => setMode('register')}>
+        <button role="tab" aria-selected={!isLogin} className={`rounded-lg py-1.5 text-sm font-semibold transition ${!isLogin ? 'bg-white text-orange-700 shadow-sm dark:bg-slate-900 dark:text-orange-400' : 'text-slate-600 dark:text-slate-400'}`} onClick={() => setMode('register')}>
           Kayıt ol
         </button>
       </div>

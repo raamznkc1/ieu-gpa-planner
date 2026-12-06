@@ -63,7 +63,7 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
           <div className="muted text-xs font-normal">{course.slotCode}</div>
         )}
         {!course.curriculumRow && (
-          <span className="mt-0.5 block w-fit rounded-full bg-violet-100 px-1.5 text-[0.7rem] font-medium text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+          <span className="mt-0.5 block w-fit rounded-full bg-slate-100 px-1.5 text-[0.7rem] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
             ekstra
           </span>
         )}

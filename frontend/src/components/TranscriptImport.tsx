@@ -31,11 +31,11 @@ type State =
   | { step: 'done'; count: number; transcriptGpa?: number };
 
 const KIND_CLASSES: Record<ImportPlacement['kind'], string> = {
-  COMPULSORY: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300',
+  COMPULSORY: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100',
   LANGUAGE: 'bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300',
-  POOL: 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-500/15 dark:text-fuchsia-300',
+  POOL: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
   RETAKE: 'bg-orange-100 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
-  EXTRA: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
+  EXTRA: 'bg-orange-100 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300',
 };
 
 /** Önizlemede "nereye yerleşecek" etiketi. */
@@ -156,7 +156,7 @@ export function TranscriptImport({
           onDrop={onDrop}
           className={`flex flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
             dragging
-              ? 'border-fuchsia-400 bg-fuchsia-50 dark:bg-fuchsia-500/10'
+              ? 'border-orange-400 bg-orange-50 dark:bg-orange-500/10'
               : 'border-slate-300 dark:border-slate-700'
           }`}
         >

@@ -79,7 +79,7 @@ export function CoursePicker({ options, onPick, label, placeholder = 'Ders ara (
               key={m.code}
               role="option"
               aria-selected={i === active}
-              className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-sm ${i === active ? 'bg-rose-50 text-rose-900 dark:bg-rose-500/15 dark:text-rose-100' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+              className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-sm ${i === active ? 'bg-orange-50 text-orange-900 dark:bg-orange-500/15 dark:text-orange-100' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
               // onBlur'dan önce çalışsın diye mouseDown
               onMouseDown={(e) => {
                 e.preventDefault();

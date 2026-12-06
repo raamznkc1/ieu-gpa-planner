@@ -46,14 +46,14 @@
   input,
   select {
     @apply min-w-0 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm shadow-xs transition
-      focus:border-rose-500 focus:ring-2 focus:ring-rose-500/25 focus:outline-none
-      dark:border-slate-700 dark:bg-slate-900 dark:focus:border-rose-400;
+      focus:border-orange-500 focus:ring-2 focus:ring-orange-500/25 focus:outline-none
+      dark:border-slate-700 dark:bg-slate-900 dark:focus:border-orange-400;
   }
   button {
     @apply cursor-pointer disabled:cursor-default disabled:opacity-60;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-rose-500;
+    @apply outline-2 outline-offset-2 outline-orange-500;
   }
 }
 
@@ -68,12 +68,12 @@
       dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-linear-to-r from-rose-600 to-fuchsia-600
-      px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm shadow-rose-600/20 transition
-      hover:brightness-110 active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-orange-700
+      px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm shadow-orange-700/20 transition
+      hover:bg-orange-800 dark:bg-orange-500 dark:text-slate-950 dark:hover:bg-orange-400 active:scale-[0.98];
   }
   .btn-link {
-    @apply text-sm font-medium text-rose-600 underline-offset-2 transition hover:underline dark:text-rose-400;
+    @apply text-sm font-medium text-orange-700 underline-offset-2 transition hover:underline dark:text-orange-400;
   }
   .btn-danger {
     @apply text-sm font-medium text-red-600 underline-offset-2 hover:underline dark:text-red-400;

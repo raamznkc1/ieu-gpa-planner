@@ -30,7 +30,7 @@ function Logo() {
     <div className="flex items-center gap-2.5">
       <span
         aria-hidden="true"
-        className="grid size-9 place-items-center rounded-xl bg-linear-to-br from-rose-500 via-fuchsia-500 to-indigo-500 text-sm font-black text-white shadow-md shadow-fuchsia-500/30"
+        className="grid size-9 place-items-center rounded-xl bg-slate-900 text-sm font-black text-orange-400 shadow-md shadow-slate-900/20 dark:bg-slate-800"
       >
         İEÜ
       </span>
@@ -155,7 +155,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,var(--color-rose-100),transparent_55%)] dark:bg-[radial-gradient(ellipse_at_top,--alpha(var(--color-fuchsia-950)/60%),transparent_55%)]">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/75 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/70">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
           <Logo />
@@ -170,7 +170,7 @@ export function App() {
                 >
                   <span
                     aria-hidden="true"
-                    className="grid size-6 place-items-center rounded-full bg-linear-to-br from-rose-500 to-indigo-500 text-xs font-bold text-white uppercase"
+                    className="grid size-6 place-items-center rounded-full bg-orange-100 text-xs font-bold text-orange-800 uppercase dark:bg-orange-500/20 dark:text-orange-300"
                   >
                     {session.email.charAt(0)}
                   </span>

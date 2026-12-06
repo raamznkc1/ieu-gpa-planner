@@ -83,7 +83,7 @@ export function AdminFeedback({ onBack }: { onBack: () => void }) {
                 onClick={() => setFilter(t)}
                 className={`rounded-full border px-3 py-1 text-sm font-medium transition ${
                   filter === t
-                    ? 'border-rose-400 bg-rose-50 text-rose-700 dark:border-rose-500/70 dark:bg-rose-500/15 dark:text-rose-300'
+                    ? 'border-orange-400 bg-orange-50 text-orange-700 dark:border-orange-500/70 dark:bg-orange-500/15 dark:text-orange-300'
                     : 'border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
