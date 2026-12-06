@@ -165,7 +165,7 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'], 
         >
           <defs>
             <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" style={{ stopColor: 'var(--series-gno)', stopOpacity: 0.22 }} />
+              <stop offset="0" style={{ stopColor: 'var(--series-gno)', stopOpacity: 'var(--series-gno-area)' }} />
               <stop offset="1" style={{ stopColor: 'var(--series-gno)', stopOpacity: 0 }} />
             </linearGradient>
           </defs>
