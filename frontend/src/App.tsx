@@ -2,7 +2,7 @@ import { t } from './i18n';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError, EMAIL_NOT_VERIFIED, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
 import { AdminFeedback, readAdminLink } from './components/AdminFeedback';
-import { AppShell, LangSwitch, ThemeSwitch } from './components/AppShell';
+import { AppShell, Decorations, LangSwitch, ThemeSwitch } from './components/AppShell';
 import { AuthForm, type AuthMode } from './components/AuthForm';
 import { Footer } from './components/Footer';
 import { ForgotPassword } from './components/ForgotPassword';
@@ -75,7 +75,8 @@ function PublicLink({ page, className, children }: { page: PublicPage; className
 /** Giriş yapmamışken çerçeve: üstte logo, giriş/kayıt bağlantıları ve tema; altta altbilgi. */
 function AuthLayout({ page, children }: { page: PublicPage; children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
+    <div className="relative isolate flex min-h-screen flex-col bg-cream dark:bg-slate-950">
+      <Decorations />
       <header className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-4 sm:gap-3 sm:px-6">
         <PublicLink page="landing" className="flex min-w-0 items-center gap-3">
           <span

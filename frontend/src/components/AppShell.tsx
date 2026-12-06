@@ -244,6 +244,17 @@ function ProgramChip() {
   );
 }
 
+/** Sağ üst köşede hafif bulanık turuncu ve mavi şekiller (yalnızca süs). */
+export function Decorations() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div className="absolute -top-40 -right-24 size-[28rem] rounded-full bg-orange-300/35 blur-3xl dark:bg-orange-500/10" />
+      <div className="absolute -top-24 right-[22rem] size-72 rounded-full bg-sky-300/25 blur-3xl dark:bg-sky-500/10" />
+      <div className="absolute top-40 -right-10 size-56 rounded-full bg-amber-200/30 blur-3xl dark:bg-amber-400/5" />
+    </div>
+  );
+}
+
 interface Props {
   route: Route;
   /** Üst bardaki arama (Ctrl K) düğmesi; yoksa gösterilmez. */
@@ -268,7 +279,8 @@ export function AppShell({ route, search, children }: Props) {
   }, [route]);
 
   return (
-    <div className="min-h-screen bg-slate-50 lg:pl-64 dark:bg-slate-950">
+    <div className="relative isolate min-h-screen bg-cream lg:pl-64 dark:bg-slate-950">
+      <Decorations />
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 overflow-y-auto bg-slate-900 lg:block dark:border-r dark:border-slate-800">
         <SidebarContent current={route} onNavigate={() => undefined} />
       </aside>
@@ -296,7 +308,7 @@ export function AppShell({ route, search, children }: Props) {
       )}
 
       <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-3 sm:px-6 lg:px-8">
-        <header className="sticky top-0 z-20 -mx-3 flex items-center gap-2 bg-slate-50/85 px-3 py-3 backdrop-blur-md sm:-mx-6 sm:gap-3 sm:px-6 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-5 lg:backdrop-blur-none dark:bg-slate-950/85 lg:dark:bg-transparent">
+        <header className="sticky top-0 z-20 -mx-3 flex items-center gap-2 bg-cream/85 px-3 py-3 backdrop-blur-md sm:-mx-6 sm:gap-3 sm:px-6 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-5 lg:backdrop-blur-none dark:bg-slate-950/85 lg:dark:bg-transparent">
           <button
             type="button"
             className="grid size-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 lg:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"

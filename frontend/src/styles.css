@@ -6,6 +6,9 @@
 @theme {
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
 
+  /* Sayfa zemini: açık, sıcak krem */
+  --color-cream: #faf6f0;
+
   --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-pop: pop 0.25s ease-out both;
 
@@ -34,7 +37,7 @@
 @layer base {
   html {
     color-scheme: light;
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-cream text-slate-900 antialiased;
   }
   html.dark {
     color-scheme: dark;
