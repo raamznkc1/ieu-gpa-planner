@@ -41,7 +41,10 @@ describe('App', () => {
     vi.spyOn(api, 'listCurricula').mockResolvedValue([]);
     render(<App />);
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Kayıt ol' }));
+    // Tanıtım sayfasından "Ücretsiz başla" → /kayit, Kayıt ol sekmesi seçili
+    await userEvent.click(screen.getAllByRole('link', { name: /Ücretsiz başla/ })[0]);
+    expect(window.location.pathname).toBe('/kayit');
+    expect(screen.getByRole('tab', { name: 'Kayıt ol' })).toHaveAttribute('aria-selected', 'true');
     await userEvent.type(screen.getByLabelText('E-posta'), 'ayse@std.ieu.edu.tr');
     await userEvent.type(screen.getByLabelText('Şifre'), 'gizli-sifre-1');
     await userEvent.click(screen.getByRole('button', { name: 'Hesap oluştur' }));
@@ -55,9 +58,11 @@ describe('App', () => {
     expect(verify).toHaveBeenCalledWith('ayse@std.ieu.edu.tr', '123456', 'gizli-sifre-1');
     expect(await screen.findByRole('navigation', { name: 'Ana menü' })).toBeInTheDocument();
     expect(localStorage.getItem('ieu-gpa-token')).toBe('t');
+    expect(window.location.pathname).toBe('/');
   });
 
   it('doğrulanmamış hesapla girişte doğrulama ekranına geçer', async () => {
+    window.history.replaceState(null, '', '/giris');
     vi.spyOn(api, 'login').mockRejectedValue(
       new ApiError('E-posta adresin henüz doğrulanmadı.', 403, {}, 'EMAIL_NOT_VERIFIED'),
     );
@@ -80,6 +85,7 @@ describe('App', () => {
   });
 
   it('"Şifremi unuttum" yazılı e-postayla sıfırlama ekranını açar', async () => {
+    window.history.replaceState(null, '', '/giris');
     const forgot = vi.spyOn(api, 'forgotPassword').mockResolvedValue({ message: 'Bu e-posta kayıtlıysa kod gönderildi.' });
     render(<App />);
     await userEvent.type(screen.getByLabelText('E-posta'), 'ali@std.ieu.edu.tr');

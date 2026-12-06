@@ -9,11 +9,20 @@ interface Props {
   onSubmit: (mode: AuthMode, email: string, password: string) => Promise<void>;
   /** "Şifremi unuttum": yazılmış e-postayla sıfırlama ekranını açar. */
   onForgot?: (email: string) => void;
+  /** Verilirse sekme dışarıdan yönetilir (adresle eşleşir: /giris, /kayit). */
+  mode?: AuthMode;
+  onModeChange?: (mode: AuthMode) => void;
 }
 
 /** Giriş / kayıt formu. */
-export function AuthForm({ onSubmit, onForgot }: Props) {
-  const [mode, setMode] = useState<AuthMode>('login');
+export function AuthForm({ onSubmit, onForgot, mode: controlledMode, onModeChange }: Props) {
+  const [ownMode, setOwnMode] = useState<AuthMode>('login');
+  const mode = controlledMode ?? ownMode;
+  const setMode = (next: AuthMode) => {
+    setOwnMode(next);
+    setError(null);
+    onModeChange?.(next);
+  };
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -41,9 +50,9 @@ export function AuthForm({ onSubmit, onForgot }: Props) {
   return (
     <div className="mx-auto mt-4 flex max-w-md flex-col gap-5 sm:mt-10">
       <div className="text-center">
-        <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+        <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
           Ortalamanı planla
-        </h2>
+        </h1>
         <p className="muted mt-2">Bölümünü seç, notlarını gir, GNO'nu gör; “ya şu notları alırsam?” diye dene.</p>
       </div>
 

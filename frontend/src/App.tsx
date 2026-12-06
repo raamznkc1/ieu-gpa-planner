@@ -10,6 +10,7 @@ import { Profile } from './components/Profile';
 import { SearchPalette } from './components/SearchPalette';
 import { VerifyEmail } from './components/VerifyEmail';
 import { GraduationPage } from './pages/GraduationPage';
+import { LandingPage } from './pages/LandingPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { SemestersPage } from './pages/SemestersPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -19,7 +20,16 @@ import { TargetPage } from './pages/TargetPage';
 import { TranscriptPage } from './pages/TranscriptPage';
 import { PlanDataProvider, usePlanData } from './planData';
 import { clearResetLink, readResetLink } from './resetLink';
-import { ROUTE_PATHS, useRoute, type Route } from './routes';
+import {
+  leavePublicPath,
+  navigatePublic,
+  PUBLIC_PATHS,
+  ROUTE_PATHS,
+  usePublicPage,
+  useRoute,
+  type PublicPage,
+  type Route,
+} from './routes';
 import type { Plan } from './types';
 
 /** Giriş yapılmamışken gösterilen ekran. */
@@ -44,12 +54,29 @@ function redirectLegacyAdminLink() {
   }
 }
 
-/** Giriş ekranlarının çerçevesi: üstte logo ve tema, altta altbilgi. */
-function AuthLayout({ children }: { children: ReactNode }) {
+/** Herkese açık sayfalar arası bağlantı (sayfayı yeniden yüklemeden). */
+function PublicLink({ page, className, children }: { page: PublicPage; className?: string; children: ReactNode }) {
+  return (
+    <a
+      href={PUBLIC_PATHS[page]}
+      className={className}
+      onClick={(e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        navigatePublic(page);
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+/** Giriş yapmamışken çerçeve: üstte logo, giriş/kayıt bağlantıları ve tema; altta altbilgi. */
+function AuthLayout({ page, children }: { page: PublicPage; children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
-      <header className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-4">
-        <div className="flex items-center gap-3">
+      <header className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 py-4 sm:gap-3 sm:px-6">
+        <PublicLink page="landing" className="flex min-w-0 items-center gap-3">
           <span
             aria-hidden="true"
             className="grid size-10 place-items-center rounded-xl bg-slate-900 text-orange-400 shadow-sm dark:bg-slate-800"
@@ -60,12 +87,22 @@ function AuthLayout({ children }: { children: ReactNode }) {
             <div className="font-bold tracking-tight text-slate-900 dark:text-white">GNO Planlayıcı</div>
             <div className="muted text-xs">İEÜ öğrencileri için</div>
           </div>
-        </div>
-        <div className="ml-auto">
-          <ThemeSwitch />
-        </div>
+        </PublicLink>
+        <nav aria-label="Hesap" className="ml-auto flex items-center gap-2">
+          {page !== 'login' && (
+            <PublicLink page="login" className="btn-link hidden px-2 text-sm font-semibold sm:inline">
+              Giriş yap
+            </PublicLink>
+          )}
+          {page === 'landing' && (
+            <PublicLink page="register" className="btn-primary hidden rounded-xl px-4 py-2 min-[400px]:inline-flex">
+              Ücretsiz başla
+            </PublicLink>
+          )}
+        </nav>
+        <ThemeSwitch />
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-3 pt-2 pb-16 sm:px-4 sm:pt-6">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-16 sm:px-6 sm:pt-10">{children}</main>
       <Footer />
     </div>
   );
@@ -140,6 +177,7 @@ export function App() {
   const [session, setSession] = useState<Session | null>(() => loadSession());
   const [screen, setScreen] = useState<AuthScreen>(initialScreen);
   useState(redirectLegacyAdminLink);
+  const publicPage = usePublicPage();
 
   // Token süresi dolarsa (401) giriş ekranına dön
   useEffect(() => {
@@ -149,6 +187,7 @@ export function App() {
   }, []);
 
   function signIn(s: Session) {
+    leavePublicPath();
     saveSession(s);
     setSession(s);
     setScreen({ kind: 'login' });
@@ -175,6 +214,7 @@ export function App() {
   function logout() {
     saveSession(null);
     setSession(null);
+    navigatePublic('login', true);
   }
 
   async function logoutEverywhere() {
@@ -209,7 +249,15 @@ export function App() {
         />
       );
     }
-    return <AuthForm onSubmit={authenticate} onForgot={(email) => setScreen({ kind: 'forgot', email })} />;
+    if (publicPage === 'landing') return <LandingPage />;
+    return (
+      <AuthForm
+        mode={publicPage === 'register' ? 'register' : 'login'}
+        onModeChange={(mode) => navigatePublic(mode, true)}
+        onSubmit={authenticate}
+        onForgot={(email) => setScreen({ kind: 'forgot', email })}
+      />
+    );
   }
 
   if (session && screen.kind !== 'forgot') {
@@ -227,5 +275,25 @@ export function App() {
       </PlanDataProvider>
     );
   }
-  return <AuthLayout>{authScreen()}</AuthLayout>;
+  return (
+    <AuthLayout page={screen.kind === 'login' ? publicPage : 'login'}>
+      <AuthTitle page={screen.kind === 'login' ? publicPage : screen.kind} />
+      {authScreen()}
+    </AuthLayout>
+  );
+}
+
+const AUTH_TITLES: Record<string, string> = {
+  login: 'Giriş yap',
+  register: 'Kayıt ol',
+  verify: 'E-postanı doğrula',
+  forgot: 'Şifremi unuttum',
+};
+
+/** Giriş ekranlarında sekme başlığı (tanıtım sayfası kendi başlığını koyar). */
+function AuthTitle({ page }: { page: string }) {
+  useEffect(() => {
+    if (AUTH_TITLES[page]) document.title = `${AUTH_TITLES[page]} · GNO Planlayıcı`;
+  }, [page]);
+  return null;
 }

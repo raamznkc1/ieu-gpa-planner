@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/** Uygulamanın sayfaları. Adresler sunucudaki SpaRoutesController ile aynı tutulmalı. */
+/** Uygulamanın sayfaları. Adresler (ve /giris, /kayit) sunucudaki SpaRoutesController ile aynı tutulmalı. */
 export type Route =
   | 'overview'
   | 'semesters'
@@ -85,4 +85,40 @@ export function currentAcademicTerm(date = new Date()): string {
   if (month === 1) return `${year - 1}-${year} Güz`;
   if (month <= 6) return `${year - 1}-${year} Bahar`;
   return `${year - 1}-${year} Yaz`;
+}
+
+// --- Giriş yapmamış ziyaretçinin adresleri ---
+
+/** Tanıtım (`/`), giriş (`/giris`) ve kayıt (`/kayit`). Diğer adreslerde giriş formu açılır. */
+export type PublicPage = 'landing' | 'login' | 'register';
+
+export const PUBLIC_PATHS: Record<PublicPage, string> = { landing: '/', login: '/giris', register: '/kayit' };
+
+export function publicPageFromPath(pathname: string): PublicPage {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (path === PUBLIC_PATHS.landing) return 'landing';
+  return path === PUBLIC_PATHS.register ? 'register' : 'login';
+}
+
+/** Tanıtım/giriş/kayıt sayfaları arasında geçer; `replace` geçmişe yeni kayıt eklemez. */
+export function navigatePublic(page: PublicPage, replace = false) {
+  const url = PUBLIC_PATHS[page];
+  if (window.location.pathname !== url) {
+    window.history[replace ? 'replaceState' : 'pushState'](null, '', url);
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+  if (!replace) window.scrollTo?.({ top: 0 });
+}
+
+export function usePublicPage(): PublicPage {
+  return useSyncExternalStore(subscribe, () => publicPageFromPath(window.location.pathname));
+}
+
+/** Giriş yapılınca `/giris` ve `/kayit` adresleri Genel Bakış'a çevrilir; diğer adresler (ör. `/yonetim`) korunur. */
+export function leavePublicPath() {
+  const page = publicPageFromPath(window.location.pathname);
+  if (page !== 'landing' && window.location.pathname !== '/' && routeFromPath(window.location.pathname) === 'overview') {
+    window.history.replaceState(null, '', '/');
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  }
 }

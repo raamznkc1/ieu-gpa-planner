@@ -86,6 +86,12 @@ const PATHS: Record<string, ReactNode> = {
   ),
   star: <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />,
   check: <path d="m5 12 5 5 9-10" />,
+  lock: (
+    <>
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+      <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" />
+    </>
+  ),
 };
 
 export type IconName = keyof typeof PATHS;
