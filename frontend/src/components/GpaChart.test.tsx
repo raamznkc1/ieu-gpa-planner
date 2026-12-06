@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { SemesterGpa } from '../types';
-import { chartTerms, GpaChart } from './GpaChart';
+import { chartTerms, GpaChart, yDomain } from './GpaChart';
 
 const term = (semester: number, termGpa: number | null, cumulativeGpa: number | null): SemesterGpa => ({
   semester,
@@ -36,7 +36,7 @@ describe('GpaChart', () => {
 
   it('ok tuşlarıyla dönemler arasında gezilir', () => {
     render(<GpaChart terms={terms} />);
-    const chart = screen.getByRole('img', { name: /DNO ve GNO grafiği/ });
+    const chart = screen.getByRole('img', { name: /GNO ve DNO grafiği/ });
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
     const tip = screen.getByRole('status');
@@ -50,5 +50,24 @@ describe('GpaChart', () => {
     render(<GpaChart terms={terms} />);
     const rows = within(screen.getByRole('table', { hidden: true })).getAllByRole('row', { hidden: true });
     expect(rows).toHaveLength(5); // başlık + 4 dönem
+  });
+
+  it('tek seri gösterilebilir: lejant yok, yalnızca o serinin çizgisi ve etiketi var', () => {
+    const { container } = render(<GpaChart terms={terms} series={['cumulativeGpa']} />);
+    expect(screen.getByRole('img', { name: /Dönemlere göre GNO grafiği\. Son GNO 3,00\./ })).toBeInTheDocument();
+    expect(screen.queryByText('DNO 3,00')).not.toBeInTheDocument();
+    expect(container.querySelectorAll('path[stroke="var(--series-dno)"]')).toHaveLength(0);
+    expect(container.querySelectorAll('path[stroke="var(--series-gno)"]').length).toBeGreaterThan(0);
+  });
+});
+
+describe('yDomain', () => {
+  it("4'te biter, verinin altındaki tam sayıdan başlar", () => {
+    expect(yDomain([2.91, 3.24])).toEqual([2, 3, 4]);
+    expect(yDomain([3.05, 3.5])).toEqual([2, 3, 4]);
+    expect(yDomain([3.5, 4])).toEqual([3, 4]);
+    expect(yDomain([4])).toEqual([3, 4]);
+    expect(yDomain([0.8, 2])).toEqual([0, 1, 2, 3, 4]);
+    expect(yDomain([0])).toEqual([0, 1, 2, 3, 4]);
   });
 });

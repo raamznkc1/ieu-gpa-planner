@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { formatGpa, type SemesterGpa } from '../types';
 
+export type SeriesKey = 'cumulativeGpa' | 'termGpa';
+
 interface Props {
   terms: SemesterGpa[];
+  /** Gösterilecek seriler (varsayılan ikisi). Tek seride lejant yoktur; başlık seriyi söyler. */
+  series?: SeriesKey[];
 }
 
-type SeriesKey = 'cumulativeGpa' | 'termGpa';
-
-const SERIES: { key: SeriesKey; name: string; color: string }[] = [
+const ALL_SERIES: { key: SeriesKey; name: string; color: string }[] = [
   { key: 'cumulativeGpa', name: 'GNO', color: 'var(--series-gno)' },
   { key: 'termGpa', name: 'DNO', color: 'var(--series-dno)' },
 ];
@@ -15,7 +17,17 @@ const SERIES: { key: SeriesKey; name: string; color: string }[] = [
 const HEIGHT = 240;
 const M = { top: 14, right: 78, bottom: 30, left: 34 };
 const TOOLTIP_W = 128;
-const Y_TICKS = [0, 1, 2, 3, 4];
+
+/**
+ * Dikey eksen: 4'te biter, verinin altındaki ilk tam sayıdan başlar (değer tam sayıya 0,3'ten yakınsa bir
+ * altından), böylece küçük değişimler görünür. Ör. en düşük 2,91 → 2–4, 3,05 → 2–4, 0,8 → 0–4.
+ */
+export function yDomain(values: number[]): number[] {
+  const min = Math.min(...values);
+  const floor = Math.floor(min);
+  const low = Math.max(0, Math.min(3, min - floor < 0.3 ? floor - 1 : floor));
+  return Array.from({ length: 4 - low + 1 }, (_, i) => low + i);
+}
 
 /** Grafikte gösterilecek dönemler: ilk notlu dönemden son notlu döneme kadar (aradaki notsuzlar boşluk olur). */
 export function chartTerms(terms: SemesterGpa[]): SemesterGpa[] {
@@ -27,8 +39,9 @@ export function chartTerms(terms: SemesterGpa[]): SemesterGpa[] {
 }
 
 /** Dönemlere göre DNO ve GNO çizgi grafiği (bağımlılıksız SVG). */
-export function GpaChart({ terms }: Props) {
+export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }: Props) {
   const data = chartTerms(terms);
+  const SERIES = ALL_SERIES.filter((s) => shown.includes(s.key));
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
   const [active, setActive] = useState<number | null>(null);
@@ -46,7 +59,8 @@ export function GpaChart({ terms }: Props) {
   const plotW = width - M.left - M.right;
   const plotH = HEIGHT - M.top - M.bottom;
   const x = (i: number) => M.left + (data.length === 1 ? plotW / 2 : (i * plotW) / (data.length - 1));
-  const y = (v: number) => M.top + plotH - (v / 4) * plotH;
+  const ticks = yDomain(SERIES.flatMap((s) => data.flatMap((t) => (t[s.key] == null ? [] : [t[s.key]!]))));
+  const y = (v: number) => M.top + plotH - ((v - ticks[0]) / (4 - ticks[0])) * plotH;
 
   /** Ardışık notlu noktaları ayrı çizgi parçalarına böler (notsuz dönemde çizgi kesilir). */
   function segments(key: SeriesKey): string[] {
@@ -70,7 +84,7 @@ export function GpaChart({ terms }: Props) {
     const last = [...data.keys()].reverse().find((i) => data[i][s.key] != null)!;
     return { ...s, i: last, value: data[last][s.key]!, ly: y(data[last][s.key]!) };
   });
-  if (Math.abs(ends[0].ly - ends[1].ly) < 16) {
+  if (ends.length === 2 && Math.abs(ends[0].ly - ends[1].ly) < 16) {
     const upper = ends[0].ly <= ends[1].ly ? ends[0] : ends[1];
     const lower = upper === ends[0] ? ends[1] : ends[0];
     const mid = (upper.ly + lower.ly) / 2;
@@ -102,7 +116,10 @@ export function GpaChart({ terms }: Props) {
 
   return (
     <div className="viz-root">
-      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-hidden="true">
+      <div
+        className={`mb-2 flex-wrap items-center gap-x-4 gap-y-1 text-sm ${SERIES.length > 1 ? 'flex' : 'hidden'}`}
+        aria-hidden="true"
+      >
         {SERIES.map((s) => (
           <span key={s.key} className="inline-flex items-center gap-1.5">
             <svg width="18" height="8">
@@ -121,13 +138,15 @@ export function GpaChart({ terms }: Props) {
           height={HEIGHT}
           role="img"
           tabIndex={0}
-          aria-label={`Dönemlere göre DNO ve GNO grafiği. Son GNO ${formatGpa(ends[0].value)}. Değerler için sağ/sol ok tuşları.`}
+          aria-label={`Dönemlere göre ${SERIES.map((s) => s.name).join(' ve ')} grafiği. ${ends
+            .map((e) => `Son ${e.name} ${formatGpa(e.value)}`)
+            .join(', ')}. Değerler için sağ/sol ok tuşları.`}
           className="block max-w-full rounded-lg focus-visible:outline-2"
           onKeyDown={onKeyDown}
           onBlur={() => setActive(null)}
         >
           {/* yatay ızgara ve y ekseni */}
-          {Y_TICKS.map((t) => (
+          {ticks.map((t) => (
             <g key={t}>
               <line x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} stroke="var(--viz-grid)" strokeWidth="1" />
               <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="var(--viz-text-2)">

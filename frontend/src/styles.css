@@ -94,18 +94,19 @@
   }
 }
 
-/* DNO/GNO grafiği: seri renkleri (dataviz kategorik 1–2, iki modda doğrulandı) */
+/* DNO/GNO grafiği: GNO turuncu (marka), DNO mavi. validate_palette.js ile iki modda doğrulandı
+   (parlaklık bandı, renk körlüğü ayrımı ΔE ≥ 30, yüzeye karşı ≥ 3:1). */
 .viz-root {
-  --series-gno: #257de0;
-  --series-dno: #f47230;
+  --series-gno: #ea580c;
+  --series-dno: #2563eb;
   --viz-surface: #ffffff;
   --viz-grid: #e2e8f0;
   --viz-text: #0f172a;
   --viz-text-2: #64748b;
 }
 .dark .viz-root {
-  --series-gno: #338ced;
-  --series-dno: #e76624;
+  --series-gno: #ea580c;
+  --series-dno: #3b82f6;
   --viz-surface: #0f172a;
   --viz-grid: #1e293b;
   --viz-text: #f1f5f9;
