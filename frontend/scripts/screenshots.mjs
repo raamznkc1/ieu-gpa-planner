@@ -1,4 +1,4 @@
-// Tanıtım sayfasının ekran görüntülerini (frontend/public/screens/*.jpg) yeniden üretir.
+// Tanıtım sayfasının ekran görüntülerini (frontend/public/screens/*.jpg; İngilizceleri screens/en/) yeniden üretir.
 //
 // Yalnızca uydurma bir örnek hesap kullanır: her çalıştırmada `ornek-<zaman>@ornek.test` adresiyle yeni bir
 // hesap açılır (.test hiçbir zaman gerçek bir adres değildir), "Deniz Yılmaz" adı ve sabit notlar girilir,
@@ -85,17 +85,21 @@ async function createDemoAccount() {
   return token;
 }
 
-const SHOTS = [
+const VIEWS = [
   { file: 'genel-bakis.jpg', path: '/', theme: 'light', width: 1280, height: 800, scale: 1.5 },
   { file: 'genel-bakis-koyu.jpg', path: '/', theme: 'dark', width: 1280, height: 800, scale: 1.5 },
   { file: 'hedef-gno.jpg', path: '/hedef', theme: 'light', width: 1280, height: 800, scale: 1.5 },
   { file: 'mezuniyet.jpg', path: '/mezuniyet', theme: 'light', width: 1280, height: 800, scale: 1.5 },
   { file: 'mobil.jpg', path: '/', theme: 'light', width: 390, height: 844, scale: 2 },
 ];
+// Her görüntü iki dilde: Türkçesi screens/, İngilizcesi screens/en/
+const SHOTS = ['tr', 'en'].flatMap((lang) =>
+  VIEWS.map((view) => ({ ...view, lang, file: lang === 'tr' ? view.file : `en/${view.file}` })),
+);
 
 const token = await createDemoAccount();
 console.log(`Örnek hesap açıldı: ${DEMO.email}`);
-mkdirSync(OUT, { recursive: true });
+mkdirSync(resolve(OUT, 'en'), { recursive: true });
 
 const browser = await chromium.launch({ channel: CHANNEL });
 try {
@@ -107,12 +111,13 @@ try {
       reducedMotion: 'reduce',
     });
     await context.addInitScript(
-      ([t, e, theme]) => {
+      ([t, e, theme, lang]) => {
         localStorage.setItem('ieu-gpa-token', t);
         localStorage.setItem('ieu-gpa-email', e);
         localStorage.setItem('ieu-gpa-theme', theme);
+        localStorage.setItem('ieu-gpa-lang', lang);
       },
-      [token, DEMO.email, shot.theme],
+      [token, DEMO.email, shot.theme, shot.lang],
     );
     const page = await context.newPage();
     await page.goto(APP_URL + shot.path, { waitUntil: 'networkidle' });

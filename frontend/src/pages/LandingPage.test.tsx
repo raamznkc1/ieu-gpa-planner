@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api';
+import { setLang } from '../i18n';
 import { App } from '../App';
 import { mockSignedIn } from '../test/fixtures';
 import { LANDING_TITLE } from './LandingPage';
@@ -17,6 +18,13 @@ afterEach(() => {
 });
 
 describe('Tanıtım sayfası', () => {
+  it('İngilizcede ekran görüntüleri de İngilizce arayüzden', () => {
+    setLang('en', false);
+    render(<App />);
+    expect(screen.getAllByRole('img', { name: /Overview screen/ })[0]).toHaveAttribute('src', '/screens/en/genel-bakis.jpg');
+    expect(screen.getByRole('img', { name: /Overview screen on a phone/ })).toHaveAttribute('src', '/screens/en/mobil.jpg');
+  });
+
   it('giriş yapmamış ziyaretçi başlığı, özellikleri, ekran görüntülerini ve butonları görür', () => {
     render(<App />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("Transkriptini yükle, GNO’nu saniyede gör.");

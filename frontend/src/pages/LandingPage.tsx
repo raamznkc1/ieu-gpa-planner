@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { getLang, t } from '../i18n';
 import { useEffect, type ReactNode } from 'react';
 import { Icon, type IconName } from '../components/icons';
 import { InstallApp } from '../components/InstallApp';
@@ -99,6 +99,11 @@ function Screenshot({
   );
 }
 
+/** Ekran görüntüsünün geçerli dildeki adresi (İngilizceleri screens/en/ altında). */
+function screen(file: string): string {
+  return getLang() === 'en' ? `/screens/en/${file}` : `/screens/${file}`;
+}
+
 /** Giriş yapmamış ziyaretçinin ilk gördüğü sayfa. */
 export function LandingPage() {
   useEffect(() => {
@@ -139,8 +144,8 @@ export function LandingPage() {
           <InstallApp className="w-full max-w-xs" />
         </div>
         <Screenshot
-          light="/screens/genel-bakis.jpg"
-          dark="/screens/genel-bakis-koyu.jpg"
+          light={screen('genel-bakis.jpg')}
+          dark={screen('genel-bakis-koyu.jpg')}
           alt={t(
             "Genel Bakış ekranı: GNO 3,20, son dönemin DNO'su, tamamlanan ve kalan AKTS kartları, ortalama gelişimi grafiği ve mezuniyet ilerlemesi",
           )}
@@ -179,7 +184,7 @@ export function LandingPage() {
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.42fr)]">
           <figure className="flex flex-col gap-3">
             <Screenshot
-              light="/screens/hedef-gno.jpg"
+              light={screen('hedef-gno.jpg')}
               alt={t('Hedef GNO ekranı: 3,50 hedefi için bu dönem ve mezuniyete kadar gereken ortalama')}
               width={1920}
               height={1200}
@@ -191,7 +196,7 @@ export function LandingPage() {
           </figure>
           <figure className="flex flex-col gap-3">
             <Screenshot
-              light="/screens/mezuniyet.jpg"
+              light={screen('mezuniyet.jpg')}
               alt={t(
                 'Mezuniyet Takibi ekranı: mezuniyet ilerlemesi, tamamlanan ve eksik ders sayıları, dönem dönem eksik dersler',
               )}
@@ -206,7 +211,7 @@ export function LandingPage() {
           <figure className="mx-auto flex w-full max-w-[16rem] flex-col gap-3">
             <div className="overflow-hidden rounded-[2rem] border-[6px] border-slate-900 shadow-xl shadow-slate-900/20 dark:border-slate-700">
               <img
-                src="/screens/mobil.jpg"
+                src={screen('mobil.jpg')}
                 alt={t('Telefonda Genel Bakış ekranı')}
                 width={780}
                 height={1688}

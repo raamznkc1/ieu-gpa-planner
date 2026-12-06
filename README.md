@@ -239,7 +239,7 @@ Sitedeki veriyle ilgili bilinen durumlar (veri olduğu gibi alınmıştır):
 
 ## Tanıtım sayfasının ekran görüntüleri
 
-Tanıtım sayfasındaki görüntüler (`frontend/public/screens/*.jpg`) betikle yeniden üretilir; tasarım değişince çalıştırın:
+Tanıtım sayfasındaki görüntüler (`frontend/public/screens/*.jpg`, İngilizce arayüzdekiler `screens/en/`) betikle yeniden üretilir; tasarım değişince çalıştırın:
 
 ```bash
 docker compose up --build -d      # uygulama (http://localhost:8080) ve Mailpit (http://localhost:8025)
