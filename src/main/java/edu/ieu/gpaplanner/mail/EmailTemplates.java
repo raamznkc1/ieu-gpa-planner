@@ -82,9 +82,9 @@ public class EmailTemplates {
         return new EmailMessage(to, "GNO Planlayıcı: zaten bir hesabın var", html, text);
     }
 
-    /** Yönetici sayfasının adresi (arayüz bu parametreyle yönetici sayfasını açar). */
+    /** Yönetici sayfasının adresi (arayüz eski `/?yonetim=1` bağlantılarını da buraya yönlendirir). */
     public String adminPageUrl() {
-        return baseUrl + "/?yonetim=1";
+        return baseUrl + "/yonetim";
     }
 
     /** Siteden yeni bir geri bildirim geldiğinde site sahibine giden bildirim. Mesaj HTML'e kaçışlanarak konur. */

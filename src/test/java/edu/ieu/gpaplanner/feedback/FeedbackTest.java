@@ -106,7 +106,7 @@ class FeedbackTest {
                 .contains("&lt;script&gt;alert(1)&lt;/script&gt;")
                 .doesNotContain("<script>")
                 .contains("ayse@std.ieu.edu.tr")
-                .contains("http://localhost:8080/?yonetim=1");
+                .contains("http://localhost:8080/yonetim");
         assertThat(sent.text()).contains("Tür: Hata").contains("<script>alert(1)</script>");
     }
 
