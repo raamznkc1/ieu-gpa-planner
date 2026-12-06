@@ -54,7 +54,8 @@ describe('uydurma örnek transkript', () => {
   });
 
   it('dönemleri plan dönemlerine eşler: yaz okulu önceki döneme eklenir', async () => {
-    const { courses, labels } = mapTerms((await readFixture()).terms);
+    const { courses, labels, startYear } = mapTerms((await readFixture()).terms);
+    expect(startYear).toBe(2023); // ilk (hazırlık dışı) dönem 2023 - 2024 Güz
     const semesterOf = (code: string) => courses.filter((c) => c.courseCode === code).map((c) => c.semester);
     expect(semesterOf('SE 115')).toEqual([1, 2]); // FF 1. dönem, yaz tekrarı 2. dönem
     expect(semesterOf('GER 201')).toEqual([3]);
@@ -147,6 +148,12 @@ describe('mapTerms', () => {
       ['MATH 154', 3],
       ['PHYS 102', 2],
     ]);
+  });
+
+  it('başlangıç yılı yalnızca 1. dönem Güz ise bilinir', () => {
+    expect(mapTerms([term(2022, 'Bahar', ['A 1']), term(2022, 'Güz', ['B 1'])]).startYear).toBe(2022);
+    expect(mapTerms([term(2023, 'Bahar', ['A 1']), term(2023, 'Yaz', ['B 1'])]).startYear).toBeNull();
+    expect(mapTerms([]).startYear).toBeNull();
   });
 
   it('12 dönemden uzun transkripti reddeder', () => {

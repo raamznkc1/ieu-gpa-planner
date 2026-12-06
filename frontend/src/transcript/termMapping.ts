@@ -18,6 +18,8 @@ export interface TermMapping {
   courses: ImportCourse[];
   /** Plan dönemi → transkript dönem(ler)inin etiketi (önizleme için). */
   labels: Record<number, string[]>;
+  /** 1. dönem bir Güz dönemiyse o akademik yılın başı (planın başlangıç yılı); Bahar'da başladıysa null. */
+  startYear: number | null;
 }
 
 const SEASON_ORDER: Record<Season, number> = { Güz: 0, Bahar: 1, Yaz: 2 };
@@ -59,5 +61,6 @@ export function mapTerms(terms: TranscriptTerm[]): TermMapping {
   if (semester > MAX_SEMESTER) {
     throw new Error(`Transkript ${MAX_SEMESTER} dönemden uzun; plan en fazla ${MAX_SEMESTER} dönem tutabilir.`);
   }
-  return { courses, labels };
+  const first = ordered[0];
+  return { courses, labels, startYear: first?.season === 'Güz' ? first.year : null };
 }

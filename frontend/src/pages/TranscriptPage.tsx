@@ -17,8 +17,8 @@ export function TranscriptPage({ plan }: { plan: Plan }) {
         currentGpa={summary?.cumulativeGpa}
         departmentName={plan.departmentName}
         onPreview={api.previewImport}
-        onApply={async (courses) => {
-          await api.importTranscript(courses);
+        onApply={async (courses, startYear) => {
+          await api.importTranscript(courses, startYear);
           await reload();
         }}
       />

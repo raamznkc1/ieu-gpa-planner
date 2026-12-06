@@ -18,7 +18,8 @@ interface Props {
   /** Planın bölüm adı (transkriptteki "Program" ile karşılaştırılır). */
   departmentName: string;
   onPreview: (courses: ImportCourse[]) => Promise<ImportPreview>;
-  onApply: (courses: ImportCourse[]) => Promise<void>;
+  /** startYear: transkriptten çıkan başlangıç yılı (bilinmiyorsa null). */
+  onApply: (courses: ImportCourse[], startYear: number | null) => Promise<void>;
   /** Testlerde değiştirilebilir. */
   readTranscript?: (file: File) => Promise<Transcript>;
 }
@@ -110,7 +111,7 @@ export function TranscriptImport({
     setError(null);
     setState({ ...state, step: 'applying' });
     try {
-      await onApply(state.mapping.courses);
+      await onApply(state.mapping.courses, state.mapping.startYear);
       setState({ step: 'done', count: state.preview.placements.length, transcriptGpa: state.transcript.gpa });
     } catch (err) {
       setError(errorText(err));

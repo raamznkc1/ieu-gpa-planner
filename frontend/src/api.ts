@@ -195,8 +195,8 @@ export const api = {
   previewImport: (courses: ImportCourse[]) =>
     request<ImportPreview>('/plan/import/preview', { method: 'POST', body: json({ courses }) }),
   /** Transkripti plana işler. PDF değil, yalnızca ders kodu/adı/AKTS/dönem/not gider. */
-  importTranscript: (courses: ImportCourse[]) =>
-    request<Plan>('/plan/import', { method: 'POST', body: json({ courses }) }),
+  importTranscript: (courses: ImportCourse[], startYear: number | null = null) =>
+    request<Plan>('/plan/import', { method: 'POST', body: json({ courses, startYear }) }),
   simulate: (courses: SimulatedCourse[]) =>
     request<SimulationResult>('/gpa/simulate', { method: 'POST', body: json({ courses }) }),
 };

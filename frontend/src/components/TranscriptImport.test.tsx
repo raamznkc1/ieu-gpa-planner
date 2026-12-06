@@ -172,21 +172,25 @@ describe('TranscriptImport', () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify(preview), { status: 200, headers: { 'Content-Type': 'application/json' } }),
     );
-    setup({ onPreview: api.previewImport, onApply: async (c) => void (await api.importTranscript(c)) });
+    setup({ onPreview: api.previewImport, onApply: async (c, y) => void (await api.importTranscript(c, y)) });
     await upload();
     await userEvent.click(await screen.findByRole('button', { name: 'Plana işle (3 ders)' }));
 
     expect(fetchSpy).toHaveBeenCalledTimes(2);
+    const keys: string[][] = [];
     for (const [, init] of fetchSpy.mock.calls) {
       const body = (init as RequestInit).body;
       expect(typeof body).toBe('string');
       expect(body as string).not.toContain('%PDF');
-      const parsed = JSON.parse(body as string) as { courses: Record<string, unknown>[] };
-      expect(Object.keys(parsed)).toEqual(['courses']);
+      const parsed = JSON.parse(body as string) as { courses: Record<string, unknown>[]; startYear?: unknown };
+      keys.push(Object.keys(parsed));
+      expect(parsed.startYear === undefined || parsed.startYear === null || typeof parsed.startYear === 'number').toBe(true);
       for (const c of parsed.courses) {
         expect(Object.keys(c).sort()).toEqual(['courseCode', 'courseName', 'ects', 'grade', 'replacesCode', 'semester']);
       }
     }
+    // Önizleme yalnızca dersleri, uygulama dersleri ve başlangıç yılını gönderir
+    expect(keys).toEqual([['courses'], ['courses', 'startYear']]);
   });
 });
 
