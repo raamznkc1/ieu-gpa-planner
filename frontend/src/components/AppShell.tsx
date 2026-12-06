@@ -335,8 +335,8 @@ export function AppShell({ route, search, children }: Props) {
 /** Sayfa başlığı. */
 export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="min-w-0 flex-[1_1_18rem]">
         <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{title}</h1>
         {subtitle && <p className="muted mt-1 text-sm sm:text-base">{subtitle}</p>}
       </div>

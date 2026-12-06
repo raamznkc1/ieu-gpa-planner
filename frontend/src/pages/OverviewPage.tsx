@@ -1,13 +1,15 @@
-import { formatPercent, t } from '../i18n';
+import { formatPercent, t, tn } from '../i18n';
 import { useState, type ReactNode } from 'react';
 import { gpaTrend, gradedTerms, inProgress, termCards, type TermCard } from '../academic';
 import { PageHeader } from '../components/AppShell';
 import { GpaChart, type SeriesKey } from '../components/GpaChart';
 import { Icon, type IconName } from '../components/icons';
 import { GraduationCard } from '../components/GraduationCard';
+import { GraduationIllustration } from '../components/GraduationIllustration';
 import { RouteLink } from '../components/RouteLink';
 import { usePlanData } from '../planData';
 import type { Route } from '../routes';
+import { termRequirement, useSavedTarget } from '../target';
 import { formatDiff, formatGpa, graduationProgress, type Plan } from '../types';
 import { ErrorBox } from './shared';
 
@@ -130,6 +132,40 @@ function TermTile({ card }: { card: TermCard }) {
   );
 }
 
+/** Selamlamanın altındaki cümle: bu dönem kaç ders alındığı ve hedefe ulaşmak için gereken ortalama. */
+function Greeting({ plan }: { plan: Plan }) {
+  const target = useSavedTarget();
+  const count = plan.courses.filter((c) => c.status === 'IN_PROGRESS').length;
+  if (count === 0) return <>{t('Akademik durumun tek bakışta. Notlarını girdikçe her şey kendiliğinden güncellenir.')}</>;
+  const taking = t('Bu dönem {n} ders alıyorsun.', { n: count });
+  const strong = (text: string) => <strong className="text-orange-700 tabular-nums dark:text-orange-400">{text}</strong>;
+  if (target == null) {
+    return (
+      <>
+        {taking}{' '}
+        <RouteLink route="target" className="btn-link">
+          {t('Hedef GNO belirle')}
+        </RouteLink>
+        {t(', bu dönem gereken ortalamayı burada gör.')}
+      </>
+    );
+  }
+  const need = termRequirement(plan, target);
+  return (
+    <>
+      {taking}{' '}
+      {need?.kind === 'needed' &&
+        tn('Hedefine ulaşmak için ortalama {average} yapman yeterli.', { average: strong(formatGpa(need.average)) })}
+      {need?.kind === 'secured' &&
+        tn("Hedefin güvende: hangi notu alırsan al GNO'n {target} altına düşmez.", { target: strong(formatGpa(target)) })}
+      {need?.kind === 'unreachable' &&
+        tn("Hepsi AA olsa bile bu dönem sonunda GNO'n en fazla {best} olur; hedefine sonraki dönemlerde yaklaşırsın.", {
+          best: strong(formatGpa(need.best)),
+        })}
+    </>
+  );
+}
+
 const ACTIONS: { route: Route; icon: IconName; label: string; hint: string }[] = [
   { route: 'target', icon: 'target', label: 'Hedef GNO belirle', hint: 'Hangi ortalama gerekiyor?' },
   { route: 'simulation', icon: 'chart', label: 'Not simülasyonu', hint: 'Ya şu notları alırsam?' },
@@ -152,7 +188,8 @@ export function OverviewPage({ plan }: { plan: Plan }) {
     <div className="flex flex-col gap-4 sm:gap-5">
       <PageHeader
         title={firstName ? t('Merhaba {name}', { name: firstName }) : t('Merhaba')}
-        subtitle={t('Akademik durumun tek bakışta. Notlarını girdikçe her şey kendiliğinden güncellenir.')}
+        subtitle={<Greeting plan={plan} />}
+        actions={<GraduationIllustration className="-my-4 hidden h-28 w-auto shrink-0 sm:block lg:h-32" />}
       />
       <ErrorBox />
 

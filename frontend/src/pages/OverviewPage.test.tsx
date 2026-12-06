@@ -13,6 +13,32 @@ afterEach(() => {
   localStorage.clear();
 });
 
+describe('Genel Bakış: selamlama', () => {
+  const subtitle = async () => (await screen.findByRole('heading', { level: 1, name: 'Merhaba Ayşe' })).nextElementSibling!;
+
+  it('hedef yoksa alınan ders sayısını ve hedef belirleme bağlantısını gösterir', async () => {
+    mockSignedIn();
+    render(<App />);
+    const text = await subtitle();
+    expect(text).toHaveTextContent('Bu dönem 1 ders alıyorsun.');
+    expect(within(text as HTMLElement).getByRole('link', { name: 'Hedef GNO belirle' })).toHaveAttribute('href', '/hedef');
+  });
+
+  it('kayıtlı hedef için bu dönem gereken ortalamayı yazar', async () => {
+    localStorage.setItem('ieu-gpa-target', '3,25');
+    mockSignedIn();
+    render(<App />);
+    expect(await subtitle()).toHaveTextContent('Hedefine ulaşmak için ortalama 3,48 yapman yeterli.');
+  });
+
+  it('hedef bu dönem yetişmiyorsa ulaşılabilecek en yüksek GNO söylenir', async () => {
+    localStorage.setItem('ieu-gpa-target', '3,50');
+    mockSignedIn();
+    render(<App />);
+    expect(await subtitle()).toHaveTextContent("GNO'n en fazla 3,38 olur");
+  });
+});
+
 describe('Genel Bakış', () => {
   it('adla selamlar; GNO, değişim, son DNO ve AKTS kartlarını gösterir', async () => {
     mockSignedIn();

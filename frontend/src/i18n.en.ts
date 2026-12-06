@@ -235,6 +235,13 @@ export const EN: Record<string, string> = {
   // --- Genel Bakış ---
   Merhaba: 'Hello',
   'Merhaba {name}': 'Hello {name}',
+  'Bu dönem {n} ders alıyorsun.': 'You are taking {n} {n|course|courses} this semester.',
+  ', bu dönem gereken ortalamayı burada gör.': ' to see the average you need this semester.',
+  'Hedefine ulaşmak için ortalama {average} yapman yeterli.': 'An average of {average} is enough to reach your target.',
+  "Hedefin güvende: hangi notu alırsan al GNO'n {target} altına düşmez.":
+    'Your target is safe: whatever grades you get, your CGPA stays at or above {target}.',
+  "Hepsi AA olsa bile bu dönem sonunda GNO'n en fazla {best} olur; hedefine sonraki dönemlerde yaklaşırsın.":
+    'Even with all AAs your CGPA would be at most {best} this semester; you can close the gap in later semesters.',
   'Akademik durumun tek bakışta. Notlarını girdikçe her şey kendiliğinden güncellenir.':
     'Your academic standing at a glance. Everything updates as you enter your grades.',
   'Genel not ortalaması': 'Cumulative grade point average',
