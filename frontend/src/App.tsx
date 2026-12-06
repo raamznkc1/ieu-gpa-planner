@@ -8,6 +8,7 @@ import { ForgotPassword } from './components/ForgotPassword';
 import { Icon } from './components/icons';
 import { Profile } from './components/Profile';
 import { VerifyEmail } from './components/VerifyEmail';
+import { GraduationPage } from './pages/GraduationPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { SemestersPage } from './pages/SemestersPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -117,6 +118,8 @@ function planPage(route: Route, plan: Plan): ReactNode {
       return <TargetPage plan={plan} />;
     case 'simulation':
       return <SimulationPage plan={plan} />;
+    case 'graduation':
+      return <GraduationPage plan={plan} />;
     case 'transcript':
       return <TranscriptPage plan={plan} />;
     case 'settings':

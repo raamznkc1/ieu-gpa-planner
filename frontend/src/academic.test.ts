@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calendarTermLabel, estimateGraduation, gpaTrend, inProgress, termCards } from './academic';
+import { calendarTermLabel, curriculumRowStates, estimateGraduation, gpaTrend, inProgress, termCards } from './academic';
 import { course, samplePlan, sampleSummary } from './test/fixtures';
 import { semesterTermLabel, type GpaSummary, type Plan } from './types';
 
@@ -109,5 +109,37 @@ describe('inProgress', () => {
   it('alınan AKTS toplamı ve en geç dönem', () => {
     expect(inProgress(samplePlan)).toEqual({ ects: 6, semester: 2 });
     expect(inProgress({ ...samplePlan, courses: [] })).toEqual({ ects: 0, semester: null });
+  });
+});
+
+describe('curriculumRowStates', () => {
+  it('geçer notlu tamam, alınan devam, kalınan tekrar, hiç alınmayan eksik', () => {
+    const states = curriculumRowStates(samplePlan).map((s) => [s.row.courseCode, s.state]);
+    expect(states).toEqual([
+      ['MATH 153', 'done'],
+      ['SE 115', 'done'],
+      ['MATH 154', 'done'],
+      ['SE 116', 'ongoing'],
+      ['CE 221', 'missing'],
+    ]);
+  });
+
+  it('tekrarlar birlikte değerlendirilir: FF sonra alınıyor → devam; FF sonra CC → tamam; ekstra dersler sayılmaz', () => {
+    const plan: Plan = {
+      ...samplePlan,
+      courses: [
+        course({ id: 1, semester: 1, courseCode: 'MATH 153', status: 'TAKEN', grade: 'FF' }),
+        course({ id: 2, semester: 3, courseCode: 'MATH 153', status: 'IN_PROGRESS', curriculumRow: false }),
+        course({ id: 3, semester: 1, courseCode: 'SE 115', status: 'TAKEN', grade: 'FF' }),
+        course({ id: 4, semester: 2, courseCode: 'SE 115', status: 'TAKEN', grade: 'CC', curriculumRow: false }),
+        course({ id: 5, semester: 2, courseCode: 'CE 100', status: 'TAKEN', grade: 'W' }),
+        course({ id: 6, semester: 2, courseCode: 'PHIL 101', status: 'TAKEN', grade: 'AA', curriculumRow: false }),
+      ],
+    };
+    expect(curriculumRowStates(plan)).toEqual([
+      { row: plan.courses[0], state: 'ongoing', lastGrade: 'FF', semester: 3 },
+      { row: plan.courses[2], state: 'done', lastGrade: 'CC', semester: 2 },
+      { row: plan.courses[4], state: 'failed', lastGrade: 'W', semester: 2 },
+    ]);
   });
 });

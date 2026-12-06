@@ -1,5 +1,12 @@
 // Genel Bakış ve Mezuniyet Takibi hesapları (saf fonksiyonlar; sunucudaki GNO özetini ve planı kullanır)
-import { semesterTermLabel, type GpaSummary, type Plan, type SemesterGpa } from './types';
+import {
+  semesterTermLabel,
+  type GpaSummary,
+  type LetterGrade,
+  type Plan,
+  type PlanCourse,
+  type SemesterGpa,
+} from './types';
 
 /** Tahmini mezuniyet hesabında bir dönemde alınan AKTS (İEÜ lisans programlarında dönem başına 30). */
 export const ECTS_PER_TERM = 30;
@@ -122,4 +129,40 @@ export function estimateGraduation(plan: Plan, summary: GpaSummary | null): Grad
     label: calendarTermLabel(semester, plan.startYear) ?? `${semester}. dönem sonu`,
     remainingAfterCurrent,
   };
+}
+
+// --- Mezuniyet takibi ---
+
+const PASSING_GRADES: ReadonlySet<LetterGrade> = new Set<LetterGrade>(['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'S', 'EX']);
+
+export type RowState = 'done' | 'ongoing' | 'failed' | 'missing';
+
+export interface CurriculumRowState {
+  row: PlanCourse;
+  state: RowState;
+  /** En son notu (kaldıysa ya da çekildiyse göstermek için). */
+  lastGrade: LetterGrade | null;
+  /** Tekrar/devam başka bir dönemdeyse o dönem. */
+  semester: number;
+}
+
+/**
+ * Müfredat satırlarının durumu. Satır ve aynı kodlu tekrarları birlikte değerlendirilir:
+ * en son notu geçer ise tamam; değilse alınıyorsa devam; notu geçmezse kaldı; hiç alınmadıysa eksik.
+ */
+export function curriculumRowStates(plan: Plan): CurriculumRowState[] {
+  const byCode = new Map<string, PlanCourse[]>();
+  for (const c of plan.courses) byCode.set(c.courseCode, [...(byCode.get(c.courseCode) ?? []), c]);
+  return plan.courses
+    .filter((c) => c.curriculumRow)
+    .map((row) => {
+      const attempts = [...(byCode.get(row.courseCode) ?? [row])].sort((a, b) => a.semester - b.semester);
+      const graded = attempts.filter((c) => c.status === 'TAKEN' && c.grade != null);
+      const last = graded.at(-1) ?? null;
+      const ongoing = attempts.find((c) => c.status === 'IN_PROGRESS' && (!last || c.semester >= last.semester));
+      const lastGrade = last?.grade ?? null;
+      if (lastGrade && PASSING_GRADES.has(lastGrade)) return { row, state: 'done', lastGrade, semester: last!.semester };
+      if (ongoing) return { row, state: 'ongoing', lastGrade, semester: ongoing.semester };
+      return { row, state: lastGrade ? 'failed' : 'missing', lastGrade, semester: row.semester };
+    });
 }
