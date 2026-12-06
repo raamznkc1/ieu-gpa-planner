@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
@@ -70,13 +70,14 @@ describe('Genel Bakış', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Merhaba' })).toBeInTheDocument();
   });
 
-  it('grafik GNO ile DNO arasında değişir', async () => {
+  it('grafik GNO ve DNO’yu birlikte gösterir; ipucunda dönemin takvim adı yazar', async () => {
     mockSignedIn();
     render(<App />);
-    expect(await screen.findByRole('img', { name: /Dönemlere göre GNO grafiği/ })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'DNO' }));
-    expect(screen.getByRole('button', { name: 'DNO' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('img', { name: /Dönemlere göre DNO grafiği/ })).toBeInTheDocument();
+    const chart = await screen.findByRole('img', { name: /Dönemlere göre GNO ve DNO grafiği/ });
+    fireEvent.keyDown(chart, { key: 'ArrowRight' });
+    expect(screen.getByRole('status')).toHaveTextContent('1. dönem · 2023-24 Güz');
+    expect(screen.getByRole('status')).toHaveTextContent('GNO3,50');
+    expect(screen.getByRole('status')).toHaveTextContent('DNO3,50');
   });
 
   it('mezuniyet kartı ilerlemeyi ve tahmini mezuniyeti gösterir, eksik derslere götürür', async () => {

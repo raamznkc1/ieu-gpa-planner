@@ -28,8 +28,12 @@ describe('GpaChart', () => {
 
   it('notsuz dönemde çizgi kesilir; çizgi sonlarında etiket olur', () => {
     const { container } = render(<GpaChart terms={terms} />);
-    // her seri 2 parça (1–2 ve 4)
-    expect(container.querySelectorAll('path')).toHaveLength(4);
+    // her seri 2 parça (1–2 ve 4); GNO parçalarının altı dolgulu
+    expect(container.querySelectorAll('path[fill="none"]')).toHaveLength(4);
+    expect(container.querySelectorAll('[data-testid="gno-area"]')).toHaveLength(2);
+    // DNO kesikli
+    expect(container.querySelector('path[stroke="var(--series-dno)"]')).toHaveAttribute('stroke-dasharray');
+    expect(container.querySelector('path[stroke="var(--series-gno)"]')).not.toHaveAttribute('stroke-dasharray');
     expect(screen.getByText('GNO 3,00')).toBeInTheDocument();
     expect(screen.getByText('DNO 3,00')).toBeInTheDocument();
   });
@@ -40,10 +44,18 @@ describe('GpaChart', () => {
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
     const tip = screen.getByRole('status');
-    expect(within(tip).getByText('2. Dönem')).toBeInTheDocument();
+    expect(tip).toHaveTextContent('2. dönem');
     expect(within(tip).getByText('3,50')).toBeInTheDocument();
     fireEvent.keyDown(chart, { key: 'Escape' });
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('ipucunda verilen takvim etiketi görünür', () => {
+    render(<GpaChart terms={terms} termLabel={(n) => (n === 1 ? '2023-24 Güz' : null)} />);
+    fireEvent.keyDown(screen.getByRole('img'), { key: 'ArrowRight' });
+    expect(screen.getByRole('status')).toHaveTextContent('1. dönem · 2023-24 Güz');
+    fireEvent.keyDown(screen.getByRole('img'), { key: 'ArrowRight' });
+    expect(screen.getByRole('status')).not.toHaveTextContent('·');
   });
 
   it('tablo görünümü tüm değerleri içerir', () => {

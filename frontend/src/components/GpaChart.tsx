@@ -1,5 +1,5 @@
 import { formatDecimal, t as tr } from '../i18n';
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { formatGpa, type SemesterGpa } from '../types';
 
 export type SeriesKey = 'cumulativeGpa' | 'termGpa';
@@ -8,16 +8,19 @@ interface Props {
   terms: SemesterGpa[];
   /** Gösterilecek seriler (varsayılan ikisi). Tek seride lejant yoktur; başlık seriyi söyler. */
   series?: SeriesKey[];
+  /** İpucunda dönem numarasının yanına yazılacak takvim etiketi (ör. "2025-26 Bahar"). */
+  termLabel?: (semester: number) => string | null;
 }
 
-const ALL_SERIES: { key: SeriesKey; name: string; color: string }[] = [
+/** GNO düz çizgi ve altı dolgulu; DNO kesikli çizgi (renk körlüğünde ve baskıda da ayrılsın). */
+const ALL_SERIES: { key: SeriesKey; name: string; color: string; dash?: string }[] = [
   { key: 'cumulativeGpa', name: 'GNO', color: 'var(--series-gno)' },
-  { key: 'termGpa', name: 'DNO', color: 'var(--series-dno)' },
+  { key: 'termGpa', name: 'DNO', color: 'var(--series-dno)', dash: '6 5' },
 ];
 
 const HEIGHT = 240;
 const M = { top: 14, right: 78, bottom: 30, left: 34 };
-const TOOLTIP_W = 128;
+const TOOLTIP_W = 184;
 
 /**
  * Dikey eksen: 4'te biter, verinin altındaki ilk tam sayıdan başlar (değer tam sayıya 0,3'ten yakınsa bir
@@ -40,12 +43,13 @@ export function chartTerms(terms: SemesterGpa[]): SemesterGpa[] {
 }
 
 /** Dönemlere göre DNO ve GNO çizgi grafiği (bağımlılıksız SVG). */
-export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }: Props) {
+export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'], termLabel }: Props) {
   const data = chartTerms(terms);
   const SERIES = ALL_SERIES.filter((s) => shown.includes(s.key));
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
   const [active, setActive] = useState<number | null>(null);
+  const gradient = useId();
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -64,19 +68,22 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
   const y = (v: number) => M.top + plotH - ((v - ticks[0]) / (4 - ticks[0])) * plotH;
 
   /** Ardışık notlu noktaları ayrı çizgi parçalarına böler (notsuz dönemde çizgi kesilir). */
-  function segments(key: SeriesKey): string[] {
-    const out: string[] = [];
-    let current: string[] = [];
+  function segments(key: SeriesKey): { d: string; area: string }[] {
+    const out: { d: string; area: string }[] = [];
+    let current: [number, number][] = [];
+    const flush = () => {
+      if (!current.length) return;
+      const d = current.map(([px, py], k) => `${k ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`).join(' ');
+      const bottom = (M.top + plotH).toFixed(1);
+      out.push({ d, area: `${d} L${current.at(-1)![0].toFixed(1)},${bottom} L${current[0][0].toFixed(1)},${bottom} Z` });
+      current = [];
+    };
     data.forEach((t, i) => {
       const v = t[key];
-      if (v == null) {
-        if (current.length) out.push(current.join(' '));
-        current = [];
-      } else {
-        current.push(`${current.length ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`);
-      }
+      if (v == null) flush();
+      else current.push([x(i), y(v)]);
     });
-    if (current.length) out.push(current.join(' '));
+    flush();
     return out;
   }
 
@@ -111,9 +118,16 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
   }
 
   const activeTerm = active != null ? data[active] : null;
+  // Sığıyorsa x ekseninde "3. dönem", dar ekranda yalnızca "3."
+  const wideLabels = data.length < 2 || plotW / (data.length - 1) >= 76;
   // İpucu noktanın yanında durur, üstünü örtmez: sol yarıda sağa, sağ yarıda sola
   const tooltipLeft =
-    active == null ? 0 : x(active) < width / 2 ? x(active) + 14 : Math.max(0, x(active) - 14 - TOOLTIP_W);
+    active == null
+      ? 0
+      : Math.max(
+          0,
+          Math.min(width - TOOLTIP_W, x(active) < width / 2 ? x(active) + 14 : x(active) - 14 - TOOLTIP_W),
+        );
 
   return (
     <div className="viz-root">
@@ -123,8 +137,9 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
       >
         {SERIES.map((s) => (
           <span key={s.key} className="inline-flex items-center gap-1.5">
-            <svg width="18" height="8">
-              <line x1="1" y1="4" x2="17" y2="4" stroke={s.color} strokeWidth="2" strokeLinecap="round" />
+            <svg width="22" height="10">
+              <line x1="2" y1="5" x2="20" y2="5" stroke={s.color} strokeWidth="2" strokeLinecap="round" strokeDasharray={s.dash ? '4 3' : undefined} />
+              <circle cx="11" cy="5" r="3.5" fill={s.color} />
             </svg>
             <span className="text-slate-700 dark:text-slate-300">
               {tr(s.name)}{' '}
@@ -148,6 +163,12 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
           onKeyDown={onKeyDown}
           onBlur={() => setActive(null)}
         >
+          <defs>
+            <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" style={{ stopColor: 'var(--series-gno)', stopOpacity: 0.22 }} />
+              <stop offset="1" style={{ stopColor: 'var(--series-gno)', stopOpacity: 0 }} />
+            </linearGradient>
+          </defs>
           {/* yatay ızgara ve y ekseni */}
           {ticks.map((t) => (
             <g key={t}>
@@ -167,7 +188,7 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
               fontSize="11"
               fill="var(--viz-text-2)"
             >
-              {t.semester}.
+              {wideLabels ? tr('{n}. dönem', { n: t.semester }) : `${t.semester}.`}
             </text>
           ))}
 
@@ -180,17 +201,25 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
               y2={M.top + plotH}
               stroke="var(--viz-text-2)"
               strokeWidth="1"
+              strokeDasharray="4 4"
             />
           )}
 
+          {/* GNO çizgisinin altı hafif turuncu */}
+          {shown.includes('cumulativeGpa') &&
+            segments('cumulativeGpa').map((seg, k) => (
+              <path key={`area-${k}`} d={seg.area} fill={`url(#${gradient})`} data-testid="gno-area" />
+            ))}
+
           {SERIES.map((s) =>
-            segments(s.key).map((d, k) => (
+            segments(s.key).map((seg, k) => (
               <path
                 key={`${s.key}-${k}`}
-                d={d}
+                d={seg.d}
                 fill="none"
                 stroke={s.color}
-                strokeWidth="2"
+                strokeDasharray={s.dash}
+                strokeWidth={s.dash ? 2 : 2.5}
                 strokeLinejoin="round"
                 strokeLinecap="round"
               />
@@ -243,19 +272,24 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'] }
         {activeTerm && (
           <div
             role="status"
-            className="pointer-events-none absolute top-1 z-10 w-32 rounded-lg border border-slate-200 bg-white/95 px-3 py-2 text-xs shadow-lg motion-safe:animate-pop dark:border-slate-700 dark:bg-slate-900/95"
-            style={{ left: tooltipLeft }}
+            className="pointer-events-none absolute top-1 z-10 rounded-xl bg-slate-900 px-3 py-2 text-xs text-white shadow-lg ring-1 ring-white/10 motion-safe:animate-pop dark:bg-slate-800"
+            style={{ left: tooltipLeft, width: TOOLTIP_W }}
           >
-            <div className="mb-1 font-semibold">{tr('{n}. Dönem', { n: activeTerm.semester })}</div>
-            {SERIES.map((s) => (
-              <div key={s.key} className="flex items-center gap-1.5">
-                <svg width="12" height="6" aria-hidden="true">
-                  <line x1="1" y1="3" x2="11" y2="3" stroke={s.color} strokeWidth="2" strokeLinecap="round" />
-                </svg>
-                <strong className="tabular-nums">{formatGpa(activeTerm[s.key])}</strong>
-                <span className="muted">{tr(s.name)}</span>
-              </div>
-            ))}
+            <div className="font-semibold">
+              {tr('{n}. dönem', { n: activeTerm.semester })}
+              {termLabel?.(activeTerm.semester) && (
+                <span className="font-normal text-slate-300"> · {termLabel(activeTerm.semester)}</span>
+              )}
+            </div>
+            <div className="mt-1 flex flex-wrap gap-x-3">
+              {SERIES.map((s) => (
+                <span key={s.key} className="inline-flex items-center gap-1.5">
+                  <span aria-hidden="true" className="size-2 rounded-full" style={{ background: s.color }} />
+                  <span className="text-slate-300">{tr(s.name)}</span>
+                  <strong className="tabular-nums">{formatGpa(activeTerm[s.key])}</strong>
+                </span>
+              ))}
+            </div>
           </div>
         )}
       </div>

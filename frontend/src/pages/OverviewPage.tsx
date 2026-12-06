@@ -1,8 +1,8 @@
 import { formatPercent, t, tn } from '../i18n';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { estimateGraduation, gpaTrend, gradedTerms, termCards, type TermCard } from '../academic';
 import { PageHeader } from '../components/AppShell';
-import { GpaChart, type SeriesKey } from '../components/GpaChart';
+import { GpaChart } from '../components/GpaChart';
 import { Icon, type IconName } from '../components/icons';
 import { GraduationCard } from '../components/GraduationCard';
 import { GraduationIllustration } from '../components/GraduationIllustration';
@@ -11,7 +11,7 @@ import { Sparkline } from '../components/Sparkline';
 import { usePlanData } from '../planData';
 import type { Route } from '../routes';
 import { termRequirement, useSavedTarget } from '../target';
-import { formatDiff, formatGpa, graduationProgress, type Plan } from '../types';
+import { formatDiff, formatGpa, graduationProgress, semesterTermLabel, type Plan } from '../types';
 import { ErrorBox } from './shared';
 
 
@@ -115,25 +115,10 @@ function GpaCard({
 
 function ChartCard({ plan }: { plan: Plan }) {
   const { summary } = usePlanData();
-  const [series, setSeries] = useState<SeriesKey>('cumulativeGpa');
   const latest = gradedTerms(summary).at(-1);
   if (!summary || !latest) return null;
-  const option = (key: SeriesKey, label: string) => (
-    <button
-      type="button"
-      aria-pressed={series === key}
-      onClick={() => setSeries(key)}
-      className={`rounded-lg px-3 py-1 text-sm font-semibold transition ${
-        series === key
-          ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-          : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-      }`}
-    >
-      {label}
-    </button>
-  );
   return (
-    <section className="card flex flex-col gap-3 lg:col-span-2" aria-labelledby="chart-title">
+    <section className="card flex min-w-0 flex-col gap-3 lg:col-span-2" aria-labelledby="chart-title">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="chart-title" className="text-lg font-bold tracking-tight">
           {t('Ortalama gelişimi')}
@@ -141,16 +126,12 @@ function ChartCard({ plan }: { plan: Plan }) {
         <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-800 dark:bg-orange-500/15 dark:text-orange-300">
           {t('{n}. dönem', { n: latest.semester })} · {t('GNO')} {formatGpa(summary.cumulativeGpa)}
         </span>
-        <div
-          role="group"
-          aria-label={t('Gösterilen ortalama')}
-          className="ml-auto flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800"
-        >
-          {option('cumulativeGpa', t('GNO'))}
-          {option('termGpa', t('DNO'))}
-        </div>
       </div>
-      <GpaChart key={`${series}-${plan.courses.length}`} terms={summary.terms} series={[series]} />
+      <GpaChart
+        key={plan.courses.length}
+        terms={summary.terms}
+        termLabel={(semester) => semesterTermLabel(semester, plan.startYear)}
+      />
     </section>
   );
 }
