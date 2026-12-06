@@ -1,8 +1,42 @@
-# ieu-gpa-planner
+# İEÜ GNO Planlayıcı
+
+**Transkriptini yükle, GNO'nu saniyede gör.** İzmir Ekonomi Üniversitesi öğrencileri için GNO (genel not ortalaması) planlayıcı: dönem ortalamaları, hedef GNO ve mezuniyete kalan dersler, bölümün resmi müfredatı ve İEÜ not kurallarıyla.
 
 [![CI](https://github.com/raamznkc1/ieu-gpa-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/raamznkc1/ieu-gpa-planner/actions/workflows/ci.yml)
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4-6DB33F?logo=springboot&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-y%C3%BCklenebilir-5A0FC8?logo=pwa&logoColor=white)
 
-İzmir Ekonomi Üniversitesi öğrencileri için GNO (genel not ortalaması) planlayıcı.
+**Canlı site:** yayına alınınca burada olacak. · **[English README](README.en.md)**
+
+![Genel Bakış ekranı: GNO, son dönemin DNO'su, tamamlanan ve kalan AKTS, ortalama gelişimi grafiği ve mezuniyet ilerlemesi](frontend/public/screens/genel-bakis.jpg)
+
+<table>
+  <tr>
+    <td width="40%"><img src="frontend/public/screens/hedef-gno.jpg" alt="Hedef GNO ekranı"></td>
+    <td width="40%"><img src="frontend/public/screens/mezuniyet.jpg" alt="Mezuniyet Takibi ekranı"></td>
+    <td width="20%" rowspan="2"><img src="frontend/public/screens/mobil.jpg" alt="Telefonda Genel Bakış ekranı"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Hedef GNO</b>: hedefe ulaşmak için gereken ortalama</td>
+    <td align="center"><b>Mezuniyet Takibi</b>: eksik dersler ve tahmini mezuniyet</td>
+  </tr>
+</table>
+
+<!-- Ekran görüntüleri uydurma bir örnek hesaptan; yenilemek için: cd frontend && npm run screenshots -->
+
+## Neden yaptım?
+
+<!-- Taslak: bu bölümü kendi cümlelerinle yeniden yaz. -->
+
+İEÜ'de ortalamamızı çoğunlukla Excel tablolarıyla ya da genel amaçlı GNO hesaplayıcılarıyla takip ediyoruz. Bunlar bölümün müfredatını, seçmeli havuzlarını, tekrar alınan derslerde son notun sayılmasını ve 240 AKTS'lik mezuniyet şartını bilmiyor; her dönem aynı hesabı elle yeniden yapmak gerekiyor. Bu proje, OBS transkriptini tek adımda okuyan, müfredatı ve not kurallarını bilen ve "hedefime ulaşmak için bu dönem kaç ortalama yapmalıyım?" sorusuna cevap veren bir araç olsun diye ortaya çıktı. Aynı zamanda kimlik doğrulamadan CI'ya, Docker'dan erişilebilirliğe kadar uçtan uca bir web uygulaması geliştirme pratiği.
+
+## Özellikler
 
 - **Bölümünü ve müfredat yılını seç** (Mühendislik Fakültesi'nin 11 bölümü, 2025 ve sonrası / 2025 öncesi): 8 dönemlik dersler resmi müfredattan otomatik gelir.
 - Her ders için **Aldım / Alıyorum / Almadım** seç, aldığın derslerin harf notunu gir.
@@ -18,6 +52,8 @@
 - **"Ya şu notları alırsam?"**: alacağın/tekrar alacağın dersler için not tahmini gir, GNO'nun ne olacağını gör. Hiçbir şey kaydedilmez.
 - Altbilgideki **"💬 Öneri / Hata bildir"** formuyla giriş yapmadan da öneri ya da hata bildirilebilir; mesajlar yönetici sayfasında okunur.
 - Her kullanıcı kendi hesabıyla giriş yapar ve yalnızca kendi verisini görür. Hesap, e-postaya gelen **6 haneli kodla doğrulanır**; **şifremi unuttum**, **profilde şifre değiştirme** ve **tüm cihazlardan çıkış** vardır.
+- **Türkçe ve İngilizce arayüz**: üst bardaki TR/EN düğmesiyle dil değişir; tercih tarayıcıda saklanır, ilk açılışta tarayıcının diline bakılır (bkz. [Dil desteği](#dil-desteği)).
+- **Telefona yüklenebilir (PWA)**: tarayıcının "Uygulamayı yükle" ya da Safari'nin "Ana Ekrana Ekle" seçeneğiyle simge ana ekrana gelir, uygulama tam ekran açılır; bağlantı yokken de arayüz açılır (bkz. [Telefona yükleme](#telefona-yükleme-pwa)).
 
 ## Sayfalar
 
@@ -60,7 +96,7 @@ Başlangıç yılı biliniyorsa dönemlerin yanında akademik dönem yazar (1. d
 ## Teknolojiler
 
 - Backend: Java 21, Spring Boot 4 (Web MVC, Data JPA, Validation, Security, OAuth2 Resource Server / JWT)
-- Frontend: React 19, TypeScript, Vite
+- Frontend: React 19, TypeScript, Vite, Tailwind CSS 4; PWA (web app manifest + service worker)
 - Veritabanı: geliştirmede H2 (bellek içi), Docker'da PostgreSQL
 - Testler: JUnit 5 + MockMvc, Vitest + Testing Library
 - Docker, Docker Compose, GitHub Actions
@@ -236,6 +272,23 @@ Sitedeki veriyle ilgili bilinen durumlar (veri olduğu gibi alınmıştır):
 - Gıda Mühendisliği'nin iki programı sitede aynıdır.
 - 2020 programlarında Elektrik-Elektronik 239, Makine ve Havacılık 241 AKTS'dir (birer dönem 29/31).
 - 2013–2019 girişlilerin programları alınmamıştır.
+
+## Dil desteği
+
+Arayüz Türkçe ve İngilizcedir. Metinler kodda Türkçe yazılır ve `t()` ile sarılır (`frontend/src/i18n.ts`); İngilizce karşılıkları `frontend/src/i18n.en.ts` sözlüğündedir. Değişkenler `t('{n}. dönem', { n: 3 })` biçiminde, İngilizce tekil/çoğul `{n|course|courses}` biçiminde yazılır.
+
+- Dil, üst bardaki **TR/EN** düğmesiyle değişir ve `localStorage`'da (`ieu-gpa-lang`) saklanır; kayıtlı tercih yoksa tarayıcının dili Türkçeyse Türkçe, değilse İngilizce açılır.
+- İngilizcede ondalık nokta (3.20), yüzde işareti sonda (38%) ve dönem adları "Fall 2023-24" biçimindedir; bölüm adları müfredat verisindeki İngilizce adlardır (ders adları zaten İngilizce).
+- Sunucunun Türkçe hata ve bilgi mesajları tarayıcıda çevrilir (değişken içerenler kalıpla).
+- `i18n.test.tsx`, kodda kullanılan her metnin sözlükte olduğunu ve İngilizce sayfalarda Türkçe metin kalmadığını denetler: yeni bir `t('...')` eklediğinde İngilizcesini sözlüğe yazmazsan test kırılır.
+
+## Telefona yükleme (PWA)
+
+Site bir Progressive Web App'tir: Android'de ve bilgisayarda Chrome/Edge'in **Uygulamayı yükle** seçeneğiyle, iPhone'da Safari'de **Paylaş → Ana Ekrana Ekle** ile ana ekrana eklenir ve tarayıcı çubuğu olmadan açılır. Tarayıcı destekliyorsa menüde ve tanıtım sayfasında **"Uygulamayı yükle"** düğmesi çıkar.
+
+- `frontend/public/manifest.webmanifest`: ad, renkler, simgeler ve kısayollar (Dönemlerim, Hedef GNO, Mezuniyet Takibi).
+- `frontend/public/sw.js` (hizmet çalışanı, yalnızca derlenmiş sürümde kaydedilir): arayüz dosyalarını önbelleğe alır, böylece bağlantı yokken de uygulama açılır. **API isteklerine dokunmaz**; notlar ve GNO her zaman sunucudan gelir, hiçbir kişisel veri önbelleğe yazılmaz.
+- Simgeler `frontend/public/icons/` altında; `frontend/scripts/make-icons.mjs` ile üretilir (`cd frontend && npm run make:icons`). Sekme simgesi `frontend/public/favicon.svg`.
 
 ## Tanıtım sayfasının ekran görüntüleri
 
