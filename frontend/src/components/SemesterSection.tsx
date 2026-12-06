@@ -1,10 +1,12 @@
 import { useId, useState, type ReactNode } from 'react';
-import { formatGpa, gpaTone, type PlanCourse, type PlanCourseUpdate, type SemesterGpa, type SlotData } from '../types';
+import { formatGpa, gpaTone, semesterTermLabel, type PlanCourse, type PlanCourseUpdate, type SemesterGpa, type SlotData } from '../types';
 import { CourseRow } from './CourseRow';
 import { TONE_CLASSES } from './tones';
 
 interface Props {
   semester: number;
+  /** Planın başlangıç yılı: varsa başlıkta akademik dönem yazar ("2023-24 Güz"). */
+  startYear?: number | null;
   courses: PlanCourse[];
   gpa?: SemesterGpa;
   onUpdate: (course: PlanCourse, update: PlanCourseUpdate) => void;
@@ -20,7 +22,9 @@ interface Props {
 /** Kartın sol şeridi: her yıl başka renk. */
 const YEAR_STRIPES = ['border-l-orange-500', 'border-l-amber-500', 'border-l-sky-600', 'border-l-slate-700'];
 
-function semesterTitle(semester: number) {
+function semesterTitle(semester: number, startYear?: number | null) {
+  const term = semesterTermLabel(semester, startYear);
+  if (term) return `${semester}. Dönem · ${term}${semester > 8 ? ' (ek)' : ''}`;
   if (semester > 8) return `${semester}. Dönem (ek)`;
   const year = Math.ceil(semester / 2);
   return `${semester}. Dönem · ${year}. yıl ${semester % 2 === 1 ? 'Güz' : 'Bahar'}`;
@@ -29,6 +33,7 @@ function semesterTitle(semester: number) {
 /** Bir dönemin dersleri ve DNO'su. */
 export function SemesterSection({
   semester,
+  startYear,
   courses,
   gpa,
   onUpdate,
@@ -68,7 +73,7 @@ export function SemesterSection({
             >
               ▶
             </span>
-            {semesterTitle(semester)}
+            {semesterTitle(semester, startYear)}
           </button>
         </h3>
         <span className="muted text-sm">

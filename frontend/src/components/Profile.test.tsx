@@ -10,7 +10,6 @@ function setup(props: Partial<Parameters<typeof Profile>[0]> = {}) {
     onChangePassword: vi.fn().mockResolvedValue(undefined),
     onLogout: vi.fn(),
     onLogoutAll: vi.fn().mockResolvedValue(undefined),
-    onBack: vi.fn(),
     ...props,
   };
   render(<Profile {...all} />);

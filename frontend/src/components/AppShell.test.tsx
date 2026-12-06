@@ -1,0 +1,119 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../App';
+import { mockSignedIn, sampleMe } from '../test/fixtures';
+import { initials } from './AppShell';
+
+beforeEach(() => {
+  window.history.replaceState(null, '', '/');
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+  document.documentElement.classList.remove('dark');
+});
+
+describe('AppShell', () => {
+  it('sol menüden sayfalar arasında gezilir; adres ve etkin öğe değişir', async () => {
+    mockSignedIn();
+    render(<App />);
+    const nav = await screen.findByRole('navigation', { name: 'Ana menü' });
+    expect(within(nav).getByRole('link', { name: 'Genel Bakış' })).toHaveAttribute('aria-current', 'page');
+
+    await userEvent.click(within(nav).getByRole('link', { name: 'Dönemlerim' }));
+    expect(window.location.pathname).toBe('/donemler');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dönemlerim' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Dönemlerim' })).toHaveAttribute('aria-current', 'page');
+    expect(document.title).toBe('Dönemlerim · GNO Planlayıcı');
+
+    await userEvent.click(within(nav).getByRole('link', { name: 'Not Simülasyonu' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Not Simülasyonu' })).toBeInTheDocument();
+
+    // Geri tuşu
+    window.history.back();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dönemlerim' })).toBeInTheDocument();
+  });
+
+  it('adresle doğrudan açılan sayfayı gösterir', async () => {
+    window.history.replaceState(null, '', '/transkript');
+    mockSignedIn();
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Transkript Yükle' })).toBeInTheDocument();
+  });
+
+  it('bölüm kutusu bölümü ve müfredatı gösterir, Ayarlar\'ı açar', async () => {
+    mockSignedIn();
+    render(<App />);
+    const chip = await screen.findByRole('link', { name: /Bilgisayar Mühendisliği/ });
+    expect(chip).toHaveTextContent('2020 müfredatı');
+    await userEvent.click(chip);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ayarlar' })).toBeInTheDocument();
+  });
+
+  it('profil kartında ad ve baş harfler; tıklanınca profil açılır', async () => {
+    mockSignedIn();
+    render(<App />);
+    const card = await screen.findByRole('link', { name: /Ayşe Kaya.*Profil ve çıkış/ });
+    expect(card).toHaveTextContent('AK');
+    await userEvent.click(card);
+    expect(await screen.findByRole('heading', { name: 'Profil' })).toBeInTheDocument();
+  });
+
+  it('"Geri bildirimler" yalnızca yöneticiye görünür', async () => {
+    mockSignedIn();
+    const { unmount } = render(<App />);
+    await screen.findByRole('link', { name: /Ayşe Kaya/ });
+    expect(screen.queryByRole('link', { name: 'Geri bildirimler' })).not.toBeInTheDocument();
+    unmount();
+    vi.restoreAllMocks();
+
+    mockSignedIn({ me: { ...sampleMe, admin: true } });
+    render(<App />);
+    expect(await screen.findByRole('link', { name: 'Geri bildirimler' })).toHaveAttribute('href', '/yonetim');
+  });
+
+  it('mobilde menü çekmecesi açılır, bağlantıya basınca ve Esc ile kapanır', async () => {
+    mockSignedIn();
+    render(<App />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Menüyü aç' }));
+    const drawer = screen.getByRole('dialog', { name: 'Menü' });
+    await userEvent.click(within(drawer).getByRole('link', { name: 'Hedef GNO' }));
+    expect(screen.queryByRole('dialog', { name: 'Menü' })).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe('/hedef');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Menüyü aç' }));
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Menü' })).not.toBeInTheDocument();
+  });
+
+  it('tema anahtarı koyu/açık modu seçer ve saklar', async () => {
+    mockSignedIn();
+    render(<App />);
+    const dark = await screen.findByRole('button', { name: 'Koyu mod' });
+    await userEvent.click(dark);
+    expect(document.documentElement).toHaveClass('dark');
+    expect(dark).toHaveAttribute('aria-pressed', 'true');
+    expect(localStorage.getItem('ieu-gpa-theme')).toBe('dark');
+    await userEvent.click(screen.getByRole('button', { name: 'Açık mod' }));
+    expect(document.documentElement).not.toHaveClass('dark');
+    expect(localStorage.getItem('ieu-gpa-theme')).toBe('light');
+  });
+
+  it('henüz bölüm seçilmediyse her sayfada bölüm seçimi gösterilir', async () => {
+    window.history.replaceState(null, '', '/donemler');
+    mockSignedIn({ plan: null });
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: '🎓 Bölümünü seç' })).toBeInTheDocument();
+  });
+});
+
+describe('initials', () => {
+  it('addan ya da e-postadan baş harfleri çıkarır', () => {
+    expect(initials('Ayşe Nur Kaya', 'a@b.c')).toBe('AK');
+    expect(initials('ilker', 'a@b.c')).toBe('İ');
+    expect(initials(null, 'ramazan@std.ieu.edu.tr')).toBe('R');
+    expect(initials('  ', 'ali@x.y')).toBe('A');
+  });
+});

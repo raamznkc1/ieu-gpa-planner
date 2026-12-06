@@ -15,21 +15,15 @@ const TYPE_CLASSES: Record<FeedbackType, string> = {
 
 const dateFormat = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
 
-/** Yönetici adresi: `/?yonetim=1` (bildirim e-postasındaki bağlantı). */
+/** Bildirim e-postasındaki eski biçim bağlantı: `/?yonetim=1` (yönetici sayfası artık `/yonetim`). */
 export function readAdminLink(search: string): boolean {
   return new URLSearchParams(search).get('yonetim') === '1';
-}
-
-export function clearAdminLink() {
-  const url = new URL(window.location.href);
-  url.searchParams.delete('yonetim');
-  window.history.replaceState(null, '', url.pathname + url.search + url.hash);
 }
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; items: FeedbackItem[] };
 
 /** Yönetici sayfası: gelen geri bildirimler. Erişimi sunucu denetler (ADMIN_EMAILS). */
-export function AdminFeedback({ onBack }: { onBack: () => void }) {
+export function AdminFeedback() {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [filter, setFilter] = useState<FeedbackType | 'ALL'>('ALL');
   const [actionError, setActionError] = useState<string | null>(null);
@@ -65,12 +59,9 @@ export function AdminFeedback({ onBack }: { onBack: () => void }) {
   const count = (t: FeedbackType) => items.filter((i) => i.type === t).length;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 motion-safe:animate-fade-up">
-      <button type="button" className="btn-link self-start text-sm" onClick={onBack}>
-        ← Plana dön
-      </button>
+    <div className="flex max-w-3xl flex-col gap-4 motion-safe:animate-fade-up">
       <section className="card">
-        <h2 className="text-2xl font-black tracking-tight">📬 Geri bildirimler</h2>
+        <h1 className="text-2xl font-black tracking-tight">📬 Geri bildirimler</h1>
         <p className="muted text-sm">"Öneri / Hata bildir" formundan gelen mesajlar, en yeniler önce.</p>
 
         {load.state === 'ready' && items.length > 0 && (

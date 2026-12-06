@@ -1,0 +1,269 @@
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { usePlanData } from '../planData';
+import { currentAcademicTerm, navigate, ROUTE_PATHS, ROUTE_TITLES, type Route } from '../routes';
+import { applyTheme, initialTheme, type Theme } from '../theme';
+import { Footer } from './Footer';
+import { Icon, type IconName } from './icons';
+
+const MAIN_NAV: { route: Route; icon: IconName }[] = [
+  { route: 'overview', icon: 'home' },
+  { route: 'semesters', icon: 'layers' },
+  { route: 'target', icon: 'target' },
+  { route: 'simulation', icon: 'chart' },
+  { route: 'graduation', icon: 'cap' },
+  { route: 'transcript', icon: 'upload' },
+];
+
+/** Ad ya da e-postadan baş harfler: "Ayşe Nur Kaya" → "AK", "ali@..." → "A". */
+export function initials(name: string | null | undefined, email: string): string {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return email.charAt(0).toLocaleUpperCase('tr');
+  const letters = parts.length === 1 ? parts[0].charAt(0) : parts[0].charAt(0) + parts[parts.length - 1].charAt(0);
+  return letters.toLocaleUpperCase('tr');
+}
+
+/** Bağlantı gibi davranan menü öğesi: sol tıkta sayfayı yeniden yüklemeden geçer, orta tıkta yeni sekme açılır. */
+function NavLink({
+  route,
+  icon,
+  current,
+  onNavigate,
+  label = ROUTE_TITLES[route],
+}: {
+  route: Route;
+  icon: IconName;
+  current: Route;
+  onNavigate: () => void;
+  label?: string;
+}) {
+  const active = route === current;
+  function onClick(e: MouseEvent<HTMLAnchorElement>) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    navigate(route);
+    onNavigate();
+  }
+  return (
+    <a
+      href={ROUTE_PATHS[route]}
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.9375rem] font-medium transition ${
+        active
+          ? 'bg-orange-50 font-semibold text-orange-800 dark:bg-orange-500/15 dark:text-orange-300'
+          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+      }`}
+    >
+      <Icon name={icon} />
+      {label}
+    </a>
+  );
+}
+
+function Brand() {
+  return (
+    <div className="flex items-center gap-3 px-2">
+      <span
+        aria-hidden="true"
+        className="grid size-10 place-items-center rounded-xl bg-slate-900 text-orange-400 shadow-sm dark:bg-slate-800"
+      >
+        <Icon name="cap" className="size-5.5" />
+      </span>
+      <div className="leading-tight">
+        <div className="font-bold tracking-tight text-slate-900 dark:text-white">GNO Planlayıcı</div>
+        <div className="muted text-xs">İEÜ öğrencileri için</div>
+      </div>
+    </div>
+  );
+}
+
+function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: () => void }) {
+  const { me } = usePlanData();
+  const email = me?.email ?? '';
+  return (
+    <div className="flex h-full flex-col gap-6 p-4">
+      <Brand />
+      <nav aria-label="Ana menü" className="flex flex-1 flex-col gap-1">
+        {MAIN_NAV.map((item) => (
+          <NavLink key={item.route} {...item} current={current} onNavigate={onNavigate} />
+        ))}
+        <hr className="my-3 border-slate-200 dark:border-slate-800" />
+        <NavLink route="settings" icon="settings" current={current} onNavigate={onNavigate} />
+        {me?.admin && <NavLink route="admin" icon="inbox" current={current} onNavigate={onNavigate} />}
+      </nav>
+      <a
+        href={ROUTE_PATHS.profile}
+        onClick={(e) => {
+          e.preventDefault();
+          navigate('profile');
+          onNavigate();
+        }}
+        aria-current={current === 'profile' ? 'page' : undefined}
+        className="flex items-center gap-3 rounded-2xl border border-slate-200 p-3 transition hover:bg-slate-50 aria-[current=page]:border-orange-300 dark:border-slate-800 dark:hover:bg-slate-800"
+      >
+        <span
+          aria-hidden="true"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-orange-100 text-sm font-bold text-orange-800 dark:bg-orange-500/20 dark:text-orange-300"
+        >
+          {initials(me?.displayName, email || '?')}
+        </span>
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">
+            {me?.displayName || email}
+          </span>
+          <span className="muted block text-xs">Profil ve çıkış</span>
+        </span>
+      </a>
+    </div>
+  );
+}
+
+/** Açık/koyu mod: iki düğmeli anahtar. Tercih tarayıcıda saklanır. */
+export function ThemeSwitch() {
+  const [theme, setTheme] = useState<Theme>(() =>
+    document.documentElement.classList.contains('dark') ? 'dark' : initialTheme(),
+  );
+  function choose(next: Theme) {
+    applyTheme(next, true);
+    setTheme(next);
+  }
+  const button = (value: Theme, icon: IconName, label: string) => (
+    <button
+      type="button"
+      aria-pressed={theme === value}
+      aria-label={label}
+      title={label}
+      onClick={() => choose(value)}
+      className={`grid size-9 place-items-center rounded-lg transition ${
+        theme === value
+          ? 'bg-slate-900 text-white shadow-sm dark:bg-orange-500 dark:text-slate-950'
+          : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+      }`}
+    >
+      <Icon name={icon} className="size-4.5" />
+    </button>
+  );
+  return (
+    <div
+      role="group"
+      aria-label="Tema"
+      className="flex shrink-0 gap-1 rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
+    >
+      {button('light', 'sun', 'Açık mod')}
+      {button('dark', 'moon', 'Koyu mod')}
+    </div>
+  );
+}
+
+/** Üst bardaki bölüm/müfredat kutusu; tıklanınca Ayarlar açılır. */
+function ProgramChip() {
+  const { plan } = usePlanData();
+  if (!plan) return null;
+  return (
+    <a
+      href={ROUTE_PATHS.settings}
+      onClick={(e) => {
+        e.preventDefault();
+        navigate('settings');
+      }}
+      title="Bölümü / müfredatı değiştir"
+      className="hidden min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 transition hover:border-slate-300 md:flex dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
+    >
+      <Icon name="building" className="size-4.5 text-slate-500" />
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">{plan.departmentName}</span>
+        <span className="muted block truncate text-xs">
+          {plan.curriculumCode} müfredatı · {currentAcademicTerm()}
+        </span>
+      </span>
+    </a>
+  );
+}
+
+interface Props {
+  route: Route;
+  /** Üst bardaki arama (Ctrl K) düğmesi; yoksa gösterilmez. */
+  search?: ReactNode;
+  children: ReactNode;
+}
+
+/** Giriş yapılmışken sayfa çerçevesi: solda menü (mobilde açılır çekmece), üstte arama, bölüm ve tema. */
+export function AppShell({ route, search, children }: Props) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const { me } = usePlanData();
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawerOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawerOpen]);
+
+  useEffect(() => {
+    document.title = `${ROUTE_TITLES[route]} · GNO Planlayıcı`;
+  }, [route]);
+
+  return (
+    <div className="min-h-screen bg-slate-50 lg:pl-64 dark:bg-slate-950">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-200 bg-white lg:block dark:border-slate-800 dark:bg-slate-900">
+        <SidebarContent current={route} onNavigate={() => undefined} />
+      </aside>
+
+      {drawerOpen && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={() => setDrawerOpen(false)} />
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menü"
+            className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-white shadow-xl motion-safe:animate-fade-up dark:bg-slate-900"
+          >
+            <button
+              type="button"
+              className="absolute top-4 right-3 grid size-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Menüyü kapat"
+            >
+              <Icon name="close" />
+            </button>
+            <SidebarContent current={route} onNavigate={() => setDrawerOpen(false)} />
+          </aside>
+        </div>
+      )}
+
+      <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-3 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 -mx-3 flex items-center gap-2 bg-slate-50/85 px-3 py-3 backdrop-blur-md sm:-mx-6 sm:gap-3 sm:px-6 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-5 lg:backdrop-blur-none dark:bg-slate-950/85 lg:dark:bg-transparent">
+          <button
+            type="button"
+            className="grid size-10 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 lg:hidden dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Menüyü aç"
+            aria-expanded={drawerOpen}
+          >
+            <Icon name="menu" />
+          </button>
+          <div className="min-w-0 flex-1">{search}</div>
+          <ProgramChip />
+          <ThemeSwitch />
+        </header>
+        <main className="flex-1 pt-2 pb-10 lg:pt-4" aria-label={ROUTE_TITLES[route]}>
+          {children}
+        </main>
+        <Footer userEmail={me?.email} />
+      </div>
+    </div>
+  );
+}
+
+/** Sayfa başlığı. */
+export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{title}</h1>
+        {subtitle && <p className="muted mt-1 text-sm sm:text-base">{subtitle}</p>}
+      </div>
+      {actions}
+    </div>
+  );
+}

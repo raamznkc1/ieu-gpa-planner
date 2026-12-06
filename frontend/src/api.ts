@@ -1,3 +1,4 @@
+import type { Me } from './planData';
 import type { ImportCourse } from './transcript/termMapping';
 import type {
   CurriculumDetail,
@@ -154,7 +155,13 @@ export const api = {
     request<Session>('/auth/change-password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
   logoutAll: () => request<void>('/auth/logout-all', { method: 'POST' }),
   /** admin: yönetici sayfasına girebilir mi (yönetici listesi sunucuda kalır). */
-  me: () => request<{ id: number; email: string; admin: boolean }>('/auth/me'),
+  me: () => request<Me>('/auth/me'),
+  /** Boş ad, adı siler. */
+  updateProfile: (displayName: string | null) =>
+    request<Me>('/auth/profile', { method: 'PUT', body: json({ displayName }) }),
+  /** null, başlangıç yılını siler. */
+  setStartYear: (startYear: number | null) =>
+    request<Plan>('/plan/start-year', { method: 'PUT', body: json({ startYear }) }),
   adminFeedback: () => request<FeedbackItem[]>('/admin/feedback'),
   deleteFeedback: (id: number) => request<void>(`/admin/feedback/${id}`, { method: 'DELETE' }),
   login: (email: string, password: string) =>

@@ -1,14 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError, EMAIL_NOT_VERIFIED, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
+import { AdminFeedback, readAdminLink } from './components/AdminFeedback';
+import { AppShell, ThemeSwitch } from './components/AppShell';
 import { AuthForm, type AuthMode } from './components/AuthForm';
-import { AdminFeedback, clearAdminLink, readAdminLink } from './components/AdminFeedback';
 import { Footer } from './components/Footer';
 import { ForgotPassword } from './components/ForgotPassword';
+import { Icon } from './components/icons';
 import { Profile } from './components/Profile';
-import { Dashboard } from './components/Dashboard';
-import { ThemeToggle } from './components/ThemeToggle';
 import { VerifyEmail } from './components/VerifyEmail';
+import { OverviewPage } from './pages/OverviewPage';
+import { SemestersPage } from './pages/SemestersPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { ChooseProgram, LoadingSkeleton } from './pages/shared';
+import { SimulationPage } from './pages/SimulationPage';
+import { TranscriptPage } from './pages/TranscriptPage';
+import { PlanDataProvider, usePlanData } from './planData';
 import { clearResetLink, readResetLink } from './resetLink';
+import { ROUTE_PATHS, useRoute, type Route } from './routes';
+import type { Plan } from './types';
 
 /** Giriş yapılmamışken gösterilen ekran. */
 type AuthScreen =
@@ -25,38 +34,103 @@ function initialScreen(): AuthScreen {
   return { kind: 'forgot', email: link.email, code: link.code };
 }
 
-function Logo() {
+/** Bildirim e-postalarındaki eski `/?yonetim=1` bağlantısı yönetici sayfasının adresine çevrilir. */
+function redirectLegacyAdminLink() {
+  if (readAdminLink(window.location.search)) {
+    window.history.replaceState(null, '', ROUTE_PATHS.admin);
+  }
+}
+
+/** Giriş ekranlarının çerçevesi: üstte logo ve tema, altta altbilgi. */
+function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <span
-        aria-hidden="true"
-        className="grid size-9 place-items-center rounded-xl bg-slate-900 text-sm font-black text-orange-400 shadow-md shadow-slate-900/20 dark:bg-slate-800"
-      >
-        İEÜ
-      </span>
-      <h1 className="text-lg font-bold tracking-tight whitespace-nowrap sm:text-xl">GNO Planlayıcı</h1>
+    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-slate-950">
+      <header className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-4">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="grid size-10 place-items-center rounded-xl bg-slate-900 text-orange-400 shadow-sm dark:bg-slate-800"
+          >
+            <Icon name="cap" className="size-5.5" />
+          </span>
+          <div className="leading-tight">
+            <div className="font-bold tracking-tight text-slate-900 dark:text-white">GNO Planlayıcı</div>
+            <div className="muted text-xs">İEÜ öğrencileri için</div>
+          </div>
+        </div>
+        <div className="ml-auto">
+          <ThemeSwitch />
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-3 pt-2 pb-16 sm:px-4 sm:pt-6">{children}</main>
+      <Footer />
     </div>
   );
+}
+
+interface SignedInProps {
+  session: Session;
+  onPasswordChanged: (fresh: Session) => void;
+  onLogout: () => void;
+  onLogoutAll: () => Promise<void>;
+}
+
+/** Giriş yapılmışken: menülü çerçeve ve adrese göre sayfa. */
+function SignedIn({ session, onPasswordChanged, onLogout, onLogoutAll }: SignedInProps) {
+  const route = useRoute();
+  const { plan, error } = usePlanData();
+
+  function page(route: Route): ReactNode {
+    if (route === 'profile') {
+      return (
+        <Profile
+          email={session.email}
+          onChangePassword={async (current, next) => onPasswordChanged(await api.changePassword(current, next))}
+          onLogout={onLogout}
+          onLogoutAll={onLogoutAll}
+        />
+      );
+    }
+    if (route === 'admin') return <AdminFeedback />;
+    if (plan === undefined) {
+      return error ? (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      ) : (
+        <LoadingSkeleton />
+      );
+    }
+    if (plan === null) return <ChooseProgram />;
+    return planPage(route, plan);
+  }
+
+  return <AppShell route={route}>{page(route)}</AppShell>;
+}
+
+function planPage(route: Route, plan: Plan): ReactNode {
+  switch (route) {
+    case 'semesters':
+      return <SemestersPage plan={plan} />;
+    case 'simulation':
+      return <SimulationPage plan={plan} />;
+    case 'transcript':
+      return <TranscriptPage plan={plan} />;
+    case 'settings':
+      return <SettingsPage plan={plan} />;
+    default:
+      return <OverviewPage plan={plan} />;
+  }
 }
 
 export function App() {
   const [session, setSession] = useState<Session | null>(() => loadSession());
   const [screen, setScreen] = useState<AuthScreen>(initialScreen);
-  const [showProfile, setShowProfile] = useState(false);
-  /** Yönetici sayfası; bildirim e-postasındaki `/?yonetim=1` bağlantısıyla da açılır (giriş gerekir). */
-  const [showAdmin, setShowAdmin] = useState(() => {
-    const open = readAdminLink(window.location.search);
-    if (open) clearAdminLink();
-    return open;
-  });
+  useState(redirectLegacyAdminLink);
 
   // Token süresi dolarsa (401) giriş ekranına dön
   useEffect(() => {
-    const onLogout = () => {
-      setSession(null);
-      setShowProfile(false);
-      setShowAdmin(false);
-    };
+    const onLogout = () => setSession(null);
     window.addEventListener(LOGOUT_EVENT, onLogout);
     return () => window.removeEventListener(LOGOUT_EVENT, onLogout);
   }, []);
@@ -88,8 +162,6 @@ export function App() {
   function logout() {
     saveSession(null);
     setSession(null);
-    setShowProfile(false);
-    setShowAdmin(false);
   }
 
   async function logoutEverywhere() {
@@ -98,33 +170,6 @@ export function App() {
     } finally {
       logout();
     }
-  }
-
-  function signedIn(s: Session) {
-    if (screen.kind === 'forgot') return authScreen();
-    if (showAdmin) {
-      return <AdminFeedback onBack={() => setShowAdmin(false)} />;
-    }
-    if (showProfile) {
-      return (
-        <Profile
-          email={s.email}
-          onChangePassword={async (current, next) => {
-            const fresh = await api.changePassword(current, next);
-            saveSession(fresh);
-            setSession(fresh);
-          }}
-          onLogout={logout}
-          onLogoutAll={logoutEverywhere}
-          onBack={() => setShowProfile(false)}
-          onOpenAdmin={() => {
-            setShowProfile(false);
-            setShowAdmin(true);
-          }}
-        />
-      );
-    }
-    return <Dashboard />;
   }
 
   function authScreen() {
@@ -154,44 +199,20 @@ export function App() {
     return <AuthForm onSubmit={authenticate} onForgot={(email) => setScreen({ kind: 'forgot', email })} />;
   }
 
-  return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/75 backdrop-blur-md dark:border-slate-800/70 dark:bg-slate-950/70">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
-          <Logo />
-          <div className="ml-auto flex items-center gap-3">
-            {session && (
-              <>
-                <button
-                  className="btn flex items-center gap-2"
-                  onClick={() => setShowProfile(true)}
-                  aria-current={showProfile ? 'page' : undefined}
-                  title={session.email}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="grid size-6 place-items-center rounded-full bg-orange-100 text-xs font-bold text-orange-800 uppercase dark:bg-orange-500/20 dark:text-orange-300"
-                  >
-                    {session.email.charAt(0)}
-                  </span>
-                  <span className="hidden max-w-48 truncate sm:inline">{session.email}</span>
-                  <span className="sm:hidden">Profil</span>
-                  <span className="sr-only"> – profil</span>
-                </button>
-                {/* Mobilde yer kalsın diye gizli: profil sayfasında "Çıkış yap" var */}
-                <button className="btn hidden sm:inline-flex" onClick={logout}>
-                  Çıkış
-                </button>
-              </>
-            )}
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-3 pt-5 pb-16 sm:px-4 sm:pt-8">
-        {session ? signedIn(session) : authScreen()}
-      </main>
-      <Footer userEmail={session?.email} />
-    </div>
-  );
+  if (session && screen.kind !== 'forgot') {
+    return (
+      <PlanDataProvider key={session.email}>
+        <SignedIn
+          session={session}
+          onPasswordChanged={(fresh) => {
+            saveSession(fresh);
+            setSession(fresh);
+          }}
+          onLogout={logout}
+          onLogoutAll={logoutEverywhere}
+        />
+      </PlanDataProvider>
+    );
+  }
+  return <AuthLayout>{authScreen()}</AuthLayout>;
 }

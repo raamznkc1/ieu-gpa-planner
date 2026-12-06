@@ -1,8 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiError } from './api';
 import { App } from './App';
+
+beforeEach(() => {
+  window.history.replaceState(null, '', '/');
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -10,7 +14,7 @@ afterEach(() => {
 });
 
 describe('App', () => {
-  it('bildirim e-postasındaki /?yonetim=1 bağlantısı yönetici sayfasını açar ve adresten silinir', async () => {
+  it('bildirim e-postasındaki eski /?yonetim=1 bağlantısı yönetici sayfasını (/yonetim) açar', async () => {
     localStorage.setItem('ieu-gpa-token', 't');
     localStorage.setItem('ieu-gpa-email', 'yonetici@ornek.test');
     window.history.replaceState(null, '', '/?yonetim=1');
@@ -19,6 +23,7 @@ describe('App', () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: '📬 Geri bildirimler' })).toBeInTheDocument();
     expect(window.location.search).toBe('');
+    expect(window.location.pathname).toBe('/yonetim');
   });
 
   it('altta resmi site olmadığı notu görünür', () => {
@@ -48,7 +53,7 @@ describe('App', () => {
 
     // Kayıtta yazılan şifre doğrulamayla birlikte gider
     expect(verify).toHaveBeenCalledWith('ayse@std.ieu.edu.tr', '123456', 'gizli-sifre-1');
-    expect(await screen.findByRole('button', { name: 'Çıkış' })).toBeInTheDocument();
+    expect(await screen.findByRole('navigation', { name: 'Ana menü' })).toBeInTheDocument();
     expect(localStorage.getItem('ieu-gpa-token')).toBe('t');
   });
 
@@ -100,7 +105,7 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Şifreyi değiştir ve giriş yap' }));
 
     expect(reset).toHaveBeenCalledWith('ali@std.ieu.edu.tr', '123456', 'yeni-sifre-1');
-    expect(await screen.findByRole('button', { name: 'Çıkış' })).toBeInTheDocument();
+    expect(await screen.findByRole('navigation', { name: 'Ana menü' })).toBeInTheDocument();
     expect(localStorage.getItem('ieu-gpa-token')).toBe('t2');
   });
 
@@ -114,7 +119,7 @@ describe('App', () => {
     const logoutAll = vi.spyOn(api, 'logoutAll').mockResolvedValue(undefined);
     render(<App />);
 
-    await userEvent.click(screen.getByRole('button', { name: /profil/ }));
+    await userEvent.click(await screen.findByRole('link', { name: /Profil ve çıkış/ }));
     expect(screen.getByRole('heading', { name: 'Profil' })).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Mevcut şifre'), 'eski-sifre-1');
     await userEvent.type(screen.getByLabelText('Yeni şifre'), 'yeni-sifre-2');

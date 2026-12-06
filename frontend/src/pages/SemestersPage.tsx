@@ -1,0 +1,68 @@
+import { useEffect } from 'react';
+import { api } from '../api';
+import { AddCourseRow } from '../components/AddCourseRow';
+import { PageHeader } from '../components/AppShell';
+import { Icon } from '../components/icons';
+import { SemesterSection } from '../components/SemesterSection';
+import { usePlanData } from '../planData';
+import { useHash } from '../routes';
+import { courseNotes, groupBySemester, MAX_SEMESTER, type Plan, type PlanCourseInput } from '../types';
+import { ErrorBox } from './shared';
+
+/** Dönemlerim: her dönemin dersleri, durumları ve notları. */
+export function SemestersPage({ plan }: { plan: Plan }) {
+  const { summary, catalog, slots, run, lastSemester, setLastSemester } = usePlanData();
+  const hash = useHash();
+  const semesters = groupBySemester(plan.courses, lastSemester);
+  const notes = courseNotes(plan.courses);
+  const addCourse = (input: PlanCourseInput) => run(() => api.addPlanCourse(input));
+
+  // "/donemler#donem-3" ile gelindiyse o döneme kaydır
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [hash]);
+
+  return (
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <PageHeader
+        title="Dönemlerim"
+        subtitle={'Her ders için "Aldım", "Alıyorum" ya da "Almadım" seç, aldığın derslerin notunu gir.'}
+      />
+      <ErrorBox />
+      {semesters.map(({ semester, courses }) => (
+        <div key={semester} id={`donem-${semester}`} className="scroll-mt-24">
+          <SemesterSection
+            semester={semester}
+            startYear={plan.startYear}
+            courses={courses}
+            gpa={summary?.terms.find((t) => t.semester === semester)}
+            notes={notes}
+            slotData={slots}
+            onUpdate={(course, update) => void run(() => api.updatePlanCourse(course.id, update))}
+            onRetake={(course, target) => {
+              setLastSemester((last) => Math.max(last, target));
+              void run(() => api.retakePlanCourse(course.id, target));
+            }}
+            onDelete={(course) => {
+              if (window.confirm(`${course.courseCode} bu dönemden silinsin mi?`)) {
+                void run(() => api.deletePlanCourse(course.id));
+              }
+            }}
+          >
+            <AddCourseRow semester={semester} catalog={catalog} onAdd={addCourse} />
+          </SemesterSection>
+        </div>
+      ))}
+      {semesters.length < MAX_SEMESTER && (
+        <button
+          type="button"
+          className="btn self-center rounded-full px-5"
+          onClick={() => setLastSemester(() => semesters.length + 1)}
+        >
+          <Icon name="plus" className="size-4" /> Ek dönem ekle ({semesters.length + 1}. dönem)
+        </button>
+      )}
+    </div>
+  );
+}

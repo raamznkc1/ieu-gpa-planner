@@ -115,7 +115,19 @@ export interface Plan {
   departmentName: string;
   curriculumCode: string;
   curriculumLabel: string;
+  /** 1. dönemin başladığı akademik yıl (ör. 2023 → 2023-24 Güz); bilinmiyorsa null. */
+  startYear: number | null;
   courses: PlanCourse[];
+}
+
+/**
+ * Plan dönemi → akademik dönem: tek dönemler Güz, çiftler Bahar.
+ * startYear 2023 ise 1 → "2023-24 Güz", 2 → "2023-24 Bahar", 3 → "2024-25 Güz". Yıl bilinmiyorsa null.
+ */
+export function semesterTermLabel(semester: number, startYear: number | null | undefined): string | null {
+  if (startYear == null) return null;
+  const year = startYear + Math.floor((semester - 1) / 2);
+  return `${year}-${String((year + 1) % 100).padStart(2, '0')} ${semester % 2 === 1 ? 'Güz' : 'Bahar'}`;
 }
 
 export interface PlanCourseUpdate {

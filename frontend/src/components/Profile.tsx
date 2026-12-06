@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { api, ApiError } from '../api';
+import { useState, type FormEvent } from 'react';
+import { ApiError } from '../api';
 import { passwordStrength } from '../password';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 
@@ -8,26 +8,10 @@ interface Props {
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   onLogout: () => void;
   onLogoutAll: () => Promise<void>;
-  onBack: () => void;
-  /** Yöneticiyse (sunucu söyler) geri bildirim sayfasının bağlantısı gösterilir. */
-  onOpenAdmin?: () => void;
 }
 
 /** Profil: e-posta, şifre değiştirme, çıkış ve bütün cihazlardan çıkış. */
-export function Profile({ email, onChangePassword, onLogout, onLogoutAll, onBack, onOpenAdmin }: Props) {
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    api
-      .me()
-      .then((me) => active && setIsAdmin(me.admin))
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
-
+export function Profile({ email, onChangePassword, onLogout, onLogoutAll }: Props) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -58,27 +42,18 @@ export function Profile({ email, onChangePassword, onLogout, onLogoutAll, onBack
   }
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-5 motion-safe:animate-fade-up">
-      <button type="button" className="btn-link self-start text-sm" onClick={onBack}>
-        ← Plana dön
-      </button>
-
+    <div className="flex max-w-xl flex-col gap-5 motion-safe:animate-fade-up">
       <section className="card flex items-center gap-4">
         <div
           aria-hidden="true"
-          className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-2xl font-black text-orange-800 uppercase dark:bg-orange-500/20 dark:text-orange-300 shadow-lg shadow-orange-500/30"
+          className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-2xl font-black text-orange-800 uppercase dark:bg-orange-500/20 dark:text-orange-300 "
         >
           {email.charAt(0)}
         </div>
         <div className="min-w-0">
-          <h2 className="text-2xl font-black tracking-tight">Profil</h2>
+          <h1 className="text-2xl font-black tracking-tight">Profil</h1>
           <p className="muted truncate text-sm">{email}</p>
         </div>
-        {isAdmin && onOpenAdmin && (
-          <button type="button" className="btn ml-auto shrink-0" onClick={onOpenAdmin}>
-            📬 Geri bildirimler
-          </button>
-        )}
       </section>
 
       <section className="card flex flex-col gap-4" aria-labelledby="change-password-title">
