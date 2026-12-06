@@ -1,5 +1,15 @@
-import { describe, expect, it } from 'vitest';
-import { gpaOf, gpaTotals, graduationRequirement, parseTarget, requirement, termRequirement } from './target';
+import { act, renderHook } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  gpaOf,
+  gpaTotals,
+  graduationRequirement,
+  parseTarget,
+  requirement,
+  saveTarget,
+  termRequirement,
+  useSavedTarget,
+} from './target';
 import { course, samplePlan, sampleSummary } from './test/fixtures';
 import type { Plan } from './types';
 
@@ -94,5 +104,21 @@ describe('parseTarget', () => {
     expect(parseTarget('4,01')).toBeNull();
     expect(parseTarget('')).toBeNull();
     expect(parseTarget('abc')).toBeNull();
+  });
+});
+
+describe('kayıtlı hedef', () => {
+  afterEach(() => localStorage.clear());
+
+  it('belirlenmemişse null; kaydedilince onu dinleyen her yer güncellenir', () => {
+    const { result } = renderHook(() => useSavedTarget());
+    expect(result.current).toBeNull();
+    act(() => saveTarget('3,50'));
+    expect(result.current).toBe(3.5);
+  });
+
+  it('geçersiz kayıt yok sayılır', () => {
+    localStorage.setItem('ieu-gpa-target', 'abc');
+    expect(renderHook(() => useSavedTarget()).result.current).toBeNull();
   });
 });

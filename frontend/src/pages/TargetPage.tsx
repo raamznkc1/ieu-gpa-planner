@@ -3,10 +3,15 @@ import { useId, useState } from 'react';
 import { PageHeader } from '../components/AppShell';
 import { RouteLink } from '../components/RouteLink';
 import { usePlanData } from '../planData';
-import { graduationRequirement, parseTarget, termRequirement, type Requirement } from '../target';
+import {
+  graduationRequirement,
+  parseTarget,
+  savedTargetText,
+  saveTarget,
+  termRequirement,
+  type Requirement,
+} from '../target';
 import { formatGpa, type Plan } from '../types';
-
-const STORAGE_KEY = 'ieu-gpa-target';
 
 const PRESETS: { value: number; label: string }[] = [
   { value: 2, label: 'Mezuniyet sınırı' },
@@ -16,8 +21,8 @@ const PRESETS: { value: number; label: string }[] = [
 
 /** Kayıtlı hedef; yoksa şu anki GNO'nun üstündeki ilk yarım puan (en fazla 4). */
 function initialTarget(current: number | null | undefined): string {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved && parseTarget(saved) != null) return saved;
+  const saved = savedTargetText();
+  if (saved) return saved;
   const next = current == null ? 3 : Math.min(4, Math.floor(current * 2) / 2 + 0.5);
   return formatGpa(next);
 }
@@ -86,7 +91,7 @@ export function TargetPage({ plan }: { plan: Plan }) {
 
   function change(next: string) {
     setText(next);
-    if (parseTarget(next) != null) localStorage.setItem(STORAGE_KEY, next);
+    if (parseTarget(next) != null) saveTarget(next);
   }
 
   const term = target == null ? null : termRequirement(plan, target);

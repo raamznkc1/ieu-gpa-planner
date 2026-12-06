@@ -1,4 +1,5 @@
 // Hedef GNO hesabı: hedefe ulaşmak için gereken ortalama (sunucudaki GpaCalculator kuralıyla aynı temel)
+import { useSyncExternalStore } from 'react';
 import type { GpaSummary, LetterGrade, Plan, PlanCourse } from './types';
 
 /** Ortalamaya giren notların katsayıları (W, S, U, EX, I ortalamaya girmez). */
@@ -97,4 +98,41 @@ export function parseTarget(text: string): number | null {
   const value = Number(text.trim().replace(',', '.'));
   if (!text.trim() || !Number.isFinite(value) || value < 0 || value > 4) return null;
   return Math.round(value * 100) / 100;
+}
+
+// --- Kayıtlı hedef (Hedef GNO sayfasında yazılır; menüdeki kart ve Genel Bakış da okur) ---
+
+export const TARGET_STORAGE_KEY = 'ieu-gpa-target';
+const targetListeners = new Set<() => void>();
+
+/** Kayıtlı hedefin metni ("3,50"); yoksa ya da geçersizse null. */
+export function savedTargetText(): string | null {
+  try {
+    const text = localStorage.getItem(TARGET_STORAGE_KEY);
+    return text != null && parseTarget(text) != null ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Hedefi saklar ve onu gösteren her yeri günceller. */
+export function saveTarget(text: string) {
+  localStorage.setItem(TARGET_STORAGE_KEY, text);
+  targetListeners.forEach((l) => l());
+}
+
+/** Kayıtlı hedef GNO; belirlenmemişse null. */
+export function useSavedTarget(): number | null {
+  const text = useSyncExternalStore(
+    (l) => {
+      targetListeners.add(l);
+      window.addEventListener('storage', l);
+      return () => {
+        targetListeners.delete(l);
+        window.removeEventListener('storage', l);
+      };
+    },
+    savedTargetText,
+  );
+  return text == null ? null : parseTarget(text);
 }
