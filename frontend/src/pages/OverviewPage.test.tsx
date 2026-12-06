@@ -1,0 +1,89 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../App';
+import { mockSignedIn, sampleMe, sampleSummary } from '../test/fixtures';
+
+beforeEach(() => {
+  window.history.replaceState(null, '', '/');
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+
+describe('Genel Bakış', () => {
+  it('adla selamlar; GNO, değişim, son DNO ve AKTS kartlarını gösterir', async () => {
+    mockSignedIn();
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Merhaba Ayşe' })).toBeInTheDocument();
+
+    const gpa = screen.getByRole('region', { name: 'Genel not ortalaması' });
+    expect(within(gpa).getByTestId('gno')).toHaveTextContent('3,17');
+    expect(gpa).toHaveTextContent('−0,33');
+    expect(gpa).toHaveTextContent('Önceki dönem sonu: 3,50');
+
+    expect(screen.getByRole('region', { name: "Son dönemin DNO'su" })).toHaveTextContent('2,502. dönem · 6 AKTS');
+    expect(screen.getByRole('region', { name: 'Tamamlanan AKTS' })).toHaveTextContent('18 / 240');
+    expect(screen.getByRole('region', { name: 'Kalan AKTS' })).toHaveTextContent('222Bu dönem 6 AKTS alıyorsun');
+  });
+
+  it('ad yoksa yalnızca "Merhaba" der', async () => {
+    mockSignedIn({ me: { ...sampleMe, displayName: null } });
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Merhaba' })).toBeInTheDocument();
+  });
+
+  it('grafik GNO ile DNO arasında değişir', async () => {
+    mockSignedIn();
+    render(<App />);
+    expect(await screen.findByRole('img', { name: /Dönemlere göre GNO grafiği/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'DNO' }));
+    expect(screen.getByRole('button', { name: 'DNO' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('img', { name: /Dönemlere göre DNO grafiği/ })).toBeInTheDocument();
+  });
+
+  it('mezuniyet kartı ilerlemeyi ve tahmini mezuniyeti gösterir, eksik derslere götürür', async () => {
+    mockSignedIn();
+    render(<App />);
+    const card = await screen.findByRole('region', { name: 'Mezuniyet ilerlemesi' });
+    expect(card).toHaveTextContent('%8');
+    expect(card).toHaveTextContent('Tahmini mezuniyet2028 Bahar');
+    await userEvent.click(within(card).getByRole('link', { name: 'Eksik derslerini gör →' }));
+    expect(window.location.pathname).toBe('/mezuniyet');
+  });
+
+  it('dönem kartları yıl etiketini ve en iyi dönemi gösterir; tıklanınca o döneme gider', async () => {
+    mockSignedIn();
+    render(<App />);
+    const strip = await screen.findByRole('region', { name: 'Dönemlerim' });
+    const first = within(strip).getByRole('link', { name: /1\. dönem/ });
+    expect(first).toHaveTextContent('★ En iyi');
+    expect(first).toHaveTextContent('2023-24 Güz');
+    expect(first).toHaveTextContent('3,50');
+    expect(first).toHaveAttribute('href', '/donemler#donem-1');
+    await userEvent.click(within(strip).getByRole('link', { name: /2\. dönem/ }));
+    expect(window.location.pathname + window.location.hash).toBe('/donemler#donem-2');
+  });
+
+  it('notu olmayan planda GNO tire, grafik ve dönem şeridi yok', async () => {
+    mockSignedIn({
+      summary: { ...sampleSummary, cumulativeGpa: null, completedEcts: 0, countedEcts: 0, terms: [] },
+    });
+    render(<App />);
+    expect(await screen.findByTestId('gno')).toHaveTextContent('—');
+    expect(screen.queryByRole('heading', { name: 'Ortalama gelişimi' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Genel not ortalaması' })).toHaveTextContent(
+      'Notlarını girdikçe hesaplanır',
+    );
+  });
+
+  it('hızlı işlemler ilgili sayfaları açar', async () => {
+    mockSignedIn();
+    render(<App />);
+    const actions = await screen.findByRole('region', { name: 'Hızlı işlemler' });
+    await userEvent.click(within(actions).getByRole('link', { name: /Not simülasyonu/ }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Not Simülasyonu' })).toBeInTheDocument();
+  });
+});
