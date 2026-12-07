@@ -9,6 +9,9 @@
   /* Sayfa zemini: açık, sıcak krem */
   --color-cream: #faf6f0;
 
+  /* Genel Bakış'ın sağ sütunu bu genişlikte açılır (wide:); 2xl'den sonra sıralanır */
+  --breakpoint-wide: 100rem;
+
   --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-pop: pop 0.25s ease-out both;
 

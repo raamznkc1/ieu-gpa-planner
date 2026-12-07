@@ -186,7 +186,7 @@ function TermTile({ card }: { card: TermCard }) {
     <RouteLink
       route="semesters"
       hash={`donem-${card.semester}`}
-      className={`flex w-44 shrink-0 snap-start flex-col min-[1600px]:w-auto gap-2 rounded-2xl border bg-white p-4 transition hover:shadow-sm dark:bg-slate-900 ${
+      className={`flex w-44 shrink-0 snap-start flex-col wide:w-auto gap-2 rounded-2xl border bg-white p-4 transition hover:shadow-sm dark:bg-slate-900 ${
         card.ongoing
           ? 'border-orange-400 ring-1 ring-orange-400 dark:border-orange-500 dark:ring-orange-500'
           : 'border-slate-200 hover:border-orange-300 dark:border-slate-800 dark:hover:border-orange-500/50'
@@ -317,7 +317,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
   const progress = graduationProgress(completed, 0, required);
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5 min-[1600px]:grid min-[1600px]:grid-cols-[minmax(0,1fr)_360px] min-[1600px]:items-start">
+    <div className="flex flex-col gap-4 sm:gap-5 wide:grid wide:grid-cols-[minmax(0,1fr)_360px] wide:items-start">
       <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
         <PageHeader
           title={firstName ? t('Merhaba {name}', { name: firstName }) : t('Merhaba')}
@@ -375,7 +375,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
               </RouteLink>
             </div>
             {/* Geniş ekranda bütün dönemler tek satırda; daha darda yatay kaydırılır */}
-            <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pt-0.5 pb-2 sm:-mx-5 sm:px-5 min-[1600px]:grid min-[1600px]:auto-cols-[minmax(8.5rem,1fr)] min-[1600px]:grid-flow-col">
+            <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pt-0.5 pb-2 sm:-mx-5 sm:px-5 wide:grid wide:auto-cols-[minmax(8.5rem,1fr)] wide:grid-flow-col">
               {cards.map((card) => (
                 <TermTile key={card.semester} card={card} />
               ))}
@@ -387,7 +387,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
           <h2 id="actions-title" className="text-lg font-bold tracking-tight">
             {t('Hızlı işlemler')}
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[1600px]:grid-cols-6">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 wide:grid-cols-6">
             {ACTIONS.map((a) => (
               <RouteLink
                 key={a.label}
@@ -399,7 +399,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-slate-900 dark:text-white">{t(a.label)}</span>
-                  <span className="muted block truncate text-xs min-[1600px]:hidden">{t(a.hint)}</span>
+                  <span className="muted block truncate text-xs wide:hidden">{t(a.hint)}</span>
                 </span>
                 <Icon
                   name="chevronRight"
@@ -412,10 +412,12 @@ export function OverviewPage({ plan }: { plan: Plan }) {
       </div>
 
       {/* Geniş ekranda sağ sütun; daha dar ekranlarda ana içeriğin altında, telefonda alt alta */}
-      <aside aria-label={t('Bu dönem')} className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2 min-[1600px]:grid-cols-1">
-        <TermPicksCard plan={plan} className="lg:row-span-2 min-[1600px]:row-span-1" />
-        <GraduationRingCard plan={plan} />
-        <OverviewTargetCard plan={plan} />
+      <aside aria-label={t('Bu dönem')} className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2 wide:grid-cols-1">
+        <TermPicksCard plan={plan} />
+        <div className="flex flex-col gap-4 sm:gap-5">
+          <GraduationRingCard plan={plan} />
+          <OverviewTargetCard plan={plan} />
+        </div>
       </aside>
     </div>
   );
