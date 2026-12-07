@@ -3,6 +3,14 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { FeedbackDialog } from './FeedbackDialog';
 
+/** Altbilgideki gizlilik notu: neyin toplandığı (README'deki "Kullanım istatistikleri" ile aynı). */
+export const PRIVACY_NOTES = [
+  "Transkript PDF'in yalnızca tarayıcında okunur, sunucuya gönderilmez.",
+  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, transkript yükleme ve hedef belirleme.",
+  "Çerez kullanılmaz; IP adresin, tarayıcı bilgin ya da hesabın bu sayılarla birlikte saklanmaz. Aynı kişinin tekrar sayılmaması için bunlar o güne özel rastgele bir anahtarla özetlenip yalnızca bellekte tutulur ve gün bitince silinir.",
+  "Tarayıcında \"Do Not Track\" ya da Global Privacy Control açıksa sayaca hiçbir şey gönderilmez.",
+];
+
 export const GITHUB_URL = 'https://github.com/raamznkc1';
 
 function GitHubIcon() {
@@ -24,7 +32,7 @@ function LinkedInIcon() {
 const iconLink =
   'grid size-9 place-items-center rounded-full text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white';
 
-/** Sayfanın altı: geliştirici, profil bağlantıları, geri bildirim formu ve resmi site olmadığı notu. */
+/** Sayfanın altı: geliştirici, profil bağlantıları, geri bildirim formu, gizlilik notu ve resmi site olmadığı notu. */
 export function Footer({ userEmail }: { userEmail?: string }) {
   const [linkedinUrl, setLinkedinUrl] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -61,6 +69,14 @@ export function Footer({ userEmail }: { userEmail?: string }) {
         <button type="button" className="btn-link" onClick={() => setFeedbackOpen(true)}>
           💬 {t('Öneri / Hata bildir')}
         </button>
+        <details className="max-w-2xl text-left">
+          <summary className="btn-link mx-auto w-fit cursor-pointer text-xs">{t('Gizlilik')}</summary>
+          <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 leading-relaxed">
+            {PRIVACY_NOTES.map((note) => (
+              <li key={note}>{t(note)}</li>
+            ))}
+          </ul>
+        </details>
         <p>
           {t(
             "Bu site İzmir Ekonomi Üniversitesi'nin resmi sitesi değildir. Hesaplamalar bilgi amaçlıdır; resmi not durumun için öğrenci bilgi sistemine bak.",

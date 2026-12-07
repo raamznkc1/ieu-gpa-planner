@@ -74,6 +74,15 @@ export const EN: Record<string, string> = {
   'En çok görüntülenen sayfalar': 'Most viewed pages',
   'Henüz görüntüleme yok.': 'No views yet.',
   'Tanıtım sayfası': 'Landing page',
+  Gizlilik: 'Privacy',
+  "Transkript PDF'in yalnızca tarayıcında okunur, sunucuya gönderilmez.":
+    "Your transcript PDF is read only in your browser and never uploaded.",
+  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, transkript yükleme ve hedef belirleme.":
+    "To see how much the site is used, only daily totals are kept: page views (by page name), daily unique visitors, new sign-ups, transcript imports and targets set.",
+  "Çerez kullanılmaz; IP adresin, tarayıcı bilgin ya da hesabın bu sayılarla birlikte saklanmaz. Aynı kişinin tekrar sayılmaması için bunlar o güne özel rastgele bir anahtarla özetlenip yalnızca bellekte tutulur ve gün bitince silinir.":
+    "No cookies are used; your IP address, browser details or account are not stored with these numbers. So that the same person is not counted twice, they are hashed with a random key for that day, kept only in memory and deleted when the day ends.",
+  "Tarayıcında \"Do Not Track\" ya da Global Privacy Control açıksa sayaca hiçbir şey gönderilmez.":
+    "If \"Do Not Track\" or Global Privacy Control is on in your browser, nothing is sent to the counter.",
   'Ana menü': 'Main menu',
   Araçlar: 'Tools',
   Diğer: 'Other',

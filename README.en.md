@@ -47,6 +47,7 @@ This was also the first project where I learned what it takes to build a web app
 - **Grade simulator** ("what if I get these grades?"), retakes that replace the old grade, **Ctrl K** search.
 - Accounts with **email verification codes**, password reset, password change and sign out of all devices; every user sees only their own data.
 - **Turkish and English interface** and an **installable PWA** with offline start-up.
+- **Privacy-friendly usage counter**: no third-party service and no cookies. Only daily totals are stored (daily unique visitors, page views by page name, sign-ups, transcript imports, targets set); IP addresses and browser details are only hashed with a random per-day key in memory and forgotten at the end of the day. Nothing is sent when Do Not Track or Global Privacy Control is on. Admins see the last 30 days on the admin page.
 
 ## Tech stack
 

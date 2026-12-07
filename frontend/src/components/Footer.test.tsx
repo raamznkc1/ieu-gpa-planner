@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api';
+import { setLang } from '../i18n';
 import { Footer } from './Footer';
 
 afterEach(() => {
@@ -18,6 +20,27 @@ describe('Footer', () => {
     expect(github).toHaveAttribute('href', 'https://github.com/raamznkc1');
     expect(github).toHaveAttribute('target', '_blank');
     expect(github).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('gizlilik notu neyin toplandığını ve toplanmadığını anlatır', async () => {
+    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+    render(<Footer />);
+    await userEvent.click(screen.getByText('Gizlilik'));
+    const note = screen.getByRole('list');
+    expect(note).toBeVisible();
+    expect(note).toHaveTextContent('yalnızca günlük toplam sayılar tutulur');
+    expect(note).toHaveTextContent('günlük tekil ziyaretçi, yeni kayıt, transkript yükleme ve hedef belirleme');
+    expect(note).toHaveTextContent('Çerez kullanılmaz; IP adresin');
+    expect(note).toHaveTextContent('Do Not Track');
+    expect(note).toHaveTextContent('sunucuya gönderilmez');
+  });
+
+  it('gizlilik notu İngilizcede çevrilir', () => {
+    setLang('en', false);
+    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+    render(<Footer />);
+    expect(screen.getByText('Privacy')).toBeInTheDocument();
+    expect(screen.getByRole('list', { hidden: true })).toHaveTextContent('No cookies are used');
   });
 
   it('LinkedIn adresi ayarlıysa simgeyi gösterir', async () => {

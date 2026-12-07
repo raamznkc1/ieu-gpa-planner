@@ -53,6 +53,7 @@ Bu proje benim için aynı zamanda baştan sona bir web uygulaması geliştirmen
 - **Transkriptten notları al**: OBS transkript PDF'ini yükle; dersler, notlar ve dönemler önizlenir, onaylarsan plana işlenir. PDF yalnızca tarayıcında okunur, sunucuya gönderilmez.
 - **"Ya şu notları alırsam?"**: alacağın/tekrar alacağın dersler için not tahmini gir, GNO'nun ne olacağını gör. Hiçbir şey kaydedilmez.
 - Altbilgideki **"💬 Öneri / Hata bildir"** formuyla giriş yapmadan da öneri ya da hata bildirilebilir; mesajlar yönetici sayfasında okunur.
+- **Gizliliğe saygılı kullanım sayacı**: dış servis ve çerez yok; yalnızca günlük toplam sayılar tutulur, yönetici sayfasında son 30 günün grafiğiyle görünür (bkz. [Kullanım istatistikleri](#kullanım-istatistikleri)).
 - Her kullanıcı kendi hesabıyla giriş yapar ve yalnızca kendi verisini görür. Hesap, e-postaya gelen **6 haneli kodla doğrulanır**; **şifremi unuttum**, **profilde şifre değiştirme** ve **tüm cihazlardan çıkış** vardır.
 - **Türkçe ve İngilizce arayüz**: üst bardaki TR/EN düğmesiyle dil değişir; tercih tarayıcıda saklanır, ilk açılışta tarayıcının diline bakılır (bkz. [Dil desteği](#dil-desteği)).
 - **Telefona yüklenebilir (PWA)**: tarayıcının "Uygulamayı yükle" ya da Safari'nin "Ana Ekrana Ekle" seçeneğiyle simge ana ekrana gelir, uygulama tam ekran açılır; bağlantı yokken de arayüz açılır (bkz. [Telefona yükleme](#telefona-yükleme-pwa)).
@@ -74,7 +75,7 @@ Giriş yapınca solda bir menü (mobilde ☰ ile açılan çekmece), üstte aram
 | `/transkript` | Transkript Yükle |
 | `/ayarlar` | Ayarlar: bölüm, müfredat ve başlangıç yılı |
 | `/profil` | Profil |
-| `/yonetim` | Geri bildirimler (yalnızca yöneticiler) |
+| `/yonetim` | Yönetim: son 30 günün kullanım sayıları ve geri bildirimler (yalnızca yöneticiler) |
 
 Başlangıç yılı biliniyorsa dönemlerin yanında akademik dönem yazar (1. dönem "2023-24 Güz", 2. dönem "2023-24 Bahar"…) ve tahmini mezuniyet "2027 Bahar" gibi gösterilir. Tahmini mezuniyet kaba bir hesaptır: bu dönem alınan dersler geçilirse kalan AKTS, dönem başına 30 AKTS ile tamamlanır; ön koşullar ve dersin hangi dönemde açıldığı hesaba katılmaz.
 
@@ -201,9 +202,27 @@ E-posta adresiyle kayıt olunur:
 - **Form:** altbilgideki "💬 Öneri / Hata bildir" bağlantısı açar. Alanlar: tür (öneri, hata, diğer), mesaj (en fazla 2000 karakter) ve isteğe bağlı iletişim e-postası. Giriş gerekmez; istek token'sız gönderilir.
 - **Spam koruması:** aynı IP adresinden saatte en fazla 5 gönderim (`429` ve `Retry-After`; sayaç bellekte, IP veritabanına yazılmaz). IP, `CLIENT_IP_SOURCE`'a göre okunur: Heroku'da `X-Forwarded-For` başlığının yönlendiricinin eklediği son değeri kullanılır, bu yüzden başlığın başına sahte adres yazmak sınırı aşmaya yetmez. Formda ekranda ve ekran okuyucularda görünmeyen bir bal küpü (honeypot) alanı vardır; doluysa gönderim normalmiş gibi cevaplanır ama kaydedilmez.
 - **Bildirim:** mesaj veritabanına kaydedilir ve `FEEDBACK_NOTIFY_EMAIL` ayarlıysa o adrese bildirim e-postası gider (geliştirmede Mailpit'e düşer). E-postada yönetici sayfasının bağlantısı (`/yonetim`) vardır. Bildirim adresi ve yönetici listesi hiçbir cevapta ya da sayfada görünmez.
-- **Yönetici sayfası:** `ADMIN_EMAILS`'teki hesaplar sol menüdeki "Geri bildirimler" bağlantısıyla ya da `/yonetim` adresiyle açar (eski `/?yonetim=1` bağlantıları da buraya yönlenir). Mesajlar en yeniler önce listelenir, türe göre süzülür ve silinebilir. Diğer hesaplar `403` alır.
+- **Yönetici sayfası:** `ADMIN_EMAILS`'teki hesaplar sol menüdeki "Yönetim" bağlantısıyla ya da `/yonetim` adresiyle açar (eski `/?yonetim=1` bağlantıları da buraya yönlenir). Mesajlar en yeniler önce listelenir, türe göre süzülür ve silinebilir. Diğer hesaplar `403` alır.
+
+Yönetici sayfasının üstünde son 30 günün kullanım sayıları da vardır (bkz. [Kullanım istatistikleri](#kullanım-istatistikleri)).
 
 Yerelde denemek için `.env`'e örneğin `FEEDBACK_NOTIFY_EMAIL=bildirim@ornek.test` ve `ADMIN_EMAILS=kendi-hesabin@std.ieu.edu.tr` yazıp `docker compose up --build` ile başlatın.
+
+## Kullanım istatistikleri
+
+Sitenin ne kadar kullanıldığını görmek için kendi yazdığımız basit bir sayaç var; dış servis, ücretli araç ya da çerez kullanılmaz. Altbilgideki "Gizlilik" notu aynı bilgiyi kullanıcıya gösterir.
+
+- **Ne tutulur:** yalnızca günlük toplam sayılar, `daily_stat` tablosunda (sütunlar: gün, metrik, sayfa adı, sayı). Günler İstanbul saatine göre ayrılır. Metrikler:
+  - `UNIQUE_VISITOR`: günlük tekil ziyaretçi; aynı kişi hangi sayfaları gezerse gezsin günde bir kez.
+  - `PAGE_VIEW`: sayfa görüntüleme, sayfa adına göre (`landing`, `login`, `register` ve giriş sonrası sayfaların adları); aynı kişi aynı sayfada günde bir kez.
+  - `SIGNUP`: e-postası doğrulanan yeni hesap.
+  - `TRANSCRIPT_IMPORT`: plana uygulanan transkript (önizleme sayılmaz); kullanıcı başına günde bir kez.
+  - `TARGET_SET`: hedef GNO belirleme; ön yüz son değişiklikten 2 saniye sonra bir kez bildirir, sunucu kullanıcı başına günde bir kez sayar.
+- **Ne tutulmaz:** IP adresi, tarayıcı kimliği (User-Agent), kullanıcı numarası ya da e-posta istatistik tablosuna yazılmaz.
+- **Tekrar sayımı:** "Aynı kişi" anlamak için IP + tarayıcı kimliği (ve sayfa adı) ya da kullanıcı numarası, her gün rastgele üretilen ve hiçbir yere yazılmayan bir anahtarla HMAC'lanır. Yalnızca bu özetler bellekte tutulur; gün değişince anahtar ve özetler silinir, sunucu yeniden başlayınca da gider. Böylece günler arasında kimse eşleştirilemez. Bir ziyaretçinin saatte en fazla 60 görüntüleme isteği işlenir.
+- **Botlar:** sayaç JavaScript ile gönderilir, JS çalıştırmayan botlar hiç gelmez. Sunucu boş ya da "Mozilla/" içermeyen tarayıcı kimliklerini ve bilinen bot/betik imlerini (`bot`, `crawl`, `spider`, `headless`, `curl`, `python` vb.) saymaz. Ön yüz otomasyonla (`navigator.webdriver`) çalışan tarayıcılardan hiç göndermez.
+- **Kullanıcının tercihi:** tarayıcıda "Do Not Track" ya da Global Privacy Control açıksa ön yüz sayaca hiçbir şey göndermez.
+- **Yönetici sayfası:** `/yonetim`'in üstünde beş toplam kutusu (günlük tekil ziyaretçi ilk sırada), seçilen metriğin 30 günlük sütun grafiği, "Tablo olarak göster" ve en çok görüntülenen sayfalar. 30 günden eski satırlar silinmez; yalnızca toplam sayı oldukları için kişisel veri değildir.
 
 ### E-posta akışını Mailpit ile denemek
 
@@ -338,6 +357,9 @@ GitHub Actions her push'ta backend ve arayüz testlerini çalıştırır, Docker
 | POST   | `/api/feedback` | Geri bildirim gönder, giriş gerekmez (202); IP başına saatte 5 |
 | GET    | `/api/admin/feedback` | Yönetici: geri bildirimler, en yeniler önce (en fazla 500) |
 | DELETE | `/api/admin/feedback/{id}` | Yönetici: geri bildirimi sil (204) |
+| POST   | `/api/stats/view` | Sayfa görüntüleme sayacı, giriş gerekmez; her durumda 204 (`{"page": "overview"}`) |
+| POST   | `/api/stats/target` | Hedef belirlendi; kullanıcı başına günde bir sayılır (204) |
+| GET    | `/api/admin/stats` | Yönetici: son 30 günün günlük sayıları, toplamlar ve sayfalara göre görüntülemeler |
 | GET    | `/api/curricula` | Bölümler ve öğretim programları |
 | GET    | `/api/curricula/{bölüm}/{program}` | Programın dönem dersleri ve seçmeli/GEC havuzları (ör. `/api/curricula/ce/2025`) |
 | GET    | `/api/plan` | Planım: seçili bölüm/program ve tüm dersler (henüz seçilmediyse `404`) |

@@ -16,6 +16,7 @@ import {
 } from './i18n';
 import { ROUTE_PATHS, ROUTE_TITLES, type Route } from './routes';
 import { METRICS } from './components/AdminStats';
+import { PRIVACY_NOTES } from './components/Footer';
 import { mockSignedIn, sampleMe } from './test/fixtures';
 import { formatDiff, formatGpa, STATUS_LABELS } from './types';
 
@@ -35,6 +36,7 @@ const INDIRECT_KEYS = [
   ...Object.values(ROUTE_TITLES),
   ...Object.values(STATUS_LABELS),
   ...METRICS.flatMap((m) => [m.label, m.hint]),
+  ...PRIVACY_NOTES,
   'Tanıtım sayfası',
   'Zayıf',
   'Orta',
