@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
 import {
   formatDiff,
@@ -14,6 +14,8 @@ interface Props {
   /** Şu an alınan ("Alıyorum") dersler: tek tıkla simülasyona eklenebilir. */
   pendingCourses: { courseCode: string; ects: number }[];
   onSimulate: (courses: SimulatedCourse[]) => Promise<SimulationResult>;
+  /** Başka sayfadan gelen satırlar (ör. Genel Bakış'taki "Simülasyonda dene"); verilirse hemen hesaplanır. */
+  initialRows?: SimulatedCourse[] | null;
 }
 
 type Row = { courseCode: string; ects: number; grade: LetterGrade };
@@ -21,10 +23,18 @@ type Row = { courseCode: string; ects: number; grade: LetterGrade };
 const newRow = (): Row => ({ courseCode: '', ects: 6, grade: 'BB' });
 
 /** "Ya şu notları alırsam?" paneli. Hiçbir şey kaydetmez. */
-export function Simulator({ pendingCourses, onSimulate }: Props) {
-  const [rows, setRows] = useState<Row[]>([newRow()]);
+export function Simulator({ pendingCourses, onSimulate, initialRows }: Props) {
+  const [rows, setRows] = useState<Row[]>(() => (initialRows?.length ? initialRows : [newRow()]));
   const [result, setResult] = useState<SimulationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const autoRun = useRef(false);
+
+  useEffect(() => {
+    if (!initialRows?.length || autoRun.current) return;
+    autoRun.current = true;
+    void run(initialRows);
+    // yalnızca ilk açılışta
+  }, []);
 
   function update(i: number, patch: Partial<Row>) {
     setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
@@ -36,14 +46,18 @@ export function Simulator({ pendingCourses, onSimulate }: Props) {
     setResult(null);
   }
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function run(courses: SimulatedCourse[]) {
     setError(null);
     try {
-      setResult(await onSimulate(rows));
+      setResult(await onSimulate(courses));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('Hesaplanamadı'));
     }
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    await run(rows);
   }
 
   const diff = result?.difference ?? null;

@@ -1,0 +1,92 @@
+// Genel Bakış'taki "Öneri" kartının hesapları ve simülasyona aktarılan satırlar
+import { GRADE_POINTS, gpaOf, gpaTotals } from './target';
+import type { LetterGrade, Plan, PlanCourse, SimulatedCourse } from './types';
+
+/** Tekrar alınırsa varsayılan yeni not: kalınan derste CC, DD'de BB. */
+const RETAKE_TARGET: Partial<Record<LetterGrade, LetterGrade>> = { FF: 'CC', FD: 'CC', DD: 'BB' };
+
+export interface RetakeSuggestion {
+  courseCode: string;
+  courseName: string;
+  ects: number;
+  from: LetterGrade;
+  to: LetterGrade;
+  /** Yalnızca bu ders yeni notla geçilirse GNO. */
+  newGpa: number;
+  /** newGpa − şu anki GNO (iki ondalık). */
+  gain: number;
+}
+
+/** Her dersin en son notlu alınışı (dönem sırasıyla). */
+function latestAttempts(courses: PlanCourse[]): PlanCourse[] {
+  const latest = new Map<string, PlanCourse>();
+  [...courses]
+    .filter((c) => c.status === 'TAKEN' && c.grade != null)
+    .sort((a, b) => a.semester - b.semester)
+    .forEach((c) => latest.set(c.courseCode, c));
+  return [...latest.values()];
+}
+
+/**
+ * FF, FD ya da DD notlu dersler tekrar alınırsa GNO'nun ne kadar artacağı; en etkiliden başlayarak.
+ * Şu an zaten tekrar alınan ("Alıyorum") dersler önerilmez.
+ */
+export function retakeSuggestions(plan: Plan): RetakeSuggestion[] {
+  const taking = new Set(plan.courses.filter((c) => c.status === 'IN_PROGRESS').map((c) => c.courseCode));
+  const totals = gpaTotals(plan.courses);
+  const current = gpaOf(totals);
+  if (current == null) return [];
+  return latestAttempts(plan.courses)
+    .flatMap((c): RetakeSuggestion[] => {
+      const to = RETAKE_TARGET[c.grade!];
+      if (!to || taking.has(c.courseCode)) return [];
+      const points = totals.points + (GRADE_POINTS[to]! - GRADE_POINTS[c.grade!]!) * c.ects;
+      const newGpa = gpaOf({ points, ects: totals.ects })!;
+      const gain = Math.round((newGpa - current) * 100) / 100;
+      return gain > 0
+        ? [{ courseCode: c.courseCode, courseName: c.courseName, ects: c.ects, from: c.grade!, to, newGpa, gain }]
+        : [];
+    })
+    .sort((a, b) => b.gain - a.gain || b.ects - a.ects || a.courseCode.localeCompare(b.courseCode));
+}
+
+/** Bu dönem alınan derslerin hepsi `grade` ile geçilirse GNO; alınan ders yoksa null. */
+export function termProjection(plan: Plan, grade: LetterGrade = 'BB'): number | null {
+  const current = plan.courses.filter((c) => c.status === 'IN_PROGRESS');
+  if (current.length === 0) return null;
+  const codes = new Set(current.map((c) => c.courseCode));
+  const base = gpaTotals(plan.courses, codes);
+  const ects = current.reduce((sum, c) => sum + c.ects, 0);
+  return gpaOf({ points: base.points + GRADE_POINTS[grade]! * ects, ects: base.ects + ects });
+}
+
+// --- "Simülasyonda dene": satırlar Not Simülasyonu sayfasına sekme oturumu içinde taşınır ---
+
+const SIMULATION_KEY = 'ieu-gpa-simulation';
+
+export function setPendingSimulation(rows: SimulatedCourse[]) {
+  try {
+    sessionStorage.setItem(SIMULATION_KEY, JSON.stringify(rows));
+  } catch {
+    // depolama kapalıysa simülasyon boş açılır
+  }
+}
+
+/** Bekleyen satırlar (silmez; StrictMode'da iki kez okunabilsin diye silme ayrı). */
+export function pendingSimulation(): SimulatedCourse[] | null {
+  try {
+    const text = sessionStorage.getItem(SIMULATION_KEY);
+    const rows = text ? (JSON.parse(text) as SimulatedCourse[]) : null;
+    return Array.isArray(rows) && rows.length ? rows : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingSimulation() {
+  try {
+    sessionStorage.removeItem(SIMULATION_KEY);
+  } catch {
+    // yok sayılır
+  }
+}

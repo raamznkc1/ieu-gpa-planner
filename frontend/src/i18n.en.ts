@@ -235,6 +235,17 @@ export const EN: Record<string, string> = {
   // --- Genel Bakış ---
   Merhaba: 'Hello',
   'Merhaba {name}': 'Hello {name}',
+  Öneri: 'Tip',
+  'Simülasyonda dene': 'Try it in the simulator',
+  'Bu dönemin notlarına göre GNO': "CGPA by this semester's grades",
+  'Hepsi {grade} olursa': 'All {grade}',
+  'Tekrar alınabilecek dersler': 'Courses you could retake',
+  "{from} aldığın {code} dersini tekrar alıp {to} ile geçersen GNO'n {gpa} olur. En çok etki eden ders bu.":
+    'Retake {code}, where you got {from}, and pass it with {to}: your CGPA becomes {gpa}. This course has the biggest impact.',
+  "Tekrar alman gereken düşük notlu ders yok. Bu dönemki {n} dersin hepsinden BB alırsan GNO'n {gpa} olur.":
+    "No low grades to retake. If you get BB in all of this semester's courses ({n}), your CGPA becomes {gpa}.",
+  'Tekrar alman gereken düşük notlu ders yok. Bir hedef GNO belirle; her dönem hangi ortalamayı yapman gerektiğini gösterelim.':
+    'No low grades to retake. Set a target CGPA and we will show the average you need each semester.',
   'Bu dönem {n} ders alıyorsun.': 'You are taking {n} {n|course|courses} this semester.',
   ', bu dönem gereken ortalamayı burada gör.': ' to see the average you need this semester.',
   'Hedefine ulaşmak için ortalama {average} yapman yeterli.': 'An average of {average} is enough to reach your target.',

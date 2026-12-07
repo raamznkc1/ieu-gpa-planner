@@ -4,10 +4,10 @@ import { estimateGraduation, gpaTrend, gradedTerms, termCards, type TermCard } f
 import { PageHeader } from '../components/AppShell';
 import { GpaChart } from '../components/GpaChart';
 import { Icon, type IconName } from '../components/icons';
-import { GraduationCard } from '../components/GraduationCard';
 import { GraduationIllustration } from '../components/GraduationIllustration';
 import { RouteLink } from '../components/RouteLink';
 import { Sparkline } from '../components/Sparkline';
+import { SuggestionCard } from '../components/SuggestionCard';
 import { usePlanData } from '../planData';
 import type { Route } from '../routes';
 import { termRequirement, useSavedTarget } from '../target';
@@ -279,7 +279,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <ChartCard plan={plan} />
-        <GraduationCard plan={plan} />
+        <SuggestionCard plan={plan} />
       </div>
 
       {cards.length > 0 && (

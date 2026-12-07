@@ -2,7 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
-import { mockSignedIn, sampleMe, sampleSummary } from '../test/fixtures';
+import { api } from '../api';
+import { course, mockSignedIn, sampleMe, samplePlan, sampleSummary } from '../test/fixtures';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/');
@@ -80,14 +81,37 @@ describe('Genel Bakış', () => {
     expect(screen.getByRole('status')).toHaveTextContent('DNO3,50');
   });
 
-  it('mezuniyet kartı ilerlemeyi ve tahmini mezuniyeti gösterir, eksik derslere götürür', async () => {
+  it('Öneri: düşük notlu ders yoksa bu dönem BB ile GNO’yu söyler; simülasyonda o derslerle hesaplar', async () => {
     mockSignedIn();
+    const simulate = vi
+      .spyOn(api, 'simulate')
+      .mockResolvedValue({ currentGpa: 3.17, currentEcts: 18, simulatedGpa: 3.13, simulatedEcts: 24, difference: -0.04 });
     render(<App />);
-    const card = await screen.findByRole('region', { name: 'Mezuniyet ilerlemesi' });
-    expect(card).toHaveTextContent('%8');
-    expect(card).toHaveTextContent('Tahmini mezuniyet2028 Bahar');
-    await userEvent.click(within(card).getByRole('link', { name: 'Eksik derslerini gör →' }));
-    expect(window.location.pathname).toBe('/mezuniyet');
+    const card = await screen.findByRole('region', { name: 'Öneri' });
+    expect(card).toHaveTextContent("Bu dönemki 1 dersin hepsinden BB alırsan GNO'n 3,13 olur.");
+    await userEvent.click(within(card).getByRole('button', { name: 'Simülasyonda dene' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Not Simülasyonu' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: '1. ders kodu' })).toHaveValue('SE 116');
+    expect(simulate).toHaveBeenCalledWith([{ courseCode: 'SE 116', ects: 6, grade: 'BB' }]);
+    expect(await screen.findByRole('status')).toHaveTextContent('GNO şu olur: 3,13');
+  });
+
+  it('Öneri: FF/FD/DD notlu derslerden en etkili ikisini gösterir', async () => {
+    const plan = {
+      ...samplePlan,
+      courses: [
+        ...samplePlan.courses,
+        course({ id: 6, semester: 1, courseCode: 'PHYS 101', status: 'TAKEN', grade: 'FF' }),
+        course({ id: 7, semester: 2, courseCode: 'ENG 102', status: 'TAKEN', grade: 'DD', ects: 4 }),
+        course({ id: 8, semester: 2, courseCode: 'TURK 100', status: 'TAKEN', grade: 'FD', ects: 2 }),
+      ],
+    };
+    mockSignedIn({ plan });
+    render(<App />);
+    const card = await screen.findByRole('region', { name: 'Öneri' });
+    expect(card).toHaveTextContent("FF aldığın PHYS 101 dersini tekrar alıp CC ile geçersen GNO'n");
+    const items = within(within(card).getByRole('list', { name: 'Tekrar alınabilecek dersler' })).getAllByRole('listitem');
+    expect(items.map((li) => li.textContent?.split('+')[0])).toEqual(['PHYS 101FF → CC', 'ENG 102DD → BB']);
   });
 
   it('dönem kartları yıl etiketini ve en iyi dönemi gösterir; tıklanınca o döneme gider', async () => {
