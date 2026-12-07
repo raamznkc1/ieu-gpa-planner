@@ -1,6 +1,6 @@
 import { formatPercent, t, tn } from '../i18n';
 import type { ReactNode } from 'react';
-import { estimateGraduation, gpaTrend, gradedTerms, termCards, type TermCard } from '../academic';
+import { gpaTrend, gradedTerms, termCards, type TermCard } from '../academic';
 import { PageHeader } from '../components/AppShell';
 import { GpaChart } from '../components/GpaChart';
 import { Icon, type IconName } from '../components/icons';
@@ -14,6 +14,7 @@ import { TermPicksCard } from '../components/TermPicksCard';
 import { usePlanData } from '../planData';
 import type { Route } from '../routes';
 import { termRequirement, useSavedTarget } from '../target';
+import { projectTerm, useTermPicks } from '../termPicks';
 import { formatDiff, formatGpa, gpaTone, graduationProgress, semesterTermLabel, type Plan, type Tone } from '../types';
 import { ErrorBox } from './shared';
 
@@ -66,6 +67,36 @@ function StatCard({
       )}
       <p className="muted mt-auto text-sm">{foot}</p>
     </section>
+  );
+}
+
+/** Dönem sonu tahmini GNO: "Bu dönem aldıkların" kartındaki not seçimlerine göre anında güncellenir. */
+function ProjectedGpaCard({ plan }: { plan: Plan }) {
+  const { summary } = usePlanData();
+  const { picks } = useTermPicks(plan);
+  const projection = projectTerm(plan, picks);
+  const current = summary?.cumulativeGpa ?? null;
+  const diff =
+    projection?.gpa != null && current != null ? Math.round((projection.gpa - current) * 100) / 100 : null;
+  return (
+    <StatCard
+      label={t('Dönem sonu tahmini GNO')}
+      icon="clock"
+      tone="amber"
+      percent={projection?.gpa != null ? (projection.gpa / 4) * 100 : undefined}
+      foot={
+        projection
+          ? [
+              `${t('DNO')} ${formatGpa(projection.termGpa)}`,
+              diff != null ? t('{diff} şimdiye göre', { diff: formatDiff(diff) }) : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          : t('Bu dönem aldığın ders yok')
+      }
+    >
+      {formatGpa(projection?.gpa)}
+    </StatCard>
   );
 }
 
@@ -284,7 +315,6 @@ export function OverviewPage({ plan }: { plan: Plan }) {
   const cards = termCards(plan, summary);
   const graded = gradedTerms(summary);
   const progress = graduationProgress(completed, 0, required);
-  const estimate = estimateGraduation(plan, summary);
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5 min-[1600px]:grid min-[1600px]:grid-cols-[minmax(0,1fr)_360px] min-[1600px]:items-start">
@@ -326,19 +356,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
             {completed}
             <span className="muted text-lg font-semibold"> / {required}</span>
           </StatCard>
-          <StatCard
-            label={t('Kalan AKTS')}
-            icon="clock"
-            tone="amber"
-            percent={100 - progress.completedPercent}
-            foot={
-              estimate.done
-                ? t('Mezuniyet için gereken AKTS tamam')
-                : t('Tahmini mezuniyet: {term}', { term: estimate.label })
-            }
-          >
-            {Math.max(0, required - completed)}
-          </StatCard>
+          <ProjectedGpaCard plan={plan} />
         </div>
 
         <div className="grid gap-4 lg:grid-cols-3">

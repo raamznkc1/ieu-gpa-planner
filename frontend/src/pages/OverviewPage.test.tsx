@@ -58,6 +58,7 @@ describe('Genel Bakış: bu dönem aldıkların', () => {
     expect(estimate).toHaveTextContent('DNO 4,00');
     expect(within(estimate).getByTestId('projected-gno')).toHaveTextContent('3,38');
     expect(estimate).toHaveTextContent('+0,21 şimdiye göre');
+    expect(screen.getByRole('region', { name: 'Dönem sonu tahmini GNO' })).toHaveTextContent('3,38DNO 4,00 · +0,21 şimdiye göre');
     expect(simulate).not.toHaveBeenCalled();
     expect(update).not.toHaveBeenCalled();
   });
@@ -145,7 +146,7 @@ describe('Genel Bakış', () => {
 
     expect(screen.getByRole('region', { name: "Son dönemin DNO'su" })).toHaveTextContent('2,502. dönem · 6 AKTS');
     expect(screen.getByRole('region', { name: 'Tamamlanan AKTS' })).toHaveTextContent('18 / 240');
-    expect(screen.getByRole('region', { name: 'Kalan AKTS' })).toHaveTextContent('222Tahmini mezuniyet: 2028 Bahar');
+    expect(screen.getByRole('region', { name: 'Dönem sonu tahmini GNO' })).toHaveTextContent('3,13DNO 3,00 · −0,04 şimdiye göre');
   });
 
   it('GNO ve DNO kartlarında son dönemlerin gidişatını küçük grafikle gösterir', async () => {
