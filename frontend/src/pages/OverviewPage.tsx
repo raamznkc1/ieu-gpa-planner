@@ -186,7 +186,7 @@ function TermTile({ card }: { card: TermCard }) {
     <RouteLink
       route="semesters"
       hash={`donem-${card.semester}`}
-      className={`flex w-44 shrink-0 snap-start flex-col gap-2 rounded-2xl border bg-white p-4 transition hover:shadow-sm dark:bg-slate-900 ${
+      className={`flex w-44 shrink-0 snap-start flex-col min-[1600px]:w-auto gap-2 rounded-2xl border bg-white p-4 transition hover:shadow-sm dark:bg-slate-900 ${
         card.ongoing
           ? 'border-orange-400 ring-1 ring-orange-400 dark:border-orange-500 dark:ring-orange-500'
           : 'border-slate-200 hover:border-orange-300 dark:border-slate-800 dark:hover:border-orange-500/50'
@@ -374,7 +374,8 @@ export function OverviewPage({ plan }: { plan: Plan }) {
                 {t('Tümünü gör')} →
               </RouteLink>
             </div>
-            <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pt-0.5 pb-2 sm:-mx-5 sm:px-5">
+            {/* Geniş ekranda bütün dönemler tek satırda; daha darda yatay kaydırılır */}
+            <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pt-0.5 pb-2 sm:-mx-5 sm:px-5 min-[1600px]:grid min-[1600px]:auto-cols-[minmax(8.5rem,1fr)] min-[1600px]:grid-flow-col">
               {cards.map((card) => (
                 <TermTile key={card.semester} card={card} />
               ))}
@@ -386,7 +387,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
           <h2 id="actions-title" className="text-lg font-bold tracking-tight">
             {t('Hızlı işlemler')}
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[1600px]:grid-cols-6">
             {ACTIONS.map((a) => (
               <RouteLink
                 key={a.label}
@@ -398,7 +399,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-slate-900 dark:text-white">{t(a.label)}</span>
-                  <span className="muted block truncate text-xs">{t(a.hint)}</span>
+                  <span className="muted block truncate text-xs min-[1600px]:hidden">{t(a.hint)}</span>
                 </span>
                 <Icon
                   name="chevronRight"
