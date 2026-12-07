@@ -48,6 +48,8 @@ services:
       LINKEDIN_URL: ${LINKEDIN_URL:-}
       FEEDBACK_NOTIFY_EMAIL: ${FEEDBACK_NOTIFY_EMAIL:-}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      # Önünde yönlendirici yok: istemci IP'si doğrudan bağlantı adresi (bkz. ClientIp)
+      CLIENT_IP_SOURCE: ${CLIENT_IP_SOURCE:-remote}
     ports:
       - "8080:8080"
 

@@ -163,6 +163,7 @@ Uygulama: `http://localhost:8080`, gönderilen e-postalar: `http://localhost:802
 | `LINKEDIN_URL` | Altbilgideki LinkedIn bağlantısı; yalnızca `https://…linkedin.com/…` kabul edilir. Boşsa simge gizlenir | boş |
 | `FEEDBACK_NOTIFY_EMAIL` | Her yeni geri bildirimde bildirim e-postasının gideceği adres. Yalnızca sunucuda tutulur, sitede gösterilmez. Boşsa e-posta gitmez | boş |
 | `ADMIN_EMAILS` | Yönetici sayfasına girebilecek hesapların e-postaları, virgülle ayrılmış (hesap doğrulanmış olmalı). Boşsa kimse giremez | boş |
+| `CLIENT_IP_SOURCE` | İstemci IP'sinin nereden okunacağı (geri bildirim sınırı; IP hiçbir yerde saklanmaz). `remote`: doğrudan bağlantı adresi. `forwarded-last`: `X-Forwarded-For` başlığının son değeri; Heroku yönlendiricisi bunu kendisi ekler, istemci taklit edemez | `remote` (`prod` profilinde `forwarded-last`) |
 
 ## Transkriptten içe aktarma
 
@@ -198,7 +199,7 @@ E-posta adresiyle kayıt olunur:
 ## Geri bildirim ve yönetici sayfası
 
 - **Form:** altbilgideki "💬 Öneri / Hata bildir" bağlantısı açar. Alanlar: tür (öneri, hata, diğer), mesaj (en fazla 2000 karakter) ve isteğe bağlı iletişim e-postası. Giriş gerekmez; istek token'sız gönderilir.
-- **Spam koruması:** aynı IP adresinden saatte en fazla 5 gönderim (`429` ve `Retry-After`; sayaç bellekte, IP veritabanına yazılmaz). Formda ekranda ve ekran okuyucularda görünmeyen bir bal küpü (honeypot) alanı vardır; doluysa gönderim normalmiş gibi cevaplanır ama kaydedilmez.
+- **Spam koruması:** aynı IP adresinden saatte en fazla 5 gönderim (`429` ve `Retry-After`; sayaç bellekte, IP veritabanına yazılmaz). IP, `CLIENT_IP_SOURCE`'a göre okunur: Heroku'da `X-Forwarded-For` başlığının yönlendiricinin eklediği son değeri kullanılır, bu yüzden başlığın başına sahte adres yazmak sınırı aşmaya yetmez. Formda ekranda ve ekran okuyucularda görünmeyen bir bal küpü (honeypot) alanı vardır; doluysa gönderim normalmiş gibi cevaplanır ama kaydedilmez.
 - **Bildirim:** mesaj veritabanına kaydedilir ve `FEEDBACK_NOTIFY_EMAIL` ayarlıysa o adrese bildirim e-postası gider (geliştirmede Mailpit'e düşer). E-postada yönetici sayfasının bağlantısı (`/yonetim`) vardır. Bildirim adresi ve yönetici listesi hiçbir cevapta ya da sayfada görünmez.
 - **Yönetici sayfası:** `ADMIN_EMAILS`'teki hesaplar sol menüdeki "Geri bildirimler" bağlantısıyla ya da `/yonetim` adresiyle açar (eski `/?yonetim=1` bağlantıları da buraya yönlenir). Mesajlar en yeniler önce listelenir, türe göre süzülür ve silinebilir. Diğer hesaplar `403` alır.
 

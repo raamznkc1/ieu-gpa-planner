@@ -1,5 +1,6 @@
 package edu.ieu.gpaplanner.feedback;
 
+import edu.ieu.gpaplanner.common.ClientIp;
 import edu.ieu.gpaplanner.user.MessageResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -18,19 +19,18 @@ public class FeedbackController {
     static final String THANKS = "Teşekkürler! Mesajın bize ulaştı.";
 
     private final FeedbackService service;
+    private final ClientIp clientIp;
 
-    public FeedbackController(FeedbackService service) {
+    public FeedbackController(FeedbackService service, ClientIp clientIp) {
         this.service = service;
+        this.clientIp = clientIp;
     }
 
-    /**
-     * İstemcinin IP adresi sınır için kullanılır. Canlı ortamda ({@code server.forward-headers-strategy=framework})
-     * bu adres, önündeki yönlendiricinin eklediği {@code X-Forwarded-For} başlığından gelir.
-     */
+    /** İstemcinin IP adresi yalnızca saatlik sınır için kullanılır (bkz. {@link ClientIp}); saklanmaz. */
     @PostMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
     public MessageResponse submit(@Valid @RequestBody FeedbackRequest request, HttpServletRequest http) {
-        service.submit(request, http.getRemoteAddr());
+        service.submit(request, clientIp.of(http));
         return new MessageResponse(THANKS);
     }
 }
