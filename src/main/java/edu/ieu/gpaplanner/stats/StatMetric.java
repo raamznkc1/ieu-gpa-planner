@@ -1,0 +1,15 @@
+package edu.ieu.gpaplanner.stats;
+
+/** Günlük toplam olarak sayılan olaylar. */
+public enum StatMetric {
+    /** Sayfa görüntüleme (sayfa adına göre); aynı kişi aynı sayfada günde bir kez. */
+    PAGE_VIEW,
+    /** Günlük tekil ziyaretçi; aynı kişi hangi sayfaları gezerse gezsin günde bir kez. */
+    UNIQUE_VISITOR,
+    /** E-postası doğrulanan yeni hesap. */
+    SIGNUP,
+    /** Plana uygulanan transkript (önizleme sayılmaz); kullanıcı başına günde bir kez. */
+    TRANSCRIPT_IMPORT,
+    /** Hedef GNO belirleme; kullanıcı başına günde bir kez. */
+    TARGET_SET
+}

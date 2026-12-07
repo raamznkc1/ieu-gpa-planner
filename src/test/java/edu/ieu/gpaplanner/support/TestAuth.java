@@ -9,6 +9,8 @@ import com.jayway.jsonpath.JsonPath;
 import edu.ieu.gpaplanner.feedback.FeedbackRateLimiter;
 import edu.ieu.gpaplanner.feedback.FeedbackRepository;
 import edu.ieu.gpaplanner.plan.StudyPlanRepository;
+import edu.ieu.gpaplanner.stats.DailyStatRepository;
+import edu.ieu.gpaplanner.stats.VisitorDeduper;
 import edu.ieu.gpaplanner.user.AppUserRepository;
 import edu.ieu.gpaplanner.user.LoginAttemptLimiter;
 import edu.ieu.gpaplanner.user.OneTimeCodeRepository;
@@ -38,6 +40,8 @@ public final class TestAuth {
         context.getBean(LoginAttemptLimiter.class).clear();
         context.getBean(FeedbackRepository.class).deleteAll();
         context.getBean(FeedbackRateLimiter.class).clear();
+        context.getBean(DailyStatRepository.class).deleteAll();
+        context.getBean(VisitorDeduper.class).clear();
     }
 
     public static ResultActions postJson(MockMvc mvc, String path, String json) throws Exception {
