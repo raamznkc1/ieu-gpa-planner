@@ -3,6 +3,7 @@ package edu.ieu.gpaplanner.stats;
 import java.util.Set;
 
 import edu.ieu.gpaplanner.common.ClientIp;
+import edu.ieu.gpaplanner.user.CurrentUser;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -13,7 +14,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Çerezsiz sayfa görüntüleme sayacı. İstek her durumda 204 döner: sayılıp sayılmadığı dışarıdan anlaşılmaz.
+ * Çerezsiz sayfa görüntüleme ve hedef belirleme sayacı. İstek her durumda 204 döner: sayılıp sayılmadığı dışarıdan anlaşılmaz.
  *
  * <p>IP adresi ve tarayıcı kimliği yalnızca o günün tuzuyla özetlenip bellekte tutulur
  * (bkz. {@link VisitorDeduper}); veritabanına yalnızca günlük toplamlar yazılır.
@@ -31,11 +32,20 @@ public class StatsController {
     private final StatsService stats;
     private final VisitorDeduper deduper;
     private final ClientIp clientIp;
+    private final CurrentUser currentUser;
 
-    public StatsController(StatsService stats, VisitorDeduper deduper, ClientIp clientIp) {
+    public StatsController(StatsService stats, VisitorDeduper deduper, ClientIp clientIp, CurrentUser currentUser) {
         this.stats = stats;
         this.deduper = deduper;
         this.clientIp = clientIp;
+        this.currentUser = currentUser;
+    }
+
+    /** Hedef GNO tarayıcıda saklanır; ön yüz değişiklikten sonra bir kez haber verir. Kullanıcı başına günde bir. */
+    @PostMapping("/target")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void target() {
+        stats.recordOncePerUser(StatMetric.TARGET_SET, currentUser.get().getId());
     }
 
     @PostMapping("/view")

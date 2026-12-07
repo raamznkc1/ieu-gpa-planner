@@ -11,6 +11,8 @@ import edu.ieu.gpaplanner.common.UnauthorizedException;
 import edu.ieu.gpaplanner.mail.EmailSender;
 import edu.ieu.gpaplanner.mail.EmailTemplates;
 import edu.ieu.gpaplanner.security.JwtService;
+import edu.ieu.gpaplanner.stats.StatMetric;
+import edu.ieu.gpaplanner.stats.StatsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,13 +49,14 @@ public class AuthService {
     private final Clock clock;
     private final LoginAttemptLimiter loginLimiter;
     /** Olmayan e-postayla girişte de şifre kontrolü yapılsın diye (süre farkından e-posta tahmin edilemesin). */
+    private final StatsService stats;
     private final String dummyHash;
     /** "Zaten hesabın var" e-postası da en fazla 60 saniyede bir gitsin (e-posta bombardımanına karşı). */
     private final Map<String, Instant> lastExistsNotice = new ConcurrentHashMap<>();
 
     public AuthService(AppUserRepository users, PasswordEncoder passwordEncoder, JwtService jwtService,
             OneTimeCodeService codes, EmailSender emailSender, EmailTemplates templates, Clock clock,
-            LoginAttemptLimiter loginLimiter) {
+            LoginAttemptLimiter loginLimiter, StatsService stats) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -62,6 +65,7 @@ public class AuthService {
         this.templates = templates;
         this.clock = clock;
         this.loginLimiter = loginLimiter;
+        this.stats = stats;
         this.dummyHash = passwordEncoder.encode("dummy-password-for-timing");
     }
 
@@ -102,6 +106,8 @@ public class AuthService {
         }
         user.changePassword(passwordEncoder.encode(request.password()));
         user.markEmailVerified(clock.instant());
+        // Hesap başına bir kez: doğrulanmış hesap yeniden doğrulanamaz
+        stats.record(StatMetric.SIGNUP, null);
         return new AuthResponse(jwtService.issue(user), user.getEmail());
     }
 

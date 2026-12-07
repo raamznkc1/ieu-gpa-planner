@@ -13,6 +13,8 @@ import edu.ieu.gpaplanner.curriculum.Curriculum;
 import edu.ieu.gpaplanner.curriculum.CurriculumCourse;
 import edu.ieu.gpaplanner.curriculum.CurriculumService;
 import edu.ieu.gpaplanner.grade.LetterGrade;
+import edu.ieu.gpaplanner.stats.StatMetric;
+import edu.ieu.gpaplanner.stats.StatsService;
 import edu.ieu.gpaplanner.user.AppUser;
 import edu.ieu.gpaplanner.user.CurrentUser;
 import org.springframework.stereotype.Service;
@@ -30,11 +32,14 @@ public class PlanService {
     private final StudyPlanRepository plans;
     private final CurriculumService curricula;
     private final CurrentUser currentUser;
+    private final StatsService stats;
 
-    public PlanService(StudyPlanRepository plans, CurriculumService curricula, CurrentUser currentUser) {
+    public PlanService(StudyPlanRepository plans, CurriculumService curricula, CurrentUser currentUser,
+            StatsService stats) {
         this.plans = plans;
         this.curricula = curricula;
         this.currentUser = currentUser;
+        this.stats = stats;
     }
 
     @Transactional(readOnly = true)
@@ -153,6 +158,7 @@ public class PlanService {
             plan.setStartYear(request.startYear());
         }
         plans.flush();
+        stats.recordOncePerUser(StatMetric.TRANSCRIPT_IMPORT, plan.getOwner().getId());
         return toResponse(plan);
     }
 

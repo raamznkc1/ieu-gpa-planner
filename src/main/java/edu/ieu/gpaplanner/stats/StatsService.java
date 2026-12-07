@@ -11,11 +11,14 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Günlük toplam sayıları yazar. Her kayıt kendi işleminde yapılır: sayaç hatası asıl işi (kayıt, içe aktarma)
- * geri almaz, yalnızca günlüğe yazılır.
+ * geri almaz, yalnızca günlüğe yazılır. Bir işlemin içinden çağrılırsa sayım o işlem başarıyla bitince yapılır;
+ * geri alınan iş sayılmaz.
  */
 @Service
 public class StatsService {
@@ -26,11 +29,14 @@ public class StatsService {
     private static final Logger log = LoggerFactory.getLogger(StatsService.class);
 
     private final DailyStatRepository repository;
+    private final VisitorDeduper deduper;
     private final Clock clock;
     private final TransactionTemplate tx;
 
-    public StatsService(DailyStatRepository repository, Clock clock, PlatformTransactionManager transactions) {
+    public StatsService(DailyStatRepository repository, VisitorDeduper deduper, Clock clock,
+            PlatformTransactionManager transactions) {
         this.repository = repository;
+        this.deduper = deduper;
         this.clock = clock;
         this.tx = new TransactionTemplate(transactions);
         this.tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -44,12 +50,41 @@ public class StatsService {
         return dayOf(clock.instant());
     }
 
+    /**
+     * Aynı kullanıcı için günde bir kez sayar (transkript yükleme, hedef belirleme). Kullanıcı numarası yalnızca
+     * bellekteki günlük özette kullanılır (bkz. {@link VisitorDeduper}); tabloya yazılmaz.
+     */
+    public void recordOncePerUser(StatMetric metric, long userId) {
+        afterCommit(() -> {
+            if (deduper.firstToday("user", metric.name(), Long.toString(userId))) {
+                write(metric, "");
+            }
+        });
+    }
+
     /** Bugünün sayısını bir artırır. {@code page} yalnızca sayfa görüntülemede dolu, diğerlerinde null olabilir. */
     public void record(StatMetric metric, String page) {
         String key = page == null ? "" : page;
         if (key.length() > DailyStat.MAX_PAGE) {
             throw new IllegalArgumentException("Sayfa adı çok uzun: " + key);
         }
+        afterCommit(() -> write(metric, key));
+    }
+
+    private static void afterCommit(Runnable action) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    action.run();
+                }
+            });
+        } else {
+            action.run();
+        }
+    }
+
+    private void write(StatMetric metric, String key) {
         LocalDate day = today();
         // Tek sunucu: eşzamanlı ilk kayıtlar aynı satırı iki kez eklemeye çalışmasın diye sıraya girer.
         synchronized (this) {
