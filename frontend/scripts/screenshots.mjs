@@ -1,7 +1,7 @@
 // Tanıtım sayfasının ekran görüntülerini (frontend/public/screens/*.jpg; İngilizceleri screens/en/) yeniden üretir.
 //
 // Yalnızca uydurma bir örnek hesap kullanır: her çalıştırmada `ornek-<zaman>@ornek.test` adresiyle yeni bir
-// hesap açılır (.test hiçbir zaman gerçek bir adres değildir), "Deniz Yılmaz" adı ve sabit notlar girilir,
+// hesap açılır (.test hiçbir zaman gerçek bir adres değildir), "Yiğit Koç" adı ve sabit notlar girilir,
 // görüntüler bu hesapla alınır. Tarayıcıda kayıtlı oturumlara ya da başka hesaplara dokunmaz.
 //
 // Gerekenler: yerelde çalışan uygulama ve Mailpit (`docker compose up --build`), Edge ya da Chrome.
@@ -33,7 +33,7 @@ for (const url of [APP_URL, MAILPIT_URL]) {
 const DEMO = {
   email: `ornek-${Date.now()}@ornek.test`,
   password: `ornek-sifre-${Math.random().toString(36).slice(2, 10)}1`,
-  displayName: 'Deniz Yılmaz',
+  displayName: 'Yiğit Koç',
   department: 'ce',
   curriculum: '2020',
   startYear: 2023,

@@ -302,7 +302,7 @@ cd frontend
 npm run screenshots
 ```
 
-- **Yalnızca uydurma örnek hesap:** betik her çalıştırmada `ornek-<zaman>@ornek.test` adresiyle yeni bir hesap açar (`.test` hiçbir zaman gerçek bir adres değildir). Doğrulama kodunu Mailpit'ten okur, "Deniz Yılmaz" adını, Bilgisayar Mühendisliği 2020 müfredatını, 2023 başlangıç yılını ve sabit notları girer. Görüntüler yalnızca bu hesapla, her biri boş bir tarayıcı bağlamında alınır. Tarayıcınızdaki oturumlara ya da başka hesaplara dokunulmaz.
+- **Yalnızca uydurma örnek hesap:** betik her çalıştırmada `ornek-<zaman>@ornek.test` adresiyle yeni bir hesap açar (`.test` hiçbir zaman gerçek bir adres değildir). Doğrulama kodunu Mailpit'ten okur, "Yiğit Koç" adını, Bilgisayar Mühendisliği 2020 müfredatını, 2023 başlangıç yılını ve sabit notları girer. Görüntüler yalnızca bu hesapla, her biri boş bir tarayıcı bağlamında alınır. Tarayıcınızdaki oturumlara ya da başka hesaplara dokunulmaz.
 - **Yalnızca yerelde çalışır:** `APP_URL` ve `MAILPIT_URL` yerel değilse (`localhost`, `127.0.0.1`) betik hiçbir şey yapmadan durur. Böylece yayındaki sitede örnek hesap açılmaz.
 - **Tarayıcı:** [Playwright](https://playwright.dev/) (`playwright-core`) bilgisayardaki Edge'i kullanır, ayrıca tarayıcı indirmez. Chrome için `SCREENSHOT_BROWSER=chrome npm run screenshots`.
 - **Çıktı:** masaüstü (1280×800, 1,5 kat) açık ve koyu Genel Bakış, Hedef GNO, Mezuniyet Takibi; telefon (390×844, 2 kat) Genel Bakış. Üst bardaki "2026-2027 Güz" gibi dönem yazısı çalıştırıldığı tarihe göre değişir.
