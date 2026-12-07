@@ -536,6 +536,13 @@ export const EN: Record<string, string> = {
   'Dönem sonu tahmini': 'End-of-semester estimate',
   '{diff} şimdiye göre': '{diff} vs now',
   Mezuniyet: 'Graduation',
+  "Ulaşmak istediğin GNO'yu yaz; bu dönem hangi ortalamayı yapman gerektiğini gör.":
+    'Enter the CGPA you want to reach and see the average you need this semester.',
+  'Bu dönem aldığın ders yok; mezuniyete kadar gereken ortalamayı Hedef GNO sayfasında gör.':
+    'You are not taking any courses this semester; see the average you need until graduation on the Target CGPA page.',
+  'Bu dönem en az {average} ortalama yapman gerekiyor. Şu anki seçimlerinle {dno} çıkıyor.':
+    'You need an average of at least {average} this semester. Your current picks give {dno}.',
+  'Seçimlerin hedefe ne kadar yakın': 'How close your picks are to the target',
   '{n} AKTS tamam': '{n} ECTS done',
   '{n} AKTS kaldı': '{n} ECTS left',
   'Tahmini: {term}': 'Estimated: {term}',

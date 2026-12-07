@@ -96,6 +96,42 @@ describe('Genel Bakış: mezuniyet halkası', () => {
   });
 });
 
+describe('Genel Bakış: hedef kartı', () => {
+  // Menüdeki hedef kartı da aynı adı taşıyabilir; sağ sütundakini al
+  const targetCard = async (name: string) =>
+    within(await screen.findByRole('complementary', { name: 'Bu dönem' })).getByRole('region', { name });
+
+  it('hedef yoksa Hedef belirle butonu gösterir', async () => {
+    mockSignedIn();
+    render(<App />);
+    const card = await targetCard('Hedef GNO');
+    expect(within(card).getByRole('link', { name: /Hedef belirle/ })).toHaveAttribute('href', '/hedef');
+    expect(within(card).queryByRole('progressbar')).toBeNull();
+  });
+
+  it('bu dönem gereken ortalamayı ve seçimlerle çıkan DNO’yu gösterir; seçim değişince güncellenir', async () => {
+    localStorage.setItem('ieu-gpa-target', '3,25');
+    mockSignedIn();
+    render(<App />);
+    const card = await targetCard('Hedef GNO: 3,25');
+    expect(card).toHaveTextContent('Bu dönem en az 3,48 ortalama yapman gerekiyor. Şu anki seçimlerinle 3,00 çıkıyor.');
+    expect(within(card).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '86');
+
+    const picks = screen.getByRole('region', { name: 'Bu dönem aldıkların' });
+    await userEvent.selectOptions(within(picks).getByRole('combobox', { name: 'SE 116 hedef notu' }), 'AA');
+    expect(card).toHaveTextContent('Şu anki seçimlerinle 4,00 çıkıyor.');
+    expect(within(card).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  });
+
+  it('hedef bu dönem yetişmiyorsa ulaşılabilecek en yüksek GNO’yu söyler', async () => {
+    localStorage.setItem('ieu-gpa-target', '3,50');
+    mockSignedIn();
+    render(<App />);
+    const card = await targetCard('Hedef GNO: 3,50');
+    expect(card).toHaveTextContent("GNO'n en fazla 3,38 olur");
+  });
+});
+
 describe('Genel Bakış', () => {
   it('adla selamlar; GNO, değişim, son DNO ve AKTS kartlarını gösterir', async () => {
     mockSignedIn();

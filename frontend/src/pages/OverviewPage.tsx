@@ -9,6 +9,7 @@ import { GraduationRingCard } from '../components/GraduationRingCard';
 import { RouteLink } from '../components/RouteLink';
 import { Sparkline } from '../components/Sparkline';
 import { SuggestionCard } from '../components/SuggestionCard';
+import { OverviewTargetCard } from '../components/OverviewTargetCard';
 import { TermPicksCard } from '../components/TermPicksCard';
 import { usePlanData } from '../planData';
 import type { Route } from '../routes';
@@ -395,6 +396,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
       <aside aria-label={t('Bu dönem')} className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2 min-[1600px]:grid-cols-1">
         <TermPicksCard plan={plan} className="lg:row-span-2 min-[1600px]:row-span-1" />
         <GraduationRingCard plan={plan} />
+        <OverviewTargetCard plan={plan} />
       </aside>
     </div>
   );
