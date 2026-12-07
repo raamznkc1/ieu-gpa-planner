@@ -5,6 +5,7 @@ import { PageHeader } from '../components/AppShell';
 import { GpaChart } from '../components/GpaChart';
 import { Icon, type IconName } from '../components/icons';
 import { GraduationIllustration } from '../components/GraduationIllustration';
+import { GraduationRingCard } from '../components/GraduationRingCard';
 import { RouteLink } from '../components/RouteLink';
 import { Sparkline } from '../components/Sparkline';
 import { SuggestionCard } from '../components/SuggestionCard';
@@ -393,6 +394,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
       {/* Geniş ekranda sağ sütun; daha dar ekranlarda ana içeriğin altında, telefonda alt alta */}
       <aside aria-label={t('Bu dönem')} className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2 min-[1600px]:grid-cols-1">
         <TermPicksCard plan={plan} className="lg:row-span-2 min-[1600px]:row-span-1" />
+        <GraduationRingCard plan={plan} />
       </aside>
     </div>
   );

@@ -80,6 +80,22 @@ describe('Genel Bakış: bu dönem aldıkların', () => {
   });
 });
 
+describe('Genel Bakış: mezuniyet halkası', () => {
+  it('tamamlanan, alınan ve kalan AKTS ile tahmini mezuniyeti gösterir', async () => {
+    mockSignedIn();
+    render(<App />);
+    const card = await screen.findByRole('region', { name: 'Mezuniyet' });
+    expect(within(card).getByRole('img')).toHaveAccessibleName(
+      'Mezuniyet: %8 tamamlandı, 6 AKTS alınıyor, 216 AKTS kaldı',
+    );
+    expect(card).toHaveTextContent('18 AKTS tamam');
+    expect(card).toHaveTextContent('6 AKTS alınıyor');
+    expect(card).toHaveTextContent('216 AKTS kaldı');
+    expect(card).toHaveTextContent('Tahmini: 2028 Bahar');
+    expect(within(card).getAllByTestId('ring-segment')).toHaveLength(2);
+  });
+});
+
 describe('Genel Bakış', () => {
   it('adla selamlar; GNO, değişim, son DNO ve AKTS kartlarını gösterir', async () => {
     mockSignedIn();

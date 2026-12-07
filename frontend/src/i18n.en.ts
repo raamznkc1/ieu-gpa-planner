@@ -535,4 +535,10 @@ export const EN: Record<string, string> = {
   '{code} hedef notu': '{code} target grade',
   'Dönem sonu tahmini': 'End-of-semester estimate',
   '{diff} şimdiye göre': '{diff} vs now',
+  Mezuniyet: 'Graduation',
+  '{n} AKTS tamam': '{n} ECTS done',
+  '{n} AKTS kaldı': '{n} ECTS left',
+  'Tahmini: {term}': 'Estimated: {term}',
+  'Mezuniyet: {percent} tamamlandı, {taking} AKTS alınıyor, {left} AKTS kaldı':
+    'Graduation: {percent} done, {taking} ECTS in progress, {left} ECTS left',
 };
