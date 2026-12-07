@@ -243,12 +243,22 @@ class PlanControllerTest {
     }
 
     @Test
-    void onlyFailedOrWithdrawnCoursesCanBeRetaken() throws Exception {
+    void lowPassingGradesCanBeRetakenToRaiseThem() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        update(courseId("SE 115"), "{\"status\": \"TAKEN\", \"grade\": \"DD\"}");
+        update(courseId("MATH 153"), "{\"status\": \"TAKEN\", \"grade\": \"DC\"}");
+        retake(courseId("SE 115"), 3).andExpect(status().isCreated());
+        retake(courseId("MATH 153"), 2).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+    }
+
+    @Test
+    void onlyFailedWithdrawnOrLowGradedCoursesCanBeRetaken() throws Exception {
         choose(mockMvc, "ce", "2025");
         long se = courseId("SE 115");
         retake(se, 2).andExpect(status().isConflict()); // "Almadım"
-        update(se, "{\"status\": \"TAKEN\", \"grade\": \"DD\"}");
-        retake(se, 2).andExpect(status().isConflict()); // geçer not
+        update(se, "{\"status\": \"TAKEN\", \"grade\": \"CC\"}");
+        retake(se, 2).andExpect(status().isConflict()); // DC'nin üstündeki geçer not
 
         update(se, "{\"status\": \"TAKEN\", \"grade\": \"FF\"}");
         retake(se, 1).andExpect(status().isBadRequest()); // dönem en az 2

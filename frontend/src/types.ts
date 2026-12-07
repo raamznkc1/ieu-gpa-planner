@@ -169,8 +169,8 @@ export function curriculumCatalog(detail: CurriculumDetail): CatalogCourse[] {
   return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code, 'tr', { numeric: true }));
 }
 
-/** "Tekrar al" düğmesinin çıktığı notlar. */
-export const RETAKE_GRADES: readonly LetterGrade[] = ['FF', 'FD', 'NA', 'W'];
+/** "Tekrar al" düğmesinin çıktığı notlar: kalınan dersler ve not yükseltmek için DD, DC. */
+export const RETAKE_GRADES: readonly LetterGrade[] = ['FF', 'FD', 'NA', 'W', 'DD', 'DC'];
 
 /** Planın son dönemi (ek dönemlerle birlikte). */
 export const MAX_SEMESTER = 12;

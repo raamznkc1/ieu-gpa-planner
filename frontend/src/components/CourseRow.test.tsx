@@ -75,11 +75,16 @@ describe('CourseRow', () => {
     expect(onRetake).toHaveBeenCalledWith(5);
   });
 
-  it('geçer notta ya da zaten tekrar alınmışsa "Tekrar al" çıkmaz', () => {
+  it.each(['DD', 'DC'] as const)('%s notlu derste not yükseltmek için "Tekrar al" çıkar', (grade) => {
+    renderRow(course({ semester: 2, status: 'TAKEN', grade }), vi.fn(), { onRetake: vi.fn() });
+    expect(screen.getByRole('button', { name: 'Tekrar al' })).toBeInTheDocument();
+  });
+
+  it('DC üstü geçer notta ya da zaten tekrar alınmışsa "Tekrar al" çıkmaz', () => {
     const { unmount } = render(
       <table>
         <tbody>
-          <CourseRow course={course({ status: 'TAKEN', grade: 'DD' })} onUpdate={vi.fn()} onRetake={vi.fn()} />
+          <CourseRow course={course({ status: 'TAKEN', grade: 'CC' })} onUpdate={vi.fn()} onRetake={vi.fn()} />
         </tbody>
       </table>,
     );

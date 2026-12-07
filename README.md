@@ -44,7 +44,7 @@ Bu proje benim için aynı zamanda baştan sona bir web uygulaması geliştirmen
 - Her ders için **Aldım / Alıyorum / Almadım** seç, aldığın derslerin harf notunu gir.
 - **Seçmeli ve GEC/GED satırlarında** asıl aldığın dersi o satırın havuzunda arayarak seç (listede yoksa elle yaz).
 - Her dönemin altındaki **"Ders ekle"** satırıyla alttan/üstten aldığın ya da müfredat dışı bir dersi müfredatta arayarak veya elle ekle. Müfredat dersleri silinmez (yalnızca "Almadım" yapılır); eklediğin dersler silinebilir.
-- FF, FD, NA ya da W aldığın derste **"Tekrar al"**: ders seçtiğin sonraki döneme eklenir, GNO'da yeni alınış sayılır, eski satırda "X. dönemde tekrar alındı" yazar.
+- FF, FD, NA ya da W aldığın derste (not yükseltmek için DD ve DC'de de) **"Tekrar al"**: ders seçtiğin sonraki döneme eklenir, GNO'da yeni alınış sayılır, eski satırda "X. dönemde tekrar alındı" yazar.
 - Dönem ortalamanı (DNO) ve genel ortalamanı (GNO) İEÜ kurallarıyla anında gör.
 - **Genel Bakış**: GNO ve önceki dönem sonuna göre değişimi, son dönemin DNO'su, tamamlanan/kalan AKTS, GNO/DNO gelişim grafiği, mezuniyet ilerlemesi ve dönem kartları tek ekranda.
 - **Hedef GNO**: ulaşmak istediğin GNO'yu yaz; bu dönem aldığın derslerden ve mezuniyete kadar kalan derslerden hangi ortalamayı (ve yaklaşık hangi harf notunu) tutturman gerektiğini gör.

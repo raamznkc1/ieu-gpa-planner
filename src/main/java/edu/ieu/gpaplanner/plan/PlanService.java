@@ -23,8 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class PlanService {
 
-    /** "Tekrar al" düğmesinin çıktığı notlar. */
-    static final Set<LetterGrade> RETAKE_GRADES = EnumSet.of(LetterGrade.FF, LetterGrade.FD, LetterGrade.NA, LetterGrade.W);
+    /** "Tekrar al" düğmesinin çıktığı notlar: kalınan dersler ve not yükseltmek için DD, DC. */
+    static final Set<LetterGrade> RETAKE_GRADES = EnumSet.of(LetterGrade.FF, LetterGrade.FD, LetterGrade.NA, LetterGrade.W,
+            LetterGrade.DD, LetterGrade.DC);
 
     private final StudyPlanRepository plans;
     private final CurriculumService curricula;
@@ -112,7 +113,7 @@ public class PlanService {
     }
 
     /**
-     * Notu FF, FD, NA ya da W olan dersi, seçilen sonraki döneme ekstra satır ("Alıyorum") olarak ekler.
+     * Notu FF, FD, NA, W, DD ya da DC olan dersi, seçilen sonraki döneme ekstra satır ("Alıyorum") olarak ekler.
      * GNO'da sonraki dönemdeki alınış "en son" sayılır; eski satır DNO'sunda kalır.
      */
     public PlanResponse.CourseResponse retake(Long id, PlanRequests.Retake request) {
@@ -120,7 +121,7 @@ public class PlanService {
         PlanCourse course = getCourse(plan, id);
         if (course.getStatus() != PlanStatus.TAKEN || course.getGrade() == null
                 || !RETAKE_GRADES.contains(course.getGrade())) {
-            throw new ConflictException("Yalnızca FF, FD, NA ya da W notlu dersler tekrar alınabilir");
+            throw new ConflictException("Yalnızca FF, FD, NA, W, DD ya da DC notlu dersler tekrar alınabilir");
         }
         int semester = request.semester();
         if (semester <= course.getSemester()) {

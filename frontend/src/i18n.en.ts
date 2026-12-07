@@ -505,7 +505,8 @@ export const EN: Record<string, string> = {
     'A retake must be added to a semester after the one the course was taken in',
   'Transkriptte 1 ile 150 arasında ders olmalı': 'A transcript must contain between 1 and 150 courses',
   'Tür seçin': 'Choose a type',
-  'Yalnızca FF, FD, NA ya da W notlu dersler tekrar alınabilir': 'Only courses graded FF, FD, NA or W can be retaken',
+  'Yalnızca FF, FD, NA, W, DD ya da DC notlu dersler tekrar alınabilir':
+    'Only courses graded FF, FD, NA, W, DD or DC can be retaken',
   "Zorunlu müfredat dersinin kodu, adı ve AKTS'si değiştirilemez":
     'The code, name and ECTS of a compulsory curriculum course cannot be changed',
   'Şifre 8 ile 72 karakter arasında olmalı': 'Password must be between 8 and 72 characters',
