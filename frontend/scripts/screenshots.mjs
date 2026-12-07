@@ -37,6 +37,8 @@ const DEMO = {
   department: 'ce',
   curriculum: '2020',
   startYear: 2023,
+  /** Menüdeki hedef kartı ve selamlamadaki "gereken ortalama" için. */
+  target: '3,30',
 };
 // 1–3. dönem notları sırayla bu listeden; 1 AKTS'lik dersler S; 4. dönem "Alıyorum"
 const GRADES = ['AA', 'BA', 'BB', 'CB', 'BA', 'AA', 'BB', 'CC', 'BA'];
@@ -111,13 +113,14 @@ try {
       reducedMotion: 'reduce',
     });
     await context.addInitScript(
-      ([t, e, theme, lang]) => {
+      ([t, e, theme, lang, target]) => {
         localStorage.setItem('ieu-gpa-token', t);
         localStorage.setItem('ieu-gpa-email', e);
         localStorage.setItem('ieu-gpa-theme', theme);
         localStorage.setItem('ieu-gpa-lang', lang);
+        localStorage.setItem('ieu-gpa-target', target);
       },
-      [token, DEMO.email, shot.theme, shot.lang],
+      [token, DEMO.email, shot.theme, shot.lang, DEMO.target],
     );
     const page = await context.newPage();
     await page.goto(APP_URL + shot.path, { waitUntil: 'networkidle' });
