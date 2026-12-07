@@ -87,17 +87,17 @@ describe('AppShell', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Adın silindi.');
   });
 
-  it('"Geri bildirimler" yalnızca yöneticiye görünür', async () => {
+  it('"Yönetim" yalnızca yöneticiye görünür', async () => {
     mockSignedIn();
     const { unmount } = render(<App />);
     await screen.findByRole('link', { name: /Ayşe Kaya/ });
-    expect(screen.queryByRole('link', { name: 'Geri bildirimler' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Yönetim' })).not.toBeInTheDocument();
     unmount();
     vi.restoreAllMocks();
 
     mockSignedIn({ me: { ...sampleMe, admin: true } });
     render(<App />);
-    expect(await screen.findByRole('link', { name: 'Geri bildirimler' })).toHaveAttribute('href', '/yonetim');
+    expect(await screen.findByRole('link', { name: 'Yönetim' })).toHaveAttribute('href', '/yonetim');
   });
 
   it('mobilde menü çekmecesi açılır, bağlantıya basınca ve Esc ile kapanır', async () => {

@@ -15,6 +15,7 @@ import {
   translateServerMessage,
 } from './i18n';
 import { ROUTE_PATHS, ROUTE_TITLES, type Route } from './routes';
+import { METRICS } from './components/AdminStats';
 import { mockSignedIn, sampleMe } from './test/fixtures';
 import { formatDiff, formatGpa, STATUS_LABELS } from './types';
 
@@ -33,6 +34,8 @@ const usedKeys = new Set(
 const INDIRECT_KEYS = [
   ...Object.values(ROUTE_TITLES),
   ...Object.values(STATUS_LABELS),
+  ...METRICS.flatMap((m) => [m.label, m.hint]),
+  'Tanıtım sayfası',
   'Zayıf',
   'Orta',
   'İyi',

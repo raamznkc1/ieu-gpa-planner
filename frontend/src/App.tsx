@@ -1,7 +1,8 @@
 import { t } from './i18n';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError, EMAIL_NOT_VERIFIED, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
-import { AdminFeedback, readAdminLink } from './components/AdminFeedback';
+import { readAdminLink } from './components/AdminFeedback';
+import { AdminPage } from './components/AdminPage';
 import { AppShell, Decorations, LangSwitch, ThemeSwitch } from './components/AppShell';
 import { AuthForm, type AuthMode } from './components/AuthForm';
 import { Footer } from './components/Footer';
@@ -137,7 +138,7 @@ function SignedIn({ session, onPasswordChanged, onLogout, onLogoutAll }: SignedI
         />
       );
     }
-    if (route === 'admin') return <AdminFeedback />;
+    if (route === 'admin') return <AdminPage />;
     if (plan === undefined) {
       return error ? (
         <p className="error" role="alert">

@@ -20,7 +20,15 @@ describe('App', () => {
     window.history.replaceState(null, '', '/?yonetim=1');
     vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
     vi.spyOn(api, 'adminFeedback').mockResolvedValue([]);
+    vi.spyOn(api, 'adminStats').mockResolvedValue({
+      from: '2026-11-08',
+      to: '2026-12-07',
+      days: [],
+      totals: { visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0 },
+      pages: [],
+    });
     render(<App />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Yönetim' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: '📬 Geri bildirimler' })).toBeInTheDocument();
     expect(window.location.search).toBe('');
     expect(window.location.pathname).toBe('/yonetim');

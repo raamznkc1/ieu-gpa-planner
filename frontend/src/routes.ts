@@ -34,7 +34,7 @@ export const ROUTE_TITLES: Record<Route, string> = {
   transcript: 'Transkript Yükle',
   settings: 'Ayarlar',
   profile: 'Profil',
-  admin: 'Geri bildirimler',
+  admin: 'Yönetim',
 };
 
 /** Sayfanın geçerli dildeki adı. */
