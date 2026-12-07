@@ -203,12 +203,50 @@ function Greeting({ plan }: { plan: Plan }) {
   );
 }
 
-const ACTIONS: { route: Route; icon: IconName; label: string; hint: string }[] = [
-  { route: 'target', icon: 'target', label: 'Hedef GNO belirle', hint: 'Hangi ortalama gerekiyor?' },
-  { route: 'simulation', icon: 'chart', label: 'Not simülasyonu', hint: 'Ya şu notları alırsam?' },
-  { route: 'transcript', icon: 'upload', label: 'Transkript yükle', hint: 'Notları PDF’ten al' },
-  { route: 'semesters', icon: 'plus', label: 'Ders ekle', hint: 'Seçmeli ya da ek ders' },
-  { route: 'graduation', icon: 'cap', label: 'Mezuniyet takibi', hint: 'Eksik dersler' },
+/** Hızlı işlemler: her birinin simge kutucuğu ayrı renkte. */
+const ACTIONS: { route: Route; icon: IconName; label: string; hint: string; tile: string }[] = [
+  {
+    route: 'target',
+    icon: 'target',
+    label: 'Hedef GNO belirle',
+    hint: 'Hangi ortalama gerekiyor?',
+    tile: 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300',
+  },
+  {
+    route: 'simulation',
+    icon: 'chart',
+    label: 'Not simülasyonu',
+    hint: 'Ya şu notları alırsam?',
+    tile: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+  },
+  {
+    route: 'transcript',
+    icon: 'upload',
+    label: 'Transkript yükle',
+    hint: 'Notları PDF’ten al',
+    tile: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+  },
+  {
+    route: 'semesters',
+    icon: 'plus',
+    label: 'Ders ekle',
+    hint: 'Seçmeli ya da ek ders',
+    tile: 'bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300',
+  },
+  {
+    route: 'graduation',
+    icon: 'cap',
+    label: 'Mezuniyet takibi',
+    hint: 'Eksik dersler',
+    tile: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
+  },
+  {
+    route: 'settings',
+    icon: 'settings',
+    label: 'Ayarlar',
+    hint: 'Bölüm, müfredat ve başlangıç yılı',
+    tile: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300',
+  },
 ];
 
 /** Genel Bakış: akademik durumun özeti. */
@@ -304,18 +342,24 @@ export function OverviewPage({ plan }: { plan: Plan }) {
         <h2 id="actions-title" className="text-lg font-bold tracking-tight">
           {t('Hızlı işlemler')}
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {ACTIONS.map((a) => (
             <RouteLink
               key={a.label}
               route={a.route}
-              className="group flex flex-col gap-2 rounded-2xl border last:col-span-2 sm:last:col-span-1 border-slate-200 bg-white p-4 transition hover:border-orange-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-500/50"
+              className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-orange-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-500/50"
             >
-              <span className="grid size-9 place-items-center rounded-xl bg-orange-50 text-orange-700 transition group-hover:bg-orange-100 dark:bg-orange-500/15 dark:text-orange-300">
-                <Icon name={a.icon} className="size-4.5" />
+              <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${a.tile}`}>
+                <Icon name={a.icon} className="size-5" />
               </span>
-              <span className="text-sm font-semibold text-slate-900 dark:text-white">{t(a.label)}</span>
-              <span className="muted -mt-1 text-xs">{t(a.hint)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-slate-900 dark:text-white">{t(a.label)}</span>
+                <span className="muted block truncate text-xs">{t(a.hint)}</span>
+              </span>
+              <Icon
+                name="chevronRight"
+                className="size-4.5 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-orange-600 dark:group-hover:text-orange-400"
+              />
             </RouteLink>
           ))}
         </div>

@@ -52,6 +52,15 @@ const INDIRECT_KEYS = [
   'Planını gör',
   '2025 ve sonrası',
   '2025 öncesi (2020–2024)',
+  // sol menü grupları ve hızlı işlemler
+  'Ana menü',
+  'Araçlar',
+  'Ders ekle',
+  'Not simülasyonu',
+  'Transkript yükle',
+  'Mezuniyet takibi',
+  'Bölüm, müfredat ve başlangıç yılı',
+  'Hangi ortalama gerekiyor?',
 ];
 
 const placeholders = (s: string) => [...new Set([...s.matchAll(/\{(\w+)/g)].map((m) => m[1]))].sort();

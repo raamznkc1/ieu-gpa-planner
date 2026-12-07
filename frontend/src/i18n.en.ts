@@ -275,6 +275,7 @@ export const EN: Record<string, string> = {
   'Hızlı işlemler': 'Quick actions',
   'Hedef GNO belirle': 'Set a target CGPA',
   'Hangi ortalama gerekiyor?': 'What average do you need?',
+  'Bölüm, müfredat ve başlangıç yılı': 'Department, curriculum and start year',
   'Not simülasyonu': 'Grade simulator',
   'Ya şu notları alırsam?': 'What if I get these grades?',
   'Transkript yükle': 'Import transcript',
