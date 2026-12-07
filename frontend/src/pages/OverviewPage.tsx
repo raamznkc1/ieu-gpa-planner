@@ -11,19 +11,19 @@ import { SuggestionCard } from '../components/SuggestionCard';
 import { usePlanData } from '../planData';
 import type { Route } from '../routes';
 import { termRequirement, useSavedTarget } from '../target';
-import { formatDiff, formatGpa, graduationProgress, semesterTermLabel, type Plan } from '../types';
+import { formatDiff, formatGpa, gpaTone, graduationProgress, semesterTermLabel, type Plan, type Tone } from '../types';
 import { ErrorBox } from './shared';
 
 
-type Tone = 'blue' | 'green' | 'amber';
+type StatTone = 'blue' | 'green' | 'amber';
 
-const TILE: Record<Tone, string> = {
+const TILE: Record<StatTone, string> = {
   blue: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
   green: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
   amber: 'bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300',
 };
 
-const BAR: Record<Tone, string> = { blue: 'bg-blue-600', green: 'bg-emerald-500', amber: 'bg-amber-500' };
+const BAR: Record<StatTone, string> = { blue: 'bg-blue-600', green: 'bg-emerald-500', amber: 'bg-amber-500' };
 
 /** Başlığında renkli simge kutucuğu olan istatistik kartı; altında isteğe bağlı küçük grafik ya da çubuk. */
 function StatCard({
@@ -37,7 +37,7 @@ function StatCard({
 }: {
   label: string;
   icon: IconName;
-  tone: Tone;
+  tone: StatTone;
   children: ReactNode;
   foot: ReactNode;
   sparkline?: number[];
@@ -136,31 +136,53 @@ function ChartCard({ plan }: { plan: Plan }) {
   );
 }
 
+/** Dönem çubuğunun rengi DNO'ya göre: 3+ yeşil, 2+ sarı, 1+ turuncu, altı kırmızı. */
+const TERM_BAR: Record<Tone, string> = {
+  green: 'bg-emerald-500',
+  yellow: 'bg-amber-400',
+  orange: 'bg-orange-500',
+  red: 'bg-red-500',
+  gray: 'bg-slate-300 dark:bg-slate-600',
+};
+
 function TermTile({ card }: { card: TermCard }) {
-  const width = card.gpa != null ? (card.gpa / 4) * 100 : 0;
+  const width = card.ongoing ? 100 : card.gpa != null ? (card.gpa / 4) * 100 : 0;
+  const tone = gpaTone(card.gpa);
   return (
     <RouteLink
       route="semesters"
       hash={`donem-${card.semester}`}
-      className="flex w-44 shrink-0 snap-start flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-orange-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-500/50"
+      className={`flex w-44 shrink-0 snap-start flex-col gap-2 rounded-2xl border bg-white p-4 transition hover:shadow-sm dark:bg-slate-900 ${
+        card.ongoing
+          ? 'border-orange-400 ring-1 ring-orange-400 dark:border-orange-500 dark:ring-orange-500'
+          : 'border-slate-200 hover:border-orange-300 dark:border-slate-800 dark:hover:border-orange-500/50'
+      }`}
     >
-      <span className="flex items-center gap-1.5">
+      <span className="flex items-center justify-between gap-1.5">
         <span className="text-sm font-semibold text-slate-900 dark:text-white">{t('{n}. dönem', { n: card.semester })}</span>
         {card.best && (
-          <span className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-amber-900 dark:bg-amber-400/15 dark:text-amber-300">
-            ★ {t('En iyi')}
+          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[0.6875rem] font-semibold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+            {t('En iyi')}
           </span>
         )}
         {card.ongoing && (
-          <span className="rounded-full bg-sky-100 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-sky-900 dark:bg-sky-400/15 dark:text-sky-300">
-            {t('Devam')}
+          <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[0.6875rem] font-semibold text-white">
+            {t('Aktif')}
           </span>
         )}
       </span>
       {card.termLabel && <span className="muted -mt-1.5 text-xs">{card.termLabel}</span>}
-      <span className="text-2xl font-extrabold tabular-nums">{card.ongoing ? '—' : formatGpa(card.gpa)}</span>
+      <span
+        className={`text-2xl font-extrabold tabular-nums ${card.ongoing ? 'text-orange-600 dark:text-orange-400' : ''}`}
+      >
+        {card.ongoing ? t('Devam') : formatGpa(card.gpa)}
+      </span>
       <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-        <span className="block h-full rounded-full bg-orange-600" style={{ width: `${width}%` }} />
+        <span
+          data-testid="term-bar"
+          className={`block h-full rounded-full ${card.ongoing ? 'bg-orange-500' : TERM_BAR[tone]}`}
+          style={{ width: `${width}%` }}
+        />
       </span>
       <span className="muted text-xs">
         {card.ongoing ? t('{n} AKTS alınıyor', { n: card.ects }) : `${t('DNO')} · ${t('{n} AKTS', { n: card.ects })}`}
@@ -321,7 +343,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
       </div>
 
       {cards.length > 0 && (
-        <section className="flex flex-col gap-3" aria-labelledby="terms-title">
+        <section className="card flex min-w-0 flex-col gap-3" aria-labelledby="terms-title">
           <div className="flex items-center justify-between">
             <h2 id="terms-title" className="text-lg font-bold tracking-tight">
               {t('Dönemlerim')}
@@ -330,7 +352,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
               {t('Tümünü gör')} →
             </RouteLink>
           </div>
-          <div className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-2 sm:mx-0 sm:px-0">
+          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pt-0.5 pb-2 sm:-mx-5 sm:px-5">
             {cards.map((card) => (
               <TermTile key={card.semester} card={card} />
             ))}

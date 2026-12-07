@@ -119,12 +119,34 @@ describe('Genel Bakış', () => {
     render(<App />);
     const strip = await screen.findByRole('region', { name: 'Dönemlerim' });
     const first = within(strip).getByRole('link', { name: /1\. dönem/ });
-    expect(first).toHaveTextContent('★ En iyi');
+    expect(first).toHaveTextContent('En iyi');
+    expect(within(first).getByTestId('term-bar')).toHaveClass('bg-emerald-500'); // DNO 3,50
+    expect(within(strip).getByRole('link', { name: /2\. dönem/ }).querySelector('[data-testid="term-bar"]')).toHaveClass(
+      'bg-amber-400', // DNO 2,50
+    );
     expect(first).toHaveTextContent('2023-24 Güz');
     expect(first).toHaveTextContent('3,50');
     expect(first).toHaveAttribute('href', '/donemler#donem-1');
     await userEvent.click(within(strip).getByRole('link', { name: /2\. dönem/ }));
     expect(window.location.pathname + window.location.hash).toBe('/donemler#donem-2');
+  });
+
+  it('devam eden dönem "Aktif" rozeti ve "Devam" değeriyle gösterilir', async () => {
+    mockSignedIn({
+      summary: {
+        ...sampleSummary,
+        terms: [
+          { semester: 1, label: '1. Dönem', termGpa: 3.5, termEcts: 12, cumulativeGpa: 3.5 },
+          { semester: 2, label: '2. Dönem', termGpa: null, termEcts: 0, cumulativeGpa: null },
+        ],
+      },
+    });
+    render(<App />);
+    const strip = await screen.findByRole('region', { name: 'Dönemlerim' });
+    const ongoing = within(strip).getByRole('link', { name: /2\. dönem/ });
+    expect(ongoing).toHaveTextContent('Aktif');
+    expect(ongoing).toHaveTextContent('Devam');
+    expect(ongoing).toHaveTextContent('6 AKTS alınıyor');
   });
 
   it('notu olmayan planda GNO tire, grafik ve dönem şeridi yok', async () => {

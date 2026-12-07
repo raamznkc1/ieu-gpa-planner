@@ -270,6 +270,7 @@ export const EN: Record<string, string> = {
   'Gösterilen ortalama': 'Average shown',
   'En iyi': 'Best',
   Devam: 'Ongoing',
+  Aktif: 'Active',
   '{n} AKTS alınıyor': '{n} ECTS in progress',
   'Tümünü gör': 'See all',
   'Hızlı işlemler': 'Quick actions',
