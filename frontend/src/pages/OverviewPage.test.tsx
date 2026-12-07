@@ -40,6 +40,46 @@ describe('Genel Bakış: selamlama', () => {
   });
 });
 
+describe('Genel Bakış: bu dönem aldıkların', () => {
+  it('bu dönem derslerini listeler; not seçimi tahmini anında günceller ve kayıtlı notlara dokunmaz', async () => {
+    mockSignedIn();
+    const simulate = vi.spyOn(api, 'simulate');
+    const update = vi.spyOn(api, 'updatePlanCourse');
+    render(<App />);
+    const card = await screen.findByRole('region', { name: 'Bu dönem aldıkların' });
+    expect(card).toHaveTextContent('SE 116');
+    expect(card).toHaveTextContent('Introduction to Programming II');
+    const estimate = within(card).getByRole('group', { name: 'Dönem sonu tahmini' });
+    expect(estimate).toHaveTextContent('DNO 3,00');
+    expect(within(estimate).getByTestId('projected-gno')).toHaveTextContent('3,13');
+    expect(estimate).toHaveTextContent('−0,04 şimdiye göre');
+
+    await userEvent.selectOptions(within(card).getByRole('combobox', { name: 'SE 116 hedef notu' }), 'AA');
+    expect(estimate).toHaveTextContent('DNO 4,00');
+    expect(within(estimate).getByTestId('projected-gno')).toHaveTextContent('3,38');
+    expect(estimate).toHaveTextContent('+0,21 şimdiye göre');
+    expect(simulate).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('seçim sayfa yenilenince geri gelir', async () => {
+    localStorage.setItem('ieu-gpa-term-picks', JSON.stringify({ 'SE 116': 'CC' }));
+    mockSignedIn();
+    render(<App />);
+    const card = await screen.findByRole('region', { name: 'Bu dönem aldıkların' });
+    expect(within(card).getByRole('combobox', { name: 'SE 116 hedef notu' })).toHaveValue('CC');
+    expect(within(card).getByTestId('projected-gno')).toHaveTextContent('2,88');
+  });
+
+  it('bu dönem ders yoksa Dönemlerim sayfasına yönlendirir', async () => {
+    mockSignedIn({ plan: { ...samplePlan, courses: samplePlan.courses.filter((c) => c.status !== 'IN_PROGRESS') } });
+    render(<App />);
+    const card = await screen.findByRole('region', { name: 'Bu dönem aldıkların' });
+    expect(card).toHaveTextContent('Bu dönem aldığın ders yok.');
+    expect(within(card).getByRole('link', { name: 'Dönemlerim' })).toHaveAttribute('href', '/donemler');
+  });
+});
+
 describe('Genel Bakış', () => {
   it('adla selamlar; GNO, değişim, son DNO ve AKTS kartlarını gösterir', async () => {
     mockSignedIn();

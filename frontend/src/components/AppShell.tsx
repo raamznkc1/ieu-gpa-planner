@@ -307,7 +307,12 @@ export function AppShell({ route, search, children }: Props) {
         </div>
       )}
 
-      <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-3 sm:px-6 lg:px-8">
+      <div
+        className={`mx-auto flex min-h-screen flex-col px-3 sm:px-6 lg:px-8 ${
+          // Genel Bakış geniş ekranda sağ sütunla 1960 px'e kadar genişler; formlu sayfalar dar kalır
+          route === 'overview' ? 'max-w-[1960px]' : 'max-w-6xl'
+        }`}
+      >
         <header className="sticky top-0 z-20 -mx-3 flex items-center gap-2 bg-cream/85 px-3 py-3 backdrop-blur-md sm:-mx-6 sm:gap-3 sm:px-6 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-5 lg:backdrop-blur-none dark:bg-slate-950/85 lg:dark:bg-transparent">
           <button
             type="button"

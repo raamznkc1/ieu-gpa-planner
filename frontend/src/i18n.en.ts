@@ -526,4 +526,13 @@ export const EN: Record<string, string> = {
   'Teşekkürler! Mesajın bize ulaştı.': 'Thank you! We received your message.',
   'Gönderilen veri geçersiz': 'The submitted data is invalid',
   'Şifre geçersiz': 'Invalid password',
+
+  // --- Genel Bakış: sağ sütun ---
+  'Bu dönem aldıkların': 'Your courses this semester',
+  'Bu dönem aldığın ders yok. Dönemlerim sayfasında dersleri "Alıyorum" olarak işaretle.':
+    'You are not taking any courses this semester. Mark courses as "Taking" on the Semesters page.',
+  'Hedef notlarını seç; kayıtlı notların değişmez.': 'Pick your target grades; your saved grades stay the same.',
+  '{code} hedef notu': '{code} target grade',
+  'Dönem sonu tahmini': 'End-of-semester estimate',
+  '{diff} şimdiye göre': '{diff} vs now',
 };

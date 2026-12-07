@@ -8,6 +8,7 @@ import { GraduationIllustration } from '../components/GraduationIllustration';
 import { RouteLink } from '../components/RouteLink';
 import { Sparkline } from '../components/Sparkline';
 import { SuggestionCard } from '../components/SuggestionCard';
+import { TermPicksCard } from '../components/TermPicksCard';
 import { usePlanData } from '../planData';
 import type { Route } from '../routes';
 import { termRequirement, useSavedTarget } from '../target';
@@ -284,108 +285,115 @@ export function OverviewPage({ plan }: { plan: Plan }) {
   const estimate = estimateGraduation(plan, summary);
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
-      <PageHeader
-        title={firstName ? t('Merhaba {name}', { name: firstName }) : t('Merhaba')}
-        subtitle={<Greeting plan={plan} />}
-        actions={<GraduationIllustration className="-my-4 hidden h-28 w-auto shrink-0 sm:block lg:h-32" />}
-      />
-      <ErrorBox />
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <GpaCard
-          gpa={summary?.cumulativeGpa ?? null}
-          delta={trend.delta}
-          previousGpa={trend.previousGpa}
-          history={graded.map((term) => term.cumulativeGpa!).filter((v) => v != null)}
+    <div className="flex flex-col gap-4 sm:gap-5 min-[1600px]:grid min-[1600px]:grid-cols-[minmax(0,1fr)_360px] min-[1600px]:items-start">
+      <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
+        <PageHeader
+          title={firstName ? t('Merhaba {name}', { name: firstName }) : t('Merhaba')}
+          subtitle={<Greeting plan={plan} />}
+          actions={<GraduationIllustration className="-my-4 hidden h-28 w-auto shrink-0 sm:block lg:h-32" />}
         />
-        <StatCard
-          label={t("Son dönemin DNO'su")}
-          icon="chart"
-          tone="blue"
-          sparkline={graded.map((term) => term.termGpa!)}
-          foot={
-            trend.latest
-              ? `${t('{n}. dönem', { n: trend.latest.semester })} · ${t('{n} AKTS', { n: trend.latest.termEcts })}`
-              : t('Henüz notlu dönem yok')
-          }
-        >
-          {formatGpa(trend.latest?.termGpa)}
-        </StatCard>
-        <StatCard
-          label={t('Tamamlanan AKTS')}
-          icon="check"
-          tone="green"
-          percent={progress.completedPercent}
-          foot={t("Mezuniyetin {percent}'si", { percent: formatPercent(progress.completedPercent) })}
-        >
-          {completed}
-          <span className="muted text-lg font-semibold"> / {required}</span>
-        </StatCard>
-        <StatCard
-          label={t('Kalan AKTS')}
-          icon="clock"
-          tone="amber"
-          percent={100 - progress.completedPercent}
-          foot={
-            estimate.done
-              ? t('Mezuniyet için gereken AKTS tamam')
-              : t('Tahmini mezuniyet: {term}', { term: estimate.label })
-          }
-        >
-          {Math.max(0, required - completed)}
-        </StatCard>
-      </div>
+        <ErrorBox />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <ChartCard plan={plan} />
-        <SuggestionCard plan={plan} />
-      </div>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          <GpaCard
+            gpa={summary?.cumulativeGpa ?? null}
+            delta={trend.delta}
+            previousGpa={trend.previousGpa}
+            history={graded.map((term) => term.cumulativeGpa!).filter((v) => v != null)}
+          />
+          <StatCard
+            label={t("Son dönemin DNO'su")}
+            icon="chart"
+            tone="blue"
+            sparkline={graded.map((term) => term.termGpa!)}
+            foot={
+              trend.latest
+                ? `${t('{n}. dönem', { n: trend.latest.semester })} · ${t('{n} AKTS', { n: trend.latest.termEcts })}`
+                : t('Henüz notlu dönem yok')
+            }
+          >
+            {formatGpa(trend.latest?.termGpa)}
+          </StatCard>
+          <StatCard
+            label={t('Tamamlanan AKTS')}
+            icon="check"
+            tone="green"
+            percent={progress.completedPercent}
+            foot={t("Mezuniyetin {percent}'si", { percent: formatPercent(progress.completedPercent) })}
+          >
+            {completed}
+            <span className="muted text-lg font-semibold"> / {required}</span>
+          </StatCard>
+          <StatCard
+            label={t('Kalan AKTS')}
+            icon="clock"
+            tone="amber"
+            percent={100 - progress.completedPercent}
+            foot={
+              estimate.done
+                ? t('Mezuniyet için gereken AKTS tamam')
+                : t('Tahmini mezuniyet: {term}', { term: estimate.label })
+            }
+          >
+            {Math.max(0, required - completed)}
+          </StatCard>
+        </div>
 
-      {cards.length > 0 && (
-        <section className="card flex min-w-0 flex-col gap-3" aria-labelledby="terms-title">
-          <div className="flex items-center justify-between">
-            <h2 id="terms-title" className="text-lg font-bold tracking-tight">
-              {t('Dönemlerim')}
-            </h2>
-            <RouteLink route="semesters" className="btn-link text-sm">
-              {t('Tümünü gör')} →
-            </RouteLink>
-          </div>
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pt-0.5 pb-2 sm:-mx-5 sm:px-5">
-            {cards.map((card) => (
-              <TermTile key={card.semester} card={card} />
+        <div className="grid gap-4 lg:grid-cols-3">
+          <ChartCard plan={plan} />
+          <SuggestionCard plan={plan} />
+        </div>
+
+        {cards.length > 0 && (
+          <section className="card flex min-w-0 flex-col gap-3" aria-labelledby="terms-title">
+            <div className="flex items-center justify-between">
+              <h2 id="terms-title" className="text-lg font-bold tracking-tight">
+                {t('Dönemlerim')}
+              </h2>
+              <RouteLink route="semesters" className="btn-link text-sm">
+                {t('Tümünü gör')} →
+              </RouteLink>
+            </div>
+            <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pt-0.5 pb-2 sm:-mx-5 sm:px-5">
+              {cards.map((card) => (
+                <TermTile key={card.semester} card={card} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby="actions-title" className="flex flex-col gap-3">
+          <h2 id="actions-title" className="text-lg font-bold tracking-tight">
+            {t('Hızlı işlemler')}
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {ACTIONS.map((a) => (
+              <RouteLink
+                key={a.label}
+                route={a.route}
+                className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-orange-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-500/50"
+              >
+                <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${a.tile}`}>
+                  <Icon name={a.icon} className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-slate-900 dark:text-white">{t(a.label)}</span>
+                  <span className="muted block truncate text-xs">{t(a.hint)}</span>
+                </span>
+                <Icon
+                  name="chevronRight"
+                  className="size-4.5 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-orange-600 dark:group-hover:text-orange-400"
+                />
+              </RouteLink>
             ))}
           </div>
         </section>
-      )}
+      </div>
 
-      <section aria-labelledby="actions-title" className="flex flex-col gap-3">
-        <h2 id="actions-title" className="text-lg font-bold tracking-tight">
-          {t('Hızlı işlemler')}
-        </h2>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {ACTIONS.map((a) => (
-            <RouteLink
-              key={a.label}
-              route={a.route}
-              className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-orange-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-500/50"
-            >
-              <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${a.tile}`}>
-                <Icon name={a.icon} className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-slate-900 dark:text-white">{t(a.label)}</span>
-                <span className="muted block truncate text-xs">{t(a.hint)}</span>
-              </span>
-              <Icon
-                name="chevronRight"
-                className="size-4.5 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-orange-600 dark:group-hover:text-orange-400"
-              />
-            </RouteLink>
-          ))}
-        </div>
-      </section>
+      {/* Geniş ekranda sağ sütun; daha dar ekranlarda ana içeriğin altında, telefonda alt alta */}
+      <aside aria-label={t('Bu dönem')} className="grid items-start gap-4 sm:gap-5 lg:grid-cols-2 min-[1600px]:grid-cols-1">
+        <TermPicksCard plan={plan} className="lg:row-span-2 min-[1600px]:row-span-1" />
+      </aside>
     </div>
   );
 }
