@@ -20,6 +20,7 @@ import { SimulationPage } from './pages/SimulationPage';
 import { TargetPage } from './pages/TargetPage';
 import { TranscriptPage } from './pages/TranscriptPage';
 import { PlanDataProvider, usePlanData } from './planData';
+import { trackView, type StatsPage } from './stats';
 import { clearResetLink, readResetLink } from './resetLink';
 import {
   leavePublicPath,
@@ -152,6 +153,7 @@ function SignedIn({ session, onPasswordChanged, onLogout, onLogoutAll }: SignedI
 
   return (
     <AppShell route={route} search={<SearchPalette />}>
+      <TrackView page={route} />
       {page(route)}
     </AppShell>
   );
@@ -281,6 +283,7 @@ export function App() {
   return (
     <AuthLayout page={screen.kind === 'login' ? publicPage : 'login'}>
       <AuthTitle page={screen.kind === 'login' ? publicPage : screen.kind} />
+      {screen.kind === 'login' && <TrackView page={publicPage} />}
       {authScreen()}
     </AuthLayout>
   );
@@ -292,6 +295,12 @@ const AUTH_TITLES: Record<string, string> = {
   verify: 'E-postanı doğrula',
   forgot: 'Şifremi unuttum',
 };
+
+/** Sayfa görüntülemesini sayaca bildirir (bkz. stats.ts). */
+function TrackView({ page }: { page: StatsPage }) {
+  useEffect(() => trackView(page), [page]);
+  return null;
+}
 
 /** Giriş ekranlarında sekme başlığı (tanıtım sayfası kendi başlığını koyar). */
 function AuthTitle({ page }: { page: string }) {

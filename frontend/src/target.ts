@@ -1,5 +1,6 @@
 // Hedef GNO hesabı: hedefe ulaşmak için gereken ortalama (sunucudaki GpaCalculator kuralıyla aynı temel)
 import { useSyncExternalStore } from 'react';
+import { trackTargetSet } from './stats';
 import type { GpaSummary, LetterGrade, Plan, PlanCourse } from './types';
 
 /** Ortalamaya giren notların katsayıları (W, S, U, EX, I ortalamaya girmez). */
@@ -119,6 +120,7 @@ export function savedTargetText(): string | null {
 export function saveTarget(text: string) {
   localStorage.setItem(TARGET_STORAGE_KEY, text);
   targetListeners.forEach((l) => l());
+  if (parseTarget(text) != null) trackTargetSet();
 }
 
 /** Kayıtlı hedef GNO; belirlenmemişse null. */

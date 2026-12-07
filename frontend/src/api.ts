@@ -136,6 +136,31 @@ export interface FeedbackItem {
   createdAt: string;
 }
 
+/** Bir günün kullanım sayıları. */
+export interface StatsCounts {
+  /** Günlük tekil ziyaretçi */
+  visitors: number;
+  pageViews: number;
+  signups: number;
+  transcriptImports: number;
+  targetsSet: number;
+}
+
+export interface StatsDay extends StatsCounts {
+  /** YYYY-MM-DD (İstanbul saatine göre) */
+  day: string;
+}
+
+/** Son 30 günün özeti (yönetici). */
+export interface StatsSummary {
+  from: string;
+  to: string;
+  days: StatsDay[];
+  /** Dönem toplamları; visitors günlük tekil ziyaretçilerin toplamıdır. */
+  totals: StatsCounts;
+  pages: { page: string; views: number }[];
+}
+
 export const api = {
   siteInfo: () => request<SiteInfo>('/site', {}, true),
   /** Giriş gerekmez; token gönderilmez. */
@@ -167,6 +192,12 @@ export const api = {
   setStartYear: (startYear: number | null) =>
     request<Plan>('/plan/start-year', { method: 'PUT', body: json({ startYear }) }),
   adminFeedback: () => request<FeedbackItem[]>('/admin/feedback'),
+  adminStats: () => request<StatsSummary>('/admin/stats'),
+  /** Sayfa görüntüleme sayacı: kimliksiz, sayfa kapanırken bile gider (keepalive). */
+  trackView: (page: string) =>
+    request<void>('/stats/view', { method: 'POST', body: json({ page }), keepalive: true }, true),
+  /** Hedef belirlendi (kullanıcı başına günde bir sayılır). */
+  trackTarget: () => request<void>('/stats/target', { method: 'POST', keepalive: true }),
   deleteFeedback: (id: number) => request<void>(`/admin/feedback/${id}`, { method: 'DELETE' }),
   login: (email: string, password: string) =>
     request<Session>('/auth/login', { method: 'POST', body: json({ email, password }) }),

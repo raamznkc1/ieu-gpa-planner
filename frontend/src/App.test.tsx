@@ -26,6 +26,34 @@ describe('App', () => {
     expect(window.location.pathname).toBe('/yonetim');
   });
 
+  it('kullanım sayacına sayfa adını bildirir: tanıtım, kayıt, giriş sonrası sayfalar', async () => {
+    vi.spyOn(api, 'register').mockResolvedValue({ message: 'Kod gönderildi' });
+    vi.spyOn(api, 'verifyEmail').mockResolvedValue({ token: 't', email: 'ayse@std.ieu.edu.tr' });
+    vi.spyOn(api, 'getPlan').mockResolvedValue(null);
+    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, terms: [] });
+    vi.spyOn(api, 'listCurricula').mockResolvedValue([]);
+    const pages = () => vi.mocked(api.trackView).mock.calls.map((c) => c[0]);
+    render(<App />);
+    expect(pages()).toEqual(['landing']);
+
+    await userEvent.click(screen.getAllByRole('link', { name: /Ücretsiz başla/ })[0]);
+    expect(pages()).toEqual(['landing', 'register']);
+
+    // Doğrulama ekranı sayılmaz; girişten sonra Genel Bakış sayılır
+    await userEvent.type(screen.getByLabelText('E-posta'), 'ayse@std.ieu.edu.tr');
+    await userEvent.type(screen.getByLabelText('Şifre'), 'gizli-sifre-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Hesap oluştur' }));
+    await screen.findByRole('heading', { name: 'E-postanı doğrula' });
+    expect(pages()).toEqual(['landing', 'register']);
+    await userEvent.type(screen.getByLabelText('Doğrulama kodu'), '123456');
+    await userEvent.click(screen.getByRole('button', { name: 'Doğrula ve giriş yap' }));
+    await screen.findByRole('navigation', { name: 'Ana menü' });
+    expect(pages()).toEqual(['landing', 'register', 'overview']);
+
+    await userEvent.click(screen.getByRole('link', { name: 'Ayarlar' }));
+    expect(pages()).toEqual(['landing', 'register', 'overview', 'settings']);
+  });
+
   it('altta resmi site olmadığı notu görünür', () => {
     render(<App />);
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
