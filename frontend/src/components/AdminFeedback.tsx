@@ -60,7 +60,7 @@ export function AdminFeedback() {
   const count = (t: FeedbackType) => items.filter((i) => i.type === t).length;
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <section className="card">
         <h2 className="text-xl font-black tracking-tight">📬 {t('Geri bildirimler')}</h2>
         <p className="muted text-sm">{t('"Öneri / Hata bildir" formundan gelen mesajlar, en yeniler önce.')}</p>

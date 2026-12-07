@@ -72,17 +72,23 @@ function DailyBarChart({ summary, metric }: { summary: StatsSummary; metric: Met
             ))}
           </div>
           <ol className="relative flex h-full items-end gap-[2px]" aria-hidden="true">
-            {summary.days.map((d) => {
+            {summary.days.map((d, i) => {
               const value = d[metric];
+              // İpucu kenarlarda grafikten taşmasın: ilk sütunlarda sola, son sütunlarda sağa yaslanır
+              const align =
+                i < 4 ? 'left-0' : i >= summary.days.length - 4 ? 'right-0' : 'left-1/2 -translate-x-1/2';
               return (
                 <li key={d.day} className="group relative flex h-full flex-1 items-end justify-center">
-                  {/* Hover alanı sütundan geniş: bütün sütun yüksekliği */}
+                  {/* Hover alanı sütundan geniş: bütün sütun yüksekliği; ipucu sütunun hemen üstünde */}
                   <span
-                    className="w-full max-w-6 rounded-t-[4px] bg-orange-600 transition-colors group-hover:bg-orange-700 dark:bg-orange-400 dark:group-hover:bg-orange-300"
+                    className="relative w-full max-w-6 rounded-t-[4px] bg-orange-600 transition-colors group-hover:bg-orange-700 dark:bg-orange-400 dark:group-hover:bg-orange-300"
                     style={{ height: value ? `${Math.max((value / max) * 100, 1.5)}%` : 0 }}
-                  />
-                  <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-lg bg-slate-900 px-2 py-1 text-xs whitespace-nowrap text-white shadow-lg group-hover:block dark:bg-slate-100 dark:text-slate-900">
-                    {dayLabel(d.day)}: <strong className="tabular-nums">{fmt.format(value)}</strong>
+                  >
+                    <span
+                      className={`pointer-events-none absolute bottom-full z-10 mb-1.5 hidden rounded-lg bg-slate-900 px-2 py-1 text-xs whitespace-nowrap text-white shadow-lg group-hover:block dark:bg-slate-100 dark:text-slate-900 ${align}`}
+                    >
+                      {dayLabel(d.day)}: <strong className="tabular-nums">{fmt.format(value)}</strong>
+                    </span>
                   </span>
                 </li>
               );
@@ -207,7 +213,7 @@ export function AdminStats() {
               {load.summary.pages.slice(0, 8).map((p) => {
                 const top = load.summary.pages[0].views || 1;
                 return (
-                  <li key={p.page} className="grid grid-cols-[minmax(8rem,12rem)_1fr_auto] items-center gap-3 text-sm">
+                  <li key={p.page} className="grid grid-cols-[minmax(6.5rem,12rem)_1fr_3.5rem] items-center gap-3 text-sm">
                     <span className="truncate">{statsPageTitle(p.page)}</span>
                     <span className="h-2 rounded-full bg-slate-100 dark:bg-slate-800" aria-hidden="true">
                       <span
@@ -215,7 +221,7 @@ export function AdminStats() {
                         style={{ width: `${(p.views / top) * 100}%` }}
                       />
                     </span>
-                    <span className="tabular-nums">{fmt.format(p.views)}</span>
+                    <span className="text-right tabular-nums">{fmt.format(p.views)}</span>
                   </li>
                 );
               })}
