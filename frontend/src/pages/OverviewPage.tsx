@@ -387,23 +387,26 @@ export function OverviewPage({ plan }: { plan: Plan }) {
           <h2 id="actions-title" className="text-lg font-bold tracking-tight">
             {t('Hızlı işlemler')}
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 wide:grid-cols-6">
+          {/* Geniş ekranda 6 kutu tek satır: ok gizlenir, simge küçülür ki başlık tek satıra sığsın */}
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 wide:grid-cols-6 wide:gap-2.5">
             {ACTIONS.map((a) => (
               <RouteLink
                 key={a.label}
                 route={a.route}
-                className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:border-orange-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-500/50"
+                className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition wide:gap-2 wide:p-2.5 hover:border-orange-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-orange-500/50"
               >
-                <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${a.tile}`}>
-                  <Icon name={a.icon} className="size-5" />
+                <span className={`grid size-10 shrink-0 place-items-center rounded-xl wide:size-8 wide:rounded-lg ${a.tile}`}>
+                  <Icon name={a.icon} className="size-5 wide:size-4.5" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-slate-900 dark:text-white">{t(a.label)}</span>
+                  <span className="block text-sm font-semibold text-slate-900 wide:truncate dark:text-white" title={t(a.label)}>
+                    {t(a.label)}
+                  </span>
                   <span className="muted block truncate text-xs wide:hidden">{t(a.hint)}</span>
                 </span>
                 <Icon
                   name="chevronRight"
-                  className="size-4.5 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-orange-600 dark:group-hover:text-orange-400"
+                  className="size-4.5 shrink-0 text-slate-400 transition wide:hidden group-hover:translate-x-0.5 group-hover:text-orange-600 dark:group-hover:text-orange-400"
                 />
               </RouteLink>
             ))}
