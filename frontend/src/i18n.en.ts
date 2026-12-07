@@ -237,13 +237,9 @@ export const EN: Record<string, string> = {
   'Merhaba {name}': 'Hello {name}',
   Öneri: 'Tip',
   'Simülasyonda dene': 'Try it in the simulator',
-  'Bu dönemin notlarına göre GNO': "CGPA by this semester's grades",
-  'Hepsi {grade} olursa': 'All {grade}',
   'Tekrar alınabilecek dersler': 'Courses you could retake',
   "{from} aldığın {code} dersini tekrar alıp {to} ile geçersen GNO'n {gpa} olur. En çok etki eden ders bu.":
     'Retake {code}, where you got {from}, and pass it with {to}: your CGPA becomes {gpa}. This course has the biggest impact.',
-  "Tekrar alman gereken düşük notlu ders yok. Bu dönemki {n} dersin hepsinden BB alırsan GNO'n {gpa} olur.":
-    "No low grades to retake. If you get BB in all of this semester's courses ({n}), your CGPA becomes {gpa}.",
   'Tekrar alman gereken düşük notlu ders yok. Bir hedef GNO belirle; her dönem hangi ortalamayı yapman gerektiğini gösterelim.':
     'No low grades to retake. Set a target CGPA and we will show the average you need each semester.',
   'Bu dönem {n} ders alıyorsun.': 'You are taking {n} {n|course|courses} this semester.',
@@ -535,6 +531,13 @@ export const EN: Record<string, string> = {
   '{diff} şimdiye göre': '{diff} vs now',
   'Dönem sonu tahmini GNO': 'Projected end-of-semester CGPA',
   'Bu dönem aldığın ders yok': 'No courses this semester',
+  'Tekrar alman gereken düşük notlu ders yok.': 'You have no low-graded courses to retake.',
+  "Hedefine ulaşmak için bu dönem en az {average} ortalama gerekiyor; en çok AKTS'li derslerine odaklan.":
+    'To reach your target you need an average of at least {average} this semester; focus on your highest-ECTS courses.',
+  "GNO'nu en çok en yüksek AKTS'li derslerin etkiler; önce onlara odaklan.":
+    'Your highest-ECTS courses affect your CGPA the most; focus on them first.',
+  "En çok AKTS'li dersler": 'Highest-ECTS courses',
+  'bir harf: {gpa} GNO': 'one letter: {gpa} CGPA',
   Mezuniyet: 'Graduation',
   "Ulaşmak istediğin GNO'yu yaz; bu dönem hangi ortalamayı yapman gerektiğini gör.":
     'Enter the CGPA you want to reach and see the average you need this semester.',

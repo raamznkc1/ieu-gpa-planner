@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   clearPendingSimulation,
+  heavyCourses,
   pendingSimulation,
   retakeSuggestions,
   setPendingSimulation,
-  termProjection,
 } from './suggestions';
 import { course, samplePlan } from './test/fixtures';
 import type { Plan } from './types';
@@ -50,15 +50,24 @@ describe('retakeSuggestions', () => {
   });
 });
 
-describe('termProjection', () => {
-  it("bu dönemin dersleri BB ile geçilirse GNO'yu verir", () => {
-    // (18 + 24 + 15 + 3 × 6) / 24 = 3,125 → 3,13
-    expect(termProjection(samplePlan)).toBe(3.13);
-    expect(termProjection(samplePlan, 'AA')).toBe(3.38);
+describe('heavyCourses', () => {
+  it("bu dönemin en çok AKTS'li derslerini ve bir harfin GNO etkisini verir", () => {
+    const p = plan([
+      ...samplePlan.courses,
+      course({ id: 20, semester: 3, courseCode: 'CE 221', status: 'IN_PROGRESS', ects: 7 }),
+      course({ id: 21, semester: 3, courseCode: 'CE 215', status: 'IN_PROGRESS', ects: 7 }),
+      course({ id: 22, semester: 3, courseCode: 'HIST 100', status: 'IN_PROGRESS', ects: 2 }),
+    ]);
+    // Toplam 18 + 6 + 7 + 7 + 2 = 40 AKTS; 7 AKTS'lik derste bir harf: 0,5 × 7 / 40 ≈ 0,09
+    expect(heavyCourses(p).map((c) => [c.courseCode, c.ects, c.perLetter])).toEqual([
+      ['CE 215', 7, 0.09],
+      ['CE 221', 7, 0.09],
+      ['SE 116', 6, 0.08],
+    ]);
   });
 
-  it('alınan ders yoksa null', () => {
-    expect(termProjection(plan(samplePlan.courses.filter((c) => c.status !== 'IN_PROGRESS')))).toBeNull();
+  it('alınan ders yoksa boş', () => {
+    expect(heavyCourses(plan(samplePlan.courses.filter((c) => c.status !== 'IN_PROGRESS')))).toEqual([]);
   });
 });
 

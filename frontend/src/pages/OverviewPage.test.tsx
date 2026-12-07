@@ -174,19 +174,31 @@ describe('Genel Bakış', () => {
     expect(screen.getByRole('status')).toHaveTextContent('DNO3,50');
   });
 
-  it('Öneri: düşük notlu ders yoksa bu dönem BB ile GNO’yu söyler; simülasyonda o derslerle hesaplar', async () => {
+  it('Öneri: düşük notlu ders yoksa en çok AKTS’li dersleri öne çıkarır; simülasyona seçilen notlarla gider', async () => {
+    localStorage.setItem('ieu-gpa-term-picks', JSON.stringify({ 'SE 116': 'BA' }));
     mockSignedIn();
     const simulate = vi
       .spyOn(api, 'simulate')
-      .mockResolvedValue({ currentGpa: 3.17, currentEcts: 18, simulatedGpa: 3.13, simulatedEcts: 24, difference: -0.04 });
+      .mockResolvedValue({ currentGpa: 3.17, currentEcts: 18, simulatedGpa: 3.25, simulatedEcts: 24, difference: 0.08 });
     render(<App />);
     const card = await screen.findByRole('region', { name: 'Öneri' });
-    expect(card).toHaveTextContent("Bu dönemki 1 dersin hepsinden BB alırsan GNO'n 3,13 olur.");
+    expect(card).toHaveTextContent("Tekrar alman gereken düşük notlu ders yok. GNO'nu en çok en yüksek AKTS'li derslerin etkiler");
+    expect(card).not.toHaveTextContent('Hepsi');
+    const items = within(within(card).getByRole('list', { name: "En çok AKTS'li dersler" })).getAllByRole('listitem');
+    expect(items.map((li) => li.textContent)).toEqual(['SE 1166 AKTSbir harf: ±0,13 GNO']);
+
     await userEvent.click(within(card).getByRole('button', { name: 'Simülasyonda dene' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Not Simülasyonu' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: '1. ders kodu' })).toHaveValue('SE 116');
-    expect(simulate).toHaveBeenCalledWith([{ courseCode: 'SE 116', ects: 6, grade: 'BB' }]);
-    expect(await screen.findByRole('status')).toHaveTextContent('GNO şu olur: 3,13');
+    expect(simulate).toHaveBeenCalledWith([{ courseCode: 'SE 116', ects: 6, grade: 'BA' }]);
+  });
+
+  it('Öneri: hedef varsa ipucunda bu dönem gereken ortalamayı söyler', async () => {
+    localStorage.setItem('ieu-gpa-target', '3,25');
+    mockSignedIn();
+    render(<App />);
+    const card = await screen.findByRole('region', { name: 'Öneri' });
+    expect(card).toHaveTextContent('Hedefine ulaşmak için bu dönem en az 3,48 ortalama gerekiyor');
   });
 
   it('Öneri: FF/FD/DD notlu derslerden en etkili ikisini gösterir', async () => {

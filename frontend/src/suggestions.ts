@@ -50,14 +50,32 @@ export function retakeSuggestions(plan: Plan): RetakeSuggestion[] {
     .sort((a, b) => b.gain - a.gain || b.ects - a.ects || a.courseCode.localeCompare(b.courseCode));
 }
 
-/** Bu dönem alınan derslerin hepsi `grade` ile geçilirse GNO; alınan ders yoksa null. */
-export function termProjection(plan: Plan, grade: LetterGrade = 'BB'): number | null {
+export interface HeavyCourse {
+  courseCode: string;
+  courseName: string;
+  ects: number;
+  /** Bu dersteki notun bir harf (0,5 katsayı) değişmesinin dönem sonu GNO'ya etkisi (iki ondalık). */
+  perLetter: number;
+}
+
+/**
+ * Bu dönem alınan derslerden AKTS'si en yüksek olanlar (eşitlikte koda göre): notları GNO'yu en çok bunlar etkiler.
+ * Alınan ders yoksa boş.
+ */
+export function heavyCourses(plan: Plan, limit = 3): HeavyCourse[] {
   const current = plan.courses.filter((c) => c.status === 'IN_PROGRESS');
-  if (current.length === 0) return null;
-  const codes = new Set(current.map((c) => c.courseCode));
-  const base = gpaTotals(plan.courses, codes);
-  const ects = current.reduce((sum, c) => sum + c.ects, 0);
-  return gpaOf({ points: base.points + GRADE_POINTS[grade]! * ects, ects: base.ects + ects });
+  if (current.length === 0) return [];
+  const base = gpaTotals(plan.courses, new Set(current.map((c) => c.courseCode)));
+  const total = base.ects + current.reduce((sum, c) => sum + c.ects, 0);
+  return [...current]
+    .sort((a, b) => b.ects - a.ects || a.courseCode.localeCompare(b.courseCode))
+    .slice(0, limit)
+    .map((c) => ({
+      courseCode: c.courseCode,
+      courseName: c.courseName,
+      ects: c.ects,
+      perLetter: Math.round(((0.5 * c.ects) / total) * 100) / 100,
+    }));
 }
 
 // --- "Simülasyonda dene": satırlar Not Simülasyonu sayfasına sekme oturumu içinde taşınır ---
