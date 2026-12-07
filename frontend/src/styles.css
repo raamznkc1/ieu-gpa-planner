@@ -12,6 +12,14 @@
   /* Genel Bakış'ın sağ sütunu bu genişlikte açılır (wide:); 2xl'den sonra sıralanır */
   --breakpoint-wide: 100rem;
 
+  /* Hızlı işlemler ızgarası ekrana değil kendi genişliğine göre dizilir (container query).
+     6'lı satırda kutu en az 12rem: simge 2rem + aralık 0,5rem + iç boşluk ve kenar ~1,4rem; geriye en uzun
+     başlığın ("Graduation tracking", ~8rem) sığacağı yer kalır. 6 × 12rem + 5 × 0,625rem aralık = 75,125rem.
+     Daha darsa 3'lü iki satır. */
+  --container-actions-2: 34rem;
+  --container-actions-3: 48rem;
+  --container-actions-6: 75.125rem;
+
   --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-pop: pop 0.25s ease-out both;
 
