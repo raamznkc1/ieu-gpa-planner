@@ -61,13 +61,15 @@ describe('SearchPalette', () => {
     render(<App />);
     const trigger = await screen.findByRole('button', { name: 'Ders veya sayfa ara (Ctrl K)' });
     await userEvent.click(trigger);
-    await userEvent.type(screen.getByRole('combobox'), 'mezuniyet');
-    expect(screen.getAllByRole('option')).toHaveLength(1);
+    // Genel Bakış'taki not seçicileri de combobox; aramayı pencerenin içinde ara
+    const dialog = screen.getByRole('dialog', { name: 'Ara' });
+    await userEvent.type(within(dialog).getByRole('combobox'), 'mezuniyet');
+    expect(within(dialog).getAllByRole('option')).toHaveLength(1);
     await userEvent.keyboard('{ArrowDown}{Enter}');
     expect(window.location.pathname).toBe('/mezuniyet');
 
     await userEvent.click(trigger);
-    await userEvent.type(screen.getByRole('combobox'), 'zzzz');
+    await userEvent.type(within(screen.getByRole('dialog', { name: 'Ara' })).getByRole('combobox'), 'zzzz');
     expect(screen.getByText('Sonuç yok')).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog', { name: 'Ara' })).not.toBeInTheDocument();
