@@ -29,7 +29,8 @@ import org.springframework.security.web.SecurityFilterChain;
  * Güvenlik ayarları:
  * <ul>
  *   <li>Kayıt, giriş, e-posta doğrulama, kod tekrar gönderme ve şifre sıfırlama herkese açık.</li>
- *   <li>Site bilgileri ({@code GET /api/site}) ve geri bildirim gönderme ({@code POST /api/feedback}) herkese açık.</li>
+ *   <li>Site bilgileri ({@code GET /api/site}), geri bildirim gönderme ({@code POST /api/feedback}) ve sayfa görüntüleme sayacı
+ *       ({@code POST /api/stats/view}) herkese açık.</li>
  *   <li>Diğer /api/** adresleri geçerli bir JWT ister (Authorization: Bearer ...).</li>
  *   <li>Arayüz dosyaları (/, /assets/...) herkese açık.</li>
  *   <li>Oturum (session) tutulmaz; her istek token ile kendini tanıtır.</li>
@@ -60,6 +61,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/site").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/feedback").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/stats/view").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()));
