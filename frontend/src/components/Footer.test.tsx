@@ -29,9 +29,10 @@ describe('Footer', () => {
     const note = screen.getByRole('list');
     expect(note).toBeVisible();
     expect(note).toHaveTextContent('yalnızca günlük toplam sayılar tutulur');
-    expect(note).toHaveTextContent('günlük tekil ziyaretçi, yeni kayıt, transkript yükleme ve hedef belirleme');
+    expect(note).toHaveTextContent('günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme ve hedef belirleme');
     expect(note).toHaveTextContent('Çerez kullanılmaz; IP adresin');
     expect(note).toHaveTextContent('Do Not Track');
+    expect(note).toHaveTextContent('24 saat kullanılmazsa silinir');
     expect(note).toHaveTextContent('sunucuya gönderilmez');
   });
 
