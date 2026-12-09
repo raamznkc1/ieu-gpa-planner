@@ -1,6 +1,7 @@
 package edu.ieu.gpaplanner.plan;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -210,7 +211,62 @@ class TranscriptImportTest {
         preview(sample()).andExpect(jsonPath("$.overwriteCount").value(0))
                 .andExpect(jsonPath("$.warnings.length()").value(0));
         apply(sample()).andExpect(status().isOk());
-        assertThat(planJson()).isEqualTo(once);
+        assertThat(withoutIds(planJson())).isEqualTo(withoutIds(once));
+    }
+
+    /** Satır kimlikleri olmadan plan (yeniden eklenen satırların kimliği değişir). */
+    private static String withoutIds(String plan) {
+        return plan.replaceAll("\"id\":\\d+", "\"id\":0");
+    }
+
+    private void grade(String plan, String code, String grade) throws Exception {
+        Object id = rows(plan, code).get(0).get("id");
+        mvc.perform(put("/api/plan/courses/" + id).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\": \"TAKEN\", \"grade\": \"" + grade + "\"}")).andExpect(status().isOk());
+    }
+
+    @Test
+    void clearingTheImportRestoresTheRowsButKeepsManualGrades() throws Exception {
+        choosePlan();
+        grade(planJson(), "FENG 497", "BB");
+        String before = planJson();
+        apply(sample()).andExpect(status().isOk());
+        mvc.perform(delete("/api/plan/import")).andExpect(status().isOk());
+        assertThat(withoutIds(planJson())).isEqualTo(withoutIds(before));
+    }
+
+    @Test
+    void rowsEditedByHandAfterTheImportAreKept() throws Exception {
+        choosePlan();
+        apply(courses(row(1, "MATH 153", 6, "AA"), row(1, "PHYS 100", 6, "BB"))).andExpect(status().isOk());
+        grade(planJson(), "MATH 153", "CC");
+        mvc.perform(delete("/api/plan/import")).andExpect(status().isOk());
+        String plan = planJson();
+        assertThat(rows(plan, "MATH 153")).singleElement().satisfies(r -> assertThat(r)
+                .containsEntry("grade", "CC").containsEntry("source", "MANUAL"));
+        assertThat(rows(plan, "PHYS 100")).singleElement().satisfies(r -> assertThat(r)
+                .containsEntry("status", "NOT_TAKEN").containsEntry("grade", null));
+    }
+
+    @Test
+    void aNewTranscriptReplacesTheOldOne() throws Exception {
+        choosePlan();
+        apply(courses(row(1, "MATH 153", 6, "AA"), row(2, "XYZ 999", 5, "BB"))).andExpect(status().isOk());
+        apply(courses(row(1, "MATH 153", 6, "BB"))).andExpect(status().isOk());
+        String plan = planJson();
+        assertThat(rows(plan, "XYZ 999")).isEmpty();
+        assertThat(rows(plan, "MATH 153")).singleElement().satisfies(r -> assertThat(r)
+                .containsEntry("grade", "BB").containsEntry("source", "TRANSCRIPT"));
+    }
+
+    @Test
+    void resetReturnsThePlanToTheEmptyCurriculum() throws Exception {
+        choosePlan();
+        String empty = planJson();
+        apply(sample()).andExpect(status().isOk());
+        grade(planJson(), "FENG 497", "BB");
+        mvc.perform(post("/api/plan/reset")).andExpect(status().isOk());
+        assertThat(withoutIds(planJson())).isEqualTo(withoutIds(empty));
     }
 
     @Test

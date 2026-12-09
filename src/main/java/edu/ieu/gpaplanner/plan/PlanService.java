@@ -1,5 +1,6 @@
 package edu.ieu.gpaplanner.plan;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
@@ -71,6 +72,60 @@ public class PlanService {
             plan.reset(request.department(), request.curriculum());
             plans.flush(); // eski satırlar yenilerinden önce silinsin
         }
+        fillFromCurriculum(plan, curriculum);
+        return toResponse(plans.save(plan));
+    }
+
+    /** Planı seçili müfredatın boş haline döndürür: tüm notlar ve eklenen dersler silinir. */
+    public PlanResponse reset() {
+        StudyPlan plan = getPlan();
+        Curriculum curriculum = curricula.find(plan.getDepartmentCode(), plan.getCurriculumCode());
+        plan.reset(plan.getDepartmentCode(), plan.getCurriculumCode());
+        plans.flush();
+        fillFromCurriculum(plan, curriculum);
+        plans.flush();
+        return toResponse(plan);
+    }
+
+    /** Transkriptten gelen verileri kaldırır; elle girilenlere dokunmaz. */
+    public PlanResponse clearImport() {
+        StudyPlan plan = getPlan();
+        clearTranscriptRows(plan, findCurriculum(plan));
+        plans.flush();
+        return toResponse(plan);
+    }
+
+    /**
+     * Transkriptten gelen satırları geri alır: içe aktarmanın eklediği satırlar silinir, müfredat satırları
+     * müfredattaki yerine ve dersine döner, "Almadım" olur.
+     */
+    private static void clearTranscriptRows(StudyPlan plan, Curriculum curriculum) {
+        List<CurriculumCourse> all = curriculum == null ? List.of() : curriculum.getCourses();
+        List<CurriculumCourse> originals = new ArrayList<>(all);
+        for (PlanCourse c : List.copyOf(plan.getCourses())) {
+            if (!c.isFromTranscript()) {
+                continue;
+            }
+            if (!c.isCurriculumRow()) {
+                plan.removeCourse(c);
+                continue;
+            }
+            CurriculumCourse original = originals.stream()
+                    .filter(o -> o.getCode().equals(c.getSlotCode()) && Objects.equals(o.getPoolKey(), c.getPoolKey()))
+                    .findFirst().orElse(null);
+            if (original != null) {
+                originals.remove(original);
+                c.setCourse(original.getCode(), original.getName(), original.getEcts());
+                int position = (int) all.stream().limit(all.indexOf(original))
+                        .filter(o -> o.getSemester() == original.getSemester()).count();
+                c.moveTo(original.getSemester(), position);
+            }
+            c.setProgress(PlanStatus.NOT_TAKEN, null);
+            c.setSource(CourseSource.MANUAL);
+        }
+    }
+
+    private static void fillFromCurriculum(StudyPlan plan, Curriculum curriculum) {
         int position = 0;
         int semester = 0;
         for (CurriculumCourse c : curriculum.getCourses()) {
@@ -81,7 +136,6 @@ public class PlanService {
             plan.addCourse(PlanCourse.fromCurriculum(c.getSemester(), position++, c.getCode(), c.getName(),
                     c.getEcts(), c.getType(), c.getPoolKey()));
         }
-        return toResponse(plans.save(plan));
     }
 
     /** Bir döneme ekstra ders ekler (varsayılan durum "Alıyorum"). */
@@ -114,6 +168,7 @@ public class PlanService {
             course.setCourse(code, name, ects);
         }
         course.setProgress(request.status(), request.grade());
+        course.setSource(CourseSource.MANUAL);
         return PlanResponse.CourseResponse.from(course);
     }
 
@@ -153,7 +208,10 @@ public class PlanService {
     /** Transkripti plana işler (birleştirerek: transkriptte olmayan satırlar olduğu gibi kalır). */
     public PlanResponse applyImport(PlanRequests.ImportTranscript request) {
         StudyPlan plan = getPlan();
-        TranscriptImporter.plan(plan, findCurriculum(plan), request.courses()).apply(plan);
+        Curriculum curriculum = findCurriculum(plan);
+        clearTranscriptRows(plan, curriculum); // önceki transkriptin verisi yenisine karışmasın
+        plans.flush();
+        TranscriptImporter.plan(plan, curriculum, request.courses()).apply(plan);
         if (request.startYear() != null) {
             plan.setStartYear(request.startYear());
         }

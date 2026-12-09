@@ -70,6 +70,18 @@ public class PlanController {
         return service.applyImport(request);
     }
 
+    /** Transkriptten gelen verileri kaldırır; elle girilenler kalır. */
+    @DeleteMapping("/import")
+    public PlanResponse clearImport() {
+        return service.clearImport();
+    }
+
+    /** Planı müfredatın boş haline döndürür. */
+    @PostMapping("/reset")
+    public PlanResponse reset() {
+        return service.reset();
+    }
+
     @DeleteMapping("/courses/{id}")
     public ResponseEntity<Void> deleteCourse(@PathVariable Long id) {
         service.deleteCourse(id);
