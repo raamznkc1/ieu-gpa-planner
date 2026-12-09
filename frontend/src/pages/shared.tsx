@@ -3,6 +3,8 @@ import { PageHeader } from '../components/AppShell';
 import { PlanSetup } from '../components/PlanSetup';
 import { usePlanData } from '../planData';
 import { api } from '../api';
+import { Icon } from '../components/icons';
+import type { Route } from '../routes';
 
 /** Son işlemin hatası (ör. sunucu reddetti). */
 export function ErrorBox() {
@@ -32,7 +34,7 @@ export function LoadingSkeleton() {
 }
 
 /** Henüz bölüm seçilmediyse: bölüm ve müfredat seçimi. */
-export function ChooseProgram() {
+export function ChooseProgram({ onChosen }: { onChosen?: () => void } = {}) {
   const { departments, run } = usePlanData();
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
@@ -47,12 +49,49 @@ export function ChooseProgram() {
           <PlanSetup
             departments={departments}
             onChoose={async (department, curriculum) => {
-              await run(() => api.choosePlan(department, curriculum));
+              if (await run(() => api.choosePlan(department, curriculum))) onChosen?.();
             }}
           />
         )}
       </section>
       <ErrorBox />
+    </div>
+  );
+}
+
+/** Bölüm seçildikten sonra: notlar elle mi girilecek, transkript mi yüklenecek? */
+export function ChooseStart({ onPick }: { onPick: (route: Route) => void }) {
+  const options: { route: Route; icon: 'layers' | 'upload'; title: string; text: string }[] = [
+    {
+      route: 'semesters',
+      icon: 'layers',
+      title: t('Notlarımı elle gireceğim'),
+      text: t('Dönemler sayfasında her ders için durumunu ve notunu seç.'),
+    },
+    {
+      route: 'transcript',
+      icon: 'upload',
+      title: t('Transkript yükle'),
+      text: t("OBS'den indirdiğin transkript PDF'inden notların otomatik gelsin."),
+    },
+  ];
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <PageHeader title={t('Notlarını nasıl girmek istersin?')} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        {options.map((o) => (
+          <button
+            key={o.route}
+            type="button"
+            className="card flex flex-col items-start gap-2 text-left transition hover:ring-2 hover:ring-indigo-400"
+            onClick={() => onPick(o.route)}
+          >
+            <Icon name={o.icon} />
+            <span className="text-lg font-bold">{o.title}</span>
+            <span className="muted text-sm">{o.text}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

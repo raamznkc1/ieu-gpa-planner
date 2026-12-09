@@ -579,6 +579,13 @@ export const EN: Record<string, string> = {
   '{n} AKTS tamam': '{n} ECTS done',
   '{n} AKTS kaldı': '{n} ECTS left',
   'Tahmini: {term}': 'Estimated: {term}',
+  // --- Bölüm seçildikten sonra ---
+  'Notlarını nasıl girmek istersin?': 'How would you like to enter your grades?',
+  'Notlarımı elle gireceğim': "I'll enter my grades myself",
+  'Dönemler sayfasında her ders için durumunu ve notunu seç.':
+    'Pick the status and grade of each course on the Semesters page.',
+  "OBS'den indirdiğin transkript PDF'inden notların otomatik gelsin.":
+    'Fill in your grades automatically from the transcript PDF you downloaded from OBS.',
   // --- Transkripti kaldır / planı sıfırla ---
   'Transkripti kaldır': 'Remove transcript',
   'Planı sıfırla': 'Reset plan',

@@ -16,7 +16,7 @@ import { LandingPage } from './pages/LandingPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { SemestersPage } from './pages/SemestersPage';
 import { SettingsPage } from './pages/SettingsPage';
-import { ChooseProgram, LoadingSkeleton } from './pages/shared';
+import { ChooseProgram, ChooseStart, LoadingSkeleton } from './pages/shared';
 import { SimulationPage } from './pages/SimulationPage';
 import { TargetPage } from './pages/TargetPage';
 import { TranscriptPage } from './pages/TranscriptPage';
@@ -25,6 +25,7 @@ import { trackView, type StatsPage } from './stats';
 import { clearResetLink, readResetLink } from './resetLink';
 import {
   leavePublicPath,
+  navigate,
   navigatePublic,
   PUBLIC_PATHS,
   ROUTE_PATHS,
@@ -124,6 +125,7 @@ interface SignedInProps {
 function SignedIn({ session, onPasswordChanged, onLogout, onLogoutAll }: SignedInProps) {
   const route = useRoute();
   const { plan, error, me, setMe } = usePlanData();
+  const [justChose, setJustChose] = useState(false);
 
   function page(route: Route): ReactNode {
     if (route === 'profile') {
@@ -148,7 +150,17 @@ function SignedIn({ session, onPasswordChanged, onLogout, onLogoutAll }: SignedI
         <LoadingSkeleton />
       );
     }
-    if (plan === null) return <ChooseProgram />;
+    if (plan === null) return <ChooseProgram onChosen={() => setJustChose(true)} />;
+    if (justChose) {
+      return (
+        <ChooseStart
+          onPick={(next) => {
+            setJustChose(false);
+            navigate(next);
+          }}
+        />
+      );
+    }
     return planPage(route, plan);
   }
 
