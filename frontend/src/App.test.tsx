@@ -24,7 +24,7 @@ describe('App', () => {
       from: '2026-11-08',
       to: '2026-12-07',
       days: [],
-      totals: { visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0 },
+      totals: { visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0, guestStarts: 0 },
       pages: [],
     });
     render(<App />);

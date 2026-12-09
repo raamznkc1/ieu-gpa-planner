@@ -1,7 +1,8 @@
 import { useEffect, useId, useState, type MouseEvent, type ReactNode } from 'react';
 import { getLang, setLang, t, type Lang } from '../i18n';
 import { usePlanData, useDepartmentName } from '../planData';
-import { currentAcademicTerm, navigate, ROUTE_PATHS, routeTitle, type Route } from '../routes';
+import { currentAcademicTerm, navigate, navigatePublic, ROUTE_PATHS, routeTitle, type Route } from '../routes';
+import { GuestBanner } from './GuestBanner';
 import { applyTheme, initialTheme, type Theme } from '../theme';
 import { FeedbackDialog } from './FeedbackDialog';
 import { Footer } from './Footer';
@@ -136,6 +137,30 @@ function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: (
       <div className="mt-auto flex flex-col gap-3">
         <TargetProgressCard onNavigate={onNavigate} />
         <InstallApp />
+        {me?.guest ? (
+          <div className="-mx-4 flex flex-col gap-2 border-t border-white/10 px-6 pt-4 pb-1">
+            <button
+              type="button"
+              className="btn-primary w-full"
+              onClick={() => {
+                navigatePublic('register');
+                onNavigate();
+              }}
+            >
+              {t('Kayıt ol')}
+            </button>
+            <button
+              type="button"
+              className="w-full rounded-lg px-3 py-2 text-sm font-semibold text-slate-300 hover:bg-white/[0.07] hover:text-white"
+              onClick={() => {
+                navigatePublic('login');
+                onNavigate();
+              }}
+            >
+              {t('Giriş yap')}
+            </button>
+          </div>
+        ) : (
         <a
           href={ROUTE_PATHS.profile}
           onClick={(e) => {
@@ -157,6 +182,7 @@ function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: (
             <span className="block text-xs text-slate-400">{t('Profil ve çıkış')}</span>
           </span>
         </a>
+        )}
       </div>
       {feedbackOpen && <FeedbackDialog defaultEmail={me?.email} onClose={() => setFeedbackOpen(false)} />}
     </div>
@@ -329,6 +355,7 @@ export function AppShell({ route, search, children }: Props) {
           <ThemeSwitch />
         </header>
         <main className="flex-1 pt-2 pb-10 lg:pt-4" aria-label={routeTitle(route)}>
+          {me?.guest && <GuestBanner />}
           {children}
         </main>
         <Footer userEmail={me?.email} />

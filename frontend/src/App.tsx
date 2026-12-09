@@ -6,6 +6,7 @@ import { AdminPage } from './components/AdminPage';
 import { AppShell, Decorations, LangSwitch, ThemeSwitch } from './components/AppShell';
 import { AuthForm, type AuthMode } from './components/AuthForm';
 import { Footer } from './components/Footer';
+import { SignUpCall } from './components/GuestBanner';
 import { ForgotPassword } from './components/ForgotPassword';
 import { Icon } from './components/icons';
 import { Profile } from './components/Profile';
@@ -29,6 +30,7 @@ import {
   navigatePublic,
   PUBLIC_PATHS,
   ROUTE_PATHS,
+  usePathname,
   usePublicPage,
   useRoute,
   type PublicPage,
@@ -128,6 +130,9 @@ function SignedIn({ session, onPasswordChanged, onLogout, onLogoutAll }: SignedI
   const [justChose, setJustChose] = useState(false);
 
   function page(route: Route): ReactNode {
+    if (route === 'profile' && session.guest) {
+      return <SignUpCall text={t('Hesap ayarları için ücretsiz kayıt ol. Şimdiye kadar girdiğin notlar yeni hesabına taşınır.')} />;
+    }
     if (route === 'profile') {
       return (
         <Profile
@@ -196,6 +201,7 @@ export function App() {
   const [screen, setScreen] = useState<AuthScreen>(initialScreen);
   useState(redirectLegacyAdminLink);
   const publicPage = usePublicPage();
+  const pathname = usePathname();
 
   // Token süresi dolarsa (401) giriş ekranına dön
   useEffect(() => {
@@ -267,7 +273,7 @@ export function App() {
         />
       );
     }
-    if (publicPage === 'landing') return <LandingPage />;
+    if (publicPage === 'landing') return <LandingPage onTryAsGuest={async () => signIn(await api.startGuest())} />;
     return (
       <AuthForm
         mode={publicPage === 'register' ? 'register' : 'login'}
@@ -278,7 +284,10 @@ export function App() {
     );
   }
 
-  if (session && screen.kind !== 'forgot') {
+  // Misafir kayıt/giriş ekranına geçtiyse (oturum sekmede kalır; doğrulanınca plan yeni hesaba taşınır)
+  const guestOnAuthPage =
+    session?.guest && (screen.kind !== 'login' || ['/giris', '/kayit'].includes(pathname.replace(/\/+$/, '')));
+  if (session && screen.kind !== 'forgot' && !guestOnAuthPage) {
     return (
       <PlanDataProvider key={session.email}>
         <SignedIn

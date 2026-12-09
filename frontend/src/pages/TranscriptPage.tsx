@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
+import { SignUpCall } from '../components/GuestBanner';
 import { PlanResetActions } from '../components/PlanResetActions';
 import { TranscriptImport } from '../components/TranscriptImport';
 import { usePlanData } from '../planData';
@@ -8,7 +9,17 @@ import type { Plan } from '../types';
 
 /** Transkript Yükle: OBS transkript PDF'inden notları plana işler. */
 export function TranscriptPage({ plan }: { plan: Plan }) {
-  const { summary, reload } = usePlanData();
+  const { summary, reload, me } = usePlanData();
+  if (me?.guest) {
+    return (
+      <div className="flex flex-col gap-4">
+        <PageHeader title={t('Transkript Yükle')} />
+        <SignUpCall
+          text={t('Transkript yüklemek ve notlarını kalıcı saklamak için ücretsiz kayıt ol. Şimdiye kadar girdiğin notlar yeni hesabına taşınır.')}
+        />
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-4">
       <PageHeader

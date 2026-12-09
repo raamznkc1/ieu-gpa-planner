@@ -18,6 +18,8 @@ export interface Me {
   email: string;
   displayName: string | null;
   admin: boolean;
+  /** Kayıt olmadan deneyen misafir. */
+  guest?: boolean;
 }
 
 export interface PlanData {

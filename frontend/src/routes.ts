@@ -116,6 +116,11 @@ export function navigatePublic(page: PublicPage, replace = false) {
   if (!replace) window.scrollTo?.({ top: 0 });
 }
 
+/** Adres çubuğundaki yol; değişince yeniden çizer. */
+export function usePathname(): string {
+  return useSyncExternalStore(subscribe, () => window.location.pathname);
+}
+
 export function usePublicPage(): PublicPage {
   return useSyncExternalStore(subscribe, () => publicPageFromPath(window.location.pathname));
 }

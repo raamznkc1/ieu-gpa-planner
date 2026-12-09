@@ -16,6 +16,8 @@ import type {
 
 const TOKEN_KEY = 'ieu-gpa-token';
 const EMAIL_KEY = 'ieu-gpa-email';
+/** Misafir token'ı sekmeye özeldir (sessionStorage): sekme kapanınca biter. */
+const GUEST_TOKEN_KEY = 'ieu-gpa-guest-token';
 
 /** Sunucudan gelen hata: mesaj, (varsa) alan bazlı hatalar ve makine için neden kodu. */
 export class ApiError extends Error {
@@ -40,6 +42,8 @@ export const EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED';
 export interface Session {
   token: string;
   email: string;
+  /** Kayıt olmadan deneyen misafir (e-postası boş). */
+  guest?: boolean;
 }
 
 function storage(): Storage | null {
@@ -50,13 +54,28 @@ function storage(): Storage | null {
   }
 }
 
+function tabStorage(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
 export function loadSession(): Session | null {
   const token = storage()?.getItem(TOKEN_KEY);
   const email = storage()?.getItem(EMAIL_KEY);
-  return token && email ? { token, email } : null;
+  if (token && email) return { token, email };
+  const guestToken = tabStorage()?.getItem(GUEST_TOKEN_KEY);
+  return guestToken ? { token: guestToken, email: '', guest: true } : null;
 }
 
 export function saveSession(session: Session | null) {
+  if (session?.guest) {
+    tabStorage()?.setItem(GUEST_TOKEN_KEY, session.token);
+    return;
+  }
+  tabStorage()?.removeItem(GUEST_TOKEN_KEY);
   const s = storage();
   if (!s) return;
   if (session) {
@@ -144,6 +163,8 @@ export interface StatsCounts {
   signups: number;
   transcriptImports: number;
   targetsSet: number;
+  /** Kayıt olmadan denemeye başlayan misafir. */
+  guestStarts: number;
 }
 
 export interface StatsDay extends StatsCounts {
@@ -199,6 +220,11 @@ export const api = {
   /** Hedef belirlendi (kullanıcı başına günde bir sayılır). */
   trackTarget: () => request<void>('/stats/target', { method: 'POST', keepalive: true }),
   deleteFeedback: (id: number) => request<void>(`/admin/feedback/${id}`, { method: 'DELETE' }),
+  /** Kayıt olmadan dene: geçici misafir oturumu. */
+  startGuest: async (): Promise<Session> => {
+    const { token } = await request<{ token: string }>('/auth/guest', { method: 'POST' }, true);
+    return { token, email: '', guest: true };
+  },
   login: (email: string, password: string) =>
     request<Session>('/auth/login', { method: 'POST', body: json({ email, password }) }),
 

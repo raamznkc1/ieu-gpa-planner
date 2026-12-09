@@ -9,15 +9,15 @@ function summary(): StatsSummary {
   const days = Array.from({ length: 30 }, (_, i) => {
     const date = new Date(2026, 10, 8 + i);
     const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    return { day, visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0 };
+    return { day, visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0, guestStarts: 0 };
   });
-  days[29] = { ...days[29], visitors: 12, pageViews: 30, signups: 2, transcriptImports: 1, targetsSet: 3 };
+  days[29] = { ...days[29], visitors: 12, pageViews: 30, signups: 2, transcriptImports: 1, targetsSet: 3, guestStarts: 4 };
   days[27] = { ...days[27], visitors: 1500, pageViews: 4200 };
   return {
     from: days[0].day,
     to: days[29].day,
     days,
-    totals: { visitors: 1512, pageViews: 4230, signups: 2, transcriptImports: 1, targetsSet: 3 },
+    totals: { visitors: 1512, pageViews: 4230, signups: 2, transcriptImports: 1, targetsSet: 3, guestStarts: 4 },
     pages: [
       { page: 'overview', views: 3000 },
       { page: 'landing', views: 1200 },
@@ -38,6 +38,7 @@ describe('AdminStats', () => {
       'Günlük tekil ziyaretçi1.512',
       'Sayfa görüntüleme4.230',
       'Yeni kayıt2',
+      'Kayıt olmadan deneme4',
       'Transkript yükleme1',
       'Hedef belirleme3',
     ]);
@@ -60,6 +61,7 @@ describe('AdminStats', () => {
       '12',
       '30',
       '2',
+      '4',
       '1',
       '3',
     ]);
@@ -79,8 +81,8 @@ describe('AdminStats', () => {
   it('boş dönemde sıfırlar ve "Henüz görüntüleme yok." görünür', async () => {
     vi.spyOn(api, 'adminStats').mockResolvedValue({
       ...summary(),
-      days: summary().days.map((d) => ({ ...d, visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0 })),
-      totals: { visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0 },
+      days: summary().days.map((d) => ({ ...d, visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0, guestStarts: 0 })),
+      totals: { visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0, guestStarts: 0 },
       pages: [],
     });
     render(<AdminStats />);

@@ -70,6 +70,8 @@ export const EN: Record<string, string> = {
   'Transkript yükleme': 'Transcript imports',
   'Kullanıcı başına günde bir kez.': 'Once per user per day.',
   'Hedef belirleme': 'Targets set',
+  'Kayıt olmadan deneme': 'Tries without signing up',
+  'Açılan misafir oturumları.': 'Guest sessions started.',
   Gün: 'Day',
   'En çok görüntülenen sayfalar': 'Most viewed pages',
   'Henüz görüntüleme yok.': 'No views yet.',
@@ -77,8 +79,26 @@ export const EN: Record<string, string> = {
   Gizlilik: 'Privacy',
   "Transkript PDF'in yalnızca tarayıcında okunur, sunucuya gönderilmez.":
     "Your transcript PDF is read only in your browser and never uploaded.",
-  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, transkript yükleme ve hedef belirleme.":
-    "To see how much the site is used, only daily totals are kept: page views (by page name), daily unique visitors, new sign-ups, transcript imports and targets set.",
+  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme ve hedef belirleme.":
+    "To see how much the site is used, only daily totals are kept: page views (by page name), daily unique visitors, new sign-ups, tries without signing up, transcript imports and targets set.",
+  'Kayıt olmadan denerken girdiğin notlar geçici bir misafir hesabında tutulur ve 24 saat kullanılmazsa silinir.':
+    'Grades you enter while trying without signing up are kept in a temporary guest account and deleted after 24 hours of inactivity.',
+  // --- Misafir (kayıt olmadan deneme) ---
+  'Kayıt olmadan dene': 'Try without signing up',
+  'Ücretsiz kayıt ol': 'Sign up for free',
+  'Kayıt olmadan bölümünü seç, notlarını gir': 'Pick your department and enter your grades without signing up',
+  'GNO’nu ve hedefini anında gör': 'See your CGPA and target instantly',
+  'Kalıcı saklamak ve transkript yüklemek için ücretsiz kayıt ol':
+    'Sign up for free to keep your data and upload your transcript',
+  'Kayıt olmadan kullanıyorsun. Girdiğin notlar bu sekmeyi kapatınca silinir. Bir dahaki girişinde görmek ve transkript yüklemek için ücretsiz kayıt ol, 1 dakika sürer.':
+    "You're using the app without an account. The grades you enter are lost when you close this tab. Sign up for free to see them next time and upload your transcript; it takes a minute.",
+  'Bunun için ücretsiz kayıt ol': 'Sign up for free to use this',
+  'Transkript yüklemek ve notlarını kalıcı saklamak için ücretsiz kayıt ol. Şimdiye kadar girdiğin notlar yeni hesabına taşınır.':
+    'Sign up for free to upload your transcript and keep your grades. The grades you entered so far move to your new account.',
+  'Hesap ayarları için ücretsiz kayıt ol. Şimdiye kadar girdiğin notlar yeni hesabına taşınır.':
+    'Sign up for free for account settings. The grades you entered so far move to your new account.',
+
+  'Bu işlem için ücretsiz kayıt olman gerekiyor': 'You need a free account for this',
   "Çerez kullanılmaz; IP adresin, tarayıcı bilgin ya da hesabın bu sayılarla birlikte saklanmaz. Aynı kişinin tekrar sayılmaması için bunlar o güne özel rastgele bir anahtarla özetlenip yalnızca bellekte tutulur ve gün bitince silinir.":
     "No cookies are used; your IP address, browser details or account are not stored with these numbers. So that the same person is not counted twice, they are hashed with a random key for that day, kept only in memory and deleted when the day ends.",
   "Tarayıcında \"Do Not Track\" ya da Global Privacy Control açıksa sayaca hiçbir şey gönderilmez.":

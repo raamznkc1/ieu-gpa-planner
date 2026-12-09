@@ -1,5 +1,5 @@
 import { getLang, t } from '../i18n';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../components/icons';
 import { InstallApp } from '../components/InstallApp';
 import { navigatePublic, PUBLIC_PATHS, type PublicPage } from '../routes';
@@ -34,6 +34,12 @@ const STEPS: { title: string; text: string }[] = [
   { title: 'Bölümünü seç', text: 'Mühendislik Fakültesi’nin 11 bölümü; 8 dönemlik dersler resmi müfredattan gelir.' },
   { title: 'Notlarını getir', text: 'Transkriptini yükle ya da her ders için "Aldım / Alıyorum" seçip notunu gir.' },
   { title: 'Planını gör', text: 'DNO, GNO, hedefler ve mezuniyet durumu İEÜ kurallarıyla anında hesaplanır.' },
+];
+
+const GUEST_STEPS = [
+  'Kayıt olmadan bölümünü seç, notlarını gir',
+  'GNO’nu ve hedefini anında gör',
+  'Kalıcı saklamak ve transkript yüklemek için ücretsiz kayıt ol',
 ];
 
 function CtaLink({ page, primary, children }: { page: PublicPage; primary?: boolean; children: ReactNode }) {
@@ -105,7 +111,9 @@ function screen(file: string): string {
 }
 
 /** Giriş yapmamış ziyaretçinin ilk gördüğü sayfa. */
-export function LandingPage() {
+export function LandingPage({ onTryAsGuest }: { onTryAsGuest?: () => Promise<void> }) {
+  const [starting, setStarting] = useState(false);
+  const [guestError, setGuestError] = useState<string | null>(null);
   useEffect(() => {
     document.title = t(LANDING_TITLE);
   }, []);
@@ -128,11 +136,45 @@ export function LandingPage() {
             )}
           </p>
           <div className="flex flex-wrap gap-3">
-            <CtaLink page="register" primary>
-              {t('Ücretsiz başla')} <Icon name="arrowRight" className="size-4.5" />
+            {onTryAsGuest && (
+              <button
+                type="button"
+                className="btn-primary rounded-xl px-6 py-3 text-lg"
+                disabled={starting}
+                onClick={async () => {
+                  setStarting(true);
+                  setGuestError(null);
+                  try {
+                    await onTryAsGuest();
+                  } catch (err) {
+                    setGuestError(err instanceof Error ? err.message : String(err));
+                    setStarting(false);
+                  }
+                }}
+              >
+                {t('Kayıt olmadan dene')} <Icon name="arrowRight" className="size-4.5" />
+              </button>
+            )}
+            <CtaLink page="register" primary={!onTryAsGuest}>
+              {t('Ücretsiz kayıt ol')}
             </CtaLink>
             <CtaLink page="login">{t('Giriş yap')}</CtaLink>
           </div>
+          {guestError && (
+            <p className="error" role="alert">
+              {guestError}
+            </p>
+          )}
+          <ol className="flex flex-col gap-1.5 text-sm text-slate-700 dark:text-slate-300">
+            {GUEST_STEPS.map((step, i) => (
+              <li key={step} className="flex items-start gap-2">
+                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-slate-900 text-xs font-bold text-orange-400 dark:bg-slate-800">
+                  {i + 1}
+                </span>
+                {t(step)}
+              </li>
+            ))}
+          </ol>
           <ul className="muted flex flex-wrap gap-x-5 gap-y-1 text-sm">
             {['Transkript cihazından çıkmaz', 'Kurulum yok', 'Telefonda da çalışır'].map((item) => (
               <li key={item} className="flex items-center gap-1.5">
