@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
+import { PlanResetActions } from '../components/PlanResetActions';
 import { PlanSetup } from '../components/PlanSetup';
 import { useDepartmentName, usePlanData } from '../planData';
 import { semesterTermLabel, type Plan } from '../types';
@@ -63,6 +64,18 @@ export function SettingsPage({ plan }: { plan: Plan }) {
             ))}
           </select>
         </label>
+      </section>
+
+      <section className="card flex flex-col gap-3" aria-labelledby="reset-title">
+        <div>
+          <h2 id="reset-title" className="text-lg font-bold">
+            {t('Notları temizle')}
+          </h2>
+          <p className="muted text-sm">
+            {t('Transkripti kaldırınca ondan gelen notlar silinir; elle girdiğin notlar kalır. Planı sıfırlamak her şeyi siler.')}
+          </p>
+        </div>
+        <PlanResetActions plan={plan} />
       </section>
     </div>
   );

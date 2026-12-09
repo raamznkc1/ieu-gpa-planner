@@ -40,3 +40,27 @@ describe('Ayarlar: başlangıç yılı', () => {
     expect(save).toHaveBeenLastCalledWith(null);
   });
 });
+
+describe('Ayarlar: transkripti kaldır / planı sıfırla', () => {
+  it('onay alınca sunucuya gönderir; onay yoksa hiçbir şey yapmaz', async () => {
+    const withTranscript = {
+      ...samplePlan,
+      courses: samplePlan.courses.map((c, i) => (i === 0 ? { ...c, source: 'TRANSCRIPT' as const } : c)),
+    };
+    mockSignedIn({ plan: withTranscript });
+    const clear = vi.spyOn(api, 'clearTranscript').mockResolvedValue(samplePlan);
+    const reset = vi.spyOn(api, 'resetPlan').mockResolvedValue(samplePlan);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    render(<App />);
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Planı sıfırla' }));
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('geri alınamaz'));
+    expect(reset).not.toHaveBeenCalled();
+
+    confirm.mockReturnValue(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Transkripti kaldır' }));
+    expect(clear).toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Planı sıfırla' }));
+    expect(reset).toHaveBeenCalled();
+  });
+});

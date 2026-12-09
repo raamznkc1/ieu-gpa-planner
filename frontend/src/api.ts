@@ -232,6 +232,10 @@ export const api = {
   /** Transkripti plana işler. PDF değil, yalnızca ders kodu/adı/AKTS/dönem/not gider. */
   importTranscript: (courses: ImportCourse[], startYear: number | null = null) =>
     request<Plan>('/plan/import', { method: 'POST', body: json({ courses, startYear }) }),
+  /** Transkriptten gelen verileri plandan kaldırır; elle girilenler kalır. */
+  clearTranscript: () => request<Plan>('/plan/import', { method: 'DELETE' }),
+  /** Planı müfredatın boş haline döndürür. */
+  resetPlan: () => request<Plan>('/plan/reset', { method: 'POST' }),
   simulate: (courses: SimulatedCourse[]) =>
     request<SimulationResult>('/gpa/simulate', { method: 'POST', body: json({ courses }) }),
 };

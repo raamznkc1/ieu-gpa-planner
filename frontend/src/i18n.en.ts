@@ -579,6 +579,18 @@ export const EN: Record<string, string> = {
   '{n} AKTS tamam': '{n} ECTS done',
   '{n} AKTS kaldı': '{n} ECTS left',
   'Tahmini: {term}': 'Estimated: {term}',
+  // --- Transkripti kaldır / planı sıfırla ---
+  'Transkripti kaldır': 'Remove transcript',
+  'Planı sıfırla': 'Reset plan',
+  'Transkripti geri al': 'Undo the transcript',
+  'Notları temizle': 'Clear grades',
+  'Plana işlenmiş transkript yok.': 'No transcript has been imported into the plan.',
+  'Transkriptten gelen dersler ve notlar plandan kaldırılsın mı? Elle girdiğin notlar kalır. Bu işlem geri alınamaz.':
+    'Remove the courses and grades that came from the transcript? Grades you entered yourself stay. This cannot be undone.',
+  'Plandaki tüm notlar ve eklediğin dersler silinip plan müfredatın boş haline döndürülsün mü? Bu işlem geri alınamaz.':
+    'Delete all grades and added courses and return the plan to the empty curriculum? This cannot be undone.',
+  'Transkripti kaldırınca ondan gelen notlar silinir; elle girdiğin notlar kalır. Planı sıfırlamak her şeyi siler.':
+    'Removing the transcript deletes the grades it brought in; grades you entered yourself stay. Resetting the plan deletes everything.',
   'Mezuniyet: {percent} tamamlandı, {taking} AKTS alınıyor, {left} AKTS kaldı':
     'Graduation: {percent} done, {taking} ECTS in progress, {left} ECTS left',
 };

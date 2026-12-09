@@ -109,6 +109,8 @@ export interface PlanCourse {
   curriculumRow: boolean;
   /** Kod/ad/AKTS değiştirilebilir (seçmeli/GEC yeri ya da ekstra ders). */
   editable: boolean;
+  /** Satırdaki veri elle mi girildi, transkriptten mi geldi? */
+  source?: 'MANUAL' | 'TRANSCRIPT';
 }
 
 export interface Plan {

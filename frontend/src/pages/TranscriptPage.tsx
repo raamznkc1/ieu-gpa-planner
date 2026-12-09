@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
+import { PlanResetActions } from '../components/PlanResetActions';
 import { TranscriptImport } from '../components/TranscriptImport';
 import { usePlanData } from '../planData';
 import type { Plan } from '../types';
@@ -23,6 +24,15 @@ export function TranscriptPage({ plan }: { plan: Plan }) {
           await reload();
         }}
       />
+      <section className="card flex flex-col gap-3" aria-labelledby="transcript-undo-title">
+        <h2 id="transcript-undo-title" className="text-lg font-bold">
+          {t('Transkripti geri al')}
+        </h2>
+        <p className="muted text-sm">
+          {t('Transkripti kaldırınca ondan gelen notlar silinir; elle girdiğin notlar kalır. Planı sıfırlamak her şeyi siler.')}
+        </p>
+        <PlanResetActions plan={plan} />
+      </section>
     </div>
   );
 }
