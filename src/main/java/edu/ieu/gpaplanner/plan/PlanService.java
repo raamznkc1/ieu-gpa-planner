@@ -201,12 +201,14 @@ public class PlanService {
     /** Transkriptin plana nasıl işleneceğini gösterir; hiçbir şeyi değiştirmez. */
     @Transactional(readOnly = true)
     public TranscriptImportResponse previewImport(PlanRequests.ImportTranscript request) {
+        currentUser.getRegistered(); // transkript yalnızca kayıtlı kullanıcıya
         StudyPlan plan = getPlan();
         return TranscriptImporter.plan(plan, findCurriculum(plan), request.courses()).toResponse();
     }
 
     /** Transkripti plana işler (birleştirerek: transkriptte olmayan satırlar olduğu gibi kalır). */
     public PlanResponse applyImport(PlanRequests.ImportTranscript request) {
+        currentUser.getRegistered();
         StudyPlan plan = getPlan();
         Curriculum curriculum = findCurriculum(plan);
         clearTranscriptRows(plan, curriculum); // önceki transkriptin verisi yenisine karışmasın

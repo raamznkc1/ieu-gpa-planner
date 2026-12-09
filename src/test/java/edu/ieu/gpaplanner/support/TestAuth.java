@@ -42,6 +42,7 @@ public final class TestAuth {
         context.getBean(FeedbackRateLimiter.class).clear();
         context.getBean(DailyStatRepository.class).deleteAll();
         context.getBean(VisitorDeduper.class).clear();
+        context.getBean(edu.ieu.gpaplanner.guest.GuestService.class).clearLimits();
     }
 
     public static ResultActions postJson(MockMvc mvc, String path, String json) throws Exception {

@@ -1,5 +1,8 @@
 package edu.ieu.gpaplanner.user;
 
+import java.util.Optional;
+
+import edu.ieu.gpaplanner.guest.GuestService;
 import edu.ieu.gpaplanner.security.AdminAccess;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -21,11 +24,13 @@ public class AuthController {
     private final AuthService authService;
     private final CurrentUser currentUser;
     private final AdminAccess admins;
+    private final GuestService guests;
 
-    public AuthController(AuthService authService, CurrentUser currentUser, AdminAccess admins) {
+    public AuthController(AuthService authService, CurrentUser currentUser, AdminAccess admins, GuestService guests) {
         this.authService = authService;
         this.currentUser = currentUser;
         this.admins = admins;
+        this.guests = guests;
     }
 
     /** Her durumda 202: e-postanın kayıtlı olup olmadığı cevaptan anlaşılmaz. */
@@ -37,7 +42,11 @@ public class AuthController {
 
     @PostMapping("/verify")
     public AuthResponse verify(@Valid @RequestBody VerifyRequest request) {
-        return authService.verifyEmail(request);
+        Optional<AppUser> guest = currentUser.findGuest();
+        AuthResponse response = authService.verifyEmail(request);
+        // Misafirken kayıt olduysa girdiği plan yeni hesaba geçer
+        guest.ifPresent(g -> guests.claim(g, response.email()));
+        return response;
     }
 
     @PostMapping("/resend-code")
@@ -64,14 +73,14 @@ public class AuthController {
 
     @PostMapping("/change-password")
     public AuthResponse changePassword(@Valid @RequestBody ChangePasswordRequest request) {
-        return authService.changePassword(currentUser.get().getId(), request);
+        return authService.changePassword(currentUser.getRegistered().getId(), request);
     }
 
     /** Bütün cihazlardaki oturumları (bu dahil) kapatır. */
     @PostMapping("/logout-all")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logoutAll() {
-        authService.logoutEverywhere(currentUser.get().getId());
+        authService.logoutEverywhere(currentUser.getRegistered().getId());
     }
 
     @GetMapping("/me")
@@ -81,11 +90,14 @@ public class AuthController {
 
     @PutMapping("/profile")
     public MeResponse updateProfile(@Valid @RequestBody ProfileRequest request) {
-        return toMe(authService.updateProfile(currentUser.get().getId(), request));
+        return toMe(authService.updateProfile(currentUser.getRegistered().getId(), request));
     }
 
     /** admin: arayüz yönetici sayfasının bağlantısını yalnızca yöneticilere gösterir. */
     private MeResponse toMe(AppUser user) {
-        return new MeResponse(user.getId(), user.getEmail(), user.getDisplayName(), admins.isAdmin(user));
+        if (user.isGuest()) {
+            return new MeResponse(user.getId(), null, null, false, true);
+        }
+        return new MeResponse(user.getId(), user.getEmail(), user.getDisplayName(), admins.isAdmin(user), false);
     }
 }

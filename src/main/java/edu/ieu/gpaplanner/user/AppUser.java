@@ -45,6 +45,13 @@ public class AppUser {
     @Column(length = MAX_DISPLAY_NAME)
     private String displayName;
 
+    /** Kayıt olmadan deneyen geçici kullanıcı; 24 saat hareketsiz kalınca planıyla birlikte silinir. */
+    @Column(nullable = false, columnDefinition = "boolean default false not null")
+    private boolean guest;
+
+    /** Misafirin son etkinliği (silme için); kayıtlı kullanıcıda null. */
+    private Instant lastActiveAt;
+
     protected AppUser() {
         // JPA için gerekli boş yapıcı
     }
@@ -53,6 +60,22 @@ public class AppUser {
         this.email = email;
         this.passwordHash = passwordHash;
         this.createdAt = Instant.now();
+    }
+
+    /** Geçici misafir kullanıcı: e-postası rastgele, şifresiyle giriş yapılamaz. */
+    public static AppUser guest(String email, Instant now) {
+        AppUser user = new AppUser(email, "!");
+        user.guest = true;
+        user.lastActiveAt = now;
+        return user;
+    }
+
+    public boolean isGuest() {
+        return guest;
+    }
+
+    public Instant getLastActiveAt() {
+        return lastActiveAt;
     }
 
     public Long getId() {

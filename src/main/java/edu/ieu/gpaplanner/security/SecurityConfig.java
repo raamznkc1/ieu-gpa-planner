@@ -57,7 +57,7 @@ public class SecurityConfig {
                 .headers(h -> h.frameOptions(f -> f.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/verify", "/api/auth/resend-code",
-                                "/api/auth/forgot-password", "/api/auth/reset-password")
+                                "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/guest")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/site").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/feedback").permitAll()

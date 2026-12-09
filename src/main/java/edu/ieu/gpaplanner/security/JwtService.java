@@ -25,14 +25,19 @@ public class JwtService {
 
     private final JwtEncoder encoder;
     private final Duration expiration;
+    private final Duration guestExpiration;
 
-    public JwtService(JwtEncoder encoder, @Value("${app.jwt.expiration}") Duration expiration) {
+    public JwtService(JwtEncoder encoder, @Value("${app.jwt.expiration}") Duration expiration,
+            @Value("${app.jwt.guest-expiration:12h}") Duration guestExpiration) {
         this.encoder = encoder;
         this.expiration = expiration;
+        this.guestExpiration = guestExpiration;
     }
 
+    /** Kayıtlı kullanıcıya normal, misafire kısa ömürlü token. */
     public String issue(AppUser user) {
         Instant now = Instant.now();
+        Duration expiration = user.isGuest() ? guestExpiration : this.expiration;
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(ISSUER)
                 .subject(user.getId().toString())

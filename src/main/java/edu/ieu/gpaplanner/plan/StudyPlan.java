@@ -68,6 +68,11 @@ public class StudyPlan {
         course.setPlan(this);
     }
 
+    /** Planı başka kullanıcıya taşır (misafir kayıt olunca). */
+    public void transferTo(AppUser owner) {
+        this.owner = owner;
+    }
+
     public void removeCourse(PlanCourse course) {
         courses.remove(course);
         course.setPlan(null);
