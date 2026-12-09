@@ -9,8 +9,14 @@ interface InstallPromptEvent extends Event {
 export type InstallState =
   /** Tarayıcı yükleme penceresini açabilir. */
   | 'prompt'
-  /** iPhone/iPad Safari: yükleme elle, Paylaş → Ana Ekrana Ekle. */
-  | 'ios'
+  /** iPhone/iPad Safari: yükleme elle, alttaki Paylaş → Ana Ekrana Ekle. */
+  | 'ios-safari'
+  /** iPhone/iPad'de Chrome, Edge, Firefox vb.: adres çubuğundaki Paylaş → Ana Ekrana Ekle. */
+  | 'ios-other'
+  /** Mac Safari: Dosya → Dock'a Ekle. */
+  | 'mac-safari'
+  /** Android Firefox: menü → Yükle / Ana ekrana ekle. */
+  | 'android-firefox'
   /** Zaten uygulama olarak açık ya da tarayıcı yüklemeyi desteklemiyor. */
   | 'unavailable';
 
@@ -40,9 +46,21 @@ function isStandalone(): boolean {
 export function installState(): InstallState {
   if (isStandalone()) return 'unavailable';
   if (deferred) return 'prompt';
-  const ua = navigator.userAgent;
-  const ios = /iPhone|iPad|iPod/.test(ua) || (ua.includes('Macintosh') && navigator.maxTouchPoints > 1);
-  return ios ? 'ios' : 'unavailable';
+  return browserInstallState(navigator.userAgent, navigator.maxTouchPoints ?? 0);
+}
+
+/** Tarayıcı yükleme penceresi açamıyorsa, yardım metni için tarayıcı türü. */
+export function browserInstallState(ua: string, maxTouchPoints: number): InstallState {
+  const touchMac = ua.includes('Macintosh') && maxTouchPoints > 1; // masaüstü modundaki iPad
+  if (/iPhone|iPad|iPod/.test(ua) || touchMac) {
+    const otherBrowser = /CriOS|EdgiOS|FxiOS|OPiOS|OPT\/|GSA\/|YaBrowser|DuckDuckGo|Brave/.test(ua) || !ua.includes('Safari/');
+    return otherBrowser ? 'ios-other' : 'ios-safari';
+  }
+  if (ua.includes('Macintosh') && ua.includes('Safari/') && !/Chrome|Chromium|Edg|Firefox|OPR/.test(ua)) {
+    return 'mac-safari';
+  }
+  if (ua.includes('Android') && ua.includes('Firefox')) return 'android-firefox';
+  return 'unavailable';
 }
 
 export function useInstallState(): InstallState {

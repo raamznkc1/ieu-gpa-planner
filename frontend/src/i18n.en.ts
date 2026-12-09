@@ -130,10 +130,12 @@ export const EN: Record<string, string> = {
   Sonuçlar: 'Results',
   'Sonuç yok': 'No results',
   'Uygulamayı yükle': 'Install the app',
-  Paylaş: 'Share',
-  'Ana Ekrana Ekle': 'Add to Home Screen',
-  "Safari'de alttaki {share} düğmesine dokun, sonra {add}'yi seç. Simge ana ekranına gelir, uygulama gibi açılır.":
-    'In Safari, tap the {share} button at the bottom, then choose {add}. The icon appears on your home screen and opens like an app.',
+  "Alttaki Paylaş düğmesine dokun, sonra Ana Ekrana Ekle'yi seç.":
+    'Tap the Share button at the bottom, then choose Add to Home Screen.',
+  "Adres çubuğundaki Paylaş düğmesine dokun, sonra Ana Ekrana Ekle'yi seç.":
+    'Tap the Share button in the address bar, then choose Add to Home Screen.',
+  "Menüden Dosya → Dock'a Ekle'yi seç.": 'From the menu, choose File → Add to Dock.',
+  "Menüden (⋮) Yükle / Ana ekrana ekle'yi seç.": 'From the menu (⋮), choose Install / Add to Home screen.',
 
   // --- Alt bilgi ve geri bildirim ---
   '{name} tarafından geliştirildi': 'Built by {name}',

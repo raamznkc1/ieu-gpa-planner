@@ -1,30 +1,36 @@
-import { t, tn } from '../i18n';
+import { t } from '../i18n';
 import { useState } from 'react';
-import { promptInstall, useInstallState } from '../install';
+import { promptInstall, useInstallState, type InstallState } from '../install';
 import { Icon } from './icons';
+
+/** Tarayıcı yükleme penceresi açamıyorsa gösterilen adımlar. */
+const HELP: Partial<Record<InstallState, string>> = {
+  'ios-safari': "Alttaki Paylaş düğmesine dokun, sonra Ana Ekrana Ekle'yi seç.",
+  'ios-other': "Adres çubuğundaki Paylaş düğmesine dokun, sonra Ana Ekrana Ekle'yi seç.",
+  'mac-safari': "Menüden Dosya → Dock'a Ekle'yi seç.",
+  'android-firefox': "Menüden (⋮) Yükle / Ana ekrana ekle'yi seç.",
+};
 
 /** "Uygulamayı yükle": telefonda/bilgisayarda ana ekrana ekler. Desteklenmiyorsa ya da zaten yüklüyse görünmez. */
 export function InstallApp({ className = '' }: { className?: string }) {
   const state = useInstallState();
-  const [showIosHelp, setShowIosHelp] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   if (state === 'unavailable') return null;
+  const help = HELP[state];
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
       <button
         type="button"
         className="btn w-full rounded-xl py-2"
-        aria-expanded={state === 'ios' ? showIosHelp : undefined}
-        onClick={() => (state === 'prompt' ? void promptInstall() : setShowIosHelp((v) => !v))}
+        aria-expanded={help ? showHelp : undefined}
+        onClick={() => (state === 'prompt' ? void promptInstall() : setShowHelp((v) => !v))}
       >
         <Icon name="download" className="size-4.5" /> {t('Uygulamayı yükle')}
       </button>
-      {state === 'ios' && showIosHelp && (
+      {help && showHelp && (
         <p className="muted rounded-xl bg-slate-100 p-3 text-xs leading-relaxed dark:bg-slate-800" role="note">
-          {tn("Safari'de alttaki {share} düğmesine dokun, sonra {add}'yi seç. Simge ana ekranına gelir, uygulama gibi açılır.", {
-            share: <strong>{t('Paylaş')}</strong>,
-            add: <strong>{t('Ana Ekrana Ekle')}</strong>,
-          })}
+          {t(help)}
         </p>
       )}
     </div>
