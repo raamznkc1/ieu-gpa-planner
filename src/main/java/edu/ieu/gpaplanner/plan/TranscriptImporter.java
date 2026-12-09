@@ -94,6 +94,7 @@ final class TranscriptImporter {
                     }
                 }
                 course.setProgress(m.status(), m.grade());
+                course.setSource(CourseSource.TRANSCRIPT);
             }
         }
     }

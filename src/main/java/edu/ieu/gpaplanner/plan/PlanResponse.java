@@ -35,13 +35,14 @@ public record PlanResponse(
             PlanStatus status,
             LetterGrade grade,
             boolean curriculumRow,
-            boolean editable
+            boolean editable,
+            CourseSource source
     ) {
 
         static CourseResponse from(PlanCourse c) {
             return new CourseResponse(c.getId(), c.getSemester(), c.getSlotCode(), c.getSlotType(), c.getPoolKey(),
                     c.getCourseCode(), c.getCourseName(), c.getEcts(), c.getStatus(), c.getGrade(),
-                    c.isCurriculumRow(), c.isEditable());
+                    c.isCurriculumRow(), c.isEditable(), c.getSource());
         }
     }
 }

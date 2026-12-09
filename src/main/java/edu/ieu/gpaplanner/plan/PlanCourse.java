@@ -75,6 +75,11 @@ public class PlanCourse {
     @Column(length = 2)
     private LetterGrade grade;
 
+    /** Verinin kaynağı; {@code null} elle girilmiş (MANUAL) demektir. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 12)
+    private CourseSource source;
+
     protected PlanCourse() {
         // JPA için gerekli boş yapıcı
     }
@@ -117,6 +122,16 @@ public class PlanCourse {
     void setProgress(PlanStatus status, LetterGrade grade) {
         this.status = status;
         this.grade = status == PlanStatus.TAKEN ? grade : null;
+    }
+
+    /** Satırın kaynağını işaretler. */
+    void setSource(CourseSource source) {
+        this.source = source == CourseSource.MANUAL ? null : source;
+    }
+
+    /** Satır transkriptten mi geldi? */
+    public boolean isFromTranscript() {
+        return source == CourseSource.TRANSCRIPT;
     }
 
     /** Satırı başka bir döneme taşır (transkriptte ders müfredattakinden farklı dönemde alındıysa). */
@@ -186,5 +201,9 @@ public class PlanCourse {
 
     public LetterGrade getGrade() {
         return grade;
+    }
+
+    public CourseSource getSource() {
+        return source == null ? CourseSource.MANUAL : source;
     }
 }
