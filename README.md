@@ -160,7 +160,7 @@ Uygulama: `http://localhost:8080`, gönderilen e-postalar: `http://localhost:802
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | SMTP kullanıcı adı ve şifresi | boş |
 | `MAIL_SMTP_AUTH` / `MAIL_STARTTLS` | Gerçek SMTP sağlayıcısında genelde ikisi de `true` | `false` |
 | `MAIL_FROM` | Gönderen adı ve adresi | `GNO Planlayıcı <no-reply@ieugpa.local>` |
-| `APP_BASE_URL` | E-postadaki bağlantıların başı (ör. `https://ieugpa.com`) | `http://localhost:8080` |
+| `APP_BASE_URL` | E-postadaki bağlantıların başı (ör. `https://ieugpa.app`) | `http://localhost:8080` |
 | `LINKEDIN_URL` | Altbilgideki LinkedIn bağlantısı; yalnızca `https://…linkedin.com/…` kabul edilir. Boşsa simge gizlenir | boş |
 | `FEEDBACK_NOTIFY_EMAIL` | Her yeni geri bildirimde bildirim e-postasının gideceği adres. Yalnızca sunucuda tutulur, sitede gösterilmez. Boşsa e-posta gitmez | boş |
 | `ADMIN_EMAILS` | Yönetici sayfasına girebilecek hesapların e-postaları, virgülle ayrılmış (hesap doğrulanmış olmalı). Boşsa kimse giremez | boş |
@@ -243,21 +243,21 @@ heroku create ieugpa                      # uygulama adı boştaysa
 heroku stack:set container -a ieugpa      # Dockerfile ile kur
 heroku addons:create heroku-postgresql:essential-0 -a ieugpa   # DATABASE_URL'i ekler
 heroku config:set -a ieugpa   SPRING_PROFILES_ACTIVE=prod   REQUIRE_HTTPS=true   JWT_SECRET="$(openssl rand -base64 48)"
-heroku config:set -a ieugpa   APP_BASE_URL=https://ieugpa.com   MAIL_HOST=...   MAIL_PORT=587   MAIL_USERNAME=...   MAIL_PASSWORD=...   MAIL_SMTP_AUTH=true   MAIL_STARTTLS=true   MAIL_FROM="GNO Planlayıcı <no-reply@ieugpa.com>"
+heroku config:set -a ieugpa   APP_BASE_URL=https://ieugpa.app   MAIL_HOST=...   MAIL_PORT=587   MAIL_USERNAME=...   MAIL_PASSWORD=...   MAIL_SMTP_AUTH=true   MAIL_STARTTLS=true   MAIL_FROM="GNO Planlayıcı <no-reply@ieugpa.app>"
 git push heroku main                      # imajı kurar ve başlatır
 heroku logs --tail -a ieugpa
 ```
 
-Kendi alan adın için (ör. `ieugpa.com`):
+Kendi alan adın için (ör. `ieugpa.app`):
 
 ```bash
-heroku domains:add ieugpa.com -a ieugpa
-heroku domains:add www.ieugpa.com -a ieugpa
+heroku domains:add ieugpa.app -a ieugpa
+heroku domains:add www.ieugpa.app -a ieugpa
 heroku certs:auto:enable -a ieugpa        # ücretsiz, otomatik yenilenen sertifika (ücretli dyno gerekir)
 heroku domains -a ieugpa                  # alan adı panelinde girilecek "DNS target" değerleri
 ```
 
-Alan adı panelinde: `www` için **CNAME** → Heroku'nun verdiği DNS target; kök alan (`ieugpa.com`) için sağlayıcı destekliyorsa **ALIAS/ANAME** (ya da "CNAME flattening") → aynı target. Desteklemiyorsa kök alanı `www`'ye yönlendir.
+Alan adı panelinde: `www` için **CNAME** → Heroku'nun verdiği DNS target; kök alan (`ieugpa.app`) için sağlayıcı destekliyorsa **ALIAS/ANAME** (ya da "CNAME flattening") → aynı target. Desteklemiyorsa kök alanı `www`'ye yönlendir.
 
 > Notlar: `JWT_SECRET` değişirse herkesin oturumu kapanır. Veritabanı tabloları açılışta otomatik oluşur/güncellenir; müfredat verisi de açılışta yüklenir.
 

@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 class EmailTemplatesTest {
 
-    private final EmailTemplates templates = new EmailTemplates("https://ieugpa.com/");
+    private final EmailTemplates templates = new EmailTemplates("https://ieugpa.app/");
 
     @Test
     void verificationEmailIsTurkishHtmlWithTheCode() {
@@ -22,9 +22,9 @@ class EmailTemplatesTest {
     @Test
     void resetEmailLinksToTheResetScreenWithEncodedParameters() {
         EmailMessage m = templates.passwordReset("ali+x@std.ieu.edu.tr", "123456");
-        assertThat(m.text()).contains("https://ieugpa.com/?sifirla=1&email=ali%2Bx%40std.ieu.edu.tr&kod=123456");
+        assertThat(m.text()).contains("https://ieugpa.app/?sifirla=1&email=ali%2Bx%40std.ieu.edu.tr&kod=123456");
         // HTML'de & kaçışlanır
-        assertThat(m.html()).contains("href=\"https://ieugpa.com/?sifirla=1&amp;email=ali%2Bx%40std.ieu.edu.tr&amp;kod=123456\"")
+        assertThat(m.html()).contains("href=\"https://ieugpa.app/?sifirla=1&amp;email=ali%2Bx%40std.ieu.edu.tr&amp;kod=123456\"")
                 .contains("Yeni şifre belirle");
     }
 
@@ -37,6 +37,6 @@ class EmailTemplatesTest {
     @Test
     void accountExistsEmailPointsToLoginAndForgotPassword() {
         EmailMessage m = templates.accountExists("ali@std.ieu.edu.tr");
-        assertThat(m.html()).contains("zaten bir hesabın var").contains("Şifremi unuttum").contains("https://ieugpa.com/");
+        assertThat(m.html()).contains("zaten bir hesabın var").contains("Şifremi unuttum").contains("https://ieugpa.app/");
     }
 }

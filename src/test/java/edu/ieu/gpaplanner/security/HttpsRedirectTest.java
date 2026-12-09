@@ -21,14 +21,14 @@ class HttpsRedirectTest {
 
     @Test
     void plainHttpIsRedirectedToHttps() throws Exception {
-        mockMvc.perform(get("/api/auth/me").header("X-Forwarded-Proto", "http").header("Host", "ieugpa.com"))
+        mockMvc.perform(get("/api/auth/me").header("X-Forwarded-Proto", "http").header("Host", "ieugpa.app"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(header().string("Location", startsWith("https://ieugpa.com/api/auth/me")));
+                .andExpect(header().string("Location", startsWith("https://ieugpa.app/api/auth/me")));
     }
 
     @Test
     void httpsRequestIsServedWithHsts() throws Exception {
-        mockMvc.perform(get("/api/auth/me").header("X-Forwarded-Proto", "https").header("Host", "ieugpa.com"))
+        mockMvc.perform(get("/api/auth/me").header("X-Forwarded-Proto", "https").header("Host", "ieugpa.app"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(header().string("Strict-Transport-Security", startsWith("max-age=")));
     }
