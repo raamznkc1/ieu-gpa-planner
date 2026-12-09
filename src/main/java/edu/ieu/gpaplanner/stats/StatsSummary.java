@@ -17,7 +17,8 @@ import java.util.Map;
 public record StatsSummary(LocalDate from, LocalDate to, List<Day> days, Counts totals, List<PageViews> pages) {
 
     /** Bir günün (ya da dönemin) sayıları. */
-    public record Counts(long visitors, long pageViews, long signups, long transcriptImports, long targetsSet) {
+    public record Counts(long visitors, long pageViews, long signups, long transcriptImports, long targetsSet,
+            long guestStarts) {
 
         static Counts of(Map<StatMetric, Long> values) {
             return new Counts(
@@ -25,12 +26,13 @@ public record StatsSummary(LocalDate from, LocalDate to, List<Day> days, Counts 
                     values.getOrDefault(StatMetric.PAGE_VIEW, 0L),
                     values.getOrDefault(StatMetric.SIGNUP, 0L),
                     values.getOrDefault(StatMetric.TRANSCRIPT_IMPORT, 0L),
-                    values.getOrDefault(StatMetric.TARGET_SET, 0L));
+                    values.getOrDefault(StatMetric.TARGET_SET, 0L),
+                    values.getOrDefault(StatMetric.GUEST_START, 0L));
         }
     }
 
     public record Day(LocalDate day, long visitors, long pageViews, long signups, long transcriptImports,
-            long targetsSet) {
+            long targetsSet, long guestStarts) {
     }
 
     public record PageViews(String page, long views) {
@@ -58,7 +60,8 @@ public record StatsSummary(LocalDate from, LocalDate to, List<Day> days, Counts 
         List<Day> days = new ArrayList<>();
         byDay.forEach((date, values) -> {
             Counts c = Counts.of(values);
-            days.add(new Day(date, c.visitors(), c.pageViews(), c.signups(), c.transcriptImports(), c.targetsSet()));
+            days.add(new Day(date, c.visitors(), c.pageViews(), c.signups(), c.transcriptImports(), c.targetsSet(),
+                    c.guestStarts()));
         });
         List<PageViews> pageList = pages.entrySet().stream()
                 .map(e -> new PageViews(e.getKey(), e.getValue()))

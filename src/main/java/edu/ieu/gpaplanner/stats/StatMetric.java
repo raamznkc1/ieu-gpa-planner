@@ -11,5 +11,7 @@ public enum StatMetric {
     /** Plana uygulanan transkript (önizleme sayılmaz); kullanıcı başına günde bir kez. */
     TRANSCRIPT_IMPORT,
     /** Hedef GNO belirleme; kullanıcı başına günde bir kez. */
-    TARGET_SET
+    TARGET_SET,
+    /** Kayıt olmadan denemeye başlayan misafir. */
+    GUEST_START
 }
