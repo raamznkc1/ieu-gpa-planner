@@ -12,7 +12,9 @@
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)
 
-**Live site:** coming soon. · **[Türkçe README](README.md)** (full documentation)
+### [🚀 Try it live at ieugpa.app](https://ieugpa.app)
+
+**[Türkçe README](README.md)**
 
 ![Overview screen: CGPA, last semester's GPA, completed and remaining ECTS, GPA trend chart and graduation progress](frontend/public/screens/en/genel-bakis.jpg)
 

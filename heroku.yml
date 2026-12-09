@@ -1,5 +1,4 @@
 # Heroku "container" yığını: imaj projedeki Dockerfile ile kurulur, CMD ile başlar.
-# Ayrıntılar: README → "Yayına alma"
 build:
   docker:
     web: Dockerfile

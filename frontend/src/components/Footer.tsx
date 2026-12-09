@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { FeedbackDialog } from './FeedbackDialog';
 
-/** Altbilgideki gizlilik notu: neyin toplandığı (README'deki "Kullanım istatistikleri" ile aynı). */
+/** Altbilgideki gizlilik notu: neyin toplandığı (StatsService ile aynı). */
 export const PRIVACY_NOTES = [
   "Transkript PDF'in yalnızca tarayıcında okunur, sunucuya gönderilmez.",
   'Kayıt olmadan denerken girdiğin notlar geçici bir misafir hesabında tutulur ve 24 saat kullanılmazsa silinir.',
