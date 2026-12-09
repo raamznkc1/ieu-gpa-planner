@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { formatGpa, gpaTone, semesterTermLabel, type PlanCourse, type PlanCourseUpdate, type SemesterGpa, type SlotData } from '../types';
 import { CourseRow } from './CourseRow';
 import { TONE_CLASSES } from './tones';
@@ -59,6 +59,13 @@ export function SemesterSection({
     setOpen(!open);
   }
 
+  // transitionend gelmezse (azaltılmış hareket, gizli sekme) gövde overflow-hidden'da kalmasın
+  useEffect(() => {
+    if (settled) return;
+    const timer = window.setTimeout(() => setSettled(true), 400);
+    return () => window.clearTimeout(timer);
+  }, [settled]);
+
   return (
     <section className={`card border-l-4 ${stripe}`} aria-label={t('{n}. Dönem', { n: semester })}>
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -93,7 +100,10 @@ export function SemesterSection({
         id={bodyId}
         inert={!open}
         className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
-        onTransitionEnd={() => setSettled(true)}
+        onTransitionEnd={(e) => {
+          // İçerideki öğelerin (ör. düğme renkleri) geçişleri de buraya kabarcıklanır
+          if (e.target === e.currentTarget) setSettled(true);
+        }}
       >
         <div className={open && settled ? 'min-h-0' : 'min-h-0 overflow-hidden'}>
           <div className="pt-3">

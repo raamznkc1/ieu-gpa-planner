@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { planCourse } from '../test-fixtures';
@@ -43,5 +43,17 @@ describe('SemesterSection', () => {
     expect(document.getElementById(toggle.getAttribute('aria-controls')!)).toHaveAttribute('inert');
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  });
+});
+
+describe('SemesterSection: taşma', () => {
+  it('geçiş olayı gelmese de açıldıktan sonra gövde overflow-hidden kalmaz', async () => {
+    renderSection(null);
+    const toggle = screen.getByRole('button', { name: /3\. Dönem/ });
+    await userEvent.click(toggle);
+    await userEvent.click(toggle);
+    const body = document.getElementById(toggle.getAttribute('aria-controls')!)!.firstElementChild!;
+    expect(body).toHaveClass('overflow-hidden');
+    await waitFor(() => expect(body).not.toHaveClass('overflow-hidden'), { timeout: 1500 });
   });
 });
