@@ -67,6 +67,26 @@ class ProfileTest {
     }
 
     @Test
+    void targetIsSavedRoundedAndCanBeCleared() throws Exception {
+        user.perform(get("/api/auth/me")).andExpect(jsonPath("$.targetGpa").isEmpty());
+        saveTarget("{\"targetGpa\": 3.256}").andExpect(status().isOk()).andExpect(jsonPath("$.targetGpa").value(3.26));
+        user.perform(get("/api/auth/me")).andExpect(jsonPath("$.targetGpa").value(3.26));
+        saveTarget("{\"targetGpa\": null}").andExpect(status().isOk()).andExpect(jsonPath("$.targetGpa").isEmpty());
+    }
+
+    @Test
+    void targetIsBetweenZeroAndFourAndNeedsLogin() throws Exception {
+        saveTarget("{\"targetGpa\": 4.5}").andExpect(status().isBadRequest());
+        saveTarget("{\"targetGpa\": -1}").andExpect(status().isBadRequest());
+        mvc.perform(put("/api/auth/target").contentType(MediaType.APPLICATION_JSON).content("{\"targetGpa\": 3}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private ResultActions saveTarget(String json) throws Exception {
+        return user.perform(put("/api/auth/target").contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    @Test
     void needsLogin() throws Exception {
         mvc.perform(put("/api/auth/profile").contentType(MediaType.APPLICATION_JSON).content("{\"displayName\": \"X\"}"))
                 .andExpect(status().isUnauthorized());

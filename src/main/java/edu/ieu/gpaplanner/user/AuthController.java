@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Kayıt, e-posta doğrulama, şifre sıfırlama, giriş, şifre değiştirme, her yerden çıkış, "ben kimim" ve profil.
+ * Kayıt, e-posta doğrulama, şifre sıfırlama, giriş, şifre değiştirme, her yerden çıkış, "ben kimim", profil ve hedef GNO.
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -93,11 +93,17 @@ public class AuthController {
         return toMe(authService.updateProfile(currentUser.getRegistered().getId(), request));
     }
 
+    @PutMapping("/target")
+    public MeResponse updateTarget(@Valid @RequestBody TargetRequest request) {
+        return toMe(authService.updateTarget(currentUser.getRegistered().getId(), request));
+    }
+
     /** admin: arayüz yönetici sayfasının bağlantısını yalnızca yöneticilere gösterir. */
     private MeResponse toMe(AppUser user) {
         if (user.isGuest()) {
-            return new MeResponse(user.getId(), null, null, false, true);
+            return new MeResponse(user.getId(), null, null, false, true, null);
         }
-        return new MeResponse(user.getId(), user.getEmail(), user.getDisplayName(), admins.isAdmin(user), false);
+        return new MeResponse(user.getId(), user.getEmail(), user.getDisplayName(), admins.isAdmin(user), false,
+                user.getTargetGpa());
     }
 }

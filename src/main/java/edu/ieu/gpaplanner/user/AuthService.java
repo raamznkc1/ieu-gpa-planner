@@ -176,6 +176,14 @@ public class AuthService {
     }
 
     @Transactional
+    public AppUser updateTarget(Long userId, TargetRequest request) {
+        AppUser user = users.findById(userId)
+                .orElseThrow(() -> new UnauthorizedException("Oturum geçersiz, lütfen tekrar giriş yapın"));
+        user.setTargetGpa(request.targetGpa());
+        return user;
+    }
+
+    @Transactional
     public AppUser updateProfile(Long userId, ProfileRequest request) {
         AppUser user = users.findById(userId)
                 .orElseThrow(() -> new UnauthorizedException("Oturum geçersiz, lütfen tekrar giriş yapın"));

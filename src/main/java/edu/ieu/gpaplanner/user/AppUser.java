@@ -1,5 +1,6 @@
 package edu.ieu.gpaplanner.user;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 import jakarta.persistence.Column;
@@ -44,6 +45,10 @@ public class AppUser {
     /** Selamlamada kullanılan ad ("Merhaba Ayşe"); isteğe bağlı. */
     @Column(length = MAX_DISPLAY_NAME)
     private String displayName;
+
+    /** Kullanıcının hedef GNO'su; belirlenmemişse null (misafirinki yalnızca tarayıcıda durur). */
+    @Column(precision = 3, scale = 2)
+    private BigDecimal targetGpa;
 
     /** Kayıt olmadan deneyen geçici kullanıcı; sekme kapanınca ya da 2 saat hareketsiz kalınca silinir. */
     @Column(nullable = false, columnDefinition = "boolean default false not null")
@@ -111,6 +116,14 @@ public class AppUser {
 
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
+    }
+
+    public BigDecimal getTargetGpa() {
+        return targetGpa;
+    }
+
+    public void setTargetGpa(BigDecimal targetGpa) {
+        this.targetGpa = targetGpa;
     }
 
     public boolean isEmailVerified() {
