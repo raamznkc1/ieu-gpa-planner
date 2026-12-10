@@ -1,8 +1,8 @@
 // Hedef GNO sayfasının hesapları; not katsayıları ve GNO kuralı target.ts ile termPicks.ts'ten gelir.
 import { t } from './i18n';
-import { GRADE_POINTS, termRequirement } from './target';
+import { GRADE_POINTS, gpaOf, gpaTotals, latestGraded, termRequirement } from './target';
 import { currentCourses, projectTerm, type PickGrade, type TermPicks } from './termPicks';
-import type { LetterGrade, Plan } from './types';
+import type { LetterGrade, Plan, PlanCourse } from './types';
 
 /** Geçer notlar, düşükten yükseğe. */
 const LADDER = ['DD', 'DC', 'CC', 'CB', 'BB', 'BA', 'AA'] as const satisfies readonly LetterGrade[];
@@ -43,4 +43,27 @@ export function gradeMix(average: number): string {
   if (share > 0.5) return t('derslerin çoğu {high}, bir kısmı {low}', { high, low });
   if (share === 0.5) return t('derslerin yarısı {high}, yarısı {low}', { high, low });
   return t('derslerin çoğu {low}, bir kısmı {high}', { high, low });
+}
+
+/** Tekrar alınıp yükseltilebilecek notlar. */
+const RETAKABLE: ReadonlySet<LetterGrade> = new Set<LetterGrade>(['DD', 'DC', 'FD', 'FF', 'NA']);
+
+export interface RetakeGain {
+  course: PlanCourse;
+  /** BB'ye çekilirse GNO'daki artış. */
+  gain: number;
+}
+
+/** Düşük notlu dersler BB ile tekrar alınırsa GNO ne kadar artar (büyükten küçüğe). Şu an alınanlar hariç. */
+export function retakeGains(plan: Plan): RetakeGain[] {
+  const total = gpaTotals(plan.courses);
+  const ongoing = new Set(currentCourses(plan).map((c) => c.courseCode));
+  const added = (c: PlanCourse) => (GRADE_POINTS.BB! - GRADE_POINTS[c.grade!]!) * c.ects;
+  return latestGraded(plan.courses)
+    .filter((c) => RETAKABLE.has(c.grade!) && !ongoing.has(c.courseCode))
+    .sort((a, b) => added(b) - added(a))
+    .map((course) => ({
+      course,
+      gain: Math.round((gpaOf({ points: total.points + added(course), ects: total.ects })! - gpaOf(total)!) * 100) / 100,
+    }));
 }

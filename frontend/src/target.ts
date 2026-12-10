@@ -30,20 +30,25 @@ export interface Totals {
   ects: number;
 }
 
+/** Her dersin en son notlu alınışı (dönem sırasıyla): "son not geçerli". */
+export function latestGraded(courses: PlanCourse[]): PlanCourse[] {
+  const latest = new Map<string, PlanCourse>();
+  [...courses]
+    .filter((c) => c.status === 'TAKEN' && c.grade != null)
+    .sort((a, b) => a.semester - b.semester)
+    .forEach((c) => latest.set(c.courseCode, c));
+  return [...latest.values()];
+}
+
 /**
  * Her dersin en son notlu alınışı (dönem sırasıyla); sunucunun GNO'suyla aynı küme.
  * @param skip bu kodlar sayılmaz (ör. şu an tekrar alınan dersler: yeni not eskisinin yerine geçecek)
  * @param passingOnly yalnızca geçer notlar (kalınan dersler mezuniyete kadar tekrar alınacağı için)
  */
 export function gpaTotals(courses: PlanCourse[], skip: ReadonlySet<string> = new Set(), passingOnly = false): Totals {
-  const latest = new Map<string, PlanCourse>();
-  [...courses]
-    .filter((c) => c.status === 'TAKEN' && c.grade != null)
-    .sort((a, b) => a.semester - b.semester)
-    .forEach((c) => latest.set(c.courseCode, c));
   let points = 0;
   let ects = 0;
-  for (const c of latest.values()) {
+  for (const c of latestGraded(courses)) {
     const p = GRADE_POINTS[c.grade!];
     if (p == null || skip.has(c.courseCode) || (passingOnly && !PASSING.has(c.grade!))) continue;
     points += p * c.ects;

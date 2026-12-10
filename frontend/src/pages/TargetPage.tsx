@@ -1,6 +1,7 @@
 import { t, tn } from '../i18n';
 import { useId, useState } from 'react';
 import { PageHeader } from '../components/AppShell';
+import { RetakeGainsCard } from '../components/RetakeGainsCard';
 import { RouteLink } from '../components/RouteLink';
 import { TargetSuggestionCard } from '../components/TargetSuggestionCard';
 import { usePlanData } from '../planData';
@@ -170,6 +171,7 @@ export function TargetPage({ plan }: { plan: Plan }) {
       )}
 
       {target != null && <TargetSuggestionCard plan={plan} target={target} />}
+      <RetakeGainsCard plan={plan} />
     </div>
   );
 }

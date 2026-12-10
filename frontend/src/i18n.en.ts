@@ -408,6 +408,8 @@ export const EN: Record<string, string> = {
   '{code} önerilen not': 'Suggested grade for {code}',
   '✓ Hedefe ulaşıyor': '✓ Reaches the target',
   '✕ Hedefin altında': '✕ Below the target',
+  'Tekrar alırsan': 'If you retake',
+  "Dersi BB'ye çekersen GNO'nun ne kadar artacağı (son not geçerli).": 'How much your CGPA rises if you raise the course to BB (the latest grade counts).',
   // --- Dönemler ve dersler ---
   'Her ders için "Aldım", "Alıyorum" ya da "Almadım" seç, aldığın derslerin notunu gir.':
     'Mark each course "Taken", "In progress" or "Not taken", and enter grades for the courses you took.',
