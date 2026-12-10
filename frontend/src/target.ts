@@ -91,10 +91,10 @@ export function termRequirement(plan: Plan, target: number): Requirement | null 
 }
 
 /**
- * Mezuniyete kadar: kalan bütün AKTS'den gereken ortalama (yaklaşık). Kalınan dersler tekrar alınacağı için
- * temele katılmaz; kalan AKTS = gereken − tamamlanan. Mezuniyet tamamsa null.
+ * Mezuniyete kadar hesabının temeli: sabit kalan notlar ve nota dönüşecek kalan AKTS. Kalınan dersler tekrar
+ * alınacağı için temele katılmaz; kalan AKTS = gereken − tamamlanan. Mezuniyet tamamsa null.
  */
-export function graduationRequirement(plan: Plan, summary: GpaSummary | null, target: number): Requirement | null {
+export function graduationBase(plan: Plan, summary: GpaSummary | null): { base: Totals; remaining: number } | null {
   const required = summary?.requiredEcts ?? 240;
   // Henüz geçilmemiş stajlar nota dönüşmez: ortalaması hesaplanan AKTS'den düşülür
   const ungraded = plan.courses
@@ -102,7 +102,13 @@ export function graduationRequirement(plan: Plan, summary: GpaSummary | null, ta
     .reduce((sum, c) => sum + c.ects, 0);
   const remaining = required - (summary?.completedEcts ?? 0) - ungraded;
   if (remaining <= 0) return null;
-  return requirement(gpaTotals(plan.courses, new Set(), true), remaining, target);
+  return { base: gpaTotals(plan.courses, new Set(), true), remaining };
+}
+
+/** Mezuniyete kadar: kalan bütün AKTS'den gereken ortalama (yaklaşık). Mezuniyet tamamsa null. */
+export function graduationRequirement(plan: Plan, summary: GpaSummary | null, target: number): Requirement | null {
+  const rest = graduationBase(plan, summary);
+  return rest && requirement(rest.base, rest.remaining, target);
 }
 
 /** "3,25" ya da "3.25" → 3.25; 0–4 dışı ya da sayı değilse null. */

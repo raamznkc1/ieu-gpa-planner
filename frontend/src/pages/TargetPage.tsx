@@ -14,7 +14,7 @@ import {
   useSavedTarget,
   type Requirement,
 } from '../target';
-import { gradeMix } from '../targetPlan';
+import { bestGpas, gradeMix } from '../targetPlan';
 import { formatGpa, type Plan } from '../types';
 
 const PRESETS: { value: number; label: string }[] = [
@@ -31,7 +31,21 @@ function initialTarget(current: number | null | undefined): string {
   return formatGpa(next);
 }
 
-function ResultCard({ title, requirement, scope }: { title: string; requirement: Requirement; scope: string }) {
+function ResultCard({
+  title,
+  requirement,
+  scope,
+  best,
+  later,
+}: {
+  title: string;
+  requirement: Requirement;
+  scope: string;
+  /** Her dersten AA ile en yüksek GNO. */
+  best: number | null;
+  /** Yalnızca "Bu dönem" kartında: mezuniyete kadarki durum (bu dönem yetmiyorsa gösterilir). */
+  later?: Requirement | null;
+}) {
   const tone =
     requirement.kind === 'unreachable'
       ? 'border-red-200 dark:border-red-900/60'
@@ -70,14 +84,26 @@ function ResultCard({ title, requirement, scope }: { title: string; requirement:
       {requirement.kind === 'unreachable' && (
         <>
           <p className="text-2xl font-extrabold text-red-700 dark:text-red-400">
-            <span aria-hidden="true">✕ </span>{t('Yetmiyor')}
+            <span aria-hidden="true">✕ </span>
+            {later === undefined ? t('Yetmiyor') : t('Bu dönem ulaşılamaz')}
           </p>
-          <p className="muted text-sm">
-            {tn('Hepsinden AA alsan bile GNO en fazla {best} olur.', {
-              best: <strong className="text-slate-900 dark:text-white">{formatGpa(requirement.best)}</strong>,
-            })}
-          </p>
+          {later !== undefined && (
+            <p className="text-sm font-semibold">
+              {later == null || later.kind === 'unreachable'
+                ? t('Mezuniyete kadar da ulaşılamıyor.')
+                : later.kind === 'secured'
+                  ? t('Mezuniyete kadar ulaşılabilir.')
+                  : t('Mezuniyete kadar ulaşılabilir: ortalama {average} gerekiyor.', { average: formatGpa(later.average) })}
+            </p>
+          )}
         </>
+      )}
+      {best != null && (
+        <p className="muted text-sm">
+          {tn('Her dersten AA alırsan GNO en fazla {best} olur.', {
+            best: <strong className="text-slate-900 dark:text-white">{formatGpa(best)}</strong>,
+          })}
+        </p>
       )}
     </section>
   );
@@ -100,6 +126,7 @@ export function TargetPage({ plan }: { plan: Plan }) {
 
   const term = target == null ? null : termRequirement(plan, target);
   const graduation = target == null ? null : graduationRequirement(plan, summary, target);
+  const best = bestGpas(plan, summary);
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
@@ -151,7 +178,13 @@ export function TargetPage({ plan }: { plan: Plan }) {
       {target != null && (
         <div className="grid gap-4 sm:grid-cols-2">
           {term ? (
-            <ResultCard title={t('Bu dönem')} requirement={term} scope={t('Bu dönem aldığın derslerin')} />
+            <ResultCard
+              title={t('Bu dönem')}
+              requirement={term}
+              scope={t('Bu dönem aldığın derslerin')}
+              best={best.term}
+              later={graduation}
+            />
           ) : (
             <section className="card muted text-sm" aria-label={t('Bu dönem')}>
               {t('Bu dönem "Alıyorum" olarak işaretlenmiş ders yok.')}{' '}
@@ -161,7 +194,12 @@ export function TargetPage({ plan }: { plan: Plan }) {
             </section>
           )}
           {graduation ? (
-            <ResultCard title={t('Mezuniyete kadar')} requirement={graduation} scope={t('Kalan bütün derslerin')} />
+            <ResultCard
+              title={t('Mezuniyete kadar')}
+              requirement={graduation}
+              scope={t('Kalan bütün derslerin')}
+              best={best.graduation}
+            />
           ) : (
             <section className="card muted text-sm" aria-label={t('Mezuniyete kadar')}>
               {t('Mezuniyet için gereken AKTS tamam')} 🎓

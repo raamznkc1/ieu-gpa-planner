@@ -394,8 +394,11 @@ export const EN: Record<string, string> = {
   "Hangi notu alırsan al GNO'n hedefin altına düşmez.":
     'Whatever grades you get, your CGPA will not drop below the target.',
   Yetmiyor: 'Out of reach',
-  'Hepsinden AA alsan bile GNO en fazla {best} olur.':
-    'Even with AA in every course, your CGPA would be at most {best}.',
+  'Her dersten AA alırsan GNO en fazla {best} olur.': 'With AA in every course, your CGPA would be at most {best}.',
+  'Bu dönem ulaşılamaz': 'Not reachable this semester',
+  'Mezuniyete kadar da ulaşılamıyor.': 'Not reachable by graduation either.',
+  'Mezuniyete kadar ulaşılabilir.': 'Reachable by graduation.',
+  'Mezuniyete kadar ulaşılabilir: ortalama {average} gerekiyor.': 'Reachable by graduation: you need an average of {average}.',
   'Bu dönem "Alıyorum" olarak işaretlenmiş ders yok.': 'No courses are marked "In progress" this semester.',
   "Dönemlerim'den seç": 'Choose them in My Semesters',
   'Mezuniyet için gereken AKTS tamam': 'You have all the ECTS needed to graduate',

@@ -1,8 +1,8 @@
 // Hedef GNO sayfasının hesapları; not katsayıları ve GNO kuralı target.ts ile termPicks.ts'ten gelir.
 import { t } from './i18n';
-import { GRADE_POINTS, gpaOf, gpaTotals, latestGraded, termRequirement } from './target';
+import { GRADE_POINTS, gpaOf, gpaTotals, graduationBase, latestGraded, termRequirement } from './target';
 import { currentCourses, projectTerm, type PickGrade, type TermPicks } from './termPicks';
-import type { LetterGrade, Plan, PlanCourse } from './types';
+import type { GpaSummary, LetterGrade, Plan, PlanCourse } from './types';
 
 /** Geçer notlar, düşükten yükseğe. */
 const LADDER = ['DD', 'DC', 'CC', 'CB', 'BB', 'BA', 'AA'] as const satisfies readonly LetterGrade[];
@@ -43,6 +43,16 @@ export function gradeMix(average: number): string {
   if (share > 0.5) return t('derslerin çoğu {high}, bir kısmı {low}', { high, low });
   if (share === 0.5) return t('derslerin yarısı {high}, yarısı {low}', { high, low });
   return t('derslerin çoğu {low}, bir kısmı {high}', { high, low });
+}
+
+/** Her dersten AA ile ulaşılabilecek en yüksek GNO: dönem sonunda ve mezuniyette (hesaplanamıyorsa null). */
+export function bestGpas(plan: Plan, summary: GpaSummary | null): { term: number | null; graduation: number | null } {
+  const rest = graduationBase(plan, summary);
+  return {
+    term: projectTerm(plan, uniformGrades(plan, 'AA'))?.gpa ?? null,
+    graduation:
+      rest && gpaOf({ points: rest.base.points + GRADE_POINTS.AA! * rest.remaining, ects: rest.base.ects + rest.remaining }),
+  };
 }
 
 /** Tekrar alınıp yükseltilebilecek notlar. */
