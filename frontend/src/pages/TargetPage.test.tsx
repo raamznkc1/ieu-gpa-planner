@@ -61,4 +61,14 @@ describe('Hedef GNO', () => {
     await openWith('3');
     expect(screen.getByRole('region', { name: 'Bu dönem' })).toHaveTextContent('"Alıyorum" olarak işaretlenmiş ders yok');
   });
+
+  it('menüdeki "Planı gör" hedef sayfasında gizlenir, diğer sayfalarda oraya götürür', async () => {
+    localStorage.setItem('ieu-gpa-target', '3,50');
+    mockSignedIn();
+    window.history.replaceState(null, '', '/');
+    render(<App />);
+    await userEvent.click((await screen.findAllByRole('link', { name: 'Planı gör' }))[0]);
+    expect(window.location.pathname).toBe('/hedef');
+    expect(screen.queryByRole('link', { name: 'Planı gör' })).not.toBeInTheDocument();
+  });
 });

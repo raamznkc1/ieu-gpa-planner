@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { usePlanData } from '../planData';
+import { useRoute } from '../routes';
 import { useSavedTarget } from '../target';
 import { formatGpa } from '../types';
 import { Icon } from './icons';
@@ -12,6 +13,8 @@ import { RouteLink } from './RouteLink';
 export function TargetProgressCard({ onNavigate }: { onNavigate?: () => void }) {
   const target = useSavedTarget();
   const { summary } = usePlanData();
+  // Hedef sayfasındayken buton aynı sayfaya götüreceği için gizlenir
+  const onTargetPage = useRoute() === 'target';
   const current = summary?.cumulativeGpa ?? null;
   const button =
     'inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-slate-900 transition hover:bg-orange-50';
@@ -26,9 +29,11 @@ export function TargetProgressCard({ onNavigate }: { onNavigate?: () => void }) 
         <p className="mt-1 text-xs leading-relaxed text-slate-400">
           {t("Ulaşmak istediğin GNO'yu yaz; ne kadar kaldığını burada gör.")}
         </p>
-        <RouteLink route="target" className={`${button} mt-3`} onClick={onNavigate}>
-          {t('Hedef belirle')} <Icon name="arrowRight" className="size-4" />
-        </RouteLink>
+        {!onTargetPage && (
+          <RouteLink route="target" className={`${button} mt-3`} onClick={onNavigate}>
+            {t('Hedef belirle')} <Icon name="arrowRight" className="size-4" />
+          </RouteLink>
+        )}
       </section>
     );
   }
@@ -64,9 +69,11 @@ export function TargetProgressCard({ onNavigate }: { onNavigate?: () => void }) 
           style={{ width: `${percent}%` }}
         />
       </div>
-      <RouteLink route="target" className={`${button} mt-3`} onClick={onNavigate}>
-        {t('Planı gör')} <Icon name="arrowRight" className="size-4" />
-      </RouteLink>
+      {!onTargetPage && (
+        <RouteLink route="target" className={`${button} mt-3`} onClick={onNavigate}>
+          {t('Planı gör')} <Icon name="arrowRight" className="size-4" />
+        </RouteLink>
+      )}
     </section>
   );
 }
