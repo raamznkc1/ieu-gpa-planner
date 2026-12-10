@@ -12,6 +12,7 @@ import {
   useSavedTarget,
   type Requirement,
 } from '../target';
+import { gradeMix } from '../targetPlan';
 import { formatGpa, type Plan } from '../types';
 
 const PRESETS: { value: number; label: string }[] = [
@@ -42,17 +43,16 @@ function ResultCard({ title, requirement, scope }: { title: string; requirement:
       </h2>
       {requirement.kind === 'needed' && (
         <>
-          <p className="flex items-baseline gap-2">
+          <p className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-4xl font-extrabold tracking-tight tabular-nums">{formatGpa(requirement.average)}</span>
-            <span className="rounded-full bg-orange-50 px-2 py-0.5 text-sm font-semibold text-orange-800 dark:bg-orange-500/15 dark:text-orange-300">
-              ≈ {requirement.letter}
+            <span className="text-sm font-semibold text-orange-800 dark:text-orange-300">
+              → {gradeMix(requirement.average)}
             </span>
           </p>
           <p className="muted text-sm">
-            {tn('{scope} ortalaması en az {average} olmalı; yani derslerin ortalama {letter} ya da üstü.', {
+            {tn('{scope} ortalaması en az {average} olmalı.', {
               scope,
               average: <strong className="text-slate-900 dark:text-white">{formatGpa(requirement.average)}</strong>,
-              letter: <strong className="text-slate-900 dark:text-white">{requirement.letter}</strong>,
             })}
           </p>
         </>

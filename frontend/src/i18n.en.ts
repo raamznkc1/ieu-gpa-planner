@@ -385,8 +385,11 @@ export const EN: Record<string, string> = {
   'Bu dönem aldığın derslerin': 'Your courses this semester',
   'Mezuniyete kadar': 'Until graduation',
   'Kalan bütün derslerin': 'All your remaining courses',
-  '{scope} ortalaması en az {average} olmalı; yani derslerin ortalama {letter} ya da üstü.':
-    '{scope} must average at least {average}, i.e. {letter} or better on average.',
+  '{scope} ortalaması en az {average} olmalı.': '{scope} must average at least {average}.',
+  'derslerin hepsi {grade}': 'all courses {grade}',
+  'derslerin çoğu {high}, bir kısmı {low}': 'mostly {high}, some {low}',
+  'derslerin yarısı {high}, yarısı {low}': 'half {high}, half {low}',
+  'derslerin çoğu {low}, bir kısmı {high}': 'mostly {low}, some {high}',
   'Hedef güvende': 'Target secured',
   "Hangi notu alırsan al GNO'n hedefin altına düşmez.":
     'Whatever grades you get, your CGPA will not drop below the target.',

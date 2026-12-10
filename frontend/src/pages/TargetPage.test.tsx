@@ -31,7 +31,7 @@ describe('Hedef GNO', () => {
     mockSignedIn();
     render(<App />);
     await openWith('3,25');
-    expect(screen.getByRole('region', { name: 'Bu dönem' })).toHaveTextContent('3,48≈ BA');
+    expect(screen.getByRole('region', { name: 'Bu dönem' })).toHaveTextContent('3,48→ derslerin çoğu BA, bir kısmı BB');
     expect(screen.getByRole('region', { name: 'Mezuniyete kadar' })).toHaveTextContent('222 AKTS');
     await waitFor(() => expect(api.updateTarget).toHaveBeenLastCalledWith(3.25));
   });
