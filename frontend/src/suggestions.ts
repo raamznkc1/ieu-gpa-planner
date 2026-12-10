@@ -1,6 +1,6 @@
 // Genel Bakış'taki "Öneri" kartının hesapları ve simülasyona aktarılan satırlar
 import { GRADE_POINTS, gpaOf, gpaTotals } from './target';
-import type { LetterGrade, Plan, PlanCourse, SimulatedCourse } from './types';
+import { isGraded, type LetterGrade, type Plan, type PlanCourse, type SimulatedCourse } from './types';
 
 /** Tekrar alınırsa varsayılan yeni not: kalınan derste CC, DD'de BB. */
 const RETAKE_TARGET: Partial<Record<LetterGrade, LetterGrade>> = { FF: 'CC', FD: 'CC', DD: 'BB' };
@@ -63,7 +63,7 @@ export interface HeavyCourse {
  * Alınan ders yoksa boş.
  */
 export function heavyCourses(plan: Plan, limit = 3): HeavyCourse[] {
-  const current = plan.courses.filter((c) => c.status === 'IN_PROGRESS');
+  const current = plan.courses.filter((c) => c.status === 'IN_PROGRESS' && isGraded(c));
   if (current.length === 0) return [];
   const base = gpaTotals(plan.courses, new Set(current.map((c) => c.courseCode)));
   const total = base.ects + current.reduce((sum, c) => sum + c.ects, 0);

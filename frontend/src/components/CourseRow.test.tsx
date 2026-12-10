@@ -33,6 +33,18 @@ describe('CourseRow', () => {
     expect(onUpdate).toHaveBeenCalledWith({ status: 'TAKEN', grade: null });
   });
 
+  it('staj dersinde "Aldım" S verir ve yalnızca S/U seçilir', async () => {
+    const onUpdate = renderRow(course({ graded: false }));
+    await userEvent.selectOptions(screen.getByLabelText('SE 115 durumu'), 'Aldım');
+    expect(onUpdate).toHaveBeenCalledWith({ status: 'TAKEN', grade: 'S' });
+  });
+
+  it('staj dersinin not seçeneklerinde harf notu yoktur', () => {
+    renderRow(course({ status: 'TAKEN', grade: 'S', graded: false }));
+    const options = [...screen.getByLabelText('SE 115 notu').querySelectorAll('option')].map((o) => o.value);
+    expect(options).toEqual(['S', 'U']);
+  });
+
   it('"Aldım" dersinde not girilir', async () => {
     const onUpdate = renderRow(course({ status: 'TAKEN', grade: 'BB' }));
     expect(screen.getByLabelText('SE 115 notu')).toHaveValue('BB');

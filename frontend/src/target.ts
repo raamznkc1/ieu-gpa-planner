@@ -1,7 +1,7 @@
 // Hedef GNO hesabı: hedefe ulaşmak için gereken ortalama (sunucudaki GpaCalculator kuralıyla aynı temel)
 import { useSyncExternalStore } from 'react';
 import { trackTargetSet } from './stats';
-import type { GpaSummary, LetterGrade, Plan, PlanCourse } from './types';
+import { isGraded, type GpaSummary, type LetterGrade, type Plan, type PlanCourse } from './types';
 
 /** Ortalamaya giren notların katsayıları (W, S, U, EX, I ortalamaya girmez). */
 export const GRADE_POINTS: Partial<Record<LetterGrade, number>> = {
@@ -76,7 +76,7 @@ export function requirement(base: Totals, ects: number, target: number): Require
 
 /** Bu dönem: "Alıyorum" derslerinden gereken ortalama. Alınan ders yoksa null. */
 export function termRequirement(plan: Plan, target: number): Requirement | null {
-  const current = plan.courses.filter((c) => c.status === 'IN_PROGRESS');
+  const current = plan.courses.filter((c) => c.status === 'IN_PROGRESS' && isGraded(c));
   const ects = current.reduce((sum, c) => sum + c.ects, 0);
   if (ects === 0) return null;
   const base = gpaTotals(plan.courses, new Set(current.map((c) => c.courseCode)));
@@ -89,7 +89,11 @@ export function termRequirement(plan: Plan, target: number): Requirement | null 
  */
 export function graduationRequirement(plan: Plan, summary: GpaSummary | null, target: number): Requirement | null {
   const required = summary?.requiredEcts ?? 240;
-  const remaining = required - (summary?.completedEcts ?? 0);
+  // Henüz geçilmemiş stajlar nota dönüşmez: ortalaması hesaplanan AKTS'den düşülür
+  const ungraded = plan.courses
+    .filter((c) => !isGraded(c) && !(c.status === 'TAKEN' && c.grade === 'S'))
+    .reduce((sum, c) => sum + c.ects, 0);
+  const remaining = required - (summary?.completedEcts ?? 0) - ungraded;
   if (remaining <= 0) return null;
   return requirement(gpaTotals(plan.courses, new Set(), true), remaining, target);
 }

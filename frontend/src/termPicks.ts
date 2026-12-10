@@ -2,7 +2,7 @@
 // DNO/GNO tahmini anında hesaplanır. Yalnızca simülasyondur (kayıtlı notlar değişmez); seçimler tarayıcıda saklanır.
 import { useCallback, useSyncExternalStore } from 'react';
 import { GRADE_POINTS, gpaOf, gpaTotals } from './target';
-import type { LetterGrade, Plan, PlanCourse } from './types';
+import { isGraded, type LetterGrade, type Plan, type PlanCourse } from './types';
 
 /** Seçicide sunulan notlar, yüksekten düşüğe. */
 export const PICK_GRADES = ['AA', 'BA', 'BB', 'CB', 'CC', 'DC', 'DD', 'FD', 'FF'] as const satisfies readonly LetterGrade[];
@@ -58,8 +58,8 @@ function subscribe(listener: () => void) {
   };
 }
 
-/** Bu dönem alınan dersler ("Alıyorum"). */
-export const currentCourses = (plan: Plan): PlanCourse[] => plan.courses.filter((c) => c.status === 'IN_PROGRESS');
+/** Bu dönem alınan notlu dersler ("Alıyorum"; stajlar hariç). */
+export const currentCourses = (plan: Plan): PlanCourse[] => plan.courses.filter((c) => c.status === 'IN_PROGRESS' && isGraded(c));
 
 /** Bu dönemin her dersi için seçilen not (seçilmemişse BB); başka derslerin eski seçimleri yok sayılır. */
 export function picksFor(plan: Plan, stored: TermPicks): TermPicks {

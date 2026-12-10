@@ -109,6 +109,8 @@ export interface PlanCourse {
   curriculumRow: boolean;
   /** Kod/ad/AKTS değiştirilebilir (seçmeli/GEC yeri ya da ekstra ders). */
   editable: boolean;
+  /** false: staj; yalnızca S/U, ortalamaya girmez. */
+  graded?: boolean;
   /** Satırdaki veri elle mi girildi, transkriptten mi geldi? */
   source?: 'MANUAL' | 'TRANSCRIPT';
 }
@@ -172,6 +174,9 @@ export function curriculumCatalog(detail: CurriculumDetail): CatalogCourse[] {
 }
 
 /** "Tekrar al" düğmesinin çıktığı notlar: kalınan dersler ve not yükseltmek için DD, DC. */
+/** Notsuz (S/U) olmayan, yani ortalamayı etkileyebilen ders. */
+export const isGraded = (c: { graded?: boolean }): boolean => c.graded !== false;
+
 export const RETAKE_GRADES: readonly LetterGrade[] = ['FF', 'FD', 'NA', 'W', 'DD', 'DC'];
 
 /** Planın son dönemi (ek dönemlerle birlikte). */

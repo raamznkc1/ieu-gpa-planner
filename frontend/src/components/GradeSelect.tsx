@@ -7,10 +7,12 @@ interface Props {
   onChange: (grade: LetterGrade | null) => void;
   allowEmpty?: boolean;
   label?: string;
+  /** Staj dersi: yalnızca S ve U. */
+  passFailOnly?: boolean;
 }
 
 /** Harf notu seçici; seçili not renkli bir rozet gibi görünür. Boş seçenek = "henüz not yok". */
-export function GradeSelect({ value, onChange, allowEmpty = true, label = t('Not') }: Props) {
+export function GradeSelect({ value, onChange, allowEmpty = true, label = t('Not'), passFailOnly = false }: Props) {
   return (
     <select
       aria-label={label}
@@ -20,15 +22,17 @@ export function GradeSelect({ value, onChange, allowEmpty = true, label = t('Not
       onChange={(e) => onChange(e.target.value === '' ? null : (e.target.value as LetterGrade))}
     >
       {allowEmpty && <option value="">—</option>}
-      <optgroup label={t('Ortalamaya girer')}>
-        {GPA_GRADES.map((g) => (
-          <option key={g} value={g}>
-            {g}
-          </option>
-        ))}
-      </optgroup>
+      {!passFailOnly && (
+        <optgroup label={t('Ortalamaya girer')}>
+          {GPA_GRADES.map((g) => (
+            <option key={g} value={g}>
+              {g}
+            </option>
+          ))}
+        </optgroup>
+      )}
       <optgroup label={t('Ortalamaya girmez')}>
-        {NON_GPA_GRADES.map((g) => (
+        {(passFailOnly ? (['S', 'U'] as const) : NON_GPA_GRADES).map((g) => (
           <option key={g} value={g}>
             {g}
           </option>

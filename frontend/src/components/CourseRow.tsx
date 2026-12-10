@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import { useState } from 'react';
 import {
   MAX_SEMESTER,
+  isGraded,
   RETAKE_GRADES,
   STATUS_LABELS,
   type PlanCourse,
@@ -50,7 +51,8 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
   const laterSemesters = Array.from({ length: MAX_SEMESTER - course.semester }, (_, i) => course.semester + 1 + i);
 
   function changeStatus(status: PlanStatus) {
-    onUpdate({ status, grade: status === 'TAKEN' ? course.grade : null });
+    const fallback = isGraded(course) ? null : 'S';
+    onUpdate({ status, grade: status === 'TAKEN' ? (course.grade ?? fallback) : null });
   }
 
   const dim = course.status === 'NOT_TAKEN' ? 'opacity-55' : '';
@@ -111,6 +113,8 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
           {course.status === 'TAKEN' && (
             <GradeSelect
               value={course.grade}
+              passFailOnly={!isGraded(course)}
+              allowEmpty={isGraded(course)}
               label={t('{code} notu', { code: label })}
               onChange={(grade) => onUpdate({ status: 'TAKEN', grade })}
             />

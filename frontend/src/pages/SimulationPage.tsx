@@ -4,11 +4,11 @@ import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
 import { Simulator } from '../components/Simulator';
 import { clearPendingSimulation, pendingSimulation } from '../suggestions';
-import type { Plan } from '../types';
+import { isGraded, type Plan } from '../types';
 
 /** Not Simülasyonu: "Ya şu notları alırsam?" */
 export function SimulationPage({ plan }: { plan: Plan }) {
-  const inProgress = plan.courses.filter((c) => c.status === 'IN_PROGRESS');
+  const inProgress = plan.courses.filter((c) => c.status === 'IN_PROGRESS' && isGraded(c));
   const [initialRows] = useState(pendingSimulation);
   useEffect(clearPendingSimulation, []);
   return (
