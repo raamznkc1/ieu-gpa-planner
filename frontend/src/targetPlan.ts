@@ -1,10 +1,36 @@
 // Hedef GNO sayfasının hesapları; not katsayıları ve GNO kuralı target.ts ile termPicks.ts'ten gelir.
 import { t } from './i18n';
-import { GRADE_POINTS } from './target';
-import type { LetterGrade } from './types';
+import { GRADE_POINTS, termRequirement } from './target';
+import { currentCourses, projectTerm, type PickGrade, type TermPicks } from './termPicks';
+import type { LetterGrade, Plan } from './types';
 
 /** Geçer notlar, düşükten yükseğe. */
 const LADDER = ['DD', 'DC', 'CC', 'CB', 'BB', 'BA', 'AA'] as const satisfies readonly LetterGrade[];
+
+/**
+ * Bu dönemin dersleri için hedefe ulaştıran en az zahmetli dağılım: notlar dengelidir (en fazla iki komşu
+ * harf), yüksek not önce büyük AKTS'li derslere verilir. Ulaşılamıyorsa hepsi AA. Ders yoksa boş.
+ */
+export function suggestGrades(plan: Plan, target: number): TermPicks {
+  const need = termRequirement(plan, target);
+  if (!need) return {};
+  const courses = [...currentCourses(plan)].sort((a, b) => b.ects - a.ects);
+  const all = (grade: PickGrade) => uniformGrades(plan, grade);
+  if (need.kind === 'unreachable') return all('AA');
+  if (need.kind === 'secured') return all('DD');
+  const upper = LADDER.findIndex((g) => g === need.letter);
+  const picks = all(LADDER[Math.max(0, upper - 1)]);
+  for (const c of courses) {
+    if (projectTerm(plan, picks)!.gpa! >= target - 1e-9) break;
+    picks[c.courseCode] = LADDER[upper];
+  }
+  return picks;
+}
+
+/** Bu dönemin bütün derslerine aynı not. */
+export function uniformGrades(plan: Plan, grade: PickGrade): TermPicks {
+  return Object.fromEntries(currentCourses(plan).map((c) => [c.courseCode, grade]));
+}
 
 /** Gereken ortalamanın gerçekçi karşılığı: "derslerin çoğu AA, bir kısmı BA". */
 export function gradeMix(average: number): string {

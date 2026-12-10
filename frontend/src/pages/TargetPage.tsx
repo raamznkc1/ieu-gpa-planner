@@ -2,6 +2,7 @@ import { t, tn } from '../i18n';
 import { useId, useState } from 'react';
 import { PageHeader } from '../components/AppShell';
 import { RouteLink } from '../components/RouteLink';
+import { TargetSuggestionCard } from '../components/TargetSuggestionCard';
 import { usePlanData } from '../planData';
 import {
   graduationRequirement,
@@ -167,6 +168,8 @@ export function TargetPage({ plan }: { plan: Plan }) {
           )}
         </div>
       )}
+
+      {target != null && <TargetSuggestionCard plan={plan} target={target} />}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api';
@@ -58,6 +58,19 @@ describe('Hedef GNO', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Mezuniyet sınırı · 2,00' }));
     expect(screen.getByRole('button', { name: 'Mezuniyet sınırı · 2,00' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('region', { name: 'Bu dönem' })).toHaveTextContent('Hedef güvende');
+  });
+
+  it('ders ders öneri sunar; not değiştirince sonuç güncellenir', async () => {
+    mockSignedIn();
+    render(<App />);
+    await openWith('3,25');
+    const card = within(screen.getByRole('region', { name: 'Ders ders öneri' }));
+    expect(card.getByRole('combobox', { name: 'SE 116 önerilen not' })).toHaveValue('BA');
+    expect(card.getByRole('status')).toHaveTextContent('✓ Hedefe ulaşıyor');
+    await userEvent.selectOptions(card.getByRole('combobox', { name: 'SE 116 önerilen not' }), 'CC');
+    expect(card.getByRole('status')).toHaveTextContent('✕ Hedefin altında');
+    await userEvent.click(card.getByRole('button', { name: /^Hepsi AA/ }));
+    expect(card.getByRole('combobox', { name: 'SE 116 önerilen not' })).toHaveValue('AA');
   });
 
   it('geçersiz hedefte uyarı verir, sonuç göstermez', async () => {

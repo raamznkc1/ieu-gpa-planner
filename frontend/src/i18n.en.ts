@@ -400,6 +400,14 @@ export const EN: Record<string, string> = {
   "Dönemlerim'den seç": 'Choose them in My Semesters',
   'Mezuniyet için gereken AKTS tamam': 'You have all the ECTS needed to graduate',
 
+  'Ders ders öneri': 'Course-by-course suggestion',
+  'Notları değiştirip sonucu hemen gör; kayıtlı notların değişmez.': 'Change grades and see the result instantly; your saved grades stay the same.',
+  'Hazır senaryolar': 'Preset scenarios',
+  'Hepsi {grade}': 'All {grade}',
+  'Öneriye dön': 'Back to suggestion',
+  '{code} önerilen not': 'Suggested grade for {code}',
+  '✓ Hedefe ulaşıyor': '✓ Reaches the target',
+  '✕ Hedefin altında': '✕ Below the target',
   // --- Dönemler ve dersler ---
   'Her ders için "Aldım", "Alıyorum" ya da "Almadım" seç, aldığın derslerin notunu gir.':
     'Mark each course "Taken", "In progress" or "Not taken", and enter grades for the courses you took.',
