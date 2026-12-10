@@ -38,14 +38,14 @@ describe('Kayıt olmadan deneme', () => {
     expect(localStorage.getItem('ieu-gpa-token')).toBeNull();
   });
 
-  it('misafire şerit, transkript sayfasında kayıt çağrısı ve menüde "Kayıt ol" gösterilir', async () => {
+  it('misafire şerit, transkript sayfasında yükleme notu ve menüde "Kayıt ol" gösterilir', async () => {
     window.history.replaceState(null, '', '/transkript');
     sessionStorage.setItem('ieu-gpa-guest-token', 'misafir');
     mockGuestApi(samplePlan);
     render(<App />);
 
     expect(await screen.findByText(/Kayıt olmadan kullanıyorsun/)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Bunun için ücretsiz kayıt ol' })).toBeInTheDocument();
+    expect(await screen.findByText(/misafir olarak yüklediğin notlar sekmeyi kapatınca silinir/)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Kayıt ol' }).length).toBeGreaterThan(0);
     expect(screen.queryByText('Profil ve çıkış')).not.toBeInTheDocument();
 
@@ -53,7 +53,7 @@ describe('Kayıt olmadan deneme', () => {
     expect(screen.queryByText(/Kayıt olmadan kullanıyorsun/)).not.toBeInTheDocument();
 
     // Kayıt formuna geçince misafir oturumu sekmede kalır (doğrulanınca plan yeni hesaba taşınır)
-    await userEvent.click(screen.getAllByRole('button', { name: 'Ücretsiz kayıt ol' })[0]);
+    await userEvent.click(screen.getAllByRole('button', { name: 'Kayıt ol' })[0]);
     expect(await screen.findByLabelText('Şifre')).toBeInTheDocument();
     expect(sessionStorage.getItem('ieu-gpa-guest-token')).toBe('misafir');
   });

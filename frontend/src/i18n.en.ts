@@ -88,13 +88,12 @@ export const EN: Record<string, string> = {
   'Ücretsiz kayıt ol': 'Sign up for free',
   'Kayıt olmadan bölümünü seç, notlarını gir': 'Pick your department and enter your grades without signing up',
   'GNO’nu ve hedefini anında gör': 'See your CGPA and target instantly',
-  'Kalıcı saklamak ve transkript yüklemek için ücretsiz kayıt ol':
-    'Sign up for free to keep your data and upload your transcript',
-  'Kayıt olmadan kullanıyorsun. Girdiğin notlar bu sekmeyi kapatınca silinir. Bir dahaki girişinde görmek ve transkript yüklemek için ücretsiz kayıt ol, 1 dakika sürer.':
-    "You're using the app without an account. The grades you enter are lost when you close this tab. Sign up for free to see them next time and upload your transcript; it takes a minute.",
+  'PDF cihazından çıkmaz; misafir olarak yüklediğin notlar sekmeyi kapatınca silinir.':
+    'The PDF never leaves your device; grades you upload as a guest are deleted when you close the tab.',
+  'Notlarını kalıcı saklamak için ücretsiz kayıt ol': 'Sign up for free to keep your grades',
+  'Kayıt olmadan kullanıyorsun. Girdiğin notlar bu sekmeyi kapatınca silinir. Bir dahaki girişinde görmek için ücretsiz kayıt ol, 1 dakika sürer.':
+    "You're using the app without an account. The grades you enter are lost when you close this tab. Sign up for free to see them next time; it takes a minute.",
   'Bunun için ücretsiz kayıt ol': 'Sign up for free to use this',
-  'Transkript yüklemek ve notlarını kalıcı saklamak için ücretsiz kayıt ol. Şimdiye kadar girdiğin notlar yeni hesabına taşınır.':
-    'Sign up for free to upload your transcript and keep your grades. The grades you entered so far move to your new account.',
   'Hesap ayarları için ücretsiz kayıt ol. Şimdiye kadar girdiğin notlar yeni hesabına taşınır.':
     'Sign up for free for account settings. The grades you entered so far move to your new account.',
 

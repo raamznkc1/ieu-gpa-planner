@@ -1,6 +1,7 @@
 package edu.ieu.gpaplanner.guest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -77,15 +78,16 @@ class GuestTest {
     }
 
     @Test
-    void transcriptProfilePasswordAndAdminAreForGuestsForbidden() throws Exception {
+    void guestImportsATranscriptButProfilePasswordAndAdminAreForbidden() throws Exception {
         MockMvc guest = TestAuth.asUser(context, startGuest());
         choosePlan(guest);
         String transcript = "{\"courses\": [{\"semester\": 1, \"courseCode\": \"MATH 153\", \"courseName\": \"M\","
                 + " \"ects\": 6, \"grade\": \"AA\"}]}";
         guest.perform(post("/api/plan/import/preview").contentType(MediaType.APPLICATION_JSON).content(transcript))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
         guest.perform(post("/api/plan/import").contentType(MediaType.APPLICATION_JSON).content(transcript))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
+        guest.perform(delete("/api/plan/import")).andExpect(status().isOk());
         guest.perform(put("/api/auth/profile").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"displayName\": \"Ayşe\"}")).andExpect(status().isForbidden());
         guest.perform(post("/api/auth/change-password").contentType(MediaType.APPLICATION_JSON)

@@ -15,7 +15,7 @@ export function GuestBanner() {
     >
       <p className="min-w-0 flex-1">
         {t(
-          'Kayıt olmadan kullanıyorsun. Girdiğin notlar bu sekmeyi kapatınca silinir. Bir dahaki girişinde görmek ve transkript yüklemek için ücretsiz kayıt ol, 1 dakika sürer.',
+          'Kayıt olmadan kullanıyorsun. Girdiğin notlar bu sekmeyi kapatınca silinir. Bir dahaki girişinde görmek için ücretsiz kayıt ol, 1 dakika sürer.',
         )}
       </p>
       <button type="button" className="btn-primary px-3 py-1.5 text-sm" onClick={() => navigatePublic('register')}>

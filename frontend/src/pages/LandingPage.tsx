@@ -39,7 +39,7 @@ const STEPS: { title: string; text: string }[] = [
 const GUEST_STEPS = [
   'Kayıt olmadan bölümünü seç, notlarını gir',
   'GNO’nu ve hedefini anında gör',
-  'Kalıcı saklamak ve transkript yüklemek için ücretsiz kayıt ol',
+  'Notlarını kalıcı saklamak için ücretsiz kayıt ol',
 ];
 
 function CtaLink({ page, primary, children }: { page: PublicPage; primary?: boolean; children: ReactNode }) {
