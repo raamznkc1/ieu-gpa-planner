@@ -1,6 +1,7 @@
 package edu.ieu.gpaplanner.plan;
 
 import java.util.List;
+import java.util.Set;
 
 import edu.ieu.gpaplanner.curriculum.CourseType;
 import edu.ieu.gpaplanner.grade.LetterGrade;
@@ -36,13 +37,16 @@ public record PlanResponse(
             LetterGrade grade,
             boolean curriculumRow,
             boolean editable,
-            CourseSource source
+            CourseSource source,
+            /* false: yalnızca S/U (staj) */
+            boolean graded
     ) {
 
-        static CourseResponse from(PlanCourse c) {
+        static CourseResponse from(PlanCourse c, Set<String> ungraded) {
             return new CourseResponse(c.getId(), c.getSemester(), c.getSlotCode(), c.getSlotType(), c.getPoolKey(),
                     c.getCourseCode(), c.getCourseName(), c.getEcts(), c.getStatus(), c.getGrade(),
-                    c.isCurriculumRow(), c.isEditable(), c.getSource());
+                    c.isCurriculumRow(), c.isEditable(), c.getSource(),
+                    !ungraded.contains(c.getCourseCode()));
         }
     }
 }

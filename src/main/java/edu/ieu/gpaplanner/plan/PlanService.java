@@ -7,12 +7,14 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
+import edu.ieu.gpaplanner.common.BadRequestException;
 import edu.ieu.gpaplanner.common.ConflictException;
 import edu.ieu.gpaplanner.common.CourseCodes;
 import edu.ieu.gpaplanner.common.NotFoundException;
 import edu.ieu.gpaplanner.curriculum.Curriculum;
 import edu.ieu.gpaplanner.curriculum.CurriculumCourse;
 import edu.ieu.gpaplanner.curriculum.CurriculumService;
+import edu.ieu.gpaplanner.curriculum.UngradedCourses;
 import edu.ieu.gpaplanner.grade.LetterGrade;
 import edu.ieu.gpaplanner.stats.StatMetric;
 import edu.ieu.gpaplanner.stats.StatsService;
@@ -34,9 +36,11 @@ public class PlanService {
     private final CurriculumService curricula;
     private final CurrentUser currentUser;
     private final StatsService stats;
+    private final UngradedCourses ungraded;
 
     public PlanService(StudyPlanRepository plans, CurriculumService curricula, CurrentUser currentUser,
-            StatsService stats) {
+            StatsService stats, UngradedCourses ungraded) {
+        this.ungraded = ungraded;
         this.plans = plans;
         this.curricula = curricula;
         this.currentUser = currentUser;
@@ -145,10 +149,11 @@ public class PlanService {
         ensureUnique(plan, request.semester(), code, null);
         PlanCourse course = PlanCourse.extra(request.semester(), plan.nextPosition(request.semester()), code,
                 request.courseName().trim(), request.ects());
-        course.setProgress(request.status() == null ? PlanStatus.IN_PROGRESS : request.status(), request.grade());
+        PlanStatus status = request.status() == null ? PlanStatus.IN_PROGRESS : request.status();
+        course.setProgress(status, checkGrade(code, status, request.grade()));
         plan.addCourse(course);
         plans.flush();
-        return PlanResponse.CourseResponse.from(course);
+        return PlanResponse.CourseResponse.from(course, ungraded.codes());
     }
 
     public PlanResponse.CourseResponse updateCourse(Long id, PlanRequests.UpdateCourse request) {
@@ -167,9 +172,9 @@ public class PlanService {
             ensureUnique(plan, course.getSemester(), code, id);
             course.setCourse(code, name, ects);
         }
-        course.setProgress(request.status(), request.grade());
+        course.setProgress(request.status(), checkGrade(code, request.status(), request.grade()));
         course.setSource(CourseSource.MANUAL);
-        return PlanResponse.CourseResponse.from(course);
+        return PlanResponse.CourseResponse.from(course, ungraded.codes());
     }
 
     /**
@@ -203,7 +208,7 @@ public class PlanService {
     public TranscriptImportResponse previewImport(PlanRequests.ImportTranscript request) {
         currentUser.getRegistered(); // transkript yalnızca kayıtlı kullanıcıya
         StudyPlan plan = getPlan();
-        return TranscriptImporter.plan(plan, findCurriculum(plan), request.courses()).toResponse();
+        return TranscriptImporter.plan(plan, findCurriculum(plan), request.courses(), ungraded.codes()).toResponse();
     }
 
     /** Transkripti plana işler (birleştirerek: transkriptte olmayan satırlar olduğu gibi kalır). */
@@ -213,13 +218,27 @@ public class PlanService {
         Curriculum curriculum = findCurriculum(plan);
         clearTranscriptRows(plan, curriculum); // önceki transkriptin verisi yenisine karışmasın
         plans.flush();
-        TranscriptImporter.plan(plan, curriculum, request.courses()).apply(plan);
+        TranscriptImporter.plan(plan, curriculum, request.courses(), ungraded.codes()).apply(plan);
         if (request.startYear() != null) {
             plan.setStartYear(request.startYear());
         }
         plans.flush();
         stats.recordOncePerUser(StatMetric.TRANSCRIPT_IMPORT, plan.getOwner().getId());
         return toResponse(plan);
+    }
+
+    /** Notsuz derste "Aldım" notsuz gelirse S sayılır; harf notu reddedilir. */
+    private LetterGrade checkGrade(String code, PlanStatus status, LetterGrade grade) {
+        if (status != PlanStatus.TAKEN || !ungraded.codes().contains(code)) {
+            return grade;
+        }
+        if (grade == null) {
+            return LetterGrade.S;
+        }
+        if (grade != LetterGrade.S && grade != LetterGrade.U) {
+            throw new BadRequestException(code + " yalnızca S ya da U ile notlanır");
+        }
+        return grade;
     }
 
     private Curriculum findCurriculum(StudyPlan plan) {
@@ -270,12 +289,13 @@ public class PlanService {
         } catch (NotFoundException e) {
             // müfredat verisinden kaldırılmış bir program: kodları göster
         }
+        Set<String> codes = ungraded.codes();
         return new PlanResponse(plan.getDepartmentCode(), departmentName, plan.getCurriculumCode(), curriculumLabel,
                 plan.getStartYear(),
                 plan.getCourses().stream()
                         .sorted(Comparator.comparingInt(PlanCourse::getSemester)
                                 .thenComparingInt(PlanCourse::getPosition))
-                        .map(PlanResponse.CourseResponse::from)
+                        .map(c -> PlanResponse.CourseResponse.from(c, codes))
                         .toList());
     }
 }

@@ -44,6 +44,11 @@ public enum LetterGrade {
     }
 
     /** Dersi geçirip AKTS'sini kazandıran notlar: AA–DD, S (yeterli) ve EX (muaf). */
+    /** Notsuz (S/U) derslerde harf notunun karşılığı: geçer not S, kalır not U. */
+    public LetterGrade asPassFail() {
+        return isPassing() ? S : U;
+    }
+
     public boolean isPassing() {
         return switch (this) {
             case AA, BA, BB, CB, CC, DC, DD, S, EX -> true;

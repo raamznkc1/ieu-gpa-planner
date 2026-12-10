@@ -99,7 +99,8 @@ final class TranscriptImporter {
         }
     }
 
-    static Result plan(StudyPlan plan, Curriculum curriculum, List<PlanRequests.ImportCourse> input) {
+    static Result plan(StudyPlan plan, Curriculum curriculum, List<PlanRequests.ImportCourse> input,
+            Set<String> ungraded) {
         List<PlanRequests.ImportCourse> courses = input.stream()
                 .sorted(Comparator.comparingInt(PlanRequests.ImportCourse::semester))
                 .toList();
@@ -131,7 +132,8 @@ final class TranscriptImporter {
                     ? null : CourseCodes.normalize(in.replacesCode());
             int semester = in.semester();
             PlanStatus status = in.grade() == null ? PlanStatus.IN_PROGRESS : PlanStatus.TAKEN;
-            LetterGrade grade = in.grade();
+            LetterGrade grade = in.grade() != null && ungraded.contains(code)
+                    ? in.grade().asPassFail() : in.grade();
 
             if (placedCodes.contains(code)) {
                 addExtra(plan, used, newExtras, moves, warnings, Kind.RETAKE, semester, code, name, in.ects(),

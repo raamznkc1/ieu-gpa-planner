@@ -3,9 +3,11 @@ package edu.ieu.gpaplanner.gpa;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 
 import edu.ieu.gpaplanner.common.CourseCodes;
+import edu.ieu.gpaplanner.curriculum.UngradedCourses;
 import edu.ieu.gpaplanner.gpa.GpaCalculator.Attempt;
 import edu.ieu.gpaplanner.plan.PlanCourse;
 import edu.ieu.gpaplanner.plan.PlanService;
@@ -22,7 +24,10 @@ public class GpaService {
 
     private final PlanService planService;
 
-    public GpaService(PlanService planService) {
+    private final UngradedCourses ungraded;
+
+    public GpaService(PlanService planService, UngradedCourses ungraded) {
+        this.ungraded = ungraded;
         this.planService = planService;
     }
 
@@ -70,8 +75,11 @@ public class GpaService {
         int nextOrder = courses.stream().mapToInt(PlanCourse::getSemester).max().orElse(0) + 1;
 
         List<Attempt> withSimulated = new ArrayList<>(existing);
-        request.courses().forEach(c -> withSimulated.add(new Attempt(
-                CourseCodes.normalize(c.courseCode()), c.ects(), c.grade(), nextOrder)));
+        Set<String> noGrade = ungraded.codes(); // stajlar simülasyona girmez
+        request.courses().stream()
+                .filter(c -> !noGrade.contains(CourseCodes.normalize(c.courseCode())))
+                .forEach(c -> withSimulated.add(new Attempt(
+                        CourseCodes.normalize(c.courseCode()), c.ects(), c.grade(), nextOrder)));
 
         GpaCalculator.Result current = GpaCalculator.cumulativeGpa(existing);
         GpaCalculator.Result simulated = GpaCalculator.cumulativeGpa(withSimulated);
