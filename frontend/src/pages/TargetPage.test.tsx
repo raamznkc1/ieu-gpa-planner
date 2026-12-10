@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from '../api';
 import { App } from '../App';
-import { mockSignedIn, samplePlan } from '../test/fixtures';
+import { mockSignedIn, sampleMe, samplePlan } from '../test/fixtures';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/hedef');
@@ -32,7 +33,20 @@ describe('Hedef GNO', () => {
     await openWith('3,25');
     expect(screen.getByRole('region', { name: 'Bu dönem' })).toHaveTextContent('3,48≈ BA');
     expect(screen.getByRole('region', { name: 'Mezuniyete kadar' })).toHaveTextContent('222 AKTS');
-    expect(localStorage.getItem('ieu-gpa-target')).toBe('3,25');
+    await waitFor(() => expect(api.updateTarget).toHaveBeenLastCalledWith(3.25));
+  });
+
+  it('tarayıcıdaki eski hedefi hesaba taşır; hesaptaki hedef varsa onu gösterir', async () => {
+    localStorage.setItem('ieu-gpa-target', '3,25');
+    mockSignedIn();
+    const first = render(<App />);
+    await waitFor(() => expect(api.updateTarget).toHaveBeenCalledWith(3.25));
+    await waitFor(() => expect(localStorage.getItem('ieu-gpa-target')).toBeNull());
+    first.unmount();
+
+    mockSignedIn({ me: { ...sampleMe, targetGpa: 3.8 } });
+    render(<App />);
+    expect(await screen.findByDisplayValue('3,80')).toBeInTheDocument();
   });
 
   it('ulaşılamayan ve garanti hedefleri söyler', async () => {

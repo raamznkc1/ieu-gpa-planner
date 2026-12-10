@@ -57,5 +57,6 @@ export function mockSignedIn(overrides: { plan?: Plan | null; summary?: GpaSumma
   vi.spyOn(api, 'listCurricula').mockResolvedValue([]);
   vi.spyOn(api, 'me').mockResolvedValue(overrides.me ?? sampleMe);
   vi.spyOn(api, 'getCurriculum').mockRejectedValue(new Error('gerek yok'));
+  vi.spyOn(api, 'updateTarget').mockResolvedValue(overrides.me ?? sampleMe);
   vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
 }

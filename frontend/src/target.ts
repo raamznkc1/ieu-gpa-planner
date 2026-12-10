@@ -1,7 +1,9 @@
 // Hedef GNO hesabı: hedefe ulaşmak için gereken ortalama (sunucudaki GpaCalculator kuralıyla aynı temel)
 import { useSyncExternalStore } from 'react';
+import { api } from './api';
+import type { Me } from './planData';
 import { trackTargetSet } from './stats';
-import { isGraded, type GpaSummary, type LetterGrade, type Plan, type PlanCourse } from './types';
+import { formatGpa, isGraded, type GpaSummary, type LetterGrade, type Plan, type PlanCourse } from './types';
 
 /** Ortalamaya giren notların katsayıları (W, S, U, EX, I ortalamaya girmez). */
 export const GRADE_POINTS: Partial<Record<LetterGrade, number>> = {
@@ -106,12 +108,19 @@ export function parseTarget(text: string): number | null {
 }
 
 // --- Kayıtlı hedef (Hedef GNO sayfasında yazılır; menüdeki kart ve Genel Bakış da okur) ---
+// Kayıtlı kullanıcıda sunucuda (hesapta), misafirde tarayıcıda saklanır.
 
 export const TARGET_STORAGE_KEY = 'ieu-gpa-target';
-const targetListeners = new Set<() => void>();
+/** Yazarken her tuşta istek gitmesin. */
+export const TARGET_SAVE_DELAY_MS = 500;
 
-/** Kayıtlı hedefin metni ("3,50"); yoksa ya da geçersizse null. */
-export function savedTargetText(): string | null {
+const targetListeners = new Set<() => void>();
+const notify = () => targetListeners.forEach((l) => l());
+/** Giriş yapmış kullanıcının hesabındaki hedef; misafirde ve girişten önce null. */
+let account: { text: string | null } | null = null;
+let pendingSave: ReturnType<typeof setTimeout> | undefined;
+
+function browserTarget(): string | null {
   try {
     const text = localStorage.getItem(TARGET_STORAGE_KEY);
     return text != null && parseTarget(text) != null ? text : null;
@@ -120,11 +129,49 @@ export function savedTargetText(): string | null {
   }
 }
 
+/**
+ * Kullanıcı yüklenince hedefin kaynağını hesaba bağlar. Hesapta hedef yoksa tarayıcıdaki eski hedef sunucuya
+ * taşınır; taşınan ya da geçersiz kalan tarayıcı kaydı silinir (aynı tarayıcıdaki başka hesaba geçmesin).
+ * @returns bağlantıyı koparan temizlik işlevi
+ */
+export function connectTarget(me: Me): (() => void) | undefined {
+  if (me.guest) return undefined;
+  const forget = () => localStorage.removeItem(TARGET_STORAGE_KEY);
+  const local = browserTarget();
+  if (me.targetGpa != null) {
+    account = { text: formatGpa(me.targetGpa) };
+    forget();
+  } else {
+    account = { text: local };
+    // Gönderilemezse tarayıcıda kalır, sonraki girişte yeniden denenir
+    if (local != null) api.updateTarget(parseTarget(local)).then(forget, () => {});
+  }
+  notify();
+  return () => {
+    clearTimeout(pendingSave);
+    account = null;
+    notify();
+  };
+}
+
+/** Kayıtlı hedefin metni ("3,50"); yoksa ya da geçersizse null. */
+export function savedTargetText(): string | null {
+  if (!account) return browserTarget();
+  return account.text != null && parseTarget(account.text) != null ? account.text : null;
+}
+
 /** Hedefi saklar ve onu gösteren her yeri günceller. */
 export function saveTarget(text: string) {
-  localStorage.setItem(TARGET_STORAGE_KEY, text);
-  targetListeners.forEach((l) => l());
-  if (parseTarget(text) != null) trackTargetSet();
+  const value = parseTarget(text);
+  if (account) {
+    account.text = text;
+    clearTimeout(pendingSave);
+    if (value != null) pendingSave = setTimeout(() => api.updateTarget(value).catch(() => {}), TARGET_SAVE_DELAY_MS);
+  } else {
+    localStorage.setItem(TARGET_STORAGE_KEY, text);
+  }
+  notify();
+  if (value != null) trackTargetSet();
 }
 
 /** Kayıtlı hedef GNO; belirlenmemişse null. */

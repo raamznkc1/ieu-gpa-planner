@@ -212,6 +212,9 @@ export const api = {
   /** null, başlangıç yılını siler. */
   setStartYear: (startYear: number | null) =>
     request<Plan>('/plan/start-year', { method: 'PUT', body: json({ startYear }) }),
+  /** Hedef GNO'yu hesaba kaydeder (misafirde kullanılmaz). */
+  updateTarget: (targetGpa: number | null) =>
+    request<Me>('/auth/target', { method: 'PUT', body: json({ targetGpa }) }),
   adminFeedback: () => request<FeedbackItem[]>('/admin/feedback'),
   adminStats: () => request<StatsSummary>('/admin/stats'),
   /** Sayfa görüntüleme sayacı: kimliksiz, sayfa kapanırken bile gider (keepalive). */

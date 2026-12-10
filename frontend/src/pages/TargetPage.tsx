@@ -9,6 +9,7 @@ import {
   savedTargetText,
   saveTarget,
   termRequirement,
+  useSavedTarget,
   type Requirement,
 } from '../target';
 import { formatGpa, type Plan } from '../types';
@@ -84,6 +85,7 @@ function ResultCard({ title, requirement, scope }: { title: string; requirement:
 export function TargetPage({ plan }: { plan: Plan }) {
   const { summary } = usePlanData();
   const inputId = useId();
+  useSavedTarget(); // hesaptaki hedef sonradan yüklenince yeniden çizilsin
   // Kullanıcı yazana kadar varsayılan, GNO yüklendikçe yeniden hesaplanır
   const [typed, setText] = useState<string | null>(null);
   const text = typed ?? initialTarget(summary?.cumulativeGpa);

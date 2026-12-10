@@ -2,6 +2,7 @@ import { getLang } from './i18n';
 import { t } from './i18n';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, ApiError } from './api';
+import { connectTarget } from './target';
 import {
   curriculumCatalog,
   slotData as toSlotData,
@@ -20,6 +21,8 @@ export interface Me {
   admin: boolean;
   /** Kayıt olmadan deneyen misafir. */
   guest?: boolean;
+  /** Hesapta kayıtlı hedef GNO. */
+  targetGpa?: number | null;
 }
 
 export interface PlanData {
@@ -108,6 +111,10 @@ export function PlanDataProvider({ children }: { children: ReactNode }) {
       .then(setMe)
       .catch(() => undefined);
   }, [reload]);
+
+  // Hedef GNO: kayıtlı kullanıcıda hesapta durur (yalnızca hesap değişince yeniden bağlanır)
+  const accountId = me?.id;
+  useEffect(() => (me ? connectTarget(me) : undefined), [accountId]);
 
   // Program değişince aranabilir ders listesini yükle
   const programKey = plan ? `${plan.departmentCode}/${plan.curriculumCode}` : null;
