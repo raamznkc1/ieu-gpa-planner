@@ -33,6 +33,7 @@ describe('Hedef GNO', () => {
     await openWith('3,25');
     expect(screen.getByRole('region', { name: 'Bu dönem' })).toHaveTextContent('3,48→ derslerin çoğu BA, bir kısmı BB');
     expect(screen.getByRole('region', { name: 'Mezuniyete kadar' })).toHaveTextContent('222 AKTS');
+    expect(screen.getByRole('region', { name: 'Dönem dönem yol haritası' })).toBeInTheDocument();
     await waitFor(() => expect(api.updateTarget).toHaveBeenLastCalledWith(3.25));
   });
 

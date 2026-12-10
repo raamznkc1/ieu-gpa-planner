@@ -1,6 +1,7 @@
 import { t, tn } from '../i18n';
 import { useId, useState } from 'react';
 import { PageHeader } from '../components/AppShell';
+import { GpaChart } from '../components/GpaChart';
 import { RetakeGainsCard } from '../components/RetakeGainsCard';
 import { RouteLink } from '../components/RouteLink';
 import { TargetSuggestionCard } from '../components/TargetSuggestionCard';
@@ -14,8 +15,8 @@ import {
   useSavedTarget,
   type Requirement,
 } from '../target';
-import { bestGpas, gradeMix } from '../targetPlan';
-import { formatGpa, type Plan } from '../types';
+import { bestGpas, gradeMix, targetTrajectory } from '../targetPlan';
+import { formatGpa, semesterTermLabel, type Plan } from '../types';
 
 const PRESETS: { value: number; label: string }[] = [
   { value: 2, label: 'Mezuniyet sınırı' },
@@ -127,6 +128,7 @@ export function TargetPage({ plan }: { plan: Plan }) {
   const term = target == null ? null : termRequirement(plan, target);
   const graduation = target == null ? null : graduationRequirement(plan, summary, target);
   const best = bestGpas(plan, summary);
+  const trajectory = target == null ? [] : targetTrajectory(plan, summary, target);
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
@@ -208,6 +210,19 @@ export function TargetPage({ plan }: { plan: Plan }) {
         </div>
       )}
 
+      {trajectory.length > 0 && (
+        <section className="card flex flex-col gap-3" aria-labelledby="target-trajectory-title">
+          <div>
+            <h2 id="target-trajectory-title" className="text-lg font-bold tracking-tight">
+              {t('Dönem dönem yol haritası')}
+            </h2>
+            <p className="muted text-xs">
+              {t('DNO: o dönem tutman gereken ortalama. GNO: onu tutturursan dönem sonunda olacağın (dönem başına yaklaşık 30 AKTS).')}
+            </p>
+          </div>
+          <GpaChart terms={trajectory} termLabel={(s) => semesterTermLabel(s, plan.startYear)} />
+        </section>
+      )}
       {target != null && <TargetSuggestionCard plan={plan} target={target} />}
       <RetakeGainsCard plan={plan} />
     </div>

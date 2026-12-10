@@ -1,8 +1,9 @@
 // Hedef GNO sayfasının hesapları; not katsayıları ve GNO kuralı target.ts ile termPicks.ts'ten gelir.
+import { ECTS_PER_TERM, gradedTerms, inProgress } from './academic';
 import { t } from './i18n';
-import { GRADE_POINTS, gpaOf, gpaTotals, graduationBase, latestGraded, termRequirement } from './target';
+import { GRADE_POINTS, gpaOf, gpaTotals, graduationBase, latestGraded, requirement, termRequirement } from './target';
 import { currentCourses, projectTerm, type PickGrade, type TermPicks } from './termPicks';
-import type { GpaSummary, LetterGrade, Plan, PlanCourse } from './types';
+import type { GpaSummary, LetterGrade, Plan, PlanCourse, SemesterGpa } from './types';
 
 /** Geçer notlar, düşükten yükseğe. */
 const LADDER = ['DD', 'DC', 'CC', 'CB', 'BB', 'BA', 'AA'] as const satisfies readonly LetterGrade[];
@@ -53,6 +54,32 @@ export function bestGpas(plan: Plan, summary: GpaSummary | null): { term: number
     graduation:
       rest && gpaOf({ points: rest.base.points + GRADE_POINTS.AA! * rest.remaining, ects: rest.base.ects + rest.remaining }),
   };
+}
+
+/**
+ * Mezuniyete kadar dönem dönem: her dönem tutulması gereken ortalama (termGpa) ve onunla dönem sonu GNO
+ * (cumulativeGpa). İlk dönem şu an alınan derslerdir, sonrası dönem başına {@link ECTS_PER_TERM} AKTS.
+ * Hedef yetmiyorsa her dönem 4,00 ile gösterilir; hedef güvendeyse ya da mezuniyet tamamsa boş.
+ */
+export function targetTrajectory(plan: Plan, summary: GpaSummary | null, target: number): SemesterGpa[] {
+  const rest = graduationBase(plan, summary);
+  if (!rest) return [];
+  const need = requirement(rest.base, rest.remaining, target);
+  if (need.kind === 'secured') return [];
+  const average = need.kind === 'needed' ? need.average : 4;
+  const ongoing = currentCourses(plan).reduce((sum, c) => sum + c.ects, 0);
+  let semester = inProgress(plan).semester ?? (gradedTerms(summary).at(-1)?.semester ?? 0) + 1;
+  let remaining = rest.remaining;
+  let { points, ects } = rest.base;
+  const terms: SemesterGpa[] = [];
+  while (remaining > 0) {
+    const size = Math.min(remaining, terms.length === 0 && ongoing > 0 ? ongoing : ECTS_PER_TERM);
+    points += average * size;
+    ects += size;
+    remaining -= size;
+    terms.push({ semester: semester++, label: '', termGpa: average, termEcts: size, cumulativeGpa: gpaOf({ points, ects }) });
+  }
+  return terms;
 }
 
 /** Tekrar alınıp yükseltilebilecek notlar. */

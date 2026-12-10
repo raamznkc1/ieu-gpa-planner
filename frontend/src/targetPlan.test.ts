@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { gradeMix, retakeGains, suggestGrades } from './targetPlan';
-import { course, samplePlan } from './test/fixtures';
+import { gradeMix, retakeGains, suggestGrades, targetTrajectory } from './targetPlan';
+import { course, samplePlan, sampleSummary } from './test/fixtures';
 
 const plan = {
   ...samplePlan,
@@ -41,5 +41,14 @@ describe('tekrar alma etkisi', () => {
       ['B', 0.89],
       ['A', 0.71],
     ]);
+  });
+});
+
+describe('dönem dönem gereken ortalama', () => {
+  it('bu dönemden başlar, kalan AKTS bitince durur ve hedefte biter', () => {
+    const terms = targetTrajectory(samplePlan, sampleSummary, 3.5);
+    expect(terms[0]).toMatchObject({ semester: 2, termEcts: 6 });
+    expect(terms.reduce((sum, x) => sum + x.termEcts, 0)).toBe(222);
+    expect(terms.at(-1)!.cumulativeGpa).toBeGreaterThanOrEqual(3.5);
   });
 });
