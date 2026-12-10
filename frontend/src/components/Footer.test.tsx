@@ -32,7 +32,7 @@ describe('Footer', () => {
     expect(note).toHaveTextContent('günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme ve hedef belirleme');
     expect(note).toHaveTextContent('Çerez kullanılmaz; IP adresin');
     expect(note).toHaveTextContent('Do Not Track');
-    expect(note).toHaveTextContent('24 saat kullanılmazsa silinir');
+    expect(note).toHaveTextContent('2 saat kullanılmayınca silinir');
     expect(note).toHaveTextContent('sunucuya gönderilmez');
   });
 

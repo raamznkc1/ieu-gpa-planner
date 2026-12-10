@@ -17,9 +17,12 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     /** Misafirin son etkinlik anını yazar. */
     @Modifying
-    @Query("update AppUser u set u.lastActiveAt = :now where u.id = :id and u.guest = true")
+    @Query("update AppUser u set u.lastActiveAt = :now, u.endRequestedAt = null where u.id = :id and u.guest = true")
     int touchGuest(@Param("id") Long id, @Param("now") Instant now);
 
     /** Verilen andan beri hareketsiz misafirler. */
     List<AppUser> findByGuestTrueAndLastActiveAtBefore(Instant cutoff);
+
+    /** Sekmesi verilen andan önce kapanmış ve geri gelmemiş misafirler. */
+    List<AppUser> findByGuestTrueAndEndRequestedAtBefore(Instant cutoff);
 }

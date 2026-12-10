@@ -147,6 +147,7 @@ Giriş, kayıt, doğrulama, şifre sıfırlama, misafir girişi ve herkese açı
 | POST   | `/api/auth/register` · `/verify` · `/resend-code` · `/login` | Kayıt, 6 haneli kodla doğrulama, giriş |
 | POST   | `/api/auth/forgot-password` · `/reset-password` · `/change-password` | Şifre işlemleri |
 | POST   | `/api/auth/guest` | Misafir oturumu (IP başına sınırlı) |
+| POST   | `/api/auth/guest/end` | Misafirin sekmesi kapandı (gövdede token); veriler silinir |
 | POST   | `/api/auth/logout-all` | Bütün cihazlardan çık |
 | GET/PUT | `/api/auth/me` · `/api/auth/profile` | Kullanıcı bilgisi, ad |
 | GET    | `/api/curricula` · `/api/curricula/{bölüm}/{program}` | Bölümler, dersler ve havuzlar |

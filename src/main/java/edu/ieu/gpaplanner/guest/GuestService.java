@@ -16,6 +16,9 @@ import edu.ieu.gpaplanner.user.AppUserRepository;
 import edu.ieu.gpaplanner.user.AuthResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class GuestService {
 
-    public static final Duration INACTIVE_LIMIT = Duration.ofHours(24);
+    public static final Duration INACTIVE_LIMIT = Duration.ofHours(2);
+    /** Sekme kapandı bildiriminden sonra silmeden önce beklenen süre: sayfa yenileyen geri gelir. */
+    public static final Duration END_GRACE = Duration.ofSeconds(60);
     /** Aynı IP adresinden bir saatte açılabilecek en fazla misafir. */
     public static final int MAX_PER_HOUR = 10;
     static final String EMAIL_DOMAIN = "@guest.invalid";
@@ -40,10 +45,12 @@ public class GuestService {
     private final JwtService jwtService;
     private final StatsService stats;
     private final Clock clock;
+    private final JwtDecoder jwtDecoder;
     private final IpRateLimiter limiter;
 
     public GuestService(AppUserRepository users, StudyPlanRepository plans, JwtService jwtService, StatsService stats,
-            Clock clock) {
+            Clock clock, JwtDecoder jwtDecoder) {
+        this.jwtDecoder = jwtDecoder;
         this.users = users;
         this.plans = plans;
         this.jwtService = jwtService;
@@ -81,16 +88,36 @@ public class GuestService {
     }
 
     /** Saatte bir: 24 saattir hareketsiz misafirleri planlarıyla birlikte siler. */
-    @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT10M")
+    /** Sekme kapanma bildirimi (sendBeacon başlık gönderemediği için token gövdede). Geçersiz token yok sayılır. */
+    public void requestEnd(String token) {
+        try {
+            Jwt jwt = jwtDecoder.decode(token.trim());
+            users.findById(Long.valueOf(jwt.getSubject()))
+                    .filter(u -> u.isGuest() && u.getEmail().equals(jwt.getClaimAsString("email")))
+                    .ifPresent(u -> u.requestEnd(clock.instant()));
+        } catch (JwtException | NumberFormatException e) {
+            log.debug("Geçersiz misafir kapatma isteği");
+        }
+    }
+
+    @Scheduled(fixedDelayString = "PT30S", initialDelayString = "PT1M")
+    public void deleteEnded() {
+        delete(users.findByGuestTrueAndEndRequestedAtBefore(clock.instant().minus(END_GRACE)));
+    }
+
+    @Scheduled(fixedDelayString = "PT10M", initialDelayString = "PT10M")
     public void deleteInactive() {
         Instant cutoff = clock.instant().minus(INACTIVE_LIMIT);
-        List<AppUser> stale = users.findByGuestTrueAndLastActiveAtBefore(cutoff);
+        delete(users.findByGuestTrueAndLastActiveAtBefore(cutoff));
+    }
+
+    private void delete(List<AppUser> stale) {
         for (AppUser guest : stale) {
             plans.findByOwner(guest).ifPresent(plans::delete);
             users.delete(guest);
         }
         if (!stale.isEmpty()) {
-            log.info("{} hareketsiz misafir silindi", stale.size());
+            log.info("{} misafir silindi", stale.size());
         }
     }
 

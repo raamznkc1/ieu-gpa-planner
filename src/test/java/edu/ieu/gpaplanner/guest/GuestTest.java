@@ -111,13 +111,35 @@ class GuestTest {
         choosePlan(active);
         choosePlan(idle);
 
-        clock.advance(Duration.ofHours(20));
+        clock.advance(Duration.ofMinutes(90));
         active.perform(get("/api/plan")).andExpect(status().isOk());
-        clock.advance(Duration.ofHours(5));
+        clock.advance(Duration.ofMinutes(45));
         guests.deleteInactive();
 
         idle.perform(get("/api/plan")).andExpect(status().isUnauthorized());
         active.perform(get("/api/plan")).andExpect(status().isOk());
+        assertThat(plans.count()).isEqualTo(1);
+    }
+
+    @Test
+    void closingTheTabDeletesTheGuestButReloadingDoesNot() throws Exception {
+        String closedToken = startGuest();
+        String reloadedToken = startGuest();
+        MockMvc closed = TestAuth.asUser(context, closedToken);
+        MockMvc reloaded = TestAuth.asUser(context, reloadedToken);
+        choosePlan(closed);
+        choosePlan(reloaded);
+
+        for (String token : new String[] { closedToken, reloadedToken, "bozuk" }) {
+            anonymous.perform(post("/api/auth/guest/end").contentType(MediaType.TEXT_PLAIN).content(token))
+                    .andExpect(status().isNoContent());
+        }
+        reloaded.perform(get("/api/plan")).andExpect(status().isOk());
+        clock.advance(GuestService.END_GRACE.plusSeconds(1));
+        guests.deleteEnded();
+
+        closed.perform(get("/api/plan")).andExpect(status().isUnauthorized());
+        reloaded.perform(get("/api/plan")).andExpect(status().isOk());
         assertThat(plans.count()).isEqualTo(1);
     }
 

@@ -285,6 +285,16 @@ export function App() {
   }
 
   // Misafir kayıt/giriş ekranına geçtiyse (oturum sekmede kalır; doğrulanınca plan yeni hesaba taşınır)
+  const guestToken = session?.guest ? session.token : null;
+  useEffect(() => {
+    if (!guestToken) return;
+    const end = (e: PageTransitionEvent) => {
+      if (!e.persisted) api.endGuest(guestToken);
+    };
+    window.addEventListener('pagehide', end);
+    return () => window.removeEventListener('pagehide', end);
+  }, [guestToken]);
+
   const guestOnAuthPage =
     session?.guest && (screen.kind !== 'login' || ['/giris', '/kayit'].includes(pathname.replace(/\/+$/, '')));
   if (session && screen.kind !== 'forgot' && !guestOnAuthPage) {

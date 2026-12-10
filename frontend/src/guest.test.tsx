@@ -38,6 +38,21 @@ describe('Kayıt olmadan deneme', () => {
     expect(localStorage.getItem('ieu-gpa-token')).toBeNull();
   });
 
+  it('sekme kapanınca misafir token\'ıyla silme isteği gönderir; geri/ileri önbelleğinde göndermez', async () => {
+    const sendBeacon = vi.fn(() => true);
+    Object.defineProperty(navigator, 'sendBeacon', { value: sendBeacon, configurable: true });
+    sessionStorage.setItem('ieu-gpa-guest-token', 'misafir');
+    mockGuestApi(samplePlan);
+    render(<App />);
+    await screen.findByText(/Kayıt olmadan kullanıyorsun/);
+
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    expect(sendBeacon).not.toHaveBeenCalled();
+    window.dispatchEvent(new PageTransitionEvent('pagehide'));
+    expect(sendBeacon).toHaveBeenCalledWith('/api/auth/guest/end', 'misafir');
+    expect(sessionStorage.getItem('ieu-gpa-guest-token')).toBe('misafir');
+  });
+
   it('misafire şerit, transkript sayfasında yükleme notu ve menüde "Kayıt ol" gösterilir', async () => {
     window.history.replaceState(null, '', '/transkript');
     sessionStorage.setItem('ieu-gpa-guest-token', 'misafir');

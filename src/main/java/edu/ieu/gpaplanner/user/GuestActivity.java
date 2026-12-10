@@ -29,7 +29,7 @@ public class GuestActivity {
     public void touch(AppUser guest) {
         Instant now = clock.instant();
         Instant last = guest.getLastActiveAt();
-        if (last == null || last.plus(RESOLUTION).isBefore(now)) {
+        if (last == null || guest.getEndRequestedAt() != null || last.plus(RESOLUTION).isBefore(now)) {
             users.touchGuest(guest.getId(), now);
         }
     }

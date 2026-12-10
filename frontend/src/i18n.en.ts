@@ -81,8 +81,8 @@ export const EN: Record<string, string> = {
     "Your transcript PDF is read only in your browser and never uploaded.",
   "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme ve hedef belirleme.":
     "To see how much the site is used, only daily totals are kept: page views (by page name), daily unique visitors, new sign-ups, tries without signing up, transcript imports and targets set.",
-  'Kayıt olmadan denerken girdiğin notlar geçici bir misafir hesabında tutulur ve 24 saat kullanılmazsa silinir.':
-    'Grades you enter while trying without signing up are kept in a temporary guest account and deleted after 24 hours of inactivity.',
+  'Kayıt olmadan denerken girdiğin ve transkriptten yüklediğin notlar geçici bir misafir hesabında tutulur; sekmeyi kapatınca silinir, silme isteği ulaşmazsa 2 saat kullanılmayınca silinir.':
+    'Grades you enter or upload from a transcript without signing up are kept in a temporary guest account; they are deleted when you close the tab, or after 2 hours of inactivity if that request does not arrive.',
   // --- Misafir (kayıt olmadan deneme) ---
   'Kayıt olmadan dene': 'Try without signing up',
   'Ücretsiz kayıt ol': 'Sign up for free',

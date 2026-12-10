@@ -221,6 +221,9 @@ export const api = {
   trackTarget: () => request<void>('/stats/target', { method: 'POST', keepalive: true }),
   deleteFeedback: (id: number) => request<void>(`/admin/feedback/${id}`, { method: 'DELETE' }),
   /** Kayıt olmadan dene: geçici misafir oturumu. */
+  /** Sekme kapanırken: sunucu misafiri siler (sayfa yenilenirse yeni istekler silmeyi iptal eder). */
+  endGuest: (token: string) => navigator.sendBeacon?.('/api/auth/guest/end', token),
+
   startGuest: async (): Promise<Session> => {
     const { token } = await request<{ token: string }>('/auth/guest', { method: 'POST' }, true);
     return { token, email: '', guest: true };

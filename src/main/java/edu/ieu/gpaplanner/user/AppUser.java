@@ -45,12 +45,15 @@ public class AppUser {
     @Column(length = MAX_DISPLAY_NAME)
     private String displayName;
 
-    /** Kayıt olmadan deneyen geçici kullanıcı; 24 saat hareketsiz kalınca planıyla birlikte silinir. */
+    /** Kayıt olmadan deneyen geçici kullanıcı; sekme kapanınca ya da 2 saat hareketsiz kalınca silinir. */
     @Column(nullable = false, columnDefinition = "boolean default false not null")
     private boolean guest;
 
     /** Misafirin son etkinliği (silme için); kayıtlı kullanıcıda null. */
     private Instant lastActiveAt;
+
+    /** Misafirin sekmesinin kapandığı bildirildiği an; yeni bir istek gelirse (sayfa yenileme) temizlenir. */
+    private Instant endRequestedAt;
 
     protected AppUser() {
         // JPA için gerekli boş yapıcı
@@ -72,6 +75,14 @@ public class AppUser {
 
     public boolean isGuest() {
         return guest;
+    }
+
+    public Instant getEndRequestedAt() {
+        return endRequestedAt;
+    }
+
+    public void requestEnd(Instant now) {
+        endRequestedAt = now;
     }
 
     public Instant getLastActiveAt() {
