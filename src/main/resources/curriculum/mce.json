@@ -59,7 +59,7 @@
         { "code": "ELEC 004", "name": "Elective Course IV", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 005", "name": "Elective Course V", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "TMD 002", "name": "Complementary Engineering Courses", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "COMPLEMENTARY" },
-        { "code": "MCEST 406", "name": "Engineering Summer Training (4 weeks)", "ects": 5, "semester": 8, "type": "COMPULSORY", "pool": null },
+        { "code": "MCEST 406", "name": "Engineering Summer Training (4 weeks)", "ects": 5, "semester": 8, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "ELEC 006", "name": "Elective Course VI", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" }
       ],
       "pools": [
@@ -184,7 +184,7 @@
         { "code": "ELEC 005", "name": "Elective Course V", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 8, "type": "COMPULSORY", "pool": null },
         { "code": "POOL 007", "name": "GEC-Innovation and Entreprenuership", "ects": 4, "semester": 8, "type": "POOL", "pool": "POOL 007" },
-        { "code": "MCEST 406", "name": "Engineering Summer Training (4 weeks)", "ects": 6, "semester": 8, "type": "COMPULSORY", "pool": null }
+        { "code": "MCEST 406", "name": "Engineering Summer Training (4 weeks)", "ects": 6, "semester": 8, "type": "COMPULSORY", "pool": null, "graded": false }
       ],
       "pools": [
         {

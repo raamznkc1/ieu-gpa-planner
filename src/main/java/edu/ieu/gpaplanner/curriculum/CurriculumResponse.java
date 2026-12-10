@@ -23,10 +23,12 @@ public final class CurriculumResponse {
     }
 
     /** Dönem satırı; {@code poolKey} seçmeli/GEC yerlerinde dolu. */
-    public record Course(int semester, String code, String name, int ects, CourseType type, String poolKey) {
+    public record Course(int semester, String code, String name, int ects, CourseType type, String poolKey,
+            boolean graded) {
 
         static Course from(CurriculumCourse c) {
-            return new Course(c.getSemester(), c.getCode(), c.getName(), c.getEcts(), c.getType(), c.getPoolKey());
+            return new Course(c.getSemester(), c.getCode(), c.getName(), c.getEcts(), c.getType(), c.getPoolKey(),
+                    c.isGraded());
         }
     }
 

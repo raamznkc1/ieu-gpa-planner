@@ -101,7 +101,7 @@ public class CurriculumLoader implements SmartInitializingSingleton {
             int position = 0;
             for (CurriculumData.Course c : program.courses()) {
                 curriculum.addCourse(new CurriculumCourse(c.semester(), position++, c.code(), c.name(), c.ects(),
-                        c.type(), c.pool()));
+                        c.type(), c.pool(), !Boolean.FALSE.equals(c.graded())));
             }
             for (CurriculumData.Pool pool : program.pools()) {
                 for (CurriculumData.PoolEntry c : pool.courses()) {

@@ -18,7 +18,8 @@ public final class CurriculumData {
             String sourceTitle, int totalEcts, List<Course> courses, List<Pool> pools) {
     }
 
-    public record Course(String code, String name, int ects, int semester, CourseType type, String pool) {
+    public record Course(String code, String name, int ects, int semester, CourseType type, String pool,
+            Boolean graded) {
     }
 
     public record Pool(String key, String name, List<PoolEntry> courses) {

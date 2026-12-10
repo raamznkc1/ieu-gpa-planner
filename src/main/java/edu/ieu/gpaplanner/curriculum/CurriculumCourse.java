@@ -53,12 +53,17 @@ public class CurriculumCourse {
     @Column(length = 20)
     private String poolKey;
 
+    /** false: harf notu yok, S/U ile notlanır (staj). null (eski satır) = notlu. */
+    @Column
+    private Boolean graded;
+
     protected CurriculumCourse() {
         // JPA için gerekli boş yapıcı
     }
 
     public CurriculumCourse(int semester, int position, String code, String name, int ects, CourseType type,
-            String poolKey) {
+            String poolKey, boolean graded) {
+        this.graded = graded;
         this.semester = semester;
         this.position = position;
         this.code = code;
@@ -102,6 +107,10 @@ public class CurriculumCourse {
 
     public CourseType getType() {
         return type;
+    }
+
+    public boolean isGraded() {
+        return !Boolean.FALSE.equals(graded);
     }
 
     public String getPoolKey() {
