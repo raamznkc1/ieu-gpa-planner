@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
@@ -178,8 +178,8 @@ describe('Genel Bakış', () => {
     localStorage.setItem('ieu-gpa-term-picks', JSON.stringify({ 'SE 116': 'BA' }));
     mockSignedIn();
     const simulate = vi
-      .spyOn(api, 'simulate')
-      .mockResolvedValue({ currentGpa: 3.17, currentEcts: 18, simulatedGpa: 3.25, simulatedEcts: 24, difference: 0.08 });
+      .spyOn(api, 'simulateTerms')
+      .mockResolvedValue({ currentGpa: 3.17, currentEcts: 18, simulatedGpa: 3.25, simulatedEcts: 24, difference: 0.08, terms: [] });
     render(<App />);
     const card = await screen.findByRole('region', { name: 'Öneri' });
     expect(card).toHaveTextContent("Tekrar alman gereken düşük notlu ders yok. GNO'nu en çok en yüksek AKTS'li derslerin etkiler");
@@ -189,8 +189,9 @@ describe('Genel Bakış', () => {
 
     await userEvent.click(within(card).getByRole('button', { name: 'Simülasyonda dene' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Not Simülasyonu' })).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: '1. ders kodu' })).toHaveValue('SE 116');
-    expect(simulate).toHaveBeenCalledWith([{ courseCode: 'SE 116', ects: 6, grade: 'BA' }]);
+    expect(screen.getByLabelText('SE 116 notu')).toHaveValue('BA');
+    await waitFor(() => expect(simulate).toHaveBeenCalled());
+    expect(JSON.stringify(simulate.mock.calls.at(-1))).toContain('{"courseCode":"SE 116","ects":6,"grade":"BA"}');
   });
 
   it('Öneri: hedef varsa ipucunda bu dönem gereken ortalamayı söyler', async () => {
