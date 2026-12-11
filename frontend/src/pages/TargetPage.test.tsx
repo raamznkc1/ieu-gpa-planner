@@ -37,6 +37,20 @@ describe('Hedef GNO', () => {
     await waitFor(() => expect(api.updateTarget).toHaveBeenLastCalledWith(3.25));
   });
 
+  it('yol haritasında gerçek AKTS ile dönem şeritleri, kilometre taşları ve simülasyona geçiş vardır', async () => {
+    mockSignedIn();
+    render(<App />);
+    await openWith('3,50');
+    const road = screen.getByRole('region', { name: 'Dönem dönem yol haritası' });
+    expect(within(road).queryByText('Tablo olarak göster')).not.toBeInTheDocument();
+    expect(within(road).getByText(/Onur 3,00 · şimdiden geçtin/)).toBeInTheDocument();
+    expect(within(road).getByText(/Yüksek onur 3,50 · /)).toBeInTheDocument();
+    expect(within(road).getByText(/6 AKTS · gereken DNO/)).toBeInTheDocument();
+    await userEvent.click(within(road).getAllByRole('button', { name: /simülasyonda dene/ })[0]);
+    expect(window.location.pathname).toBe('/simulasyon');
+    expect(await screen.findByLabelText('SE 116 notu')).toHaveValue('AA');
+  });
+
   it('tarayıcıdaki eski hedefi hesaba taşır; hesaptaki hedef varsa onu gösterir', async () => {
     localStorage.setItem('ieu-gpa-target', '3,25');
     mockSignedIn();

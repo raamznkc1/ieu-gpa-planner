@@ -10,6 +10,12 @@ interface Props {
   series?: SeriesKey[];
   /** İpucunda dönem numarasının yanına yazılacak takvim etiketi (ör. "2025-26 Bahar"). */
   termLabel?: (semester: number) => string | null;
+  /** Bu dönemden başlayan GNO noktaları gerçek değil hedefe giden tahmindir: kesikli çizgi (yalnızca GNO serisi). */
+  futureFrom?: number;
+  /** Yatay hedef çizgisi. */
+  target?: number;
+  /** "Tablo olarak göster" bölümü (varsayılan açık). */
+  table?: boolean;
 }
 
 /** GNO düz çizgi ve altı dolgulu; DNO kesikli çizgi (renk körlüğünde ve baskıda da ayrılsın). */
@@ -43,7 +49,7 @@ export function chartTerms(terms: SemesterGpa[]): SemesterGpa[] {
 }
 
 /** Dönemlere göre DNO ve GNO çizgi grafiği (bağımlılıksız SVG). */
-export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'], termLabel }: Props) {
+export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'], termLabel, futureFrom, target, table = true }: Props) {
   const data = chartTerms(terms);
   const SERIES = ALL_SERIES.filter((s) => shown.includes(s.key));
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -64,11 +70,15 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'], 
   const plotW = width - M.left - M.right;
   const plotH = HEIGHT - M.top - M.bottom;
   const x = (i: number) => M.left + (data.length === 1 ? plotW / 2 : (i * plotW) / (data.length - 1));
-  const ticks = yDomain(SERIES.flatMap((s) => data.flatMap((t) => (t[s.key] == null ? [] : [t[s.key]!]))));
+  const ticks = yDomain([
+    ...SERIES.flatMap((s) => data.flatMap((t) => (t[s.key] == null ? [] : [t[s.key]!]))),
+    ...(target != null ? [target] : []),
+  ]);
+  const isFuture = (i: number) => futureFrom != null && data[i].semester >= futureFrom;
   const y = (v: number) => M.top + plotH - ((v - ticks[0]) / (4 - ticks[0])) * plotH;
 
   /** Ardışık notlu noktaları ayrı çizgi parçalarına böler (notsuz dönemde çizgi kesilir). */
-  function segments(key: SeriesKey): { d: string; area: string }[] {
+  function segments(key: SeriesKey, part: 'all' | 'past' | 'future' = 'all'): { d: string; area: string }[] {
     const out: { d: string; area: string }[] = [];
     let current: [number, number][] = [];
     const flush = () => {
@@ -80,7 +90,11 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'], 
     };
     data.forEach((t, i) => {
       const v = t[key];
-      if (v == null) flush();
+      // Kesikli parça son gerçek noktadan başlar, çizgi kopmasın
+      const inPart =
+        part === 'all' ||
+        (part === 'past' ? !isFuture(i) : isFuture(i) || (i + 1 < data.length && isFuture(i + 1)));
+      if (v == null || !inPart) flush();
       else current.push([x(i), y(v)]);
     });
     flush();
@@ -149,6 +163,25 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'], 
         ))}
       </div>
 
+      {futureFrom != null && (
+        <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-hidden="true">
+          <span className="inline-flex items-center gap-1.5">
+            <svg width="22" height="10"><line x1="2" y1="5" x2="20" y2="5" stroke="var(--series-gno)" strokeWidth="2.5" strokeLinecap="round" /></svg>
+            {tr('Gerçek GNO')}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <svg width="22" height="10"><line x1="2" y1="5" x2="20" y2="5" stroke="var(--series-gno)" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 3" /></svg>
+            {tr('Hedefe giden GNO')}
+          </span>
+          {target != null && (
+            <span className="inline-flex items-center gap-1.5">
+              <svg width="22" height="10"><line x1="2" y1="5" x2="20" y2="5" stroke="var(--series-dno)" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="2 4" /></svg>
+              {tr('Hedef')}
+            </span>
+          )}
+        </div>
+      )}
+
       <div ref={wrapRef} className="relative">
         <svg
           width={width}
@@ -207,19 +240,32 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'], 
 
           {/* GNO çizgisinin altı hafif turuncu */}
           {shown.includes('cumulativeGpa') &&
-            segments('cumulativeGpa').map((seg, k) => (
+            segments('cumulativeGpa', 'past').map((seg, k) => (
               <path key={`area-${k}`} d={seg.area} fill={`url(#${gradient})`} data-testid="gno-area" />
             ))}
 
-          {SERIES.map((s) =>
-            segments(s.key).map((seg, k) => (
+          {/* hedef çizgisi */}
+          {target != null && (
+            <g data-testid="target-line">
+              <line x1={M.left} x2={width - M.right} y1={y(target)} y2={y(target)} stroke="var(--series-dno)" strokeWidth="1.5" strokeDasharray="2 4" strokeLinecap="round" />
+              <text x={M.left + 4} y={y(target) - 5} fontSize="11" fontWeight={600} fill="var(--viz-text)">
+                {tr('Hedef')} {formatGpa(target)}
+              </text>
+            </g>
+          )}
+
+          {SERIES.flatMap((s) =>
+            (futureFrom != null && s.key === 'cumulativeGpa'
+              ? [...segments(s.key, 'past').map((seg) => ({ seg, dash: s.dash })), ...segments(s.key, 'future').map((seg) => ({ seg, dash: '6 5' }))]
+              : segments(s.key).map((seg) => ({ seg, dash: s.dash }))
+            ).map(({ seg, dash }, k) => (
               <path
                 key={`${s.key}-${k}`}
                 d={seg.d}
                 fill="none"
                 stroke={s.color}
-                strokeDasharray={s.dash}
-                strokeWidth={s.dash ? 2 : 2.5}
+                strokeDasharray={dash}
+                strokeWidth={dash ? 2 : 2.5}
                 strokeLinejoin="round"
                 strokeLinecap="round"
               />
@@ -233,8 +279,8 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'], 
                   cx={x(i)}
                   cy={y(t[s.key]!)}
                   r={active === i ? 5.5 : 4}
-                  fill={s.color}
-                  stroke="var(--viz-surface)"
+                  fill={futureFrom != null && s.key === 'cumulativeGpa' && isFuture(i) ? 'var(--viz-surface)' : s.color}
+                  stroke={futureFrom != null && s.key === 'cumulativeGpa' && isFuture(i) ? s.color : 'var(--viz-surface)'}
                   strokeWidth="2"
                   className="transition-[r] duration-150"
                 />
@@ -294,6 +340,7 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'], 
         )}
       </div>
 
+      {table && (
       <details className="mt-3 text-sm">
         <summary className="btn-link w-fit cursor-pointer">{tr('Tablo olarak göster')}</summary>
         <table className="mt-2 w-full max-w-md">
@@ -315,6 +362,7 @@ export function GpaChart({ terms, series: shown = ['cumulativeGpa', 'termGpa'], 
           </tbody>
         </table>
       </details>
+      )}
     </div>
   );
 }

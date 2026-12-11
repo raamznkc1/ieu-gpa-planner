@@ -15,8 +15,12 @@ import {
   useSavedTarget,
   type Requirement,
 } from '../target';
-import { bestGpas, gradeMix, targetTrajectory } from '../targetPlan';
-import { formatGpa, semesterTermLabel, type Plan } from '../types';
+import { gradedTerms } from '../academic';
+import { navigate } from '../routes';
+import { simTermName } from '../simulation';
+import { setPendingSimulation } from '../suggestions';
+import { bestGpas, countGrades, gradeMix, roadmapMilestones, targetRoadmap, type RoadmapTerm } from '../targetPlan';
+import { formatGpa, type Plan, type SemesterGpa } from '../types';
 
 const PRESETS: { value: number; label: string }[] = [
   { value: 2, label: 'Mezuniyet sınırı' },
@@ -128,7 +132,21 @@ export function TargetPage({ plan }: { plan: Plan }) {
   const term = target == null ? null : termRequirement(plan, target);
   const graduation = target == null ? null : graduationRequirement(plan, summary, target);
   const best = bestGpas(plan, summary);
-  const trajectory = target == null ? [] : targetTrajectory(plan, summary, target);
+  const roadmap = target == null ? [] : targetRoadmap(plan, summary, target);
+  const milestones = roadmapMilestones(summary?.cumulativeGpa, roadmap);
+  // Geçmiş dönemler gerçek GNO (notlu dönemler), sonrası hedefe giden tahmin
+  const chartTerms: SemesterGpa[] = [
+    ...gradedTerms(summary).filter((s) => roadmap.length === 0 || s.semester < roadmap[0].semester),
+    ...roadmap.map((r) => ({ semester: r.semester, label: '', termGpa: r.average, termEcts: r.ects, cumulativeGpa: r.cumulativeGpa })),
+  ];
+
+  function tryInSimulation(term: RoadmapTerm) {
+    setPendingSimulation(
+      term.courses.map((c) => ({ courseCode: c.courseCode, ects: c.ects, grade: c.grade })),
+      term.semester,
+    );
+    navigate('simulation');
+  }
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
@@ -210,17 +228,63 @@ export function TargetPage({ plan }: { plan: Plan }) {
         </div>
       )}
 
-      {trajectory.length > 0 && (
+      {roadmap.length > 0 && target != null && (
         <section className="card flex flex-col gap-3" aria-labelledby="target-trajectory-title">
           <div>
             <h2 id="target-trajectory-title" className="text-lg font-bold tracking-tight">
               {t('Dönem dönem yol haritası')}
             </h2>
             <p className="muted text-xs">
-              {t('DNO: o dönem tutman gereken ortalama. GNO: onu tutturursan dönem sonunda olacağın (dönem başına yaklaşık 30 AKTS).')}
+              {t('Geçmiş dönemler gerçek GNO; gelecek dönemler, her dönem gereken ortalamayı tutturursan hedefe giden GNO (müfredattaki dönem AKTS değerleriyle).')}
             </p>
           </div>
-          <GpaChart terms={trajectory} termLabel={(s) => semesterTermLabel(s, plan.startYear)} />
+          <ul className="flex flex-wrap gap-2" aria-label={t('Kilometre taşları')}>
+            {milestones.map((m) => (
+              <li
+                key={m.threshold}
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${m.status.kind === 'never' ? 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300'}`}
+              >
+                {m.threshold === 3 ? t('Onur') : t('Yüksek onur')} {formatGpa(m.threshold)} ·{' '}
+                {m.status.kind === 'done'
+                  ? t('şimdiden geçtin ✓')
+                  : m.status.kind === 'at'
+                    ? t('{term} sonunda', { term: simTermName(m.status.semester, plan.startYear) })
+                    : t('bu yolla yetişmiyor')}
+              </li>
+            ))}
+          </ul>
+          <GpaChart
+            terms={chartTerms}
+            series={['cumulativeGpa']}
+            futureFrom={roadmap[0].semester}
+            target={target}
+            table={false}
+            termLabel={(s) => simTermName(s, plan.startYear)}
+          />
+          <ol className="flex flex-col divide-y divide-slate-100 dark:divide-slate-800">
+            {roadmap.map((r) => (
+              <li key={r.semester} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm">
+                <span className="min-w-0 flex-1 basis-56">
+                  <span className="font-semibold">{simTermName(r.semester, plan.startYear)}</span>
+                  <span className="muted">
+                    {' '}
+                    · {t('{n} AKTS', { n: r.ects })} · {t('gereken DNO')}{' '}
+                  </span>
+                  <strong className="tabular-nums">{formatGpa(r.average)}</strong>
+                  {r.courses.length > 0 && (
+                    <span className="muted block text-xs">
+                      {t('Örnek:')} {countGrades(r.courses.map((c) => c.grade)).map((g) => `${g.count} ${g.grade}`).join(' + ')}
+                    </span>
+                  )}
+                </span>
+                {r.courses.length > 0 && (
+                  <button type="button" className="btn px-3 py-1 text-xs" onClick={() => tryInSimulation(r)} aria-label={t('{term} dönemini simülasyonda dene', { term: simTermName(r.semester, plan.startYear) })}>
+                    {t('Simülasyonda dene')}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>
         </section>
       )}
       {target != null && <TargetSuggestionCard plan={plan} target={target} />}

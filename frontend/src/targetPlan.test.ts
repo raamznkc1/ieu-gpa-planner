@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gradeMix, retakeGains, suggestGrades, targetTrajectory } from './targetPlan';
+import { gradeMix, retakeGains, suggestGrades, targetRoadmap, gradePlan, roadmapMilestones } from './targetPlan';
 import { course, samplePlan, sampleSummary } from './test/fixtures';
 
 const plan = {
@@ -44,11 +44,27 @@ describe('tekrar alma etkisi', () => {
   });
 });
 
-describe('dönem dönem gereken ortalama', () => {
-  it('bu dönemden başlar, kalan AKTS bitince durur ve hedefte biter', () => {
-    const terms = targetTrajectory(samplePlan, sampleSummary, 3.5);
-    expect(terms[0]).toMatchObject({ semester: 2, termEcts: 6 });
-    expect(terms.reduce((sum, x) => sum + x.termEcts, 0)).toBe(222);
+describe('dönem dönem yol haritası', () => {
+  it('müfredattaki gerçek dönem AKTS değerlerini kullanır, kalan AKTS bitince durur ve hedefte biter', () => {
+    const terms = targetRoadmap(samplePlan, sampleSummary, 3.5);
+    expect(terms[0]).toMatchObject({ semester: 2, ects: 6 });
+    expect(terms[1]).toMatchObject({ semester: 3, ects: 7 });
+    expect(terms[2]).toMatchObject({ semester: 4, ects: 30, courses: [] });
+    expect(terms.reduce((sum, x) => sum + x.ects, 0)).toBe(222);
     expect(terms.at(-1)!.cumulativeGpa).toBeGreaterThanOrEqual(3.5);
+  });
+
+  it('ortalamayı tutturan örnek notları büyük AKTS değerli derse önce verir', () => {
+    expect(gradePlan([4, 8], 3.7)).toEqual(['BA', 'AA']);
+    expect(gradePlan([6, 6], 4)).toEqual(['AA', 'AA']);
+    expect(gradePlan([], 3)).toEqual([]);
+  });
+
+  it('onur sınırlarının hangi dönemde geçileceğini söyler', () => {
+    const road = targetRoadmap(samplePlan, sampleSummary, 3.5);
+    const [honor, high] = roadmapMilestones(3.17, road);
+    expect(honor.status).toEqual({ kind: 'done' });
+    expect(high.status.kind).toBe('at');
+    expect(roadmapMilestones(2, [])[1].status).toEqual({ kind: 'never' });
   });
 });
