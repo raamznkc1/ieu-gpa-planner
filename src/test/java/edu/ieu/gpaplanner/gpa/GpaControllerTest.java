@@ -183,4 +183,30 @@ class GpaControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors['courses[0].grade']").exists());
     }
+
+    @Test
+    void multiTermSimulationGivesTermAndCumulativeGpa() throws Exception {
+        seed(); // mevcut GNO 3,00 (SE 115 AA, MATH 153 CC)
+        mockMvc.perform(post("/api/gpa/simulate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"terms": [
+                                  {"semester": 4, "courses": [
+                                    {"courseCode": "SE 116", "ects": 6, "grade": "AA"},
+                                    {"courseCode": "SE 117", "ects": 6, "grade": null},
+                                    {"courseCode": "CEST 400", "ects": 5, "grade": "AA"}]},
+                                  {"semester": 5, "courses": [
+                                    {"courseCode": "MATH 153", "ects": 6, "grade": "BB"}]}
+                                ]}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.terms", hasSize(2)))
+                .andExpect(jsonPath("$.terms[0].semester").value(4))
+                .andExpect(jsonPath("$.terms[0].termGpa").value(4.0))
+                .andExpect(jsonPath("$.terms[0].termEcts").value(6))
+                .andExpect(jsonPath("$.terms[0].cumulativeGpa").value(3.33))
+                // MATH 153 yeniden alındı (CC yerine BB): SE115 AA, SE116 AA, MATH153 BB (staj hesaba girmez)
+                .andExpect(jsonPath("$.terms[1].termGpa").value(3.0))
+                .andExpect(jsonPath("$.simulatedGpa").value(3.67));
+    }
 }

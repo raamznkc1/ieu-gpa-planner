@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeMap;
 
+import edu.ieu.gpaplanner.common.BadRequestException;
 import edu.ieu.gpaplanner.common.CourseCodes;
 import edu.ieu.gpaplanner.curriculum.UngradedCourses;
 import edu.ieu.gpaplanner.gpa.GpaCalculator.Attempt;
@@ -70,6 +71,12 @@ public class GpaService {
      * Böylece daha önce alınmış bir ders girilirse "tekrar" sayılır ve eski notun yerine geçer.
      */
     public SimulationResult simulate(SimulationRequest request) {
+        if (request.terms() != null && !request.terms().isEmpty()) {
+            return simulateTerms(request.terms());
+        }
+        if (request.courses() == null || request.courses().isEmpty()) {
+            throw new BadRequestException("En az bir ders girilmeli");
+        }
         List<PlanCourse> courses = planService.findCourses();
         List<Attempt> existing = courses.stream().map(PlanCourse::toAttempt).filter(GpaService::isGraded).toList();
         int nextOrder = courses.stream().mapToInt(PlanCourse::getSemester).max().orElse(0) + 1;
@@ -88,5 +95,41 @@ public class GpaService {
                 : simulated.gpa().subtract(current.gpa());
         return new SimulationResult(current.gpa(), current.countedEcts(),
                 simulated.gpa(), simulated.countedEcts(), difference);
+    }
+
+    /**
+     * Dönem listesi: dönemler numara sırasıyla, plandaki tüm dönemlerden sonra alınmış sayılır. Notu boş dersler
+     * ve stajlar hesaba girmez. Her dönem için DNO ve o dönem sonundaki GNO döner.
+     */
+    private SimulationResult simulateTerms(List<SimulationRequest.SimulatedTerm> terms) {
+        List<PlanCourse> courses = planService.findCourses();
+        List<Attempt> existing = courses.stream().map(PlanCourse::toAttempt).filter(GpaService::isGraded).toList();
+        int order = courses.stream().mapToInt(PlanCourse::getSemester).max().orElse(0);
+        Set<String> noGrade = ungraded.codes();
+
+        List<Attempt> soFar = new ArrayList<>(existing);
+        List<SimulationResult.TermResult> perTerm = new ArrayList<>();
+        List<SimulationRequest.SimulatedTerm> sorted = terms.stream()
+                .sorted(java.util.Comparator.comparing(SimulationRequest.SimulatedTerm::semester)).toList();
+        for (SimulationRequest.SimulatedTerm term : sorted) {
+            int termOrder = ++order;
+            List<Attempt> attempts = term.courses().stream()
+                    .filter(c -> c.grade() != null && !noGrade.contains(CourseCodes.normalize(c.courseCode())))
+                    .map(c -> new Attempt(CourseCodes.normalize(c.courseCode()), c.ects(), c.grade(), termOrder))
+                    .toList();
+            soFar.addAll(attempts);
+            GpaCalculator.Result termResult = GpaCalculator.termGpa(attempts);
+            BigDecimal cumulative = termResult.gpa() == null ? null : GpaCalculator.cumulativeGpa(soFar).gpa();
+            perTerm.add(new SimulationResult.TermResult(term.semester(), termResult.gpa(), termResult.countedEcts(),
+                    cumulative));
+        }
+
+        GpaCalculator.Result current = GpaCalculator.cumulativeGpa(existing);
+        GpaCalculator.Result simulated = GpaCalculator.cumulativeGpa(soFar);
+        BigDecimal difference = current.gpa() == null || simulated.gpa() == null
+                ? null
+                : simulated.gpa().subtract(current.gpa());
+        return new SimulationResult(current.gpa(), current.countedEcts(), simulated.gpa(), simulated.countedEcts(),
+                difference, perTerm);
     }
 }
