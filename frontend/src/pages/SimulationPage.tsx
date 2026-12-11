@@ -3,21 +3,35 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
 import { Simulator } from '../components/Simulator';
-import { clearPendingSimulation, pendingSimulation } from '../suggestions';
-import { isGraded, type Plan } from '../types';
+import { usePlanData } from '../planData';
+import { accountScenarios, guestScenarios } from '../scenarios';
+import { clearPendingSimulation, pendingSimulation, pendingSimulationSemester } from '../suggestions';
+import { useSavedTarget } from '../target';
+import type { Plan } from '../types';
 
-/** Not Simülasyonu: "Ya şu notları alırsam?" */
+/** Not Simülasyonu: "Ya şu notları alırsam?" Bu dönemden mezuniyete dönem dönem. */
 export function SimulationPage({ plan }: { plan: Plan }) {
-  const inProgress = plan.courses.filter((c) => c.status === 'IN_PROGRESS' && isGraded(c));
+  const { catalog, me } = usePlanData();
+  const target = useSavedTarget();
   const [initialRows] = useState(pendingSimulation);
+  const [initialSemester] = useState(pendingSimulationSemester);
   useEffect(clearPendingSimulation, []);
+  const store = me == null ? null : me.guest ? guestScenarios : accountScenarios;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex max-w-3xl flex-col gap-4">
       <PageHeader
         title={t('Not Simülasyonu')}
-        subtitle={t("Alacağın ya da tekrar alacağın derslerden beklediğin notları gir, GNO'nun ne olacağını gör.")}
+        subtitle={t("Bu dönemden mezuniyete derslere beklediğin notları seç, her dönemin DNO'sunu ve mezuniyet GNO'nu gör. Plana hiçbir şey yazılmaz.")}
       />
-      <Simulator pendingCourses={inProgress} onSimulate={api.simulate} initialRows={initialRows} />
+      <Simulator
+        plan={plan}
+        catalog={catalog}
+        onSimulate={api.simulateTerms}
+        initialRows={initialRows}
+        initialSemester={initialSemester}
+        target={target}
+        store={store}
+      />
     </div>
   );
 }

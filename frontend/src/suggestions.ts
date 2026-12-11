@@ -82,9 +82,14 @@ export function heavyCourses(plan: Plan, limit = 3): HeavyCourse[] {
 
 const SIMULATION_KEY = 'ieu-gpa-simulation';
 
-export function setPendingSimulation(rows: SimulatedCourse[]) {
+const SIMULATION_TERM_KEY = 'ieu-gpa-simulation-term';
+
+/** @param semester satırlar bu dönemin dersleridir (Hedef sayfasındaki dönem şeridinden); yoksa ilk karta işlenir */
+export function setPendingSimulation(rows: SimulatedCourse[], semester?: number) {
   try {
     sessionStorage.setItem(SIMULATION_KEY, JSON.stringify(rows));
+    if (semester != null) sessionStorage.setItem(SIMULATION_TERM_KEY, String(semester));
+    else sessionStorage.removeItem(SIMULATION_TERM_KEY);
   } catch {
     // depolama kapalıysa simülasyon boş açılır
   }
@@ -101,9 +106,20 @@ export function pendingSimulation(): SimulatedCourse[] | null {
   }
 }
 
+/** Bekleyen satırların ait olduğu dönem (varsa). */
+export function pendingSimulationSemester(): number | undefined {
+  try {
+    const n = Number(sessionStorage.getItem(SIMULATION_TERM_KEY));
+    return Number.isInteger(n) && n > 0 ? n : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function clearPendingSimulation() {
   try {
     sessionStorage.removeItem(SIMULATION_KEY);
+    sessionStorage.removeItem(SIMULATION_TERM_KEY);
   } catch {
     // yok sayılır
   }

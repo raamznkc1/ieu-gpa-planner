@@ -1,47 +1,102 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { guestScenarios } from '../scenarios';
+import { planCourse } from '../test-fixtures';
+import type { Plan, SimulationResult } from '../types';
 import { Simulator } from './Simulator';
 
-const result = { currentGpa: 2.35, currentEcts: 13, simulatedGpa: 3.27, simulatedEcts: 13, difference: 0.92 };
+const plan: Plan = {
+  departmentCode: 'se',
+  departmentName: 'SE',
+  curriculumCode: '2025',
+  curriculumLabel: '2025',
+  startYear: 2024,
+  courses: [
+    planCourse({ id: 1, semester: 1, courseCode: 'MATH 153', status: 'TAKEN', grade: 'FF' }),
+    planCourse({ id: 2, semester: 3, courseCode: 'SE 201', status: 'IN_PROGRESS' }),
+    planCourse({ id: 3, semester: 4, courseCode: 'SE 211', status: 'NOT_TAKEN' }),
+  ],
+};
+
+const result: SimulationResult = {
+  currentGpa: 0,
+  currentEcts: 6,
+  simulatedGpa: 3.1,
+  simulatedEcts: 18,
+  difference: 3.1,
+  terms: [
+    { semester: 3, termGpa: 3.5, termEcts: 6, cumulativeGpa: 1.75 },
+    { semester: 4, termGpa: 3, termEcts: 6, cumulativeGpa: 3.1 },
+  ],
+};
+
+beforeEach(() => sessionStorage.clear());
 
 describe('Simulator', () => {
-  it('girilen dersleri gönderir ve sonucu gösterir', async () => {
+  it('dönem kartlarını kurar, notları sunucuya gönderir ve özeti gösterir', async () => {
     const onSimulate = vi.fn().mockResolvedValue(result);
-    render(<Simulator pendingCourses={[]} onSimulate={onSimulate} />);
+    render(<Simulator plan={plan} catalog={[]} onSimulate={onSimulate} />);
 
-    await userEvent.type(screen.getByLabelText('1. ders kodu'), 'MATH 153');
-    await userEvent.selectOptions(screen.getByLabelText('1. ders notu'), 'AA');
-    await userEvent.click(screen.getByRole('button', { name: 'Hesapla' }));
+    expect(screen.getByRole('region', { name: '2025 Güz' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: '2026 Bahar' })).toBeInTheDocument();
 
-    expect(onSimulate).toHaveBeenCalledWith([{ courseCode: 'MATH 153', ects: 6, grade: 'AA' }]);
-    const status = await screen.findByRole('status');
-    expect(status).toHaveTextContent('GNO şu olur: 3,27');
-    expect(status).toHaveTextContent('+0,92');
-    expect(status).toHaveTextContent('şu an 2,35');
+    await userEvent.selectOptions(screen.getByLabelText('SE 201 notu'), 'AA');
+    await waitFor(() =>
+      expect(onSimulate).toHaveBeenLastCalledWith([
+        { semester: 3, courses: [{ courseCode: 'SE 201', ects: 6, grade: 'AA' }] },
+        { semester: 4, courses: [{ courseCode: 'SE 211', ects: 6, grade: null }] },
+      ]),
+    );
+    expect(await screen.findByRole('status', { name: '' })).toHaveTextContent('3,10');
+    expect(screen.getByText(/Yüksek onur|Onur \(3,00\)/)).toBeInTheDocument();
   });
 
-  it('şu an alınan dersleri tek tıkla ekler', async () => {
-    const onSimulate = vi.fn().mockResolvedValue({ ...result, difference: -0.1 });
-    render(
-      <Simulator
-        pendingCourses={[
-          { courseCode: 'SE 116', ects: 7 },
-          { courseCode: 'MATH 154', ects: 6 },
-        ]}
-        onSimulate={onSimulate}
-      />,
-    );
+  it('boş notları dönem bazında ve toplu doldurur', async () => {
+    const onSimulate = vi.fn().mockResolvedValue(result);
+    render(<Simulator plan={plan} catalog={[]} onSimulate={onSimulate} />);
 
-    await userEvent.click(screen.getByRole('button', { name: /Şu an aldığım 2 dersi ekle/ }));
-    expect(screen.getByLabelText('1. ders kodu')).toHaveValue('SE 116');
-    expect(screen.getByLabelText('2. ders kodu')).toHaveValue('MATH 154');
+    await userEvent.click(screen.getByRole('button', { name: '2026 Bahar boş notlarını BA yap' }));
+    expect(screen.getByLabelText('SE 211 notu')).toHaveValue('BA');
+    expect(screen.getByLabelText('SE 201 notu')).toHaveValue('');
+    await userEvent.click(screen.getByRole('button', { name: 'Bütün boş notları AA yap' }));
+    expect(screen.getByLabelText('SE 201 notu')).toHaveValue('AA');
+    expect(screen.getByLabelText('SE 211 notu')).toHaveValue('BA');
+  });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Hesapla' }));
-    expect(onSimulate).toHaveBeenCalledWith([
-      { courseCode: 'SE 116', ects: 7, grade: 'BB' },
-      { courseCode: 'MATH 154', ects: 6, grade: 'BB' },
-    ]);
-    expect(await screen.findByRole('status')).toHaveTextContent('−0,10');
+  it('dersi başka döneme taşır ve tekrar al ile ekler', async () => {
+    const onSimulate = vi.fn().mockResolvedValue(result);
+    render(<Simulator plan={plan} catalog={[]} onSimulate={onSimulate} />);
+
+    await userEvent.selectOptions(screen.getByLabelText('SE 211 dönemini değiştir'), '3');
+    expect(screen.getByRole('region', { name: '2025 Güz' })).toHaveTextContent('SE 211');
+
+    await userEvent.selectOptions(screen.getByLabelText('2025 Güz dönemine tekrar al'), 'MATH 153');
+    expect(screen.getByRole('region', { name: '2025 Güz' })).toHaveTextContent('MATH 153');
+    expect(screen.getByRole('region', { name: '2025 Güz' })).toHaveTextContent('tekrar');
+  });
+
+  it('senaryoyu adıyla kaydeder, yükler ve siler', async () => {
+    const onSimulate = vi.fn().mockResolvedValue(result);
+    render(<Simulator plan={plan} catalog={[]} onSimulate={onSimulate} store={guestScenarios} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Bütün boş notları BB yap' }));
+    await userEvent.type(screen.getByLabelText('Senaryo adı'), 'Iyimser');
+    await userEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+    expect(await screen.findByText('"Iyimser" kaydedildi')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Senaryoyu sıfırla' }));
+    expect(screen.getByLabelText('SE 201 notu')).toHaveValue('');
+    await userEvent.selectOptions(screen.getByLabelText('Kayıtlı senaryolar'), 'Iyimser');
+    expect(screen.getByLabelText('SE 201 notu')).toHaveValue('BB');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sil' }));
+    await waitFor(() => expect(screen.queryByLabelText('Kayıtlı senaryolar')).not.toBeInTheDocument());
+  });
+
+  it('öneri kartından gelen satırlar notları doldurur', async () => {
+    const onSimulate = vi.fn().mockResolvedValue(result);
+    render(<Simulator plan={plan} catalog={[]} onSimulate={onSimulate} initialRows={[{ courseCode: 'SE 201', ects: 6, grade: 'BA' }]} />);
+    expect(screen.getByLabelText('SE 201 notu')).toHaveValue('BA');
   });
 });

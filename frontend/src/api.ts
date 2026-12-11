@@ -10,7 +10,9 @@ import type {
   PlanCourse,
   PlanCourseInput,
   PlanCourseUpdate,
+  SavedScenario,
   SimulatedCourse,
+  SimulatedTermInput,
   SimulationResult,
 } from './types';
 
@@ -268,6 +270,13 @@ export const api = {
   clearTranscript: () => request<Plan>('/plan/import', { method: 'DELETE' }),
   /** Planı müfredatın boş haline döndürür. */
   resetPlan: () => request<Plan>('/plan/reset', { method: 'POST' }),
+  /** Çok dönemli simülasyon: her dönem için DNO ve dönem sonu GNO döner. */
+  simulateTerms: (terms: SimulatedTermInput[]) =>
+    request<SimulationResult>('/gpa/simulate', { method: 'POST', body: json({ terms }) }),
+  listScenarios: () => request<SavedScenario[]>('/gpa/scenarios'),
+  saveScenario: (name: string, data: string) =>
+    request<SavedScenario>('/gpa/scenarios', { method: 'PUT', body: json({ name, data }) }),
+  deleteScenario: (id: number | string) => request<void>(`/gpa/scenarios/${id}`, { method: 'DELETE' }),
   simulate: (courses: SimulatedCourse[]) =>
     request<SimulationResult>('/gpa/simulate', { method: 'POST', body: json({ courses }) }),
 };

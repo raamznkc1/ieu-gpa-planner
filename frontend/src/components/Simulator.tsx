@@ -1,147 +1,258 @@
 import { t } from '../i18n';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../api';
+import {
+  addCourse,
+  applyRows,
+  buildTerms,
+  fillEmpty,
+  FILL_GRADES,
+  honorOf,
+  moveCourse,
+  newKey,
+  parseTerms,
+  removeCourse,
+  serializeTerms,
+  simTermName,
+  toRequest,
+  updateCourse,
+  type SimCourse,
+  type SimTerm,
+} from '../simulation';
+import type { ScenarioStore } from '../scenarios';
 import {
   formatDiff,
   formatGpa,
+  type CatalogCourse,
   type LetterGrade,
+  type Plan,
+  type SavedScenario,
   type SimulatedCourse,
+  type SimulatedTermInput,
   type SimulationResult,
 } from '../types';
-import { GradeSelect } from './GradeSelect';
+import { GpaChart } from './GpaChart';
+import { SimTermCard } from './SimTermCard';
 
 interface Props {
-  /** Şu an alınan ("Alıyorum") dersler: tek tıkla simülasyona eklenebilir. */
-  pendingCourses: { courseCode: string; ects: number }[];
-  onSimulate: (courses: SimulatedCourse[]) => Promise<SimulationResult>;
-  /** Başka sayfadan gelen satırlar (ör. Genel Bakış'taki "Simülasyonda dene"); verilirse hemen hesaplanır. */
+  plan: Plan;
+  catalog: CatalogCourse[];
+  onSimulate: (terms: SimulatedTermInput[]) => Promise<SimulationResult>;
+  /** Başka sayfadan gelen satırlar (öneri kartları, Hedef sayfası); ilgili derslerin notunu doldurur. */
   initialRows?: SimulatedCourse[] | null;
+  /** initialRows'un ait olduğu dönem (yoksa ilk kart). */
+  initialSemester?: number;
+  /** Kayıtlı hedef GNO. */
+  target?: number | null;
+  /** Senaryo saklama yeri; henüz bilinmiyorsa null. */
+  store?: ScenarioStore | null;
 }
 
-type Row = { courseCode: string; ects: number; grade: LetterGrade };
+const DEBOUNCE_MS = 250;
 
-const newRow = (): Row => ({ courseCode: '', ects: 6, grade: 'BB' });
+/** Onur durumu rozeti. */
+function HonorBadge({ gpa }: { gpa: number | null }) {
+  const honor = honorOf(gpa);
+  if (honor == null) return null;
+  const cls =
+    honor === 'none'
+      ? 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+      : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300';
+  const text = honor === 'high' ? t('Yüksek onur (3,50)') : honor === 'honor' ? t('Onur (3,00)') : t('Onur sınırının altında');
+  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${cls}`}>{honor === 'none' ? text : `🏅 ${text}`}</span>;
+}
 
-/** "Ya şu notları alırsam?" paneli. Hiçbir şey kaydetmez. */
-export function Simulator({ pendingCourses, onSimulate, initialRows }: Props) {
-  const [rows, setRows] = useState<Row[]>(() => (initialRows?.length ? initialRows : [newRow()]));
+/** Çok dönemli "Ya şu notları alırsam?" paneli: dönem kartları, tahmini mezuniyet GNO'su ve senaryolar. Hiçbir şey plana yazılmaz. */
+export function Simulator({ plan, catalog, onSimulate, initialRows, initialSemester, target = null, store = null }: Props) {
+  const [terms, setTerms] = useState<SimTerm[]>(() => {
+    const base = buildTerms(plan);
+    return initialRows?.length ? applyRows(base, initialRows, plan, initialSemester) : base;
+  });
   const [result, setResult] = useState<SimulationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const autoRun = useRef(false);
+  const [saved, setSaved] = useState<SavedScenario[]>([]);
+  const [name, setName] = useState('');
+  const [note, setNote] = useState<string | null>(null);
+  const runId = useRef(0);
+
+  // Her değişiklikte (kısa gecikmeyle) sunucudan hesaplat; eski cevap yenisini ezmesin
+  useEffect(() => {
+    const id = ++runId.current;
+    const timer = setTimeout(async () => {
+      try {
+        const next = await onSimulate(toRequest(terms));
+        if (id === runId.current) {
+          setResult(next);
+          setError(null);
+        }
+      } catch (err) {
+        if (id === runId.current) setError(err instanceof ApiError ? err.message : t('Hesaplanamadı'));
+      }
+    }, DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [terms]);
 
   useEffect(() => {
-    if (!initialRows?.length || autoRun.current) return;
-    autoRun.current = true;
-    void run(initialRows);
-    // yalnızca ilk açılışta
-  }, []);
+    let live = true;
+    store?.list().then((list) => live && setSaved(list), () => live && setSaved([]));
+    return () => {
+      live = false;
+    };
+  }, [store]);
 
-  function update(i: number, patch: Partial<Row>) {
-    setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
-    setResult(null);
+  const semesters = terms.map((x) => x.semester);
+  const final = result?.simulatedGpa ?? null;
+  const termResults = result?.terms ?? [];
+  const chartData = termResults.map((r) => ({ semester: r.semester, label: '', termGpa: r.termGpa, termEcts: r.termEcts, cumulativeGpa: r.cumulativeGpa }));
+  const hasGrades = terms.some((x) => x.courses.some((c) => c.graded && c.grade != null));
+
+  function grade(key: string, g: LetterGrade | null) {
+    setTerms((cur) => updateCourse(cur, key, { grade: g }));
+  }
+  function add(semester: number, course: Omit<SimCourse, 'key'>) {
+    setTerms((cur) => addCourse(cur, semester, { ...course, key: newKey() }));
   }
 
-  function loadPending() {
-    setRows(pendingCourses.map((c) => ({ ...c, grade: 'BB' as LetterGrade })));
-    setResult(null);
-  }
-
-  async function run(courses: SimulatedCourse[]) {
-    setError(null);
+  async function save() {
+    const trimmed = name.trim();
+    if (!trimmed || !store) return;
     try {
-      setResult(await onSimulate(courses));
+      const s = await store.save(trimmed, serializeTerms(terms));
+      setSaved((cur) => [s, ...cur.filter((x) => x.id !== s.id && x.name !== s.name)]);
+      setNote(t('"{name}" kaydedildi', { name: trimmed }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('Hesaplanamadı'));
+      setNote(err instanceof ApiError ? err.message : t('Senaryo kaydedilemedi'));
     }
   }
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    await run(rows);
+  function load(id: string) {
+    const s = saved.find((x) => String(x.id) === id);
+    const loaded = s && parseTerms(s.data);
+    if (!s || !loaded) return;
+    setTerms(loaded);
+    setName(s.name);
+    setNote(null);
   }
 
-  const diff = result?.difference ?? null;
-  return (
-    <section className="card">
-      <h2 className="text-lg font-bold tracking-tight">🔮 {t('Ya şu notları alırsam?')}</h2>
-      <p className="muted mt-1 text-sm">
-        {t(
-          'Alacağın ya da tekrar alacağın dersleri ve beklediğin notu gir. Daha önce aldığın bir dersi girersen eski notun yerine geçer. Hiçbir şey kaydedilmez.',
-        )}
-      </p>
-      {pendingCourses.length > 0 && (
-        <button type="button" className="btn-link mt-2" onClick={loadPending}>
-          {t('Şu an aldığım {n} dersi ekle', { n: pendingCourses.length })}
-        </button>
-      )}
+  async function remove(id: string) {
+    const s = saved.find((x) => String(x.id) === id);
+    if (!s || !store) return;
+    try {
+      await store.remove(s.id);
+      setSaved((cur) => cur.filter((x) => x.id !== s.id));
+      setNote(t('"{name}" silindi', { name: s.name }));
+    } catch {
+      setNote(t('Senaryo silinemedi'));
+    }
+  }
 
-      <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-2">
-        {rows.map((r, i) => (
-          <div className="flex flex-wrap items-center gap-2 motion-safe:animate-pop" key={i}>
-            <input
-              placeholder={t('Kod (MATH 153)')}
-              value={r.courseCode}
-              onChange={(e) => update(i, { courseCode: e.target.value })}
-              required
-              maxLength={20}
-              className="min-w-32 flex-1"
-              aria-label={t('{n}. ders kodu', { n: i + 1 })}
-            />
-            <input
-              type="number"
-              min={1}
-              max={30}
-              value={r.ects}
-              onChange={(e) => update(i, { ects: Number(e.target.value) })}
-              required
-              className="w-18"
-              aria-label={t('{n}. ders AKTS', { n: i + 1 })}
-            />
-            <GradeSelect
-              value={r.grade}
-              allowEmpty={false}
-              label={t('{n}. ders notu', { n: i + 1 })}
-              onChange={(grade) => grade && update(i, { grade })}
-            />
-            {rows.length > 1 && (
-              <button type="button" className="btn-danger" onClick={() => setRows(rows.filter((_, j) => j !== i))}>
-                {t('Kaldır')}
-              </button>
+  const matched = saved.find((s) => s.name === name.trim());
+  return (
+    <div className="flex flex-col gap-4">
+      <section className="card flex flex-col gap-3" aria-label={t('Tahmini mezuniyet GNO\'su')}>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="muted text-sm font-medium">🎓 {t("Tahmini mezuniyet GNO'su")}</h2>
+            <p className="flex flex-wrap items-baseline gap-x-3">
+              <strong className="text-4xl font-extrabold tracking-tight tabular-nums" role="status">
+                {formatGpa(final)}
+              </strong>
+              {result?.difference != null && (
+                <span className={`text-sm font-semibold ${result.difference > 0 ? 'text-emerald-600 dark:text-emerald-400' : result.difference < 0 ? 'text-red-600 dark:text-red-400' : 'muted'}`}>
+                  {formatDiff(result.difference)} <span className="muted font-normal">· {t('şu an {gpa}', { gpa: formatGpa(result.currentGpa) })}</span>
+                </span>
+              )}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <HonorBadge gpa={final} />
+            {target != null && final != null && (
+              <span
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${final >= target ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300'}`}
+              >
+                {final >= target
+                  ? t('Hedef {target}: ulaşılıyor ✓', { target: formatGpa(target) })
+                  : t('Hedef {target}: {diff} eksik', { target: formatGpa(target), diff: formatGpa(target - final) })}
+              </span>
             )}
           </div>
-        ))}
-        <div className="mt-1 flex justify-end gap-2">
-          <button type="button" className="btn" onClick={() => setRows([...rows, newRow()])}>
-            + {t('Satır')}
-          </button>
-          <button type="submit" className="btn-primary">
-            {t('Hesapla')}
+        </div>
+        {!hasGrades && <p className="muted text-sm">{t('Derslere not seç ya da aşağıdan boş notları doldur; GNO anında hesaplanır.')}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        {chartData.some((d) => d.termGpa != null) && (
+          <GpaChart terms={chartData} termLabel={(s) => simTermName(s, plan.startYear)} />
+        )}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('Bütün boş notları doldur')}>
+          <span className="muted text-sm">{t('Bütün boş notları doldur:')}</span>
+          {FILL_GRADES.map((g) => (
+            <button key={g} type="button" className="btn rounded-full px-3.5 py-1.5 text-sm" onClick={() => setTerms((cur) => fillEmpty(cur, g))} aria-label={t('Bütün boş notları {grade} yap', { grade: g })}>
+              {g}
+            </button>
+          ))}
+          <button type="button" className="btn-link ml-auto text-sm" onClick={() => setTerms(buildTerms(plan))}>
+            {t('Senaryoyu sıfırla')}
           </button>
         </div>
-      </form>
+      </section>
 
-      {error && (
-        <p className="error mt-3" role="alert">
-          {error}
-        </p>
-      )}
-      {result && (
-        <p
-          className="mt-4 rounded-xl bg-orange-50 px-4 py-3 text-base motion-safe:animate-pop dark:bg-orange-500/10"
-          role="status"
-        >
-          {t('GNO şu olur:')} <strong className="text-xl tabular-nums">{formatGpa(result.simulatedGpa)}</strong>
-          {diff != null && (
-            <span
-              className={`font-semibold ${diff > 0 ? 'text-emerald-600 dark:text-emerald-400' : diff < 0 ? 'text-red-600 dark:text-red-400' : ''}`}
-            >
-              {' '}
-              ({formatDiff(diff)})
-            </span>
-          )}
-          <span className="muted"> · {t('şu an {gpa}', { gpa: formatGpa(result.currentGpa) })}</span>
-        </p>
-      )}
-    </section>
+      <section className="card flex flex-col gap-3" aria-label={t('Senaryolar')}>
+        <h2 className="text-base font-bold tracking-tight">{t('Senaryolar')}</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={60}
+            placeholder={t('Senaryo adı (ör. İyimser)')}
+            aria-label={t('Senaryo adı')}
+            className="min-w-40 flex-1"
+          />
+          <button type="button" className="btn-primary" disabled={!name.trim() || !store} onClick={save}>
+            {matched ? t('Üzerine kaydet') : t('Kaydet')}
+          </button>
+        </div>
+        {saved.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <select className="w-auto min-w-40 flex-1" aria-label={t('Kayıtlı senaryolar')} value={matched ? String(matched.id) : ''} onChange={(e) => load(e.target.value)}>
+              <option value="">{t('Kayıtlı senaryo seç…')}</option>
+              {saved.map((s) => (
+                <option key={s.id} value={String(s.id)}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+            <button type="button" className="btn-danger" disabled={!matched} onClick={() => matched && remove(String(matched.id))}>
+              {t('Sil')}
+            </button>
+          </div>
+        )}
+        <p className="muted text-xs">{t('Senaryolar planını değiştirmez.')}</p>
+        {note && (
+          <p className="text-sm" role="status">
+            {note}
+          </p>
+        )}
+      </section>
+
+      {terms.map((term, i) => (
+        <SimTermCard
+          key={term.semester}
+          term={term}
+          index={i}
+          plan={plan}
+          allSemesters={semesters}
+          catalog={catalog}
+          result={termResults.find((r) => r.semester === term.semester)}
+          onGrade={grade}
+          onRemove={(key) => setTerms((cur) => removeCourse(cur, key))}
+          onMove={(key, semester) => setTerms((cur) => moveCourse(cur, key, semester))}
+          onAdd={add}
+          onFill={(semester, g) => setTerms((cur) => fillEmpty(cur, g, semester))}
+        />
+      ))}
+    </div>
   );
 }

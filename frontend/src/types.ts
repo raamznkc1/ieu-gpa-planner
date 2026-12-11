@@ -257,6 +257,21 @@ export interface SimulationResult {
   simulatedGpa: number | null;
   simulatedEcts: number;
   difference: number | null;
+  /** Çok dönemli istekte her dönemin DNO'su ve dönem sonu GNO'su. */
+  terms?: SimulatedTermResult[] | null;
+}
+
+/** Çok dönemli simülasyonda bir dönemin dersleri; notu boş (null) ders hesaba girmez. */
+export interface SimulatedTermInput {
+  semester: number;
+  courses: { courseCode: string; ects: number; grade: LetterGrade | null }[];
+}
+
+export interface SimulatedTermResult {
+  semester: number;
+  termGpa: number | null;
+  termEcts: number;
+  cumulativeGpa: number | null;
 }
 
 /** Türkçede ondalık virgülüyle: 3.5 → "3,50" (İngilizcede "3.50"), null → "—" */
@@ -333,4 +348,12 @@ export interface ImportPreview {
   projectedCompletedEcts: number;
   overwriteCount: number;
   warnings: string[];
+}
+
+/** Kayıtlı (adlı) simülasyon senaryosu; `data` simülasyon durumunun JSON metnidir. */
+export interface SavedScenario {
+  id: number | string;
+  name: string;
+  data: string;
+  updatedAt: string;
 }
