@@ -32,6 +32,7 @@ public final class TestAuth {
 
     /** Kullanıcı verisini, geri bildirimleri, gönderilen e-postaları, saati ve sayaçları sıfırlar; müfredat kalır. */
     public static void cleanDatabase(ApplicationContext context) {
+        context.getBean(edu.ieu.gpaplanner.gpa.SimulationScenarioRepository.class).deleteAll();
         context.getBean(OneTimeCodeRepository.class).deleteAll();
         context.getBean(StudyPlanRepository.class).deleteAll();
         context.getBean(AppUserRepository.class).deleteAll();
