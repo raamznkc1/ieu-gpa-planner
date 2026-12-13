@@ -166,7 +166,7 @@ describe('App', () => {
     await userEvent.type(screen.getByLabelText('Mevcut şifre'), 'eski-sifre-1');
     await userEvent.type(screen.getByLabelText('Yeni şifre'), 'yeni-sifre-2');
     await userEvent.click(screen.getByRole('button', { name: 'Şifreyi değiştir' }));
-    expect(change).toHaveBeenCalledWith('eski-sifre-1', 'yeni-sifre-2');
+    expect(change).toHaveBeenCalledWith('eski-sifre-1', 'yeni-sifre-2', true);
     expect(await screen.findByRole('status')).toHaveTextContent('Şifren değişti');
     expect(localStorage.getItem('ieu-gpa-token')).toBe('yeni');
 

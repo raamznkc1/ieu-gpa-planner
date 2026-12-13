@@ -46,6 +46,8 @@ export interface Session {
   email: string;
   /** Kayıt olmadan deneyen misafir (e-postası boş). */
   guest?: boolean;
+  /** false ise token yalnızca bu sekmede durur ("Beni hatırla" işaretsiz). */
+  remember?: boolean;
 }
 
 function storage(): Storage | null {
@@ -65,6 +67,10 @@ function tabStorage(): Storage | null {
 }
 
 export function loadSession(): Session | null {
+  // Sekmeye özel oturum, tarayıcıda hatırlanandan önce gelir
+  const tabToken = tabStorage()?.getItem(TOKEN_KEY);
+  const tabEmail = tabStorage()?.getItem(EMAIL_KEY);
+  if (tabToken && tabEmail) return { token: tabToken, email: tabEmail, remember: false };
   const token = storage()?.getItem(TOKEN_KEY);
   const email = storage()?.getItem(EMAIL_KEY);
   if (token && email) return { token, email };
@@ -78,15 +84,14 @@ export function saveSession(session: Session | null) {
     return;
   }
   tabStorage()?.removeItem(GUEST_TOKEN_KEY);
-  const s = storage();
-  if (!s) return;
-  if (session) {
-    s.setItem(TOKEN_KEY, session.token);
-    s.setItem(EMAIL_KEY, session.email);
-  } else {
-    s.removeItem(TOKEN_KEY);
-    s.removeItem(EMAIL_KEY);
+  for (const s of [storage(), tabStorage()]) {
+    s?.removeItem(TOKEN_KEY);
+    s?.removeItem(EMAIL_KEY);
   }
+  if (!session) return;
+  const s = session.remember === false ? tabStorage() : storage();
+  s?.setItem(TOKEN_KEY, session.token);
+  s?.setItem(EMAIL_KEY, session.email);
 }
 
 /** Oturum süresi dolunca (401) uygulamaya haber vermek için olay adı. */
@@ -130,6 +135,12 @@ async function request<T>(path: string, init: RequestInit = {}, anonymous = fals
 }
 
 const json = (body: unknown) => JSON.stringify(body);
+
+/** Token döndüren uçlar: "beni hatırla" seçimi sunucuya gider ve oturumla birlikte saklanır. */
+async function sessionRequest(path: string, body: object, rememberMe: boolean): Promise<Session> {
+  const session = await request<Session>(path, { method: 'POST', body: json({ ...body, rememberMe }) });
+  return { ...session, remember: rememberMe };
+}
 
 /** Altbilgideki bağlantılar; sunucunun ortam değişkenlerinden gelir. */
 export interface SiteInfo {
@@ -193,18 +204,18 @@ export const api = {
   register: (email: string, password: string) =>
     request<MessageResponse>('/auth/register', { method: 'POST', body: json({ email, password }) }),
   /** Kod doğruysa hesabın şifresi bu şifre olur (kayıtta/girişte yazılan). */
-  verifyEmail: (email: string, code: string, password: string) =>
-    request<Session>('/auth/verify', { method: 'POST', body: json({ email, code, password }) }),
+  verifyEmail: (email: string, code: string, password: string, rememberMe = true) =>
+    sessionRequest('/auth/verify', { email, code, password }, rememberMe),
   resendCode: (email: string) =>
     request<MessageResponse>('/auth/resend-code', { method: 'POST', body: json({ email }) }),
   /** E-posta kayıtlıysa sıfırlama kodu gider; cevap her durumda aynıdır. */
   forgotPassword: (email: string) =>
     request<MessageResponse>('/auth/forgot-password', { method: 'POST', body: json({ email }) }),
-  resetPassword: (email: string, code: string, newPassword: string) =>
-    request<Session>('/auth/reset-password', { method: 'POST', body: json({ email, code, newPassword }) }),
+  resetPassword: (email: string, code: string, newPassword: string, rememberMe = true) =>
+    sessionRequest('/auth/reset-password', { email, code, newPassword }, rememberMe),
   /** Yeni token döner; diğer cihazlardaki oturumlar kapanır. */
-  changePassword: (currentPassword: string, newPassword: string) =>
-    request<Session>('/auth/change-password', { method: 'POST', body: json({ currentPassword, newPassword }) }),
+  changePassword: (currentPassword: string, newPassword: string, rememberMe = true) =>
+    sessionRequest('/auth/change-password', { currentPassword, newPassword }, rememberMe),
   logoutAll: () => request<void>('/auth/logout-all', { method: 'POST' }),
   /** admin: yönetici sayfasına girebilir mi (yönetici listesi sunucuda kalır). */
   me: () => request<Me>('/auth/me'),
@@ -233,8 +244,8 @@ export const api = {
     const { token } = await request<{ token: string }>('/auth/guest', { method: 'POST' }, true);
     return { token, email: '', guest: true };
   },
-  login: (email: string, password: string) =>
-    request<Session>('/auth/login', { method: 'POST', body: json({ email, password }) }),
+  login: (email: string, password: string, rememberMe = true) =>
+    sessionRequest('/auth/login', { email, password }, rememberMe),
 
   listCurricula: () => request<DepartmentSummary[]>('/curricula'),
   getCurriculum: (department: string, curriculum: string) =>

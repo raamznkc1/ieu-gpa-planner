@@ -139,7 +139,7 @@ function SignedIn({ session, onPasswordChanged, onLogout, onLogoutAll }: SignedI
           email={session.email}
           displayName={me?.displayName}
           onSaveName={async (name) => setMe(await api.updateProfile(name))}
-          onChangePassword={async (current, next) => onPasswordChanged(await api.changePassword(current, next))}
+          onChangePassword={async (current, next) => onPasswordChanged(await api.changePassword(current, next, session.remember !== false))}
           onLogout={onLogout}
           onLogoutAll={onLogoutAll}
         />
