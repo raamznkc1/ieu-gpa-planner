@@ -199,6 +199,8 @@ function planPage(route: Route, plan: Plan): ReactNode {
 export function App() {
   const [session, setSession] = useState<Session | null>(() => loadSession());
   const [screen, setScreen] = useState<AuthScreen>(initialScreen);
+  /** "Beni hatırla": doğrulama ve sıfırlama sonrası otomatik girişte de kullanılır. */
+  const [remember, setRemember] = useState(true);
   useState(redirectLegacyAdminLink);
   const publicPage = usePublicPage();
   const pathname = usePathname();
@@ -217,14 +219,15 @@ export function App() {
     setScreen({ kind: 'login' });
   }
 
-  async function authenticate(mode: AuthMode, email: string, password: string) {
+  async function authenticate(mode: AuthMode, email: string, password: string, rememberMe: boolean) {
+    setRemember(rememberMe);
     if (mode === 'register') {
       await api.register(email, password);
       setScreen({ kind: 'verify', email, password, justSent: true });
       return;
     }
     try {
-      signIn(await api.login(email, password));
+      signIn(await api.login(email, password, rememberMe));
     } catch (err) {
       // Şifre doğru ama e-posta doğrulanmamış: doğrulama ekranına geç
       if (err instanceof ApiError && err.reason === EMAIL_NOT_VERIFIED) {
@@ -256,7 +259,7 @@ export function App() {
           key={screen.email}
           email={screen.email}
           justSent={screen.justSent}
-          onVerify={async (code) => signIn(await api.verifyEmail(screen.email, code, screen.password))}
+          onVerify={async (code) => signIn(await api.verifyEmail(screen.email, code, screen.password, remember))}
           onResend={async () => (await api.resendCode(screen.email)).message}
           onBack={() => setScreen({ kind: 'login' })}
         />
@@ -268,7 +271,7 @@ export function App() {
           initialEmail={screen.email}
           initialCode={screen.code}
           onRequest={async (email) => (await api.forgotPassword(email)).message}
-          onReset={async (email, code, password) => signIn(await api.resetPassword(email, code, password))}
+          onReset={async (email, code, password) => signIn(await api.resetPassword(email, code, password, remember))}
           onBack={() => setScreen({ kind: 'login' })}
         />
       );
@@ -279,7 +282,10 @@ export function App() {
         mode={publicPage === 'register' ? 'register' : 'login'}
         onModeChange={(mode) => navigatePublic(mode, true)}
         onSubmit={authenticate}
-        onForgot={(email) => setScreen({ kind: 'forgot', email })}
+        onForgot={(email, rememberMe) => {
+          setRemember(rememberMe);
+          setScreen({ kind: 'forgot', email });
+        }}
       />
     );
   }

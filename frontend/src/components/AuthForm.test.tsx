@@ -13,7 +13,21 @@ describe('AuthForm', () => {
     await userEvent.type(screen.getByLabelText('Şifre'), 'sifre12345');
     await userEvent.click(screen.getByRole('button', { name: 'Giriş yap' }));
 
-    expect(onSubmit).toHaveBeenCalledWith('login', 'ali@std.ieu.edu.tr', 'sifre12345');
+    expect(onSubmit).toHaveBeenCalledWith('login', 'ali@std.ieu.edu.tr', 'sifre12345', true);
+  });
+
+  it('"Beni hatırla" varsayılan işaretlidir; kaldırılınca false gönderir', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(<AuthForm onSubmit={onSubmit} />);
+    const box = screen.getByRole('checkbox', { name: 'Beni hatırla' });
+    expect(box).toBeChecked();
+
+    await userEvent.click(box);
+    await userEvent.type(screen.getByLabelText('E-posta'), 'ali@std.ieu.edu.tr');
+    await userEvent.type(screen.getByLabelText('Şifre'), 'sifre12345');
+    await userEvent.click(screen.getByRole('button', { name: 'Giriş yap' }));
+
+    expect(onSubmit).toHaveBeenCalledWith('login', 'ali@std.ieu.edu.tr', 'sifre12345', false);
   });
 
   it('kayıt sekmesinde "register" modunu kullanır', async () => {
@@ -25,7 +39,7 @@ describe('AuthForm', () => {
     await userEvent.type(screen.getByLabelText('Şifre'), 'sifre12345');
     await userEvent.click(screen.getByRole('button', { name: 'Hesap oluştur' }));
 
-    expect(onSubmit).toHaveBeenCalledWith('register', 'ayse@std.ieu.edu.tr', 'sifre12345');
+    expect(onSubmit).toHaveBeenCalledWith('register', 'ayse@std.ieu.edu.tr', 'sifre12345', true);
   });
 
   it('sunucu hatasını gösterir', async () => {

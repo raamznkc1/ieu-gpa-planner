@@ -91,7 +91,7 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Doğrula ve giriş yap' }));
 
     // Kayıtta yazılan şifre doğrulamayla birlikte gider
-    expect(verify).toHaveBeenCalledWith('ayse@std.ieu.edu.tr', '123456', 'gizli-sifre-1');
+    expect(verify).toHaveBeenCalledWith('ayse@std.ieu.edu.tr', '123456', 'gizli-sifre-1', true);
     expect(await screen.findByRole('navigation', { name: 'Ana menü' })).toBeInTheDocument();
     expect(localStorage.getItem('ieu-gpa-token')).toBe('t');
     expect(window.location.pathname).toBe('/');
@@ -114,7 +114,7 @@ describe('App', () => {
     const verify = vi.spyOn(api, 'verifyEmail').mockRejectedValue(new ApiError('Kod hatalı', 400));
     await userEvent.type(screen.getByLabelText('Doğrulama kodu'), '654321');
     await userEvent.click(screen.getByRole('button', { name: 'Doğrula ve giriş yap' }));
-    expect(verify).toHaveBeenCalledWith('ali@std.ieu.edu.tr', '654321', 'gizli-sifre-1');
+    expect(verify).toHaveBeenCalledWith('ali@std.ieu.edu.tr', '654321', 'gizli-sifre-1', true);
 
     await userEvent.click(screen.getByRole('button', { name: '← Girişe dön' }));
     expect(screen.getByRole('tab', { name: 'Giriş yap' })).toBeInTheDocument();
@@ -146,7 +146,7 @@ describe('App', () => {
     await userEvent.type(screen.getByLabelText('Yeni şifre'), 'yeni-sifre-1');
     await userEvent.click(screen.getByRole('button', { name: 'Şifreyi değiştir ve giriş yap' }));
 
-    expect(reset).toHaveBeenCalledWith('ali@std.ieu.edu.tr', '123456', 'yeni-sifre-1');
+    expect(reset).toHaveBeenCalledWith('ali@std.ieu.edu.tr', '123456', 'yeni-sifre-1', true);
     expect(await screen.findByRole('navigation', { name: 'Ana menü' })).toBeInTheDocument();
     expect(localStorage.getItem('ieu-gpa-token')).toBe('t2');
   });

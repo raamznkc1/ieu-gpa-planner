@@ -175,6 +175,7 @@ export const EN: Record<string, string> = {
   'E-posta': 'Email',
   Şifre: 'Password',
   'Şifremi unuttum': 'Forgot password',
+  'Beni hatırla': 'Remember me',
   'Hesap oluştur': 'Create account',
   'Şifre gücü:': 'Password strength:',
   sağlandı: 'met',

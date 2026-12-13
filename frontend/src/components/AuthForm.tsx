@@ -7,9 +7,9 @@ import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 export type AuthMode = 'login' | 'register';
 
 interface Props {
-  onSubmit: (mode: AuthMode, email: string, password: string) => Promise<void>;
+  onSubmit: (mode: AuthMode, email: string, password: string, remember: boolean) => Promise<void>;
   /** "Şifremi unuttum": yazılmış e-postayla sıfırlama ekranını açar. */
-  onForgot?: (email: string) => void;
+  onForgot?: (email: string, remember: boolean) => void;
   /** Verilirse sekme dışarıdan yönetilir (adresle eşleşir: /giris, /kayit). */
   mode?: AuthMode;
   onModeChange?: (mode: AuthMode) => void;
@@ -26,6 +26,7 @@ export function AuthForm({ onSubmit, onForgot, mode: controlledMode, onModeChang
   };
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -34,7 +35,7 @@ export function AuthForm({ onSubmit, onForgot, mode: controlledMode, onModeChang
     setError(null);
     setBusy(true);
     try {
-      await onSubmit(mode, email, password);
+      await onSubmit(mode, email, password, remember);
     } catch (err) {
       if (err instanceof ApiError) {
         const fields = Object.values(err.fieldErrors);
@@ -82,11 +83,22 @@ export function AuthForm({ onSubmit, onForgot, mode: controlledMode, onModeChang
           />
         </label>
         {!isLogin && <PasswordStrengthMeter password={password} />}
-        {isLogin && onForgot && (
-          <button type="button" className="btn-link -mt-2 self-end text-sm" onClick={() => onForgot(email)}>
-            {t('Şifremi unuttum')}
-          </button>
-        )}
+        <div className="-mt-1 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <label className="flex cursor-pointer items-center gap-2 text-slate-600 dark:text-slate-400">
+            <input
+              type="checkbox"
+              className="size-4 accent-orange-600"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+            />
+            {t('Beni hatırla')}
+          </label>
+          {isLogin && onForgot && (
+            <button type="button" className="btn-link" onClick={() => onForgot(email, remember)}>
+              {t('Şifremi unuttum')}
+            </button>
+          )}
+        </div>
         {error && <p className="error" role="alert">{error}</p>}
         <button
           type="submit"
