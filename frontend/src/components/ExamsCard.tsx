@@ -1,15 +1,67 @@
-import { istanbulNow, splitExams, useExams, whenLabel } from '../exams';
+import { useEffect, useState } from 'react';
+import { daysBetween, istanbulNow, matchComponent, needsScore, splitExams, useExams, whenLabel, type Exam, type ExamType } from '../exams';
+import { emptySetup } from '../gradeCalc';
+import { loadGradeData, pickGradeCourse, type GradeData } from '../gradeStore';
 import { t } from '../i18n';
-import type { Plan } from '../types';
+import { usePlanData } from '../planData';
+import { navigate } from '../routes';
+import { isGraded, type Plan } from '../types';
 import { Countdown, examTitle } from './ExamRow';
 import { RouteLink } from './RouteLink';
 
-/** Genel Bakış: en yakın 3 sınav. */
+/** Sınavdan sonra not hatırlatması bu kadar gün sürer. */
+const REMIND_DAYS = 30;
+
+function reminder(type: ExamType, code: string): string | null {
+  switch (type) {
+    case 'MIDTERM':
+      return t('{code} vizesinin notunu gir', { code });
+    case 'MIDTERM2':
+      return t('{code} 2. vizesinin notunu gir', { code });
+    case 'QUIZ':
+      return t('{code} quizinin notunu gir', { code });
+    case 'FINAL':
+      return t('{code} finalinin notunu gir', { code });
+    case 'PROJECT':
+      return t('{code} projesinin notunu gir', { code });
+    default:
+      return null;
+  }
+}
+
+/** Geçmiş ama notu hesaplayıcıya girilmemiş sınavlar (ders ve tür başına bir kez). */
+function missingScores(past: Exam[], plan: Plan, grades: GradeData, today: string): Exam[] {
+  const graded = new Set(plan.courses.filter((c) => c.status === 'IN_PROGRESS' && isGraded(c)).map((c) => c.id));
+  const seen = new Set<string>();
+  return past.filter((e) => {
+    const key = `${e.courseId}-${e.type}`;
+    if (e.type === 'OTHER' || !graded.has(e.courseId) || seen.has(key) || daysBetween(e.date, today) > REMIND_DAYS) {
+      return false;
+    }
+    seen.add(key);
+    const match = matchComponent(e.type, grades.setups[e.courseId] ?? emptySetup());
+    return !match || needsScore(match);
+  });
+}
+
+/** Genel Bakış: en yakın 3 sınav ve geçmiş sınavların not hatırlatması. */
 export function ExamsCard({ plan }: { plan: Plan }) {
+  const { me } = usePlanData();
   const { exams } = useExams();
+  const [grades, setGrades] = useState<GradeData | null>(null);
   const now = istanbulNow();
-  const { upcoming } = splitExams(exams ?? [], now);
+  const { upcoming, past } = splitExams(exams ?? [], now);
+  const known = me != null;
+  const guest = me?.guest === true;
+  const hasPast = past.length > 0;
+
+  useEffect(() => {
+    if (known && hasPast) loadGradeData(guest).then(setGrades).catch(() => undefined);
+  }, [known, guest, hasPast]);
+
   if (!exams || !plan.courses.some((c) => c.status === 'IN_PROGRESS')) return null;
+  const reminders = grades ? missingScores(past, plan, grades, now.date) : [];
+
   return (
     <section className="card flex flex-col gap-2" aria-labelledby="exams-title">
       <div className="flex items-center justify-between gap-2">
@@ -43,6 +95,19 @@ export function ExamsCard({ plan }: { plan: Plan }) {
           </RouteLink>
         </div>
       )}
+      {reminders.map((e) => (
+        <button
+          key={e.id}
+          type="button"
+          className="btn min-h-11 justify-start text-left"
+          onClick={() => {
+            pickGradeCourse(e.courseId);
+            navigate('gradeCalc');
+          }}
+        >
+          {reminder(e.type, e.courseCode)} →
+        </button>
+      ))}
     </section>
   );
 }

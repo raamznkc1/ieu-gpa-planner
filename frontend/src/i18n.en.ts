@@ -959,4 +959,9 @@ export const EN: Record<string, string> = {
   "Abonelik bağlantısı oluştur": "Create subscription link",
   "Vize ve final tarihlerini yaz, geri sayımı burada gör.": "Enter your midterm and final dates and see the countdown here.",
   "Sınav tarihlerini ekle": "Add your exam dates",
+  "{code} vizesinin notunu gir": "Enter your {code} midterm score",
+  "{code} 2. vizesinin notunu gir": "Enter your {code} second midterm score",
+  "{code} quizinin notunu gir": "Enter your {code} quiz score",
+  "{code} finalinin notunu gir": "Enter your {code} final score",
+  "{code} projesinin notunu gir": "Enter your {code} project score",
 };

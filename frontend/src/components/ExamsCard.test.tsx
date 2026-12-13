@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api';
 import { App } from '../App';
-import type { Exam } from '../exams';
+import { istanbulNow, type Exam } from '../exams';
 import { course, mockSignedIn, samplePlan } from '../test/fixtures';
 
 const taking = course({ id: 90, semester: 3, courseCode: 'SE 302', status: 'IN_PROGRESS', grade: null });
@@ -36,8 +36,9 @@ describe('Genel Bakış sınav kartı', () => {
     expect(await screen.findByRole('link', { name: 'Sınav tarihlerini ekle' })).toBeTruthy();
   });
 
-  it('yaklaşan sınavı gösterir', async () => {
-    open([exam]);
-    expect(await screen.findByText('SE 302 Final')).toBeTruthy();
+  it('yaklaşan sınavı ve geçen sınavın not hatırlatmasını gösterir', async () => {
+    open([exam, { ...exam, id: 2, type: 'MIDTERM', date: istanbulNow().date, time: '00:00' }]);
+    expect(await screen.findByRole('button', { name: 'SE 302 vizesinin notunu gir →' })).toBeTruthy();
+    expect(screen.getByText('SE 302 Final')).toBeTruthy();
   });
 });
