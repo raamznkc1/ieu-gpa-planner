@@ -18,6 +18,7 @@ import jakarta.persistence.Table;
 public class AppUser {
 
     public static final int MAX_DISPLAY_NAME = 50;
+    public static final int MAX_GRADE_TABLE = 500;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -53,6 +54,10 @@ public class AppUser {
     /** Ürün turunu gördü (ya da atladı); misafirinki yalnızca tarayıcıda durur. */
     @Column(nullable = false, columnDefinition = "boolean default false not null")
     private boolean tourSeen;
+
+    /** Not hesaplayıcıdaki kendi varsayılan harf tablosu (arayüzün metni); yoksa null. */
+    @Column(length = MAX_GRADE_TABLE)
+    private String gradeTable;
 
     /** Kayıt olmadan deneyen geçici kullanıcı; sekme kapanınca ya da 2 saat hareketsiz kalınca silinir. */
     @Column(nullable = false, columnDefinition = "boolean default false not null")
@@ -128,6 +133,14 @@ public class AppUser {
 
     public void setTargetGpa(BigDecimal targetGpa) {
         this.targetGpa = targetGpa;
+    }
+
+    public String getGradeTable() {
+        return gradeTable;
+    }
+
+    public void setGradeTable(String gradeTable) {
+        this.gradeTable = gradeTable;
     }
 
     public boolean isTourSeen() {

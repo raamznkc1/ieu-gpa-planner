@@ -48,6 +48,13 @@ public class StatsController {
         stats.recordOncePerUser(StatMetric.TARGET_SET, currentUser.get().getId());
     }
 
+    /** Not hesaplayıcı tarayıcıda çalışır; arayüz kullanıldığını haber verir. Kullanıcı başına günde bir. */
+    @PostMapping("/grade-calc")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void gradeCalc() {
+        stats.recordOncePerUser(StatMetric.GRADE_CALC, currentUser.get().getId());
+    }
+
     @PostMapping("/view")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void view(@RequestBody(required = false) PageViewRequest request, HttpServletRequest http) {

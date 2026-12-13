@@ -17,5 +17,7 @@ public enum StatMetric {
     /** Passkey ile başarılı giriş. */
     PASSKEY_LOGIN,
     /** Devamsızlık takibine eklenen kayıt. */
-    ATTENDANCE_LOG
+    ATTENDANCE_LOG,
+    /** Ders notu hesaplayıcıyı kullanma; kullanıcı başına günde bir kez. */
+    GRADE_CALC
 }

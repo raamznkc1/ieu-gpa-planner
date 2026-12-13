@@ -79,6 +79,7 @@ export const EN: Record<string, string> = {
   'Devamsızlık kaydı bulunamadı': 'Absence record not found',
   'Bu dönem aldığın dersler arasında bulunamadı': 'Not found among this term\'s courses',
   'Devamsızlık kaydı': 'Absence records',
+  'Not hesaplayıcı': 'Grade calculator',
   'Devamsızlık takibine eklenen kayıtlar.': 'Entries added to the attendance tracker.',
   // --- Genel ---
   'GNO Planlayıcı': 'GPA Planner',

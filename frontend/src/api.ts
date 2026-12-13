@@ -196,6 +196,7 @@ export interface StatsCounts {
   /** Passkey ile başarılı giriş. */
   passkeyLogins: number;
   attendanceLogs: number;
+  gradeCalcs: number;
 }
 
 export interface StatsDay extends StatsCounts {
