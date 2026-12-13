@@ -161,8 +161,8 @@ export const EN: Record<string, string> = {
   Gizlilik: 'Privacy',
   "Transkript PDF'in yalnızca tarayıcında okunur, sunucuya gönderilmez.":
     "Your transcript PDF is read only in your browser and never uploaded.",
-  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme, hedef belirleme ve devamsızlık kaydı.":
-    "To see how much the site is used, only daily totals are kept: page views (by page name), daily unique visitors, new sign-ups, tries without signing up, transcript imports, targets set and absence records.",
+  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme, hedef belirleme, devamsızlık kaydı ve sınav ekleme.":
+    "To see how much the site is used, only daily totals are kept: page views (by page name), daily unique visitors, new sign-ups, tries without signing up, transcript imports, targets set, absence records and added exams.",
   'Kayıt olmadan denerken girdiğin ve transkriptten yüklediğin notlar geçici bir misafir hesabında tutulur; sekmeyi kapatınca silinir, silme isteği ulaşmazsa 2 saat kullanılmayınca silinir.':
     'Grades you enter or upload from a transcript without signing up are kept in a temporary guest account; they are deleted when you close the tab, or after 2 hours of inactivity if that request does not arrive.',
   // --- Misafir (kayıt olmadan deneme) ---
@@ -967,4 +967,5 @@ export const EN: Record<string, string> = {
   "Vize ve final tarihlerini ekle, geri sayımı gör, telefon takvimine aktar.": "Add your exam dates, see the countdown and send them to your phone calendar.",
   "Sınav ekleme": "Exams added",
   "Sınav takvimine eklenen sınavlar.": "Exams added to the exam calendar.",
+  "Sınav takvimine girdiğin tarih, saat, yer ve notlar hesabınla birlikte saklanır; misafirken girdiklerin geçicidir. Takvim aboneliği açarsan gizli bir bağlantı oluşur: bağlantıyı bilen herkes sınav tarihlerini (eklediysen ders programını) görebilir, “Bağlantıyı yenile” eskisini iptal eder.": "Dates, times, places and notes you enter in the exam calendar are stored with your account; what you enter as a guest is temporary. A calendar subscription creates a secret link: anyone who knows it can see your exam dates (and your class schedule, if you included it); “Renew link” revokes the old one.",
 };
