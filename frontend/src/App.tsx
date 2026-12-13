@@ -14,6 +14,7 @@ import { PasskeySuggestion } from './components/PasskeySuggestion';
 import { Profile } from './components/Profile';
 import { SearchPalette } from './components/SearchPalette';
 import { VerifyEmail } from './components/VerifyEmail';
+import { ExamsPage } from './pages/ExamsPage';
 import { GradeCalcPage } from './pages/GradeCalcPage';
 import { GraduationPage } from './pages/GraduationPage';
 import { LandingPage } from './pages/LandingPage';
@@ -204,6 +205,8 @@ function planPage(route: Route, plan: Plan): ReactNode {
       return <SimulationPage plan={plan} />;
     case 'attendance':
       return <AttendancePage />;
+    case 'exams':
+      return <ExamsPage plan={plan} />;
     case 'gradeCalc':
       return <GradeCalcPage plan={plan} />;
     case 'graduation':

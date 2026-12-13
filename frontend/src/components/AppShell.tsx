@@ -30,6 +30,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { route: 'simulation', icon: 'chart' },
       { route: 'gradeCalc', icon: 'calculator' },
+      { route: 'exams', icon: 'clock' },
       { route: 'attendance', icon: 'calendar' },
       { route: 'transcript', icon: 'upload' },
       { route: 'semesters', icon: 'plus', label: 'Ders ekle', highlight: false },

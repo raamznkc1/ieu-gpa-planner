@@ -10,6 +10,7 @@ export type Route =
   | 'graduation'
   | 'attendance'
   | 'gradeCalc'
+  | 'exams'
   | 'transcript'
   | 'settings'
   | 'profile'
@@ -23,6 +24,7 @@ export const ROUTE_PATHS: Record<Route, string> = {
   graduation: '/mezuniyet',
   attendance: '/devamsizlik',
   gradeCalc: '/not-hesaplayici',
+  exams: '/sinav-takvimi',
   transcript: '/transkript',
   settings: '/ayarlar',
   profile: '/profil',
@@ -37,6 +39,7 @@ export const ROUTE_TITLES: Record<Route, string> = {
   graduation: 'Mezuniyet Takibi',
   attendance: 'Devamsızlık',
   gradeCalc: 'Not Hesaplayıcı',
+  exams: 'Sınav Takvimi',
   transcript: 'Transkript Yükle',
   settings: 'Ayarlar',
   profile: 'Profil',
