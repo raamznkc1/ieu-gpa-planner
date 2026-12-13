@@ -15,7 +15,7 @@ export function termStart(today: Date): Date {
   return monday(month === 0 ? new Date(year - 1, 8, 22) : new Date(year, 1, 9));
 }
 
-/** 0, 1, 2, 3+ kaçırılan ders. */
+/** 0, 1, 2, 3+ kaçırılan saat. */
 const LEVELS = [
   'bg-slate-100 dark:bg-slate-800',
   'bg-orange-200 dark:bg-orange-500/35',
@@ -23,12 +23,13 @@ const LEVELS = [
   'bg-orange-600 dark:bg-orange-500',
 ];
 
-/** Haftalık takvim: sütunlar haftalar, satırlar günler; koyuluk o gün kaçırılan ders sayısı. */
+/** Haftalık takvim: sütunlar haftalar, satırlar günler; koyuluk o gün kaçırılan saat. */
 export function AttendanceHeatmap({ courses, today = new Date() }: { courses: AttendanceCourse[]; today?: Date }) {
-  const missed = new Map<string, string[]>();
+  const missed = new Map<string, { codes: string[]; hours: number }>();
   for (const course of courses) {
     for (const entry of course.absences) {
-      missed.set(entry.date, [...(missed.get(entry.date) ?? []), course.courseCode]);
+      const day = missed.get(entry.date) ?? { codes: [], hours: 0 };
+      missed.set(entry.date, { codes: [...new Set([...day.codes, course.courseCode])], hours: day.hours + entry.hours });
     }
   }
   const dates = [...missed.keys()].sort();
@@ -44,7 +45,7 @@ export function AttendanceHeatmap({ courses, today = new Date() }: { courses: At
     ...courses.flatMap((c) => c.settings?.schedule.map((s) => WEEKDAYS.indexOf(s.day)) ?? []),
   ]);
   const days = [0, 1, 2, 3, 4, ...[5, 6].filter((d) => used.has(d))];
-  const total = [...missed.values()].reduce((sum, list) => sum + list.length, 0);
+  const total = [...missed.values()].reduce((sum, day) => sum + day.hours, 0);
   const columns = { gridTemplateColumns: `2.25rem repeat(${weeks.length}, minmax(0, 1.75rem))` };
   const now = isoDate(today);
 
@@ -54,7 +55,7 @@ export function AttendanceHeatmap({ courses, today = new Date() }: { courses: At
         <h2 id="heatmap-title" className="text-lg font-bold tracking-tight">
           {t('Dönemin haritası')}
         </h2>
-        <p className="muted text-sm tabular-nums">{t('Toplam {n} ders kaçırıldı', { n: total })}</p>
+        <p className="muted text-sm tabular-nums">{t('Toplam {n} saat kaçırıldı', { n: total })}</p>
       </div>
       <div className="overflow-x-auto">
         <div className="flex min-w-fit flex-col gap-1">
@@ -74,13 +75,13 @@ export function AttendanceHeatmap({ courses, today = new Date() }: { courses: At
               {weeks.map((week) => {
                 const date = addDays(week, day);
                 const iso = isoDate(date);
-                const codes = missed.get(iso);
-                const label = `${date.toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}: ${codes?.join(', ')}`;
+                const miss = missed.get(iso);
+                const label = `${date.toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}: ${miss?.codes.join(', ')} (${t('{n} saat', { n: miss?.hours ?? 0 })})`;
                 return (
                   <span
                     key={iso}
-                    {...(codes ? { role: 'img', 'aria-label': label, title: label } : { 'aria-hidden': true })}
-                    className={`aspect-square rounded-[4px] ${LEVELS[Math.min(3, codes?.length ?? 0)]} ${
+                    {...(miss ? { role: 'img', 'aria-label': label, title: label } : { 'aria-hidden': true })}
+                    className={`aspect-square rounded-[4px] ${LEVELS[Math.min(3, miss?.hours ?? 0)]} ${
                       iso === now ? 'ring-2 ring-slate-400 dark:ring-slate-500' : ''
                     }`}
                   />
