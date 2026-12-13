@@ -9,15 +9,15 @@ function summary(): StatsSummary {
   const days = Array.from({ length: 30 }, (_, i) => {
     const date = new Date(2026, 10, 8 + i);
     const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    return { day, visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0, guestStarts: 0, passkeyLogins: 0, attendanceLogs: 0, gradeCalcs: 0, examAdds: 0 };
+    return { day, visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0, guestStarts: 0, passkeyLogins: 0, attendanceLogs: 0, gradeCalcs: 0, examAdds: 0, pushSubscribes: 0, pushSends: 0 };
   });
-  days[29] = { ...days[29], visitors: 12, pageViews: 30, signups: 2, transcriptImports: 1, targetsSet: 3, guestStarts: 4, passkeyLogins: 5, attendanceLogs: 6, gradeCalcs: 0, examAdds: 0 };
+  days[29] = { ...days[29], visitors: 12, pageViews: 30, signups: 2, transcriptImports: 1, targetsSet: 3, guestStarts: 4, passkeyLogins: 5, attendanceLogs: 6, gradeCalcs: 0, examAdds: 0, pushSubscribes: 0, pushSends: 0 };
   days[27] = { ...days[27], visitors: 1500, pageViews: 4200 };
   return {
     from: days[0].day,
     to: days[29].day,
     days,
-    totals: { visitors: 1512, pageViews: 4230, signups: 2, transcriptImports: 1, targetsSet: 3, guestStarts: 4, passkeyLogins: 5, attendanceLogs: 6, gradeCalcs: 0, examAdds: 0 },
+    totals: { visitors: 1512, pageViews: 4230, signups: 2, transcriptImports: 1, targetsSet: 3, guestStarts: 4, passkeyLogins: 5, attendanceLogs: 6, gradeCalcs: 0, examAdds: 0, pushSubscribes: 0, pushSends: 0 },
     pages: [
       { page: 'overview', views: 3000 },
       { page: 'landing', views: 1200 },
@@ -43,6 +43,8 @@ describe('AdminStats', () => {
       'Devamsızlık kaydı6',
       'Transkript yükleme1',
       'Sınav ekleme0',
+      'Bildirim aboneliği0',
+      'Gönderilen bildirim0',
       'Not hesaplayıcı0',
       'Hedef belirleme3',
     ]);
@@ -71,6 +73,8 @@ describe('AdminStats', () => {
       '1',
       '0',
       '0',
+      '0',
+      '0',
       '3',
     ]);
   });
@@ -89,8 +93,8 @@ describe('AdminStats', () => {
   it('boş dönemde sıfırlar ve "Henüz görüntüleme yok." görünür', async () => {
     vi.spyOn(api, 'adminStats').mockResolvedValue({
       ...summary(),
-      days: summary().days.map((d) => ({ ...d, visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0, guestStarts: 0, passkeyLogins: 0, attendanceLogs: 0, gradeCalcs: 0, examAdds: 0 })),
-      totals: { visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0, guestStarts: 0, passkeyLogins: 0, attendanceLogs: 0, gradeCalcs: 0, examAdds: 0 },
+      days: summary().days.map((d) => ({ ...d, visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0, guestStarts: 0, passkeyLogins: 0, attendanceLogs: 0, gradeCalcs: 0, examAdds: 0, pushSubscribes: 0, pushSends: 0 })),
+      totals: { visitors: 0, pageViews: 0, signups: 0, transcriptImports: 0, targetsSet: 0, guestStarts: 0, passkeyLogins: 0, attendanceLogs: 0, gradeCalcs: 0, examAdds: 0, pushSubscribes: 0, pushSends: 0 },
       pages: [],
     });
     render(<AdminStats />);

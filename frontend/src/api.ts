@@ -199,6 +199,9 @@ export interface StatsCounts {
   attendanceLogs: number;
   gradeCalcs: number;
   examAdds: number;
+  /** Bildirim için kaydedilen yeni cihazlar. */
+  pushSubscribes: number;
+  pushSends: number;
 }
 
 export interface StatsDay extends StatsCounts {

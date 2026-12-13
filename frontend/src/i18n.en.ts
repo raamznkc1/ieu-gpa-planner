@@ -967,5 +967,9 @@ export const EN: Record<string, string> = {
   "Vize ve final tarihlerini ekle, geri sayımı gör, telefon takvimine aktar.": "Add your exam dates, see the countdown and send them to your phone calendar.",
   "Sınav ekleme": "Exams added",
   "Sınav takvimine eklenen sınavlar.": "Exams added to the exam calendar.",
+  "Bildirim aboneliği": "Notification subscriptions",
+  "Bildirim açılan yeni cihazlar.": "New devices with notifications on.",
+  "Gönderilen bildirim": "Notifications sent",
+  "Cihaza iletilen her bildirim.": "Every notification delivered to a device.",
   "Sınav takvimine girdiğin tarih, saat, yer ve notlar hesabınla birlikte saklanır; misafirken girdiklerin geçicidir. Takvim aboneliği açarsan gizli bir bağlantı oluşur: bağlantıyı bilen herkes sınav tarihlerini (eklediysen ders programını) görebilir, “Bağlantıyı yenile” eskisini iptal eder.": "Dates, times, places and notes you enter in the exam calendar are stored with your account; what you enter as a guest is temporary. A calendar subscription creates a secret link: anyone who knows it can see your exam dates (and your class schedule, if you included it); “Renew link” revokes the old one.",
 };
