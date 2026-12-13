@@ -26,7 +26,7 @@ public class StatsController {
     /** Sayılan sayfa adları: giriş öncesi sayfalar ve ön yüzdeki rota adları (frontend/src/routes.ts). */
     static final Set<String> PAGES = Set.of(
             "landing", "login", "register",
-            "overview", "semesters", "target", "simulation", "graduation", "transcript", "settings", "profile",
+            "overview", "semesters", "target", "simulation", "graduation", "attendance", "transcript", "settings", "profile",
             "admin");
 
     private final StatsService stats;
