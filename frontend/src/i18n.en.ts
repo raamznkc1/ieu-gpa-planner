@@ -957,4 +957,6 @@ export const EN: Record<string, string> = {
   "Google Takvim (bilgisayarda): “Diğer takvimler” + → “URL ile” → kopyaladığın bağlantı. Güncellemeler bir günü bulabilir.": "Google Calendar (on a computer): “Other calendars” + → “From URL” → paste the link. Updates can take up to a day.",
   "Outlook: Takvim → “Takvim ekle” → “Web’den abone ol” → kopyaladığın bağlantı.": "Outlook: Calendar → “Add calendar” → “Subscribe from web” → paste the link.",
   "Abonelik bağlantısı oluştur": "Create subscription link",
+  "Vize ve final tarihlerini yaz, geri sayımı burada gör.": "Enter your midterm and final dates and see the countdown here.",
+  "Sınav tarihlerini ekle": "Add your exam dates",
 };

@@ -5,6 +5,7 @@ import { PageHeader } from '../components/AppShell';
 import { GpaChart } from '../components/GpaChart';
 import { Icon, type IconName } from '../components/icons';
 import { GraduationIllustration } from '../components/GraduationIllustration';
+import { ExamsCard } from '../components/ExamsCard';
 import { GraduationRingCard } from '../components/GraduationRingCard';
 import { RouteLink } from '../components/RouteLink';
 import { Sparkline } from '../components/Sparkline';
@@ -327,6 +328,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
         />
         <ErrorBox />
         <TodayClassesCard />
+        <ExamsCard plan={plan} />
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <GpaCard
