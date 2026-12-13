@@ -18,6 +18,7 @@ export const MAIN_TOUR: TourStep[] = [
   { target: 'nav-semesters', title: 'Dönemlerim', text: 'Derslerinin durumunu seç, notlarını gir; ortalaman anında güncellenir.' },
   { target: 'nav-target', title: 'Hedef GNO', text: 'Hedefini yaz, oraya ulaşmak için hangi notlar gerektiğini gör.' },
   { target: 'nav-simulation', title: 'Not Simülasyonu', text: '“Ya şu notları alırsam?” de: birkaç dönem ileriyi dene, senaryoları sakla.' },
+  { target: 'nav-gradeCalc', title: 'Not Hesaplayıcı', text: '“Finalden kaç almalıyım?” Ders notunu bileşenlerine göre hesapla.' },
   { target: 'nav-attendance', title: 'Devamsızlık', text: 'Kaçırdığın saatleri işaretle, hangi derste ne kadar hakkın kaldığını gör.' },
   { target: 'nav-transcript', title: 'Transkript Yükle', text: 'Notları tek seferde aktar. PDF cihazından çıkmaz, tarayıcında okunur.' },
   { target: 'nav-graduation', title: 'Mezuniyet Takibi', text: 'Mezuniyete ne kaldı: AKTS, zorunlu ve seçmeli dersler.' },
