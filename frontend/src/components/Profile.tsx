@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
 import { passwordStrength } from '../password';
 import { initials } from './AppShell';
+import { Passkeys } from './Passkeys';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 
 /** Sunucudaki sınır (AppUser.MAX_DISPLAY_NAME). */
@@ -172,6 +173,8 @@ export function Profile({ email, displayName, onSaveName, onChangePassword, onLo
           </button>
         </form>
       </section>
+
+      <Passkeys />
 
       <section className="card flex flex-col gap-3" aria-labelledby="sessions-title">
         <h3 id="sessions-title" className="text-lg font-bold">

@@ -1,4 +1,9 @@
-import type { AuthenticationResponseJSON, PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
+import type {
+  AuthenticationResponseJSON,
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+  RegistrationResponseJSON,
+} from '@simplewebauthn/browser';
 import { t, translateServerMessage } from './i18n';
 import type { Me } from './planData';
 import type { ImportCourse } from './transcript/termMapping';
@@ -169,6 +174,14 @@ export interface FeedbackItem {
   createdAt: string;
 }
 
+export interface Passkey {
+  id: number;
+  name: string;
+  /** ISO zaman */
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
 /** Bir günün kullanım sayıları. */
 export interface StatsCounts {
   /** Günlük tekil ziyaretçi */
@@ -252,6 +265,15 @@ export const api = {
     request<PublicKeyCredentialRequestOptionsJSON>('/auth/passkey/login/options', { method: 'POST' }, true),
   passkeyLogin: (credential: AuthenticationResponseJSON, rememberMe: boolean) =>
     sessionRequest('/auth/passkey/login/verify', { credential }, rememberMe, true),
+
+  passkeyRegisterOptions: () =>
+    request<PublicKeyCredentialCreationOptionsJSON>('/auth/passkey/register/options', { method: 'POST' }),
+  passkeyRegister: (credential: RegistrationResponseJSON, name: string) =>
+    request<Passkey>('/auth/passkey/register/verify', { method: 'POST', body: json({ credential, name }) }),
+  listPasskeys: () => request<Passkey[]>('/auth/passkeys'),
+  renamePasskey: (id: number, name: string) =>
+    request<Passkey>(`/auth/passkeys/${id}`, { method: 'PATCH', body: json({ name }) }),
+  deletePasskey: (id: number) => request<void>(`/auth/passkeys/${id}`, { method: 'DELETE' }),
 
   listCurricula: () => request<DepartmentSummary[]>('/curricula'),
   getCurriculum: (department: string, curriculum: string) =>
