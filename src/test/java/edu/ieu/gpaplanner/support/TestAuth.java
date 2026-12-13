@@ -35,6 +35,7 @@ public final class TestAuth {
         context.getBean(edu.ieu.gpaplanner.gpa.SimulationScenarioRepository.class).deleteAll();
         context.getBean(OneTimeCodeRepository.class).deleteAll();
         context.getBean(StudyPlanRepository.class).deleteAll();
+        context.getBean(edu.ieu.gpaplanner.passkey.PasskeyRepository.class).deleteAll();
         context.getBean(AppUserRepository.class).deleteAll();
         context.getBean(RecordingEmailSender.class).clear();
         context.getBean(MutableClock.class).reset();
@@ -44,6 +45,7 @@ public final class TestAuth {
         context.getBean(DailyStatRepository.class).deleteAll();
         context.getBean(VisitorDeduper.class).clear();
         context.getBean(edu.ieu.gpaplanner.guest.GuestService.class).clearLimits();
+        context.getBean(edu.ieu.gpaplanner.passkey.PasskeyService.class).clearLimits();
     }
 
     public static ResultActions postJson(MockMvc mvc, String path, String json) throws Exception {
