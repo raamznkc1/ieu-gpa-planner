@@ -67,3 +67,61 @@ self.addEventListener('fetch', (event) => {
     })(),
   );
 });
+
+// Web Push: sunucu { title, body, url, tag, absence? } gönderir. absence yalnızca ders hatırlatmasında doludur.
+self.addEventListener('push', (event) => {
+  let message;
+  try {
+    message = event.data.json();
+  } catch {
+    return;
+  }
+  const { title, body, url, tag, absence } = message;
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      renotify: true,
+      icon: '/icons/icon-192.png',
+      data: { url, absence },
+      actions: absence ? [{ action: 'absent', title: absence.label }] : [],
+    }),
+  );
+});
+
+/** Açık bir uygulama penceresi varsa onu sayfaya götürüp odaklar, yoksa yeni pencere açar. */
+async function openPage(url) {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const open = windows.find((w) => new URL(w.url).pathname === url) ?? windows[0];
+  if (!open) return self.clients.openWindow(url);
+  await open.focus();
+  if (new URL(open.url).pathname !== url) {
+    await open.navigate(url).catch(() => self.clients.openWindow(url));
+  }
+}
+
+self.addEventListener('notificationclick', (event) => {
+  const { notification } = event;
+  const { url = '/', absence } = notification.data ?? {};
+  notification.close();
+  event.waitUntil(
+    (async () => {
+      if (event.action === 'absent' && absence) {
+        try {
+          const response = await fetch('/api/push/absence', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: absence.token }),
+          });
+          if (response.ok) {
+            await self.registration.showNotification(absence.done, { body: notification.body, tag: notification.tag });
+            return;
+          }
+        } catch {
+          // bağlantı yoksa sayfa açılır; oradan elle işaretlenir
+        }
+      }
+      await openPage(url);
+    })(),
+  );
+});
