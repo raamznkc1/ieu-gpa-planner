@@ -178,6 +178,7 @@ describe('İngilizce arayüz', () => {
     'target',
     'simulation',
     'graduation',
+    'attendance',
     'transcript',
     'settings',
     'profile',

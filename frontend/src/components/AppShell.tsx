@@ -27,6 +27,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     title: 'Araçlar',
     items: [
       { route: 'simulation', icon: 'chart' },
+      { route: 'attendance', icon: 'calendar' },
       { route: 'transcript', icon: 'upload' },
       { route: 'semesters', icon: 'plus', label: 'Ders ekle', highlight: false },
     ],

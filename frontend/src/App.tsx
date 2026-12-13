@@ -1,3 +1,4 @@
+import { AttendancePage } from './pages/AttendancePage';
 import { t } from './i18n';
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError, EMAIL_NOT_VERIFIED, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
@@ -192,6 +193,8 @@ function planPage(route: Route, plan: Plan): ReactNode {
       return <TargetPage plan={plan} />;
     case 'simulation':
       return <SimulationPage plan={plan} />;
+    case 'attendance':
+      return <AttendancePage />;
     case 'graduation':
       return <GraduationPage plan={plan} />;
     case 'transcript':

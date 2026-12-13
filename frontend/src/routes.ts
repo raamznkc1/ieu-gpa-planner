@@ -8,6 +8,7 @@ export type Route =
   | 'target'
   | 'simulation'
   | 'graduation'
+  | 'attendance'
   | 'transcript'
   | 'settings'
   | 'profile'
@@ -19,6 +20,7 @@ export const ROUTE_PATHS: Record<Route, string> = {
   target: '/hedef',
   simulation: '/simulasyon',
   graduation: '/mezuniyet',
+  attendance: '/devamsizlik',
   transcript: '/transkript',
   settings: '/ayarlar',
   profile: '/profil',
@@ -31,6 +33,7 @@ export const ROUTE_TITLES: Record<Route, string> = {
   target: 'Hedef GNO',
   simulation: 'Not Simülasyonu',
   graduation: 'Mezuniyet Takibi',
+  attendance: 'Devamsızlık',
   transcript: 'Transkript Yükle',
   settings: 'Ayarlar',
   profile: 'Profil',

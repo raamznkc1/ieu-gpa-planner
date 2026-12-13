@@ -4,6 +4,7 @@ import type {
   PublicKeyCredentialRequestOptionsJSON,
   RegistrationResponseJSON,
 } from '@simplewebauthn/browser';
+import type { AbsenceEntry, AttendanceOverview, AttendanceSettings } from './attendance';
 import { t, translateServerMessage } from './i18n';
 import type { Me } from './planData';
 import type { ImportCourse } from './transcript/termMapping';
@@ -319,6 +320,12 @@ export const api = {
   saveScenario: (name: string, data: string) =>
     request<SavedScenario>('/gpa/scenarios', { method: 'PUT', body: json({ name, data }) }),
   deleteScenario: (id: number | string) => request<void>(`/gpa/scenarios/${id}`, { method: 'DELETE' }),
+  attendance: () => request<AttendanceOverview>('/attendance'),
+  saveAttendanceSettings: (courseId: number, settings: AttendanceSettings) =>
+    request<AttendanceSettings>(`/attendance/courses/${courseId}/settings`, { method: 'PUT', body: json(settings) }),
+  addAbsence: (courseId: number, absence: Omit<AbsenceEntry, 'id'>) =>
+    request<AbsenceEntry>(`/attendance/courses/${courseId}/absences`, { method: 'POST', body: json(absence) }),
+  deleteAbsence: (id: number) => request<void>(`/attendance/absences/${id}`, { method: 'DELETE' }),
   simulate: (courses: SimulatedCourse[]) =>
     request<SimulationResult>('/gpa/simulate', { method: 'POST', body: json({ courses }) }),
 };

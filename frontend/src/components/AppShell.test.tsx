@@ -142,6 +142,7 @@ describe('Sol menü', () => {
     const tools = await screen.findByRole('group', { name: 'Araçlar' });
     expect(within(tools).getAllByRole('link').map((l) => l.textContent)).toEqual([
       'Not Simülasyonu',
+      'Devamsızlık',
       'Transkript Yükle',
       'Ders ekle',
     ]);

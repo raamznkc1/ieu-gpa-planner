@@ -1,0 +1,44 @@
+import { useAttendance } from '../attendance';
+import { PageHeader } from '../components/AppShell';
+import { AttendanceSetup } from '../components/AttendanceSetup';
+import { RouteLink } from '../components/RouteLink';
+import { t } from '../i18n';
+import { LoadingSkeleton } from './shared';
+
+/** Devamsızlık: bu dönemki derslerin devam hakkı. */
+export function AttendancePage() {
+  const { courses, error, act } = useAttendance();
+
+  return (
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <PageHeader title={t('Devamsızlık')} subtitle={t('Bu dönem hangi derste ne kadar hakkın kaldı?')} />
+      <p className="warn">
+        {t('Devam oranları derse göre değişebilir; kesin oran için ders izlencene bak. Buradaki veriler senin girdiklerindir, resmi kayıt değildir.')}
+      </p>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {courses == null && !error && <LoadingSkeleton />}
+      {courses?.length === 0 && (
+        <p className="card">
+          {t('Bu dönem aldığın ders yok. Derslerini “Alıyorum” olarak işaretle:')}{' '}
+          <RouteLink route="semesters" className="btn-link">
+            {t('Dönemlerim')}
+          </RouteLink>
+        </p>
+      )}
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        {courses?.map((course) => (
+          <section key={course.courseId} className="card flex flex-col gap-3" aria-label={course.courseCode}>
+            <h2 className="text-lg font-bold tracking-tight">
+              {course.courseCode} <span className="muted text-sm font-medium">{course.courseName}</span>
+            </h2>
+            {!course.settings && <AttendanceSetup course={course} act={act} />}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
