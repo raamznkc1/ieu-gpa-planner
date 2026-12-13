@@ -1,6 +1,7 @@
 // İngilizce çeviriler: anahtar, arayüzdeki Türkçe metnin kendisidir (bkz. i18n.ts).
 // Yeni bir t('...') eklediğinde karşılığını buraya yaz; i18n.test.ts eksik olanı yakalar.
 export const EN: Record<string, string> = {
+  'Devamsızlık takibine girdiğin haftalık saatler, ders programı ve devamsızlık tarihleri hesabınla birlikte saklanır ve yalnızca sana gösterilir; misafirken girdiklerin misafir notların gibi geçicidir.': 'The weekly hours, class schedule and absence dates you enter in the attendance tracker are stored with your account and shown only to you; as a guest they are temporary, like your guest grades.',
   'Sınırı aşarsan NA alırsın': 'If you go over the limit you\'ll get NA',
   '; NA alırsan GNO\'n {from} → {to} olur': '; with NA your CGPA goes {from} → {to}',
   '; NA alırsan GNO\'n {to} olur': '; with NA your CGPA would be {to}',
@@ -144,8 +145,8 @@ export const EN: Record<string, string> = {
   Gizlilik: 'Privacy',
   "Transkript PDF'in yalnızca tarayıcında okunur, sunucuya gönderilmez.":
     "Your transcript PDF is read only in your browser and never uploaded.",
-  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme ve hedef belirleme.":
-    "To see how much the site is used, only daily totals are kept: page views (by page name), daily unique visitors, new sign-ups, tries without signing up, transcript imports and targets set.",
+  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme, hedef belirleme ve devamsızlık kaydı.":
+    "To see how much the site is used, only daily totals are kept: page views (by page name), daily unique visitors, new sign-ups, tries without signing up, transcript imports, targets set and absence records.",
   'Kayıt olmadan denerken girdiğin ve transkriptten yüklediğin notlar geçici bir misafir hesabında tutulur; sekmeyi kapatınca silinir, silme isteği ulaşmazsa 2 saat kullanılmayınca silinir.':
     'Grades you enter or upload from a transcript without signing up are kept in a temporary guest account; they are deleted when you close the tab, or after 2 hours of inactivity if that request does not arrive.',
   // --- Misafir (kayıt olmadan deneme) ---
