@@ -28,7 +28,7 @@ import org.springframework.security.web.SecurityFilterChain;
 /**
  * Güvenlik ayarları:
  * <ul>
- *   <li>Kayıt, giriş, e-posta doğrulama, kod tekrar gönderme ve şifre sıfırlama herkese açık.</li>
+ *   <li>Kayıt, giriş (passkey dahil), e-posta doğrulama, kod tekrar gönderme ve şifre sıfırlama herkese açık.</li>
  *   <li>Site bilgileri ({@code GET /api/site}), geri bildirim gönderme ({@code POST /api/feedback}) ve sayfa görüntüleme sayacı
  *       ({@code POST /api/stats/view}) herkese açık.</li>
  *   <li>Diğer /api/** adresleri geçerli bir JWT ister (Authorization: Bearer ...).</li>
@@ -58,7 +58,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/verify", "/api/auth/resend-code",
                                 "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/guest",
-                                "/api/auth/guest/end")
+                                "/api/auth/guest/end", "/api/auth/passkey/login/options",
+                                "/api/auth/passkey/login/verify")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/site").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/feedback").permitAll()

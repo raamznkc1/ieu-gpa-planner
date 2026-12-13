@@ -13,5 +13,7 @@ public enum StatMetric {
     /** Hedef GNO belirleme; kullanıcı başına günde bir kez. */
     TARGET_SET,
     /** Kayıt olmadan denemeye başlayan misafir. */
-    GUEST_START
+    GUEST_START,
+    /** Passkey ile başarılı giriş. */
+    PASSKEY_LOGIN
 }

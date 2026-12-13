@@ -23,6 +23,10 @@ public final class PasskeyOptions {
     public record Selection(String residentKey, boolean requireResidentKey, String userVerification) {
     }
 
+    public record Request(String rpId, String challenge, long timeout, String userVerification,
+            List<Descriptor> allowCredentials) {
+    }
+
     public record Creation(RelyingParty rp, User user, String challenge, List<Parameter> pubKeyCredParams,
             long timeout, List<Descriptor> excludeCredentials, Selection authenticatorSelection, String attestation) {
     }

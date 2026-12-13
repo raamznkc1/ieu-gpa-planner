@@ -11,24 +11,35 @@ import java.util.stream.Collectors;
 import com.webauthn4j.WebAuthnManager;
 import com.webauthn4j.converter.AttestedCredentialDataConverter;
 import com.webauthn4j.converter.util.ObjectConverter;
+import com.webauthn4j.credential.CredentialRecordImpl;
+import com.webauthn4j.data.AuthenticationData;
+import com.webauthn4j.data.AuthenticationParameters;
 import com.webauthn4j.data.PublicKeyCredentialParameters;
 import com.webauthn4j.data.PublicKeyCredentialType;
 import com.webauthn4j.data.RegistrationData;
 import com.webauthn4j.data.RegistrationParameters;
 import com.webauthn4j.data.attestation.authenticator.AttestedCredentialData;
 import com.webauthn4j.data.attestation.statement.COSEAlgorithmIdentifier;
+import com.webauthn4j.data.attestation.statement.NoneAttestationStatement;
 import com.webauthn4j.data.client.Origin;
 import com.webauthn4j.data.client.challenge.DefaultChallenge;
 import com.webauthn4j.server.ServerProperty;
 import edu.ieu.gpaplanner.common.BadRequestException;
+import edu.ieu.gpaplanner.common.IpRateLimiter;
+import edu.ieu.gpaplanner.common.UnauthorizedException;
+import edu.ieu.gpaplanner.security.JwtService;
+import edu.ieu.gpaplanner.stats.StatMetric;
+import edu.ieu.gpaplanner.stats.StatsService;
 import edu.ieu.gpaplanner.user.AppUser;
+import edu.ieu.gpaplanner.user.AuthResponse;
+import edu.ieu.gpaplanner.user.LoginAttemptLimiter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Passkey (WebAuthn) kaydı. Attestation istenmez; cihazda kullanıcı doğrulaması (PIN, parmak izi) şarttır. */
+/** Passkey (WebAuthn) kaydı ve e-postasız giriş. Attestation istenmez; cihazda kullanıcı doğrulaması (PIN, parmak izi) şarttır. */
 @Service
 @Transactional
 public class PasskeyService {
@@ -42,7 +53,14 @@ public class PasskeyService {
             new PublicKeyCredentialParameters(PublicKeyCredentialType.PUBLIC_KEY, COSEAlgorithmIdentifier.RS256));
     private static final Logger log = LoggerFactory.getLogger(PasskeyService.class);
 
+    static final String LOGIN_FAILED = "Passkey ile giriş yapılamadı. Şifrenle giriş yapmayı dene.";
+    private static final int MAX_OPTIONS_PER_WINDOW = 60;
+
     private final PasskeyRepository passkeys;
+    private final JwtService jwtService;
+    private final StatsService stats;
+    private final LoginAttemptLimiter failures;
+    private final IpRateLimiter optionsLimiter;
     private final ChallengeStore challenges;
     private final Clock clock;
     private final String rpId;
@@ -54,7 +72,13 @@ public class PasskeyService {
 
     public PasskeyService(PasskeyRepository passkeys, ChallengeStore challenges, Clock clock,
             @Value("${app.webauthn.rp-id}") String rpId, @Value("${app.webauthn.rp-name}") String rpName,
-            @Value("${app.webauthn.origins}") String origins) {
+            @Value("${app.webauthn.origins}") String origins, JwtService jwtService, StatsService stats,
+            LoginAttemptLimiter failures) {
+        this.jwtService = jwtService;
+        this.stats = stats;
+        this.failures = failures;
+        this.optionsLimiter = new IpRateLimiter(clock, MAX_OPTIONS_PER_WINDOW, LoginAttemptLimiter.WINDOW,
+                "Çok fazla passkey denemesi. {minutes} dakika sonra tekrar dene.");
         this.passkeys = passkeys;
         this.challenges = challenges;
         this.clock = clock;
@@ -113,6 +137,51 @@ public class PasskeyService {
                 credentialConverter.convert(credential), authenticatorData.getSignCount(), label, clock.instant())));
     }
 
+    /** Boş allowCredentials: cihaz kendi sakladığı passkey'i önerir (e-posta yazmadan giriş). */
+    public PasskeyOptions.Request loginOptions(String clientIp) {
+        optionsLimiter.acquire(clientIp);
+        return new PasskeyOptions.Request(rpId, base64(challenges.issue(null)), ChallengeStore.TTL.toMillis(),
+                "required", List.of());
+    }
+
+    /** İmza, origin, challenge ve sayaç doğrulanırsa kullanıcının JWT'si döner. */
+    public AuthResponse login(String responseJson, boolean rememberMe, String clientIp) {
+        String key = "passkey:" + clientIp;
+        failures.checkAllowed(key);
+        Passkey passkey;
+        long signCount;
+        try {
+            AuthenticationData data = webAuthn.parseAuthenticationResponseJSON(responseJson);
+            byte[] challenge = data.getCollectedClientData().getChallenge().getValue();
+            passkey = passkeys.findByCredentialId(base64(data.getCredentialId())).orElse(null);
+            if (!challenges.consume(challenge, null) || passkey == null
+                    || data.getUserHandle() != null
+                            && !Arrays.equals(data.getUserHandle(), userHandle(passkey.getUser()))) {
+                throw loginFailed(key);
+            }
+            var record = new CredentialRecordImpl(new NoneAttestationStatement(), null, null, null,
+                    passkey.getSignCount(), credentialConverter.convert(passkey.getPublicKey()), null, null, null,
+                    null);
+            webAuthn.verify(data, new AuthenticationParameters(serverProperty(challenge), record, null, true, true));
+            signCount = data.getAuthenticatorData().getSignCount();
+        } catch (UnauthorizedException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            log.debug("Passkey girişi reddedildi: {}", e.toString());
+            throw loginFailed(key);
+        }
+        passkey.used(signCount, clock.instant());
+        failures.recordSuccess(key);
+        stats.record(StatMetric.PASSKEY_LOGIN, null);
+        AppUser user = passkey.getUser();
+        return new AuthResponse(jwtService.issue(user, rememberMe), user.getEmail());
+    }
+
+    private UnauthorizedException loginFailed(String key) {
+        failures.recordFailure(key);
+        return new UnauthorizedException(LOGIN_FAILED);
+    }
+
     private ServerProperty serverProperty(byte[] challenge) {
         return ServerProperty.builder()
                 .origins(origins)
@@ -123,6 +192,7 @@ public class PasskeyService {
 
     /** Testler için: hız sınırlarını sıfırlar. */
     public void clearLimits() {
+        optionsLimiter.clear();
     }
 
     static byte[] userHandle(AppUser user) {
