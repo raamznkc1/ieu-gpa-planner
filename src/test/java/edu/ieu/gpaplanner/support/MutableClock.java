@@ -20,6 +20,11 @@ public class MutableClock extends Clock {
         offset = offset.plus(duration);
     }
 
+    /** Saati verilen ana getirir (sonra normal ilerler). */
+    public void set(Instant instant) {
+        offset = Duration.between(Instant.now(), instant);
+    }
+
     public void reset() {
         offset = Duration.ZERO;
     }

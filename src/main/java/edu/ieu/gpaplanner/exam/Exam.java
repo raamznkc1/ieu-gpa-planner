@@ -75,27 +75,27 @@ public class Exam {
         return text == null || text.isBlank() ? null : text.strip();
     }
 
-    Long getId() {
+    public Long getId() {
         return id;
     }
 
-    PlanCourse getCourse() {
+    public PlanCourse getCourse() {
         return course;
     }
 
-    ExamType getType() {
+    public ExamType getType() {
         return type;
     }
 
-    LocalDate getDate() {
+    public LocalDate getDate() {
         return date;
     }
 
-    LocalTime getTime() {
+    public LocalTime getTime() {
         return time;
     }
 
-    String getLocation() {
+    public String getLocation() {
         return location;
     }
 

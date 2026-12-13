@@ -18,7 +18,7 @@ public enum ExamType {
     }
 
     /** Takvim etkinliğinin başlığında görünen ad. */
-    String label(boolean english) {
+    public String label(boolean english) {
         return english ? en : tr;
     }
 }

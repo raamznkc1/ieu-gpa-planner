@@ -140,14 +140,28 @@ public class AttendanceService {
             practice = AttendanceCalculator.allowance(setting.getPracticeHours(), setting.getWeeks(),
                     setting.getPracticeLimit(), setting.getPracticeAllowance(), used(entries, AbsenceKind.PRACTICE));
         }
-        AttendanceStatus status = Stream.of(theory, practice)
+        AttendanceStatus status = toResponseStatus(theory, practice);
+        return new AttendanceResponses.Course(course.getId(), course.getCourseCode(), course.getCourseName(),
+                course.getEcts(), setting == null ? null : AttendanceResponses.Settings.from(setting), theory,
+                practice, status, entries.stream().map(AttendanceResponses.Entry::from).toList());
+    }
+
+    /** Dersin en kötü devam durumu; haftalık saat yoksa null. */
+    public static AttendanceStatus status(AttendanceSetting setting, List<Absence> entries) {
+        return toResponseStatus(
+                AttendanceCalculator.allowance(setting.getTheoryHours(), setting.getWeeks(), setting.getTheoryLimit(),
+                        setting.getTheoryAllowance(), used(entries, AbsenceKind.THEORY)),
+                AttendanceCalculator.allowance(setting.getPracticeHours(), setting.getWeeks(),
+                        setting.getPracticeLimit(), setting.getPracticeAllowance(), used(entries, AbsenceKind.PRACTICE)));
+    }
+
+    private static AttendanceStatus toResponseStatus(AttendanceResponses.Allowance theory,
+            AttendanceResponses.Allowance practice) {
+        return Stream.of(theory, practice)
                 .filter(Objects::nonNull)
                 .map(AttendanceResponses.Allowance::status)
                 .max(Comparator.naturalOrder())
                 .orElse(null);
-        return new AttendanceResponses.Course(course.getId(), course.getCourseCode(), course.getCourseName(),
-                course.getEcts(), setting == null ? null : AttendanceResponses.Settings.from(setting), theory,
-                practice, status, entries.stream().map(AttendanceResponses.Entry::from).toList());
     }
 
     private static int used(List<Absence> entries, AbsenceKind kind) {

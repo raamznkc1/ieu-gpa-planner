@@ -131,9 +131,9 @@ public class CalendarService {
     }
 
     /** Takvime göre yaklaşık ders dönemi (frontend/src/exams.ts'teki termEnd ile aynı tutulmalı). */
-    record Term(LocalDate start, LocalDate end) {
+    public record Term(LocalDate start, LocalDate end) {
 
-        static Term of(LocalDate today) {
+        public static Term of(LocalDate today) {
             int year = today.getYear();
             int month = today.getMonthValue();
             if (month >= 9 || month == 1) {

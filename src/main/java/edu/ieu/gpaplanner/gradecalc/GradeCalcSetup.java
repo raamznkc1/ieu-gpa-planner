@@ -43,11 +43,11 @@ public class GradeCalcSetup {
         this.course = course;
     }
 
-    Long getCourseId() {
+    public Long getCourseId() {
         return course.getId();
     }
 
-    String getData() {
+    public String getData() {
         return data;
     }
 
