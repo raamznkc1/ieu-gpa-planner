@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
+import { NotificationSettings } from '../components/NotificationSettings';
 import { PlanResetActions } from '../components/PlanResetActions';
 import { PlanSetup } from '../components/PlanSetup';
 import { useTour } from '../components/Tour';
@@ -67,6 +68,8 @@ export function SettingsPage({ plan }: { plan: Plan }) {
           </select>
         </label>
       </section>
+
+      <NotificationSettings />
 
       <section className="card flex flex-col gap-3" aria-labelledby="reset-title">
         <div>

@@ -62,4 +62,17 @@ export function mockSignedIn(overrides: { plan?: Plan | null; summary?: GpaSumma
   vi.spyOn(api, 'exams').mockResolvedValue([]);
   vi.spyOn(api, 'gradeCalc').mockResolvedValue({ setups: [], defaultTable: null });
   vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+  vi.spyOn(api, 'push').mockResolvedValue({
+    publicKey: 'BAAA',
+    preferences: {
+      classReminder: true,
+      attendanceWarning: true,
+      examReminder: true,
+      gradeReminder: true,
+      leadMinutes: 15,
+      quietStart: '23:00:00',
+      quietEnd: '07:30:00',
+    },
+    devices: [],
+  });
 }

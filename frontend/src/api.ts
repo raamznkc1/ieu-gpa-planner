@@ -6,6 +6,7 @@ import type {
 } from '@simplewebauthn/browser';
 import type { AbsenceEntry, AttendanceOverview, AttendanceSettings } from './attendance';
 import type { Exam, ExamInput } from './exams';
+import type { PushOverview, PushPreferences, PushSubscriptionInput } from './push';
 import { t, translateServerMessage } from './i18n';
 import type { Me } from './planData';
 import type { ImportCourse } from './transcript/termMapping';
@@ -281,6 +282,14 @@ export const api = {
   calendarSubscription: () => request<{ token: string | null }>('/exams/subscription'),
   /** Aboneliği açar ya da bağlantıyı yeniler. */
   renewCalendarSubscription: () => request<{ token: string }>('/exams/subscription', { method: 'POST' }),
+  push: () => request<PushOverview>('/push'),
+  savePushPreferences: (preferences: PushPreferences) =>
+    request<PushPreferences>('/push/preferences', { method: 'PUT', body: json(preferences) }),
+  /** refresh: yalnızca zaten kayıtlı cihazı günceller. */
+  pushSubscribe: (subscription: PushSubscriptionInput, refresh = false) =>
+    request<void>(`/push/subscriptions${refresh ? '?refresh=true' : ''}`, { method: 'POST', body: json(subscription) }),
+  removePushDevice: (id: number) => request<void>(`/push/subscriptions/${id}`, { method: 'DELETE' }),
+  testPush: () => request<{ sent: number }>('/push/test', { method: 'POST' }),
   markTourSeen: () => request<void>('/auth/tour-seen', { method: 'PUT' }),
   deleteFeedback: (id: number) => request<void>(`/admin/feedback/${id}`, { method: 'DELETE' }),
   /** Kayıt olmadan dene: geçici misafir oturumu. */
