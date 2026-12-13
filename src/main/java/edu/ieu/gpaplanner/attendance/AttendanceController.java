@@ -47,6 +47,12 @@ public class AttendanceController {
         return ResponseEntity.created(URI.create("/api/attendance/absences/" + created.id())).body(created);
     }
 
+    @PutMapping("/absences/{id}")
+    public AttendanceResponses.Entry updateAbsence(@PathVariable Long id,
+            @Valid @RequestBody AttendanceRequests.NewAbsence request) {
+        return service.updateAbsence(id, request);
+    }
+
     @DeleteMapping("/absences/{id}")
     public ResponseEntity<Void> deleteAbsence(@PathVariable Long id) {
         service.deleteAbsence(id);

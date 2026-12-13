@@ -52,6 +52,12 @@ public class Absence {
         this.kind = kind;
     }
 
+    void update(LocalDate date, int hours, AbsenceKind kind) {
+        this.date = date;
+        this.hours = hours;
+        this.kind = kind;
+    }
+
     public Long getId() {
         return id;
     }

@@ -53,6 +53,11 @@ public class AttendanceSetting {
     @Column(nullable = false)
     private int practiceLimit;
 
+    /** Elle girilen devamsızlık hakkı (saat); boşsa yüzdeden hesaplanır. */
+    private Integer theoryAllowance;
+
+    private Integer practiceAllowance;
+
     @ElementCollection
     @CollectionTable(name = "attendance_schedule", joinColumns = @JoinColumn(name = "setting_id"))
     @OrderColumn(name = "position_no")
@@ -68,7 +73,9 @@ public class AttendanceSetting {
     }
 
     void update(int theoryHours, int practiceHours, int weeks, int theoryLimit, int practiceLimit,
-            List<ClassSession> sessions) {
+            Integer theoryAllowance, Integer practiceAllowance, List<ClassSession> sessions) {
+        this.theoryAllowance = theoryAllowance;
+        this.practiceAllowance = practiceAllowance;
         this.theoryHours = theoryHours;
         this.practiceHours = practiceHours;
         this.weeks = weeks;
@@ -100,6 +107,14 @@ public class AttendanceSetting {
 
     public int getPracticeLimit() {
         return practiceLimit;
+    }
+
+    public Integer getTheoryAllowance() {
+        return theoryAllowance;
+    }
+
+    public Integer getPracticeAllowance() {
+        return practiceAllowance;
     }
 
     public List<ClassSession> getSchedule() {

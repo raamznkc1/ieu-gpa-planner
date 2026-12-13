@@ -82,28 +82,51 @@ class AttendanceTest {
                 .andExpect(jsonPath("$.practiceLimit").value(80));
         user.perform(get("/api/attendance"))
                 .andExpect(jsonPath("$.courses[0].theory.allowedHours").value(12.6))
-                .andExpect(jsonPath("$.courses[0].theory.remainingSessions").value(4))
+                .andExpect(jsonPath("$.courses[0].theory.remainingHours").value(12.6))
                 .andExpect(jsonPath("$.courses[0].status").value("RAHAT"));
         for (String expected : List.of("RAHAT", "RAHAT", "YAKLASIYOR", "SON_HAK", "NA_RISKI")) {
             miss(user, course, DAY, 3, "THEORY").andExpect(status().isCreated());
             user.perform(get("/api/attendance")).andExpect(jsonPath("$.courses[0].status").value(expected));
         }
         user.perform(get("/api/attendance"))
-                .andExpect(jsonPath("$.courses[0].theory.remainingSessions").value(0))
+                .andExpect(jsonPath("$.courses[0].theory.remainingHours").value(0.0))
                 .andExpect(jsonPath("$.courses[0].absences.length()").value(5));
     }
 
     @Test
-    void usesTheScheduleForSessionLengthAndTracksPracticeSeparately() throws Exception {
+    void usesOwnAllowanceWhenEnteredAndTracksPracticeSeparately() throws Exception {
         saveSettings(user, course, """
-                {"theoryHours": 4, "practiceHours": 2, "practiceLimit": 50, "schedule": [
-                  {"day": "MONDAY", "start": "09:30", "hours": 2, "kind": "THEORY"},
-                  {"day": "FRIDAY", "start": "13:00", "hours": 2, "kind": "THEORY"}]}""")
-                .andExpect(status().isOk()).andExpect(jsonPath("$.schedule.length()").value(2));
+                {"theoryHours": 3, "practiceHours": 2, "practiceLimit": 50, "theoryAllowance": 13, "schedule": [
+                  {"day": "MONDAY", "start": "09:30", "hours": 3, "kind": "THEORY"}]}""")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.theoryAllowance").value(13));
+        miss(user, course, DAY, 1, "THEORY").andExpect(status().isCreated());
         user.perform(get("/api/attendance"))
-                .andExpect(jsonPath("$.courses[0].theory.sessionHours").value(2))
-                .andExpect(jsonPath("$.courses[0].theory.remainingSessions").value(8))
-                .andExpect(jsonPath("$.courses[0].practice.remainingSessions").value(7));
+                .andExpect(jsonPath("$.courses[0].theory.remainingHours").value(12.0))
+                .andExpect(jsonPath("$.courses[0].practice.allowedHours").value(14.0));
+        miss(user, course, DAY, 12, "PRACTICE");
+        miss(user, course, DAY, 3, "PRACTICE");
+        user.perform(get("/api/attendance"))
+                .andExpect(jsonPath("$.courses[0].theory.status").value("RAHAT"))
+                .andExpect(jsonPath("$.courses[0].status").value("NA_RISKI"));
+    }
+
+    @Test
+    void editsAnEntry() throws Exception {
+        saveSettings(user, course, "{\"theoryHours\": 3, \"practiceHours\": 0}").andExpect(status().isOk());
+        String body = miss(user, course, DAY, 3, "THEORY").andReturn().getResponse().getContentAsString();
+        int id = JsonPath.read(body, "$.id");
+        String edit = "{\"date\": \"2025-10-07\", \"hours\": 1, \"kind\": \"%s\"}";
+        user.perform(put("/api/attendance/absences/{id}", id).contentType(MediaType.APPLICATION_JSON)
+                .content(edit.formatted("PRACTICE"))).andExpect(status().isBadRequest());
+        user.perform(put("/api/attendance/absences/{id}", id).contentType(MediaType.APPLICATION_JSON)
+                .content(edit.formatted("THEORY"))).andExpect(status().isOk());
+        user.perform(get("/api/attendance"))
+                .andExpect(jsonPath("$.courses[0].theory.usedHours").value(1))
+                .andExpect(jsonPath("$.courses[0].absences[0].date").value("2025-10-07"));
+        MockMvc other = TestAuth.asUser(context, TestAuth.register(context, anonymous, "baska@std.ieu.edu.tr"));
+        takeCourse(other);
+        other.perform(put("/api/attendance/absences/{id}", id).contentType(MediaType.APPLICATION_JSON)
+                .content(edit.formatted("THEORY"))).andExpect(status().isNotFound());
     }
 
     @Test

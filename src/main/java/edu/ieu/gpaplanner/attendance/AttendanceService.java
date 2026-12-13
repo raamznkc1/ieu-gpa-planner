@@ -69,6 +69,7 @@ public class AttendanceService {
                 orDefault(request.weeks(), AttendanceSetting.DEFAULT_WEEKS),
                 orDefault(request.theoryLimit(), AttendanceSetting.DEFAULT_THEORY_LIMIT),
                 orDefault(request.practiceLimit(), AttendanceSetting.DEFAULT_PRACTICE_LIMIT),
+                request.theoryAllowance(), request.practiceAllowance(),
                 request.schedule() == null ? List.of() : request.schedule());
         return AttendanceResponses.Settings.from(settings.save(setting));
     }
@@ -77,6 +78,33 @@ public class AttendanceService {
         PlanCourse course = currentCourse(courseId);
         AttendanceSetting setting = settings.findByCourse_Id(courseId)
                 .orElseThrow(() -> new ConflictException("Önce dersin haftalık saatini girmelisin"));
+        validate(setting, request);
+        Absence saved = absences.save(new Absence(course, request.date(), request.hours(), request.kind()));
+        stats.record(StatMetric.ATTENDANCE_LOG, null);
+        return AttendanceResponses.Entry.from(saved);
+    }
+
+    public AttendanceResponses.Entry updateAbsence(Long id, AttendanceRequests.NewAbsence request) {
+        Absence absence = ownAbsence(id);
+        AttendanceSetting setting = settings.findByCourse_Id(absence.getCourseId())
+                .orElseThrow(() -> new ConflictException("Önce dersin haftalık saatini girmelisin"));
+        validate(setting, request);
+        absence.update(request.date(), request.hours(), request.kind());
+        return AttendanceResponses.Entry.from(absence);
+    }
+
+    public void deleteAbsence(Long id) {
+        absences.delete(ownAbsence(id));
+    }
+
+    private Absence ownAbsence(Long id) {
+        List<Long> ids = plan.findCourses().stream().map(PlanCourse::getId).toList();
+        return absences.findById(id)
+                .filter(a -> ids.contains(a.getCourseId()))
+                .orElseThrow(() -> new NotFoundException("Devamsızlık kaydı bulunamadı"));
+    }
+
+    private void validate(AttendanceSetting setting, AttendanceRequests.NewAbsence request) {
         int weekly = request.kind() == AbsenceKind.THEORY ? setting.getTheoryHours() : setting.getPracticeHours();
         if (weekly == 0) {
             throw new BadRequestException("Bu derste seçtiğin türde haftalık saat yok");
@@ -84,17 +112,6 @@ public class AttendanceService {
         if (request.date().isAfter(LocalDate.now(clock.withZone(StatsService.ZONE)))) {
             throw new BadRequestException("İleri bir tarih için devamsızlık girilemez");
         }
-        Absence saved = absences.save(new Absence(course, request.date(), request.hours(), request.kind()));
-        stats.record(StatMetric.ATTENDANCE_LOG, null);
-        return AttendanceResponses.Entry.from(saved);
-    }
-
-    public void deleteAbsence(Long id) {
-        List<Long> ids = plan.findCourses().stream().map(PlanCourse::getId).toList();
-        Absence absence = absences.findById(id)
-                .filter(a -> ids.contains(a.getCourseId()))
-                .orElseThrow(() -> new NotFoundException("Devamsızlık kaydı bulunamadı"));
-        absences.delete(absence);
     }
 
     private List<PlanCourse> currentCourses() {
@@ -119,11 +136,9 @@ public class AttendanceService {
         AttendanceResponses.Allowance practice = null;
         if (setting != null) {
             theory = AttendanceCalculator.allowance(setting.getTheoryHours(), setting.getWeeks(),
-                    setting.getTheoryLimit(), setting.getSchedule(), AbsenceKind.THEORY,
-                    used(entries, AbsenceKind.THEORY));
+                    setting.getTheoryLimit(), setting.getTheoryAllowance(), used(entries, AbsenceKind.THEORY));
             practice = AttendanceCalculator.allowance(setting.getPracticeHours(), setting.getWeeks(),
-                    setting.getPracticeLimit(), setting.getSchedule(), AbsenceKind.PRACTICE,
-                    used(entries, AbsenceKind.PRACTICE));
+                    setting.getPracticeLimit(), setting.getPracticeAllowance(), used(entries, AbsenceKind.PRACTICE));
         }
         AttendanceStatus status = Stream.of(theory, practice)
                 .filter(Objects::nonNull)

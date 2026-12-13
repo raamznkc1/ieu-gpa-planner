@@ -39,6 +39,14 @@ public final class AttendanceRequests {
             @Max(value = 100, message = "Devam sınırı 0 ile 100 arasında olmalı")
             Integer practiceLimit,
 
+            @Min(value = 0, message = "Devamsızlık hakkı negatif olamaz")
+            @Max(value = 600, message = "Devamsızlık hakkı en fazla 600 saat olabilir")
+            Integer theoryAllowance,
+
+            @Min(value = 0, message = "Devamsızlık hakkı negatif olamaz")
+            @Max(value = 600, message = "Devamsızlık hakkı en fazla 600 saat olabilir")
+            Integer practiceAllowance,
+
             @Size(max = 10, message = "En fazla 10 program satırı girilebilir")
             List<@Valid @NotNull ClassSession> schedule
     ) {

@@ -11,17 +11,18 @@ public final class AttendanceResponses {
     }
 
     public record Settings(int theoryHours, int practiceHours, int weeks, int theoryLimit, int practiceLimit,
-            List<ClassSession> schedule) {
+            Integer theoryAllowance, Integer practiceAllowance, List<ClassSession> schedule) {
 
         static Settings from(AttendanceSetting s) {
             return new Settings(s.getTheoryHours(), s.getPracticeHours(), s.getWeeks(), s.getTheoryLimit(),
-                    s.getPracticeLimit(), List.copyOf(s.getSchedule()));
+                    s.getPracticeLimit(), s.getTheoryAllowance(), s.getPracticeAllowance(),
+                    List.copyOf(s.getSchedule()));
         }
     }
 
-    /** Bir türün (teorik ya da uygulama) hesabı. {@code allowedHours} kesirli olabilir (ör. 12,6). */
+    /** Bir türün (teorik ya da uygulama) hesabı, saat olarak. {@code allowedHours} kesirli olabilir (ör. 12,6). */
     public record Allowance(int totalHours, BigDecimal allowedHours, int usedHours, BigDecimal remainingHours,
-            int sessionHours, int remainingSessions, AttendanceStatus status) {
+            AttendanceStatus status) {
     }
 
     public record Entry(Long id, LocalDate date, int hours, AbsenceKind kind) {
