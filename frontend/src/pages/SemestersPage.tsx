@@ -5,6 +5,7 @@ import { AddCourseRow } from '../components/AddCourseRow';
 import { PageHeader } from '../components/AppShell';
 import { Icon } from '../components/icons';
 import { SemesterSection } from '../components/SemesterSection';
+import { splitExams, useExams } from '../exams';
 import { usePlanData } from '../planData';
 import { useHash } from '../routes';
 import { courseNotes, groupBySemester, MAX_SEMESTER, type Plan, type PlanCourseInput } from '../types';
@@ -16,6 +17,9 @@ export function SemestersPage({ plan }: { plan: Plan }) {
   const hash = useHash();
   const semesters = groupBySemester(plan.courses, lastSemester);
   const notes = courseNotes(plan.courses);
+  const { exams } = useExams();
+  // Ders başına en yakın sınav (listenin sonundan başa: en yakın olan en son yazılır)
+  const nextExams = new Map(splitExams(exams ?? []).upcoming.reverse().map((e) => [e.courseId, e]));
   const addCourse = (input: PlanCourseInput) => run(() => api.addPlanCourse(input));
 
   // "/donemler#donem-3" ile gelindiyse o döneme kaydır
@@ -38,6 +42,7 @@ export function SemestersPage({ plan }: { plan: Plan }) {
             semester={semester}
             startYear={plan.startYear}
             courses={courses}
+          nextExams={nextExams}
             gpa={summary?.terms.find((term) => term.semester === semester)}
             notes={notes}
             slotData={slots}

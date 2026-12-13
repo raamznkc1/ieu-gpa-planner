@@ -23,8 +23,8 @@ afterEach(() => {
   localStorage.clear();
 });
 
-function open(exams: Exam[]) {
-  window.history.pushState(null, '', '/');
+function open(exams: Exam[], path = '/') {
+  window.history.pushState(null, '', path);
   mockSignedIn({ plan: { ...samplePlan, courses: [...samplePlan.courses, taking] } });
   vi.spyOn(api, 'exams').mockResolvedValue(exams);
   render(<App />);
@@ -34,6 +34,11 @@ describe('Genel Bakış sınav kartı', () => {
   it('sınav yoksa eklemeye çağırır', async () => {
     open([]);
     expect(await screen.findByRole('link', { name: 'Sınav tarihlerini ekle' })).toBeTruthy();
+  });
+
+  it('Dönemlerim’de ders satırına rozet koyar', async () => {
+    open([exam], '/donemler');
+    expect(await screen.findByRole('link', { name: /^Final · \d+ gün kaldı$/ })).toBeTruthy();
   });
 
   it('yaklaşan sınavı ve geçen sınavın not hatırlatmasını gösterir', async () => {

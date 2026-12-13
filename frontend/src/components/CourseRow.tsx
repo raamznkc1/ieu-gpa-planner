@@ -10,7 +10,9 @@ import {
   type PlanStatus,
   type SlotData,
 } from '../types';
+import type { Exam } from '../exams';
 import { pickGradeCourse } from '../gradeStore';
+import { ExamBadge } from './ExamBadge';
 import { navigate } from '../routes';
 import { useSavedPick } from '../termPicks';
 import { GradeSelect } from './GradeSelect';
@@ -29,6 +31,8 @@ interface Props {
   slotData?: SlotData;
   /** Sayfa ipucunun göstereceği satırda data-tour değeri. */
   tourTarget?: string;
+  /** Dersin yaklaşan sınavı. */
+  exam?: Exam;
 }
 
 const STATUSES: PlanStatus[] = ['TAKEN', 'IN_PROGRESS', 'NOT_TAKEN'];
@@ -43,7 +47,7 @@ const STATUS_STYLES: Record<PlanStatus, string> = {
 };
 
 /** Plandaki bir ders: durum (Aldım / Alıyorum / Almadım) ve "Aldım" ise harf notu. */
-export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData, tourTarget }: Props) {
+export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData, tourTarget, exam }: Props) {
   const label = course.courseCode;
   const expected = useSavedPick(course.courseCode);
   const [retakeTo, setRetakeTo] = useState<number | null>(null);
@@ -80,6 +84,7 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
       </td>
       <td className={`${CELL} max-md:[grid-area:name]`}>
         <span className={dim}>{course.courseName}</span>
+        {course.status === 'IN_PROGRESS' && exam && <ExamBadge exam={exam} />}
         {note && <div className="text-xs font-medium text-amber-600 dark:text-amber-400">{note}</div>}
         {course.curriculumRow && course.editable && (
           <SlotChooser

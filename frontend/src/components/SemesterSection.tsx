@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { formatGpa, gpaTone, semesterTermLabel, type PlanCourse, type PlanCourseUpdate, type SemesterGpa, type SlotData } from '../types';
+import type { Exam } from '../exams';
 import { CourseRow } from './CourseRow';
 import { TONE_CLASSES } from './tones';
 
@@ -16,6 +17,8 @@ interface Props {
   /** Satır notları (ör. "3. dönemde alındı"), anahtar: ders id'si. */
   notes?: Map<number, string>;
   slotData?: SlotData;
+  /** Ders kimliğine göre en yakın sınav (satırdaki rozet). */
+  nextExams?: Map<number, Exam>;
   /** Dönemin altına eklenecek içerik (ör. "Ders ekle" satırı). */
   children?: ReactNode;
 }
@@ -44,6 +47,7 @@ export function SemesterSection({
   onRetake,
   notes,
   slotData,
+  nextExams,
   children,
 }: Props) {
   const ects = courses.reduce((sum, c) => sum + c.ects, 0);
@@ -135,6 +139,7 @@ export function SemesterSection({
                     onDelete={c.curriculumRow ? undefined : () => onDelete(c)}
                     onRetake={(target) => onRetake(c, target)}
                     slotData={slotData}
+                    exam={nextExams?.get(c.id)}
                   />
                 ))}
               </tbody>
