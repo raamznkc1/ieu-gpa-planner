@@ -1,6 +1,10 @@
 // İngilizce çeviriler: anahtar, arayüzdeki Türkçe metnin kendisidir (bkz. i18n.ts).
 // Yeni bir t('...') eklediğinde karşılığını buraya yaz; i18n.test.ts eksik olanı yakalar.
 export const EN: Record<string, string> = {
+  'Dönemin haritası': 'Your term at a glance',
+  'Toplam {n} ders kaçırıldı': '{n} {n|class|classes} missed in total',
+  'Az': 'Less',
+  'Çok': 'More',
   'Başlamak için haftalık saatini gir; günü ve saati eklersen Genel Bakış’ta tek dokunuşla işaretlersin.': 'Enter the weekly hours to start; add the day and time to mark classes with one tap on the Overview.',
   'Sınırı aştın': 'You\'re over the limit',
   'Ders kaçırma hakkın kalmadı': 'You can\'t miss any more classes',

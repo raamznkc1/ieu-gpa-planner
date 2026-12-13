@@ -1,6 +1,7 @@
 import { useAttendance } from '../attendance';
 import { PageHeader } from '../components/AppShell';
 import { AttendanceCard } from '../components/AttendanceCard';
+import { AttendanceHeatmap } from '../components/AttendanceHeatmap';
 import { AttendanceSetup } from '../components/AttendanceSetup';
 import { RouteLink } from '../components/RouteLink';
 import { t } from '../i18n';
@@ -30,6 +31,7 @@ export function AttendancePage() {
           </RouteLink>
         </p>
       )}
+      {courses && courses.length > 0 && <AttendanceHeatmap courses={courses} />}
       <div className="grid items-start gap-4 lg:grid-cols-2">
         {courses?.map((course) =>
           course.settings ? (

@@ -62,6 +62,8 @@ describe('Devamsızlık', () => {
     const remove = vi.spyOn(api, 'deleteAbsence').mockResolvedValue();
     render(<App />);
     const card = await screen.findByRole('region', { name: 'SE 115' });
+    const map = screen.getByRole('region', { name: 'Dönemin haritası' });
+    expect(within(map).getByRole('img', { name: /5 Ekim: SE 115/ })).toBeInTheDocument();
     expect(within(card).getByRole('img', { name: 'Teorik: 3 ders daha kaçırabilirsin' })).toBeInTheDocument();
     expect(within(card).getByText('Rahat')).toBeInTheDocument();
     await userEvent.click(within(card).getByRole('button', { name: 'Gitmedim' }));
