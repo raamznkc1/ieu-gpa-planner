@@ -52,6 +52,7 @@ Bilgisayar Mühendisliği'nde 3. sınıftayım. OBS notlarımı gösteriyordu am
 | 🎯 **Hedef GNO** | Hedefine ulaşmak için bu dönem ve mezuniyete kadar hangi ortalamayı tutturman gerektiğini gör. |
 | 🧮 **"Ya şu notları alırsam?"** | Not tahmini gir, GNO'nun ne olacağını gör; hiçbir şey kaydedilmez. |
 | ✅ **Mezuniyet takibi** | Tamamlanan / kalan AKTS, eksik dersler ve tahmini mezuniyet dönemi. |
+| 🔑 **Passkey ile giriş** | Parmak izi, yüz tanıma ya da cihaz PIN'iyle, e-posta ve şifre yazmadan giriş (WebAuthn). |
 | 👤 **Hesapsız dene** | Misafir olarak başla; kayıt olunca planın yeni hesabına taşınır. |
 | 🌐 **TR / EN, açık / koyu mod, PWA** | Telefona yüklenir, tam ekran açılır. |
 | 🔒 **Gizliliğe saygılı** | Çerez ve dış analiz servisi yok; yalnızca günlük toplam sayılar tutulur. |
@@ -120,6 +121,9 @@ node scripts/fetch-curriculum.mjs          # tüm bölümler (ya da: ... ce se)
 | `JWT_SECRET` | Token imzalama anahtarı, **en az 32 karakter**. Docker'da zorunlu. | Geliştirmede sabit bir deneme anahtarı |
 | `JWT_EXPIRATION` | Token geçerlilik süresi (ör. `24h`, `30m`) | `24h` |
 | `JWT_REMEMBER_EXPIRATION` | "Beni hatırla" işaretliyken token geçerlilik süresi | `30d` |
+| `WEBAUTHN_RP_ID` | Passkey için alan adı (ör. `ieugpa.app`); sonradan değişirse eski passkey'ler çalışmaz | `localhost` |
+| `WEBAUTHN_RP_NAME` | Passkey penceresinde görünen site adı | `GNO Planlayıcı` |
+| `WEBAUTHN_ORIGINS` | Passkey kabul edilen adresler, virgülle | `http://localhost:5173,http://localhost:8080` |
 | `POSTGRES_PASSWORD` | PostgreSQL şifresi (Docker Compose) | `gpa` |
 | `SPRING_PROFILES_ACTIVE` | `prod` → PostgreSQL ayarları (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) | — |
 | `DATABASE_URL` | `postgres://…` (Heroku verir); `DB_URL` yoksa JDBC adresine çevrilir | — |
