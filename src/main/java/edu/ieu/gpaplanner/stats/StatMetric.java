@@ -15,5 +15,7 @@ public enum StatMetric {
     /** Kayıt olmadan denemeye başlayan misafir. */
     GUEST_START,
     /** Passkey ile başarılı giriş. */
-    PASSKEY_LOGIN
+    PASSKEY_LOGIN,
+    /** Devamsızlık takibine eklenen kayıt. */
+    ATTENDANCE_LOG
 }

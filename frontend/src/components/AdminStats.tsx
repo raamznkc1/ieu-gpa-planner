@@ -12,6 +12,7 @@ export const METRICS: { key: Metric; label: string; hint: string }[] = [
   { key: 'signups', label: 'Yeni kayıt', hint: 'E-postası doğrulanan hesaplar.' },
   { key: 'guestStarts', label: 'Kayıt olmadan deneme', hint: 'Açılan misafir oturumları.' },
   { key: 'passkeyLogins', label: 'Passkey ile giriş', hint: 'Başarılı passkey girişleri.' },
+  { key: 'attendanceLogs', label: 'Devamsızlık kaydı', hint: 'Devamsızlık takibine eklenen kayıtlar.' },
   { key: 'transcriptImports', label: 'Transkript yükleme', hint: 'Kullanıcı başına günde bir kez.' },
   { key: 'targetsSet', label: 'Hedef belirleme', hint: 'Kullanıcı başına günde bir kez.' },
 ];

@@ -194,6 +194,7 @@ export interface StatsCounts {
   guestStarts: number;
   /** Passkey ile başarılı giriş. */
   passkeyLogins: number;
+  attendanceLogs: number;
 }
 
 export interface StatsDay extends StatsCounts {

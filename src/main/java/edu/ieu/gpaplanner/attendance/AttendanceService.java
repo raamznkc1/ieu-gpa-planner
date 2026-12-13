@@ -16,6 +16,7 @@ import edu.ieu.gpaplanner.common.NotFoundException;
 import edu.ieu.gpaplanner.plan.PlanCourse;
 import edu.ieu.gpaplanner.plan.PlanService;
 import edu.ieu.gpaplanner.plan.PlanStatus;
+import edu.ieu.gpaplanner.stats.StatMetric;
 import edu.ieu.gpaplanner.stats.StatsService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,9 +30,11 @@ public class AttendanceService {
     private final AttendanceSettingRepository settings;
     private final AbsenceRepository absences;
     private final Clock clock;
+    private final StatsService stats;
 
     public AttendanceService(PlanService plan, AttendanceSettingRepository settings, AbsenceRepository absences,
-            Clock clock) {
+            Clock clock, StatsService stats) {
+        this.stats = stats;
         this.plan = plan;
         this.settings = settings;
         this.absences = absences;
@@ -81,8 +84,9 @@ public class AttendanceService {
         if (request.date().isAfter(LocalDate.now(clock.withZone(StatsService.ZONE)))) {
             throw new BadRequestException("İleri bir tarih için devamsızlık girilemez");
         }
-        return AttendanceResponses.Entry.from(
-                absences.save(new Absence(course, request.date(), request.hours(), request.kind())));
+        Absence saved = absences.save(new Absence(course, request.date(), request.hours(), request.kind()));
+        stats.record(StatMetric.ATTENDANCE_LOG, null);
+        return AttendanceResponses.Entry.from(saved);
     }
 
     public void deleteAbsence(Long id) {

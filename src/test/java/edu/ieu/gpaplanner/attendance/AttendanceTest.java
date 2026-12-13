@@ -12,6 +12,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.jayway.jsonpath.JsonPath;
+import edu.ieu.gpaplanner.stats.DailyStatRepository;
+import edu.ieu.gpaplanner.stats.StatMetric;
 import edu.ieu.gpaplanner.support.TestAuth;
 import edu.ieu.gpaplanner.support.TestPlan;
 import org.junit.jupiter.api.BeforeEach;
@@ -131,6 +133,9 @@ class AttendanceTest {
                 {"theoryHours": 3, "practiceHours": 0, "schedule": [
                   {"day": "MONDAY", "start": "09:30", "hours": 3, "kind": "THEORY"}]}""").andExpect(status().isOk());
         miss(guest, id, DAY, 3, "THEORY").andExpect(status().isCreated());
+
+        assertThat(context.getBean(DailyStatRepository.class).findAll())
+                .anySatisfy(s -> assertThat(s.getMetric()).isEqualTo(StatMetric.ATTENDANCE_LOG));
 
         guest.perform(post("/api/plan/reset")).andExpect(status().isOk());
         assertThat(absences.count()).isZero();

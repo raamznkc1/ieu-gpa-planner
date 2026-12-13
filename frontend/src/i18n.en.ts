@@ -1,6 +1,8 @@
 // İngilizce çeviriler: anahtar, arayüzdeki Türkçe metnin kendisidir (bkz. i18n.ts).
 // Yeni bir t('...') eklediğinde karşılığını buraya yaz; i18n.test.ts eksik olanı yakalar.
 export const EN: Record<string, string> = {
+  'Devamsızlık kaydı': 'Absence records',
+  'Devamsızlık takibine eklenen kayıtlar.': 'Entries added to the attendance tracker.',
   // --- Genel ---
   'GNO Planlayıcı': 'GPA Planner',
   'İEÜ öğrencileri için': 'For IUE students',
