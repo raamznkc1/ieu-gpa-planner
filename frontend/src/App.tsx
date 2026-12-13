@@ -21,6 +21,7 @@ import { ChooseProgram, ChooseStart, LoadingSkeleton } from './pages/shared';
 import { SimulationPage } from './pages/SimulationPage';
 import { TargetPage } from './pages/TargetPage';
 import { TranscriptPage } from './pages/TranscriptPage';
+import { signInWithPasskey } from './passkey';
 import { PlanDataProvider, usePlanData } from './planData';
 import { trackView, type StatsPage } from './stats';
 import { clearResetLink, readResetLink } from './resetLink';
@@ -282,6 +283,7 @@ export function App() {
         mode={publicPage === 'register' ? 'register' : 'login'}
         onModeChange={(mode) => navigatePublic(mode, true)}
         onSubmit={authenticate}
+        onPasskey={async (rememberMe) => signIn(await signInWithPasskey(rememberMe))}
         onForgot={(email, rememberMe) => {
           setRemember(rememberMe);
           setScreen({ kind: 'forgot', email });

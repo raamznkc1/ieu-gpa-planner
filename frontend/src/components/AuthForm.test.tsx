@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api';
+import * as passkey from '../passkey';
 import { AuthForm } from './AuthForm';
 
 describe('AuthForm', () => {
@@ -28,6 +29,21 @@ describe('AuthForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Giriş yap' }));
 
     expect(onSubmit).toHaveBeenCalledWith('login', 'ali@std.ieu.edu.tr', 'sifre12345', false);
+  });
+
+  it('passkey düğmesi yalnızca destekleyen tarayıcıda görünür ve "Beni hatırla" seçimini iletir', async () => {
+    const onPasskey = vi.fn().mockResolvedValue(undefined);
+    const support = vi.spyOn(passkey, 'passkeysSupported').mockReturnValue(false);
+    const { unmount } = render(<AuthForm onSubmit={vi.fn()} onPasskey={onPasskey} />);
+    expect(screen.queryByRole('button', { name: /Passkey ile giriş yap/ })).not.toBeInTheDocument();
+    unmount();
+
+    support.mockReturnValue(true);
+    render(<AuthForm onSubmit={vi.fn()} onPasskey={onPasskey} />);
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Beni hatırla' }));
+    await userEvent.click(screen.getByRole('button', { name: /Passkey ile giriş yap/ }));
+    expect(onPasskey).toHaveBeenCalledWith(false);
+    support.mockRestore();
   });
 
   it('kayıt sekmesinde "register" modunu kullanır', async () => {

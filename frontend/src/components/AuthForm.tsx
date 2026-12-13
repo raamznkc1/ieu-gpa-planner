@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
+import { isPasskeyCancel, passkeysSupported } from '../passkey';
 import { passwordStrength } from '../password';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 
@@ -10,13 +11,15 @@ interface Props {
   onSubmit: (mode: AuthMode, email: string, password: string, remember: boolean) => Promise<void>;
   /** "Şifremi unuttum": yazılmış e-postayla sıfırlama ekranını açar. */
   onForgot?: (email: string, remember: boolean) => void;
+  /** Verilirse giriş sekmesinde "Passkey ile giriş yap" düğmesi görünür (tarayıcı destekliyorsa). */
+  onPasskey?: (remember: boolean) => Promise<void>;
   /** Verilirse sekme dışarıdan yönetilir (adresle eşleşir: /giris, /kayit). */
   mode?: AuthMode;
   onModeChange?: (mode: AuthMode) => void;
 }
 
 /** Giriş / kayıt formu. */
-export function AuthForm({ onSubmit, onForgot, mode: controlledMode, onModeChange }: Props) {
+export function AuthForm({ onSubmit, onForgot, onPasskey, mode: controlledMode, onModeChange }: Props) {
   const [ownMode, setOwnMode] = useState<AuthMode>('login');
   const mode = controlledMode ?? ownMode;
   const setMode = (next: AuthMode) => {
@@ -48,6 +51,20 @@ export function AuthForm({ onSubmit, onForgot, mode: controlledMode, onModeChang
     }
   }
 
+  async function handlePasskey() {
+    setError(null);
+    setBusy(true);
+    try {
+      await onPasskey!(remember);
+    } catch (err) {
+      if (!isPasskeyCancel(err)) {
+        setError(err instanceof ApiError ? err.message : t('Passkey ile giriş yapılamadı. Şifrenle giriş yapmayı dene.'));
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const isLogin = mode === 'login';
   return (
     <div className="mx-auto mt-4 flex max-w-md flex-col gap-5 sm:mt-10">
@@ -68,6 +85,24 @@ export function AuthForm({ onSubmit, onForgot, mode: controlledMode, onModeChang
       </div>
 
       <form onSubmit={handleSubmit} className="card flex flex-col gap-4">
+        {isLogin && onPasskey && passkeysSupported() && (
+          <>
+            <button
+              type="button"
+              className="btn-primary flex items-center justify-center gap-2 py-2.5"
+              disabled={busy}
+              onClick={() => void handlePasskey()}
+            >
+              <span aria-hidden="true">🔑</span>
+              {t('Passkey ile giriş yap')}
+            </button>
+            <div className="muted flex items-center gap-3 text-xs" aria-hidden="true">
+              <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+              {t('veya şifrenle')}
+              <span className="h-px flex-1 bg-slate-200 dark:bg-slate-700" />
+            </div>
+          </>
+        )}
         <label className="field">
           {t('E-posta')}
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />

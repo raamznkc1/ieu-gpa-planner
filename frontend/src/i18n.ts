@@ -110,6 +110,10 @@ const SERVER_PATTERNS: [RegExp, (...groups: string[]) => string][] = [
     /^Çok fazla deneme oturumu açıldı\. (\d+) dakika sonra tekrar dene ya da ücretsiz kayıt ol\.$/,
     (n) => `Too many trial sessions were started. Try again in ${n} min or sign up for free.`,
   ],
+  [
+    /^Çok fazla passkey denemesi\. (\d+) dakika sonra tekrar dene\.$/,
+    (n) => `Too many passkey attempts. Try again in ${n} min.`,
+  ],
   [/^Müfredat bulunamadı: (.+)$/, (x) => `Curriculum not found: ${x}`],
   [/^Ders bulunamadı: id=(\d+)$/, (x) => `Course not found: id=${x}`],
   [/^Bu ders bu dönemde zaten var: (.+)$/, (x) => `This course is already in this semester: ${x}`],

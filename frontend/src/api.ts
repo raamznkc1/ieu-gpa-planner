@@ -1,3 +1,4 @@
+import type { AuthenticationResponseJSON, PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
 import { t, translateServerMessage } from './i18n';
 import type { Me } from './planData';
 import type { ImportCourse } from './transcript/termMapping';
@@ -137,8 +138,8 @@ async function request<T>(path: string, init: RequestInit = {}, anonymous = fals
 const json = (body: unknown) => JSON.stringify(body);
 
 /** Token döndüren uçlar: "beni hatırla" seçimi sunucuya gider ve oturumla birlikte saklanır. */
-async function sessionRequest(path: string, body: object, rememberMe: boolean): Promise<Session> {
-  const session = await request<Session>(path, { method: 'POST', body: json({ ...body, rememberMe }) });
+async function sessionRequest(path: string, body: object, rememberMe: boolean, anonymous = false): Promise<Session> {
+  const session = await request<Session>(path, { method: 'POST', body: json({ ...body, rememberMe }) }, anonymous);
   return { ...session, remember: rememberMe };
 }
 
@@ -246,6 +247,11 @@ export const api = {
   },
   login: (email: string, password: string, rememberMe = true) =>
     sessionRequest('/auth/login', { email, password }, rememberMe),
+
+  passkeyLoginOptions: () =>
+    request<PublicKeyCredentialRequestOptionsJSON>('/auth/passkey/login/options', { method: 'POST' }, true),
+  passkeyLogin: (credential: AuthenticationResponseJSON, rememberMe: boolean) =>
+    sessionRequest('/auth/passkey/login/verify', { credential }, rememberMe, true),
 
   listCurricula: () => request<DepartmentSummary[]>('/curricula'),
   getCurriculum: (department: string, curriculum: string) =>
