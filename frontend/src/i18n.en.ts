@@ -965,4 +965,6 @@ export const EN: Record<string, string> = {
   "{code} finalinin notunu gir": "Enter your {code} final score",
   "{code} projesinin notunu gir": "Enter your {code} project score",
   "Vize ve final tarihlerini ekle, geri sayımı gör, telefon takvimine aktar.": "Add your exam dates, see the countdown and send them to your phone calendar.",
+  "Sınav ekleme": "Exams added",
+  "Sınav takvimine eklenen sınavlar.": "Exams added to the exam calendar.",
 };

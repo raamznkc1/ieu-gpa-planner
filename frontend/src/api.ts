@@ -198,6 +198,7 @@ export interface StatsCounts {
   passkeyLogins: number;
   attendanceLogs: number;
   gradeCalcs: number;
+  examAdds: number;
 }
 
 export interface StatsDay extends StatsCounts {

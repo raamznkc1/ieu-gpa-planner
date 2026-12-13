@@ -9,6 +9,8 @@ import edu.ieu.gpaplanner.common.NotFoundException;
 import edu.ieu.gpaplanner.plan.PlanCourse;
 import edu.ieu.gpaplanner.plan.PlanService;
 import edu.ieu.gpaplanner.plan.PlanStatus;
+import edu.ieu.gpaplanner.stats.StatMetric;
+import edu.ieu.gpaplanner.stats.StatsService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,8 +28,10 @@ public class ExamService {
 
     private final PlanService plan;
     private final ExamRepository exams;
+    private final StatsService stats;
 
-    public ExamService(PlanService plan, ExamRepository exams) {
+    public ExamService(PlanService plan, ExamRepository exams, StatsService stats) {
+        this.stats = stats;
         this.plan = plan;
         this.exams = exams;
     }
@@ -42,6 +46,7 @@ public class ExamService {
         if (currentExams(courses).size() >= MAX_EXAMS) {
             throw new BadRequestException("Daha fazla sınav eklenemez");
         }
+        stats.record(StatMetric.EXAM_ADD, null);
         return save(new Exam(course), course, request);
     }
 

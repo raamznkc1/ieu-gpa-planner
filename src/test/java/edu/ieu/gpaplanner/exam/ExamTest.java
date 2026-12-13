@@ -1,5 +1,6 @@
 package edu.ieu.gpaplanner.exam;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -8,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import edu.ieu.gpaplanner.stats.DailyStatRepository;
+import edu.ieu.gpaplanner.stats.StatMetric;
 import edu.ieu.gpaplanner.support.TestAuth;
 import edu.ieu.gpaplanner.support.TestPlan;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +32,9 @@ class ExamTest {
 
     @Autowired
     private WebApplicationContext context;
+
+    @Autowired
+    private DailyStatRepository stats;
 
     private MockMvc user;
     private long course;
@@ -75,6 +81,8 @@ class ExamTest {
                         .content(exam(course, "MIDTERM", "2026-11-03")))
                 .andExpect(jsonPath("$.type").value("MIDTERM"))
                 .andExpect(jsonPath("$.time").isEmpty());
+        assertThat(stats.findAll()).filteredOn(s -> s.getMetric() == StatMetric.EXAM_ADD)
+                .singleElement().satisfies(s -> assertThat(s.getCount()).isEqualTo(2));
         user.perform(delete("/api/exams/{id}", id)).andExpect(status().isNoContent());
         user.perform(get("/api/exams")).andExpect(jsonPath("$.length()").value(1));
     }

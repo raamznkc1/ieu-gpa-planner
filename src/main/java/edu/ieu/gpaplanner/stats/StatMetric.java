@@ -19,5 +19,7 @@ public enum StatMetric {
     /** Devamsızlık takibine eklenen kayıt. */
     ATTENDANCE_LOG,
     /** Ders notu hesaplayıcıyı kullanma; kullanıcı başına günde bir kez. */
-    GRADE_CALC
+    GRADE_CALC,
+    /** Sınav takvimine eklenen sınav. */
+    EXAM_ADD
 }
