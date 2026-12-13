@@ -1,8 +1,11 @@
 package edu.ieu.gpaplanner.passkey;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.ByteBuffer;
@@ -110,6 +113,29 @@ class PasskeyLoginTest {
         signIn(challenge, ORIGIN).andExpect(status().isUnauthorized());
         authenticator.signCount = 0;
         login(authenticator.authenticate(challenge(), ORIGIN, userHandle)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void listsRenamesAndDeletesAPasskeyWhichThenCannotSignIn() throws Exception {
+        String bearer = "Bearer " + token;
+        String list = mvc.perform(get("/api/auth/passkeys").header(HttpHeaders.AUTHORIZATION, bearer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Passkey"))
+                .andReturn().getResponse().getContentAsString();
+        int id = JsonPath.read(list, "$[0].id");
+
+        mvc.perform(patch("/api/auth/passkeys/" + id).header(HttpHeaders.AUTHORIZATION, bearer)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\": \" iPhone \"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("iPhone"));
+
+        String other = TestAuth.register(context, mvc, "ayse@std.ieu.edu.tr");
+        mvc.perform(delete("/api/auth/passkeys/" + id).header(HttpHeaders.AUTHORIZATION, "Bearer " + other))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/auth/passkeys/" + id).header(HttpHeaders.AUTHORIZATION, bearer))
+                .andExpect(status().isNoContent());
+
+        signIn(challenge(), ORIGIN).andExpect(status().isUnauthorized());
     }
 
     @Test

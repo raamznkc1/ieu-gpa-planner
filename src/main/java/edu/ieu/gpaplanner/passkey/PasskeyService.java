@@ -26,6 +26,7 @@ import com.webauthn4j.data.client.challenge.DefaultChallenge;
 import com.webauthn4j.server.ServerProperty;
 import edu.ieu.gpaplanner.common.BadRequestException;
 import edu.ieu.gpaplanner.common.IpRateLimiter;
+import edu.ieu.gpaplanner.common.NotFoundException;
 import edu.ieu.gpaplanner.common.UnauthorizedException;
 import edu.ieu.gpaplanner.security.JwtService;
 import edu.ieu.gpaplanner.stats.StatMetric;
@@ -180,6 +181,26 @@ public class PasskeyService {
     private UnauthorizedException loginFailed(String key) {
         failures.recordFailure(key);
         return new UnauthorizedException(LOGIN_FAILED);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PasskeyResponse> list(AppUser user) {
+        return passkeys.findByUserOrderByCreatedAtAsc(user).stream().map(PasskeyResponse::of).toList();
+    }
+
+    public PasskeyResponse rename(AppUser user, Long id, String name) {
+        Passkey passkey = own(user, id);
+        passkey.rename(name.trim());
+        return PasskeyResponse.of(passkey);
+    }
+
+    public void delete(AppUser user, Long id) {
+        passkeys.delete(own(user, id));
+    }
+
+    /** Başkasının passkey'i de "bulunamadı" sayılır. */
+    private Passkey own(AppUser user, Long id) {
+        return passkeys.findByIdAndUser(id, user).orElseThrow(() -> new NotFoundException("Passkey bulunamadı"));
     }
 
     private ServerProperty serverProperty(byte[] challenge) {
