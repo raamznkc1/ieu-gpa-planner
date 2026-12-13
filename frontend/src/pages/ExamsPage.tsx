@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
 import { ExamForm } from '../components/ExamForm';
+import { ExamMonth } from '../components/ExamMonth';
 import { examTitle, ExamRow } from '../components/ExamRow';
 import { RouteLink } from '../components/RouteLink';
 import { istanbulNow, splitExams, useExams, type Exam } from '../exams';
@@ -88,6 +89,7 @@ export function ExamsPage({ plan }: { plan: Plan }) {
             </h2>
             {upcoming.length ? list(upcoming, t('Yaklaşan sınavlar')) : <p className="muted text-sm">{t('Yaklaşan sınav yok.')}</p>}
           </section>
+          <ExamMonth exams={exams} now={now} />
           {past.length > 0 && (
             <details className="card">
               <summary className="cursor-pointer font-semibold">{t('Geçmiş sınavlar ({n})', { n: past.length })}</summary>

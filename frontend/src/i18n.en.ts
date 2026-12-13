@@ -938,4 +938,6 @@ export const EN: Record<string, string> = {
   "Yaklaşan sınav yok.": "No upcoming exams.",
   "Geçmiş sınavlar ({n})": "Past exams ({n})",
   "Geçmiş sınavlar": "Past exams",
+  "Önceki ay": "Previous month",
+  "Sonraki ay": "Next month",
 };
