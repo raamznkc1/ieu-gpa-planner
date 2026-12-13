@@ -1,6 +1,11 @@
 // İngilizce çeviriler: anahtar, arayüzdeki Türkçe metnin kendisidir (bkz. i18n.ts).
 // Yeni bir t('...') eklediğinde karşılığını buraya yaz; i18n.test.ts eksik olanı yakalar.
 export const EN: Record<string, string> = {
+  'Bugünkü derslerin': 'Today\'s classes',
+  'Devamsızlık olarak işaretlendi': 'Marked as absent',
+  '{name} işaretini geri al': 'Undo the mark for {name}',
+  'Geri al': 'Undo',
+  '{name} dersine gitmedim': 'I missed {name}',
   'Dönemin haritası': 'Your term at a glance',
   'Toplam {n} ders kaçırıldı': '{n} {n|class|classes} missed in total',
   'Az': 'Less',

@@ -10,6 +10,7 @@ import { RouteLink } from '../components/RouteLink';
 import { Sparkline } from '../components/Sparkline';
 import { SuggestionCard } from '../components/SuggestionCard';
 import { OverviewTargetCard } from '../components/OverviewTargetCard';
+import { TodayClassesCard } from '../components/TodayClassesCard';
 import { TermPicksCard } from '../components/TermPicksCard';
 import { usePlanData } from '../planData';
 import type { Route } from '../routes';
@@ -325,6 +326,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
           actions={<GraduationIllustration className="-my-4 hidden h-28 w-auto shrink-0 sm:block lg:h-32" />}
         />
         <ErrorBox />
+        <TodayClassesCard />
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <GpaCard
