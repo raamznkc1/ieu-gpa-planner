@@ -49,6 +49,24 @@ describe('Devamsızlık', () => {
     expect(simulate).toHaveBeenCalledWith([{ courseCode: 'SE 115', ects: 6, grade: 'NA' }]);
   });
 
+  it('Tüm kayıtlar sekmesinde kayıtları en yeni üstte listeler, süzer ve düzenler', async () => {
+    const other = { ...course, courseId: 8, courseCode: 'MATH 154', absences: [{ id: 2, date: '2026-11-09', hours: 1, kind: 'THEORY' as const }] };
+    vi.mocked(api.attendance).mockResolvedValue({ courses: [course, other] });
+    const update = vi.spyOn(api, 'updateAbsence').mockResolvedValue(course.absences[0]);
+    render(<App />);
+    await userEvent.click(await screen.findByRole('tab', { name: 'Tüm kayıtlar' }));
+    const list = screen.getByRole('region', { name: 'Tüm kayıtlar' });
+    expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('MATH 154 · 9 Kas Pzt · 1 saat · teorik');
+    await userEvent.selectOptions(within(list).getByRole('combobox', { name: 'Ders' }), '7');
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+    await userEvent.click(within(list).getByRole('button', { name: /kaydını düzenle/ }));
+    const hours = within(list).getByRole('spinbutton', { name: 'Ders saati' });
+    await userEvent.clear(hours);
+    await userEvent.type(hours, '2');
+    await userEvent.click(within(list).getByRole('button', { name: 'Kaydet' }));
+    expect(update).toHaveBeenCalledWith(1, { date: '2026-10-05', hours: 2, kind: 'THEORY' });
+  });
+
   it('ayarı olmayan derste haftalık saati sorar ve kaydeder', async () => {
     vi.mocked(api.attendance).mockResolvedValue({
       courses: [{ ...course, settings: null, theory: null, status: null, absences: [] }],
@@ -88,6 +106,7 @@ describe('Devamsızlık', () => {
     await userEvent.click(within(card).getByRole('button', { name: 'Tamamı (3 saat)' }));
     expect(add).toHaveBeenCalledWith(7, { date: isoDate(new Date()), kind: 'THEORY', hours: 3 });
     await userEvent.click(within(card).getByText('Kayıtlar (1)'));
+    expect(card).toHaveTextContent('5 Eki Pzt · 3 saat · teorik');
     await userEvent.click(within(card).getByRole('button', { name: /kaydını sil/ }));
     expect(remove).toHaveBeenCalledWith(1);
   });
