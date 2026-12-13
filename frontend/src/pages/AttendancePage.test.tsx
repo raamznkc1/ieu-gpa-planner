@@ -1,0 +1,73 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from '../api';
+import { App } from '../App';
+import { isoDate, type AttendanceCourse } from '../attendance';
+import { mockSignedIn } from '../test/fixtures';
+
+const course: AttendanceCourse = {
+  courseId: 7,
+  courseCode: 'SE 115',
+  courseName: 'Programming',
+  ects: 6,
+  settings: { theoryHours: 3, practiceHours: 0, weeks: 14, theoryLimit: 70, practiceLimit: 80, schedule: [] },
+  theory: {
+    totalHours: 42,
+    allowedHours: 12.6,
+    usedHours: 3,
+    remainingHours: 9.6,
+    sessionHours: 3,
+    remainingSessions: 3,
+    status: 'RAHAT',
+  },
+  practice: null,
+  status: 'RAHAT',
+  absences: [{ id: 1, date: '2026-10-05', hours: 3, kind: 'THEORY' }],
+};
+
+beforeEach(() => {
+  window.history.replaceState(null, '', '/devamsizlik');
+  mockSignedIn();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+
+describe('Devamsızlık', () => {
+  it('ayarı olmayan derste haftalık saati sorar ve kaydeder', async () => {
+    vi.mocked(api.attendance).mockResolvedValue({
+      courses: [{ ...course, settings: null, theory: null, status: null, absences: [] }],
+    });
+    const save = vi.spyOn(api, 'saveAttendanceSettings').mockResolvedValue(course.settings!);
+    render(<App />);
+    const form = await screen.findByRole('form', { name: 'SE 115 devam ayarları' });
+    await userEvent.click(within(form).getByRole('button', { name: 'Gün ekle' }));
+    await userEvent.click(within(form).getByRole('button', { name: 'Kaydet' }));
+    expect(save).toHaveBeenCalledWith(7, {
+      theoryHours: 3,
+      practiceHours: 0,
+      weeks: 14,
+      theoryLimit: 70,
+      practiceLimit: 80,
+      schedule: [{ day: 'MONDAY', start: '09:00', hours: 2, kind: 'THEORY' }],
+    });
+  });
+
+  it('kalan ders sayısını gösterir; Gitmedim ekler, kayıt silinir', async () => {
+    vi.mocked(api.attendance).mockResolvedValue({ courses: [course] });
+    const add = vi.spyOn(api, 'addAbsence').mockResolvedValue(course.absences[0]);
+    const remove = vi.spyOn(api, 'deleteAbsence').mockResolvedValue();
+    render(<App />);
+    const card = await screen.findByRole('region', { name: 'SE 115' });
+    expect(within(card).getByRole('img', { name: 'Teorik: 3 ders daha kaçırabilirsin' })).toBeInTheDocument();
+    expect(within(card).getByText('Rahat')).toBeInTheDocument();
+    await userEvent.click(within(card).getByRole('button', { name: 'Gitmedim' }));
+    expect(add).toHaveBeenCalledWith(7, { date: isoDate(new Date()), kind: 'THEORY', hours: 3 });
+    await userEvent.click(within(card).getByText('Kayıtlar (1)'));
+    await userEvent.click(within(card).getByRole('button', { name: /kaydını sil/ }));
+    expect(remove).toHaveBeenCalledWith(1);
+  });
+});

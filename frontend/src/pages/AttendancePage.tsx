@@ -1,5 +1,6 @@
 import { useAttendance } from '../attendance';
 import { PageHeader } from '../components/AppShell';
+import { AttendanceCard } from '../components/AttendanceCard';
 import { AttendanceSetup } from '../components/AttendanceSetup';
 import { RouteLink } from '../components/RouteLink';
 import { t } from '../i18n';
@@ -30,14 +31,19 @@ export function AttendancePage() {
         </p>
       )}
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        {courses?.map((course) => (
-          <section key={course.courseId} className="card flex flex-col gap-3" aria-label={course.courseCode}>
-            <h2 className="text-lg font-bold tracking-tight">
-              {course.courseCode} <span className="muted text-sm font-medium">{course.courseName}</span>
-            </h2>
-            {!course.settings && <AttendanceSetup course={course} act={act} />}
-          </section>
-        ))}
+        {courses?.map((course) =>
+          course.settings ? (
+            <AttendanceCard key={course.courseId} course={course} act={act} />
+          ) : (
+            <section key={course.courseId} className="card flex flex-col gap-3" aria-label={course.courseCode}>
+              <h2 className="text-lg font-bold tracking-tight">
+                {course.courseCode} <span className="muted block text-sm font-medium">{course.courseName}</span>
+              </h2>
+              <p className="muted text-sm">{t('Başlamak için haftalık saatini gir; günü ve saati eklersen Genel Bakış’ta tek dokunuşla işaretlersin.')}</p>
+              <AttendanceSetup course={course} act={act} />
+            </section>
+          ),
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,21 @@
 // İngilizce çeviriler: anahtar, arayüzdeki Türkçe metnin kendisidir (bkz. i18n.ts).
 // Yeni bir t('...') eklediğinde karşılığını buraya yaz; i18n.test.ts eksik olanı yakalar.
 export const EN: Record<string, string> = {
+  'Başlamak için haftalık saatini gir; günü ve saati eklersen Genel Bakış’ta tek dokunuşla işaretlersin.': 'Enter the weekly hours to start; add the day and time to mark classes with one tap on the Overview.',
+  'Sınırı aştın': 'You\'re over the limit',
+  'Ders kaçırma hakkın kalmadı': 'You can\'t miss any more classes',
+  '{n} ders daha kaçırabilirsin': '{n} more {n|class|classes} you can miss',
+  '{used} / {allowed} saat kullanıldı': '{used} / {allowed} hours used',
+  'Geçmiş tarih ekle': 'Add a past date',
+  'Tarih': 'Date',
+  'Ders saati': 'Class hours',
+  'Gitmedim': 'I missed it',
+  'Gitmedim ({kind})': 'Missed it ({kind})',
+  'Saat ve programı düzenle': 'Edit hours and schedule',
+  'Kayıtlar ({n})': 'Entries ({n})',
+  'Devamsızlık kayıtları': 'Absence entries',
+  '{n} saat': '{n} {n|hour|hours}',
+  '{date} kaydını sil': 'Delete the entry of {date}',
   'Devamsızlık': 'Attendance',
   'Bu dönem hangi derste ne kadar hakkın kaldı?': 'How much can you still miss in each course this term?',
   'Devam oranları derse göre değişebilir; kesin oran için ders izlencene bak. Buradaki veriler senin girdiklerindir, resmi kayıt değildir.': 'Attendance requirements can differ by course; check the syllabus for the exact rate. The data here is what you entered, not an official record.',
