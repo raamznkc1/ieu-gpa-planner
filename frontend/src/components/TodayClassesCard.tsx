@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { isoDate, KIND_LABELS, lessonHours, useAttendance, weekdayOf, type AbsenceKind, type AttendanceCourse } from '../attendance';
 import { t } from '../i18n';
+import { HourChoice } from './HourChoice';
 import { RouteLink } from './RouteLink';
 
 interface Lesson {
@@ -27,6 +28,7 @@ function todaysLessons(courses: AttendanceCourse[], today: Date): Lesson[] {
 export function TodayClassesCard() {
   const { courses, error, act } = useAttendance();
   const [busy, setBusy] = useState(false);
+  const [choosing, setChoosing] = useState<string | null>(null);
   const today = new Date();
   const lessons = todaysLessons(courses ?? [], today);
   if (lessons.length === 0) return null;
@@ -35,6 +37,7 @@ export function TodayClassesCard() {
     setBusy(true);
     await act(action);
     setBusy(false);
+    setChoosing(null);
   }
 
   return (
@@ -56,13 +59,15 @@ export function TodayClassesCard() {
         {lessons.map(({ course, kind, start }) => {
           const marked = course.absences.filter((a) => a.date === isoDate(today) && a.kind === kind);
           const name = `${course.courseCode} · ${t(KIND_LABELS[kind])}`;
+          const key = `${course.courseId}-${kind}`;
+          const missedHours = marked.reduce((sum, a) => sum + a.hours, 0);
           return (
-            <li key={`${course.courseId}-${kind}`} className="flex items-center gap-3 py-2">
+            <li key={key} className="flex flex-wrap items-center gap-3 py-2">
               <span className="text-sm font-semibold tabular-nums">{start}</span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold">{name}</span>
                 <span className="muted block truncate text-xs">
-                  {marked.length ? t('Devamsızlık olarak işaretlendi') : course.courseName}
+                  {marked.length ? t('{n} saat devamsızlık işaretlendi', { n: missedHours }) : course.courseName}
                 </span>
               </span>
               {marked.length ? (
@@ -81,14 +86,21 @@ export function TodayClassesCard() {
                   className="btn-primary min-h-11"
                   disabled={busy}
                   aria-label={t('{name} dersine gitmedim', { name })}
-                  onClick={() =>
-                    run(() =>
-                      api.addAbsence(course.courseId, { date: isoDate(today), kind, hours: lessonHours(course, kind, today) }),
-                    )
-                  }
+                  aria-expanded={choosing === key}
+                  onClick={() => setChoosing(key)}
                 >
                   {t('Gitmedim')}
                 </button>
+              )}
+              {choosing === key && !marked.length && (
+                <div className="w-full">
+                  <HourChoice
+                    total={lessonHours(course, kind, today)}
+                    busy={busy}
+                    onPick={(hours) => run(() => api.addAbsence(course.courseId, { date: isoDate(today), kind, hours }))}
+                    onCancel={() => setChoosing(null)}
+                  />
+                </div>
               )}
             </li>
           );

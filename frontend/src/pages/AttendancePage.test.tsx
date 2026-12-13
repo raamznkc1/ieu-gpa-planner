@@ -85,6 +85,7 @@ describe('Devamsızlık', () => {
     expect(card).toHaveTextContent('Toplam hakkın 12,6 saat · 3 saat kullandın · 9,6 saat kaldı');
     expect(within(card).getByText('Rahat')).toBeInTheDocument();
     await userEvent.click(within(card).getByRole('button', { name: 'Gitmedim' }));
+    await userEvent.click(within(card).getByRole('button', { name: 'Tamamı (3 saat)' }));
     expect(add).toHaveBeenCalledWith(7, { date: isoDate(new Date()), kind: 'THEORY', hours: 3 });
     await userEvent.click(within(card).getByText('Kayıtlar (1)'));
     await userEvent.click(within(card).getByRole('button', { name: /kaydını sil/ }));

@@ -40,7 +40,9 @@ describe('Bugünkü derslerin', () => {
     const remove = vi.spyOn(api, 'deleteAbsence').mockResolvedValue();
     render(<TodayClassesCard />);
     await userEvent.click(await screen.findByRole('button', { name: 'SE 115 · Teorik dersine gitmedim' }));
-    expect(add).toHaveBeenCalledWith(7, { date: isoDate(today), kind: 'THEORY', hours: 2 });
+    expect(add).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: '1 saat' }));
+    expect(add).toHaveBeenCalledWith(7, { date: isoDate(today), kind: 'THEORY', hours: 1 });
     await userEvent.click(await screen.findByRole('button', { name: 'SE 115 · Teorik işaretini geri al' }));
     expect(remove).toHaveBeenCalledWith(3);
     expect(await screen.findByRole('button', { name: 'SE 115 · Teorik dersine gitmedim' })).toBeInTheDocument();

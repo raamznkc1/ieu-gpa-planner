@@ -1,6 +1,9 @@
 // İngilizce çeviriler: anahtar, arayüzdeki Türkçe metnin kendisidir (bkz. i18n.ts).
 // Yeni bir t('...') eklediğinde karşılığını buraya yaz; i18n.test.ts eksik olanı yakalar.
 export const EN: Record<string, string> = {
+  'Kaç saat gitmedin?': 'How many hours did you miss?',
+  'Tamamı ({n} saat)': 'All of it ({n} h)',
+  '{n} saat devamsızlık işaretlendi': '{n} {n|hour|hours} marked as absent',
   '{n} saat aştın': '{n} h over the limit',
   '{n} saat kaldı': '{n} h left',
   'Toplam hakkın {total} saat · {used} saat kullandın': 'Total allowance {total} h · used {used} h',

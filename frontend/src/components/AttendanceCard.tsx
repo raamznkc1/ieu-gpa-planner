@@ -16,6 +16,7 @@ import { getLang, t } from '../i18n';
 import { formatGpa } from '../types';
 import { AttendanceSetup } from './AttendanceSetup';
 import { DonutRing } from './DonutRing';
+import { HourChoice } from './HourChoice';
 import { TONE_CLASSES } from './tones';
 
 export const shortDate = (iso: string) =>
@@ -127,14 +128,15 @@ export function AttendanceCard({ course, act }: { course: AttendanceCourse; act:
   const [editing, setEditing] = useState(false);
   const [past, setPast] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [choosing, setChoosing] = useState<AbsenceKind | null>(null);
   const kinds = (['THEORY', 'PRACTICE'] as const).filter((k) => (k === 'THEORY' ? course.theory : course.practice));
   const status = course.status && STATUS[course.status];
 
-  async function missedToday(kind: AbsenceKind) {
+  async function missedToday(kind: AbsenceKind, hours: number) {
     setBusy(true);
-    const today = new Date();
-    await act(() => api.addAbsence(course.courseId, { date: isoDate(today), kind, hours: lessonHours(course, kind, today) }));
+    await act(() => api.addAbsence(course.courseId, { date: isoDate(new Date()), kind, hours }));
     setBusy(false);
+    setChoosing(null);
   }
 
   return (
@@ -163,11 +165,20 @@ export function AttendanceCard({ course, act }: { course: AttendanceCourse; act:
 
           <div className="flex flex-wrap gap-2">
             {kinds.map((kind) => (
-              <button key={kind} type="button" className="btn-primary min-h-11 flex-1" disabled={busy} onClick={() => missedToday(kind)}>
+              <button key={kind} type="button" className="btn-primary min-h-11 flex-1" aria-expanded={choosing === kind} onClick={() => setChoosing(kind)}>
                 {kinds.length > 1 ? t('Gitmedim ({kind})', { kind: t(KIND_LABELS[kind]) }) : t('Gitmedim')}
               </button>
             ))}
           </div>
+          {choosing && (
+            <HourChoice
+              key={choosing}
+              total={lessonHours(course, choosing, new Date())}
+              busy={busy}
+              onPick={(hours) => missedToday(choosing, hours)}
+              onCancel={() => setChoosing(null)}
+            />
+          )}
           <div className="flex flex-wrap justify-between gap-2">
             <button type="button" className="btn-link" aria-expanded={past} onClick={() => setPast(!past)}>
               {t('Geçmiş tarih ekle')}
