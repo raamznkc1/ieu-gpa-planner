@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiError } from './api';
 import { App } from './App';
+import * as passkey from './passkey';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/');
@@ -60,6 +61,28 @@ describe('App', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'Ayarlar' }));
     expect(pages()).toEqual(['landing', 'register', 'overview', 'settings']);
+  });
+
+  it('doğrulamadan sonraki ilk girişte passkey önerir; kapatılınca kaybolur', async () => {
+    window.history.replaceState(null, '', '/kayit');
+    vi.spyOn(passkey, 'passkeysSupported').mockReturnValue(true);
+    vi.spyOn(api, 'register').mockResolvedValue({ message: 'Kod gönderildi' });
+    vi.spyOn(api, 'verifyEmail').mockResolvedValue({ token: 't', email: 'ayse@std.ieu.edu.tr' });
+    vi.spyOn(api, 'getPlan').mockResolvedValue(null);
+    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, terms: [] });
+    vi.spyOn(api, 'listCurricula').mockResolvedValue([]);
+    render(<App />);
+
+    await userEvent.type(screen.getByLabelText('E-posta'), 'ayse@std.ieu.edu.tr');
+    await userEvent.type(screen.getByLabelText('Şifre'), 'gizli-sifre-1');
+    await userEvent.click(screen.getByRole('button', { name: 'Hesap oluştur' }));
+    await userEvent.type(await screen.findByLabelText('Doğrulama kodu'), '123456');
+    await userEvent.click(screen.getByRole('button', { name: 'Doğrula ve giriş yap' }));
+
+    const card = await screen.findByRole('region', { name: 'Passkey önerisi' });
+    expect(card).toHaveTextContent('Bir dahaki sefere tek dokunuşla gir: passkey ekle');
+    await userEvent.click(within(card).getByRole('button', { name: 'Kapat' }));
+    expect(screen.queryByRole('region', { name: 'Passkey önerisi' })).not.toBeInTheDocument();
   });
 
   it('altta resmi site olmadığı notu görünür', () => {

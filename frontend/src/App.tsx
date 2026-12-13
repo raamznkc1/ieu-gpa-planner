@@ -9,6 +9,7 @@ import { Footer } from './components/Footer';
 import { SignUpCall } from './components/GuestBanner';
 import { ForgotPassword } from './components/ForgotPassword';
 import { Icon } from './components/icons';
+import { PasskeySuggestion } from './components/PasskeySuggestion';
 import { Profile } from './components/Profile';
 import { SearchPalette } from './components/SearchPalette';
 import { VerifyEmail } from './components/VerifyEmail';
@@ -21,7 +22,7 @@ import { ChooseProgram, ChooseStart, LoadingSkeleton } from './pages/shared';
 import { SimulationPage } from './pages/SimulationPage';
 import { TargetPage } from './pages/TargetPage';
 import { TranscriptPage } from './pages/TranscriptPage';
-import { signInWithPasskey } from './passkey';
+import { passkeysSupported, signInWithPasskey } from './passkey';
 import { PlanDataProvider, usePlanData } from './planData';
 import { trackView, type StatsPage } from './stats';
 import { clearResetLink, readResetLink } from './resetLink';
@@ -122,10 +123,14 @@ interface SignedInProps {
   onPasswordChanged: (fresh: Session) => void;
   onLogout: () => void;
   onLogoutAll: () => Promise<void>;
+  /** Doğrulama sonrası ilk girişte passkey önerisi gösterilsin mi. */
+  suggestPasskey: boolean;
+  onCloseSuggestion: () => void;
 }
 
 /** Giriş yapılmışken: menülü çerçeve ve adrese göre sayfa. */
-function SignedIn({ session, onPasswordChanged, onLogout, onLogoutAll }: SignedInProps) {
+function SignedIn(props: SignedInProps) {
+  const { session, onPasswordChanged, onLogout, onLogoutAll, suggestPasskey, onCloseSuggestion } = props;
   const route = useRoute();
   const { plan, error, me, setMe } = usePlanData();
   const [justChose, setJustChose] = useState(false);
@@ -173,6 +178,7 @@ function SignedIn({ session, onPasswordChanged, onLogout, onLogoutAll }: SignedI
   return (
     <AppShell route={route} search={<SearchPalette />}>
       <TrackView page={route} />
+      {suggestPasskey && <PasskeySuggestion onClose={onCloseSuggestion} />}
       {page(route)}
     </AppShell>
   );
@@ -202,6 +208,7 @@ export function App() {
   const [screen, setScreen] = useState<AuthScreen>(initialScreen);
   /** "Beni hatırla": doğrulama ve sıfırlama sonrası otomatik girişte de kullanılır. */
   const [remember, setRemember] = useState(true);
+  const [suggestPasskey, setSuggestPasskey] = useState(false);
   useState(redirectLegacyAdminLink);
   const publicPage = usePublicPage();
   const pathname = usePathname();
@@ -240,6 +247,7 @@ export function App() {
   }
 
   function logout() {
+    setSuggestPasskey(false);
     saveSession(null);
     setSession(null);
     navigatePublic('login', true);
@@ -260,7 +268,10 @@ export function App() {
           key={screen.email}
           email={screen.email}
           justSent={screen.justSent}
-          onVerify={async (code) => signIn(await api.verifyEmail(screen.email, code, screen.password, remember))}
+          onVerify={async (code) => {
+            signIn(await api.verifyEmail(screen.email, code, screen.password, remember));
+            setSuggestPasskey(passkeysSupported());
+          }}
           onResend={async () => (await api.resendCode(screen.email)).message}
           onBack={() => setScreen({ kind: 'login' })}
         />
@@ -310,6 +321,8 @@ export function App() {
       <PlanDataProvider key={session.email}>
         <SignedIn
           session={session}
+          suggestPasskey={suggestPasskey}
+          onCloseSuggestion={() => setSuggestPasskey(false)}
           onPasswordChanged={(fresh) => {
             saveSession(fresh);
             setSession(fresh);
