@@ -15,6 +15,8 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     boolean existsByEmail(String email);
 
+    Optional<AppUser> findByCalendarToken(String calendarToken);
+
     /** Misafirin son etkinlik anını yazar. */
     @Modifying
     @Query("update AppUser u set u.lastActiveAt = :now, u.endRequestedAt = null where u.id = :id and u.guest = true")

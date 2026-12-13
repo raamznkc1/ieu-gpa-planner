@@ -59,6 +59,10 @@ public class AppUser {
     @Column(length = MAX_GRADE_TABLE)
     private String gradeTable;
 
+    /** Takvim aboneliği bağlantısındaki gizli anahtar; abonelik açılmadıysa null. */
+    @Column(unique = true, length = 64)
+    private String calendarToken;
+
     /** Kayıt olmadan deneyen geçici kullanıcı; sekme kapanınca ya da 2 saat hareketsiz kalınca silinir. */
     @Column(nullable = false, columnDefinition = "boolean default false not null")
     private boolean guest;
@@ -133,6 +137,14 @@ public class AppUser {
 
     public void setTargetGpa(BigDecimal targetGpa) {
         this.targetGpa = targetGpa;
+    }
+
+    public String getCalendarToken() {
+        return calendarToken;
+    }
+
+    public void setCalendarToken(String calendarToken) {
+        this.calendarToken = calendarToken;
     }
 
     public String getGradeTable() {
