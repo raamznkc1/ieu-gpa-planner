@@ -28,6 +28,7 @@ export function SemestersPage({ plan }: { plan: Plan }) {
     <div className="flex flex-col gap-4 sm:gap-5">
       <PageHeader
         title={t('Dönemlerim')}
+        tour="semesters"
         subtitle={t('Her ders için "Aldım", "Alıyorum" ya da "Almadım" seç, aldığın derslerin notunu gir.')}
       />
       <ErrorBox />

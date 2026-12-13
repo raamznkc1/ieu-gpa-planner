@@ -149,7 +149,7 @@ export function Simulator({ plan, catalog, onSimulate, initialRows, initialSemes
   const matched = saved.find((s) => s.name === name.trim());
   return (
     <div className="flex flex-col gap-4">
-      <section className="card flex flex-col gap-3" aria-label={t('Tahmini mezuniyet GNO\'su')}>
+      <section data-tour="sim-result" className="card flex flex-col gap-3" aria-label={t('Tahmini mezuniyet GNO\'su')}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="muted text-sm font-medium">🎓 {t("Tahmini mezuniyet GNO'su")}</h2>
@@ -199,7 +199,7 @@ export function Simulator({ plan, catalog, onSimulate, initialRows, initialSemes
         </div>
       </section>
 
-      <section className="card flex flex-col gap-3" aria-label={t('Senaryolar')}>
+      <section data-tour="sim-scenarios" className="card flex flex-col gap-3" aria-label={t('Senaryolar')}>
         <h2 className="text-base font-bold tracking-tight">{t('Senaryolar')}</h2>
         <div className="flex flex-wrap items-center gap-2">
           <input
@@ -238,8 +238,8 @@ export function Simulator({ plan, catalog, onSimulate, initialRows, initialSemes
       </section>
 
       {terms.map((term, i) => (
+        <div key={term.semester} data-tour={i === 0 ? 'sim-terms' : undefined}>
         <SimTermCard
-          key={term.semester}
           term={term}
           index={i}
           plan={plan}
@@ -252,6 +252,7 @@ export function Simulator({ plan, catalog, onSimulate, initialRows, initialSemes
           onAdd={add}
           onFill={(semester, g) => setTerms((cur) => fillEmpty(cur, g, semester))}
         />
+        </div>
       ))}
     </div>
   );

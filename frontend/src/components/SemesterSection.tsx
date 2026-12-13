@@ -68,7 +68,7 @@ export function SemesterSection({
 
   return (
     <section className={`card border-l-4 ${stripe}`} aria-label={t('{n}. Dönem', { n: semester })}>
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <header data-tour="sem-term" className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h3 className="text-base font-bold tracking-tight">
           <button
             type="button"
@@ -125,9 +125,10 @@ export function SemesterSection({
                     </td>
                   </tr>
                 )}
-                {courses.map((c) => (
+                {courses.map((c, i) => (
                   <CourseRow
                     key={c.id}
+                    tourTarget={open && i === 0 ? 'sem-grade' : undefined}
                     course={c}
                     note={notes?.get(c.id)}
                     onUpdate={(update) => onUpdate(c, update)}
@@ -138,7 +139,7 @@ export function SemesterSection({
                 ))}
               </tbody>
             </table>
-            {children}
+            <div data-tour={open ? 'sem-add' : undefined}>{children}</div>
           </div>
         </div>
       </div>

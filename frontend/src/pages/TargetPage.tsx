@@ -152,9 +152,10 @@ export function TargetPage({ plan }: { plan: Plan }) {
     <div className="flex max-w-3xl flex-col gap-4">
       <PageHeader
         title={t('Hedef GNO')}
+        tour="target"
         subtitle={t("Ulaşmak istediğin GNO'yu yaz; bu dönem ve mezuniyete kadar hangi ortalamayı tutturman gerektiğini gör.")}
       />
-      <section className="card flex flex-col gap-4" aria-label={t('Hedef')}>
+      <section data-tour="target-input" className="card flex flex-col gap-4" aria-label={t('Hedef')}>
         <div className="flex flex-wrap items-end gap-4">
           <div className="flex flex-col gap-1">
             <label htmlFor={inputId} className="text-sm font-semibold">
@@ -196,7 +197,7 @@ export function TargetPage({ plan }: { plan: Plan }) {
       </section>
 
       {target != null && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div data-tour="target-need" className="grid gap-4 sm:grid-cols-2">
           {term ? (
             <ResultCard
               title={t('Bu dönem')}
@@ -229,7 +230,7 @@ export function TargetPage({ plan }: { plan: Plan }) {
       )}
 
       {roadmap.length > 0 && target != null && (
-        <section className="card flex flex-col gap-3" aria-labelledby="target-trajectory-title">
+        <section data-tour="target-road" className="card flex flex-col gap-3" aria-labelledby="target-trajectory-title">
           <div>
             <h2 id="target-trajectory-title" className="text-lg font-bold tracking-tight">
               {t('Dönem dönem yol haritası')}

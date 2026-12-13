@@ -24,6 +24,8 @@ interface Props {
   onRetake?: (semester: number) => void;
   /** Seçmeli/GEC yerlerinde ders seçimi için havuzlar. */
   slotData?: SlotData;
+  /** Sayfa ipucunun göstereceği satırda data-tour değeri. */
+  tourTarget?: string;
 }
 
 const STATUSES: PlanStatus[] = ['TAKEN', 'IN_PROGRESS', 'NOT_TAKEN'];
@@ -38,7 +40,7 @@ const STATUS_STYLES: Record<PlanStatus, string> = {
 };
 
 /** Plandaki bir ders: durum (Aldım / Alıyorum / Almadım) ve "Aldım" ise harf notu. */
-export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData }: Props) {
+export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData, tourTarget }: Props) {
   const label = course.courseCode;
   const [retakeTo, setRetakeTo] = useState<number | null>(null);
   const canRetake =
@@ -58,6 +60,7 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
   const dim = course.status === 'NOT_TAKEN' ? 'opacity-55' : '';
   return (
     <tr
+      data-tour={tourTarget}
       className={`status-${course.status.toLowerCase()} border-b border-slate-100 transition-colors hover:bg-slate-50/80 md:last:border-0 dark:border-slate-800 dark:hover:bg-slate-800/40 max-md:grid max-md:grid-cols-[1fr_auto] max-md:gap-x-3 max-md:gap-y-2 max-md:rounded-xl max-md:border max-md:border-slate-200 max-md:p-3 max-md:[grid-template-areas:'code_ects'_'name_name'_'status_status'_'act_act'] dark:max-md:border-slate-800`}
     >
       <td className={`${CELL} whitespace-nowrap font-semibold max-md:[grid-area:code] ${dim}`}>

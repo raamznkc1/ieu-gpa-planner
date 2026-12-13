@@ -20,6 +20,7 @@ export function SimulationPage({ plan }: { plan: Plan }) {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <PageHeader
+        tour="simulation"
         title={t('Not Simülasyonu')}
         subtitle={t("Bu dönemden mezuniyete derslere beklediğin notları seç, her dönemin DNO'sunu ve mezuniyet GNO'nu gör. Plana hiçbir şey yazılmaz.")}
       />

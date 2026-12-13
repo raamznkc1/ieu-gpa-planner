@@ -29,8 +29,8 @@ export function AttendancePage() {
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <PageHeader title={t('Devamsızlık')} subtitle={t('Bu dönem hangi derste ne kadar hakkın kaldı?')} />
-      <p className="warn">
+      <PageHeader title={t('Devamsızlık')} subtitle={t('Bu dönem hangi derste ne kadar hakkın kaldı?')} tour="attendance" />
+      <p data-tour="att-intro" className="warn">
         {t('Devam oranları derse göre değişebilir; kesin oran için ders izlencene bak. Buradaki veriler senin girdiklerindir, resmi kayıt değildir.')}
       </p>
       {error && (
@@ -48,7 +48,7 @@ export function AttendancePage() {
         </p>
       )}
       {courses && courses.length > 0 && (
-        <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 sm:w-80 dark:border-slate-800 dark:bg-slate-900" role="tablist">
+        <div data-tour="att-tabs" className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1 sm:w-80 dark:border-slate-800 dark:bg-slate-900" role="tablist">
           {tabButton('courses', t('Derslerim'))}
           {tabButton('entries', t('Tüm kayıtlar'))}
         </div>
@@ -59,19 +59,21 @@ export function AttendancePage() {
         <>
           {courses && courses.length > 0 && <AttendanceTable courses={courses} />}
           <div className="grid items-start gap-4 lg:grid-cols-2">
-            {courses?.map((course) =>
-              course.settings ? (
-                <AttendanceCard key={course.courseId} course={course} act={act} />
+            {courses?.map((course, i) => (
+              <div key={course.courseId} data-tour={i === 0 ? 'att-card' : undefined}>
+              {course.settings ? (
+                <AttendanceCard course={course} act={act} />
               ) : (
-                <section key={course.courseId} className="card flex flex-col gap-3" aria-label={course.courseCode}>
+                <section className="card flex flex-col gap-3" aria-label={course.courseCode}>
                   <h2 className="text-lg font-bold tracking-tight">
                     {course.courseCode} <span className="muted block text-sm font-medium">{course.courseName}</span>
                   </h2>
                   <p className="muted text-sm">{t('Başlamak için haftalık saatini gir; günü ve saati eklersen Genel Bakış’ta tek dokunuşla işaretlersin.')}</p>
                   <AttendanceSetup course={course} act={act} />
                 </section>
-              ),
-            )}
+              )}
+              </div>
+            ))}
           </div>
         </>
       )}

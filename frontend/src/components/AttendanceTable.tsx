@@ -45,7 +45,7 @@ export function AttendanceTable({ courses }: { courses: AttendanceCourse[] }) {
   const total = rows.reduce((sum, row) => sum + row.total, 0);
 
   return (
-    <section className="card flex flex-col gap-3" aria-labelledby="absence-table-title">
+    <section data-tour="att-table" className="card flex flex-col gap-3" aria-labelledby="absence-table-title">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="absence-table-title" className="text-lg font-bold tracking-tight">
           {t('Ders ders devamsızlık')}
