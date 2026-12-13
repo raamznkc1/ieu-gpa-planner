@@ -46,6 +46,7 @@ public final class TestAuth {
         context.getBean(VisitorDeduper.class).clear();
         context.getBean(edu.ieu.gpaplanner.guest.GuestService.class).clearLimits();
         context.getBean(edu.ieu.gpaplanner.passkey.PasskeyService.class).clearLimits();
+        context.getBean(RecordingPushSender.class).clear();
     }
 
     public static ResultActions postJson(MockMvc mvc, String path, String json) throws Exception {

@@ -21,5 +21,9 @@ public enum StatMetric {
     /** Ders notu hesaplayıcıyı kullanma; kullanıcı başına günde bir kez. */
     GRADE_CALC,
     /** Sınav takvimine eklenen sınav. */
-    EXAM_ADD
+    EXAM_ADD,
+    /** Bildirim için kaydedilen yeni cihaz. */
+    PUSH_SUBSCRIBE,
+    /** Bir cihaza başarıyla iletilen bildirim. */
+    PUSH_SENT
 }

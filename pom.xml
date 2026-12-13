@@ -51,6 +51,12 @@
 			<artifactId>webauthn4j-core</artifactId>
 			<version>0.32.1.RELEASE</version>
 		</dependency>
+		<!-- Web Push: mesaj şifreleme (RFC 8291) ve VAPID (RFC 8292); ek bağımlılığı yok -->
+		<dependency>
+			<groupId>com.zerodeplibs</groupId>
+			<artifactId>zerodep-web-push-java</artifactId>
+			<version>2.1.5</version>
+		</dependency>
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
@@ -88,6 +94,16 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<!-- Testlerde bildirim zamanlayıcısı kendi kendine çalışmaz; testler tick() çağırır -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<systemPropertyVariables>
+						<app.push.scheduler>false</app.push.scheduler>
+					</systemPropertyVariables>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>
