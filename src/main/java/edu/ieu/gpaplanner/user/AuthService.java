@@ -184,6 +184,11 @@ public class AuthService {
     }
 
     @Transactional
+    public void markTourSeen(Long userId) {
+        users.findById(userId).ifPresent(AppUser::markTourSeen);
+    }
+
+    @Transactional
     public AppUser updateProfile(Long userId, ProfileRequest request) {
         AppUser user = users.findById(userId)
                 .orElseThrow(() -> new UnauthorizedException("Oturum geçersiz, lütfen tekrar giriş yapın"));

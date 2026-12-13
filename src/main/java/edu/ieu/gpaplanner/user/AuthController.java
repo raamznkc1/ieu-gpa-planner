@@ -98,12 +98,19 @@ public class AuthController {
         return toMe(authService.updateTarget(currentUser.getRegistered().getId(), request));
     }
 
+    /** Ürün turu görüldü (bitirildi, atlandı ya da duyuru şeridi kapatıldı). */
+    @PutMapping("/tour-seen")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void tourSeen() {
+        authService.markTourSeen(currentUser.getRegistered().getId());
+    }
+
     /** admin: arayüz yönetici sayfasının bağlantısını yalnızca yöneticilere gösterir. */
     private MeResponse toMe(AppUser user) {
         if (user.isGuest()) {
-            return new MeResponse(user.getId(), null, null, false, true, null);
+            return new MeResponse(user.getId(), null, null, false, true, null, false);
         }
         return new MeResponse(user.getId(), user.getEmail(), user.getDisplayName(), admins.isAdmin(user), false,
-                user.getTargetGpa());
+                user.getTargetGpa(), user.isTourSeen());
     }
 }

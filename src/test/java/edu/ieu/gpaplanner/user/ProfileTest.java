@@ -87,6 +87,14 @@ class ProfileTest {
     }
 
     @Test
+    void tourIsUnseenUntilMarked() throws Exception {
+        user.perform(get("/api/auth/me")).andExpect(jsonPath("$.tourSeen").value(false));
+        user.perform(put("/api/auth/tour-seen")).andExpect(status().isNoContent());
+        user.perform(get("/api/auth/me")).andExpect(jsonPath("$.tourSeen").value(true));
+        mvc.perform(put("/api/auth/tour-seen")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void needsLogin() throws Exception {
         mvc.perform(put("/api/auth/profile").contentType(MediaType.APPLICATION_JSON).content("{\"displayName\": \"X\"}"))
                 .andExpect(status().isUnauthorized());

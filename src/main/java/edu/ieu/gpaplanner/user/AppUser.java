@@ -50,6 +50,10 @@ public class AppUser {
     @Column(precision = 3, scale = 2)
     private BigDecimal targetGpa;
 
+    /** Ürün turunu gördü (ya da atladı); misafirinki yalnızca tarayıcıda durur. */
+    @Column(nullable = false, columnDefinition = "boolean default false not null")
+    private boolean tourSeen;
+
     /** Kayıt olmadan deneyen geçici kullanıcı; sekme kapanınca ya da 2 saat hareketsiz kalınca silinir. */
     @Column(nullable = false, columnDefinition = "boolean default false not null")
     private boolean guest;
@@ -124,6 +128,14 @@ public class AppUser {
 
     public void setTargetGpa(BigDecimal targetGpa) {
         this.targetGpa = targetGpa;
+    }
+
+    public boolean isTourSeen() {
+        return tourSeen;
+    }
+
+    public void markTourSeen() {
+        this.tourSeen = true;
     }
 
     public boolean isEmailVerified() {
