@@ -17,6 +17,8 @@ import edu.ieu.gpaplanner.stats.StatMetric;
 import edu.ieu.gpaplanner.stats.StatsService;
 import edu.ieu.gpaplanner.user.AppUser;
 import edu.ieu.gpaplanner.user.CurrentUser;
+import edu.ieu.gpaplanner.user.SessionsRevoked;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
@@ -113,6 +115,13 @@ public class PushService {
         devices.delete(devices.findById(id)
                 .filter(d -> d.getUserId().equals(user.getId()))
                 .orElseThrow(() -> new NotFoundException("Cihaz bulunamadı")));
+    }
+
+    /** Her yerden çıkışta ve şifre sıfırlamada kayıtlı cihazlara artık bildirim gitmez. */
+    @EventListener
+    @Transactional
+    public void forgetDevices(SessionsRevoked event) {
+        devices.deleteByUserId(event.userId());
     }
 
     /** Kullanıcının tüm cihazlarına deneme bildirimi; sessiz saatler uygulanmaz. */

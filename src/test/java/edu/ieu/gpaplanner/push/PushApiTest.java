@@ -110,6 +110,13 @@ class PushApiTest {
     }
 
     @Test
+    void signingOutEverywhereForgetsDevices() throws Exception {
+        PushTestData.subscribe(user, PushTestData.ENDPOINT);
+        user.perform(post("/api/auth/logout-all")).andExpect(status().isNoContent());
+        assertThat(devices.count()).isZero();
+    }
+
+    @Test
     void guestsAndAnonymousHaveNoPush() throws Exception {
         String body = TestAuth.postJson(anonymous, "/api/auth/guest", "")
                 .andReturn().getResponse().getContentAsString();

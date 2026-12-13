@@ -21,6 +21,7 @@ import { LandingPage } from './pages/LandingPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { SemestersPage } from './pages/SemestersPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { forgetPush, syncPush } from './push';
 import { ChooseProgram, ChooseStart, LoadingSkeleton } from './pages/shared';
 import { SimulationPage } from './pages/SimulationPage';
 import { TargetPage } from './pages/TargetPage';
@@ -230,6 +231,11 @@ export function App() {
   const publicPage = usePublicPage();
   const pathname = usePathname();
 
+  const registeredToken = session && !session.guest ? session.token : null;
+  useEffect(() => {
+    if (registeredToken) syncPush().catch(() => undefined);
+  }, [registeredToken]);
+
   // Token süresi dolarsa (401) giriş ekranına dön
   useEffect(() => {
     const onLogout = () => setSession(null);
@@ -264,6 +270,7 @@ export function App() {
   }
 
   function logout() {
+    void forgetPush().catch(() => undefined);
     setSuggestPasskey(false);
     saveSession(null);
     setSession(null);

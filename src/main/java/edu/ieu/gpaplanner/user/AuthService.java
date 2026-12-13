@@ -14,6 +14,7 @@ import edu.ieu.gpaplanner.security.JwtService;
 import edu.ieu.gpaplanner.stats.StatMetric;
 import edu.ieu.gpaplanner.stats.StatsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,13 +51,15 @@ public class AuthService {
     private final LoginAttemptLimiter loginLimiter;
     /** Olmayan e-postayla girişte de şifre kontrolü yapılsın diye (süre farkından e-posta tahmin edilemesin). */
     private final StatsService stats;
+    private final ApplicationEventPublisher events;
     private final String dummyHash;
     /** "Zaten hesabın var" e-postası da en fazla 60 saniyede bir gitsin (e-posta bombardımanına karşı). */
     private final Map<String, Instant> lastExistsNotice = new ConcurrentHashMap<>();
 
     public AuthService(AppUserRepository users, PasswordEncoder passwordEncoder, JwtService jwtService,
             OneTimeCodeService codes, EmailSender emailSender, EmailTemplates templates, Clock clock,
-            LoginAttemptLimiter loginLimiter, StatsService stats) {
+            LoginAttemptLimiter loginLimiter, StatsService stats, ApplicationEventPublisher events) {
+        this.events = events;
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -151,6 +154,7 @@ public class AuthService {
         }
         user.changePassword(passwordEncoder.encode(request.newPassword()));
         user.markEmailVerified(clock.instant());
+        events.publishEvent(new SessionsRevoked(user.getId()));
         // E-posta sahipliği kanıtlandı: hatalı giriş sayacı da sıfırlanır
         loginLimiter.recordSuccess(user.getEmail());
         return new AuthResponse(jwtService.issue(user, !Boolean.FALSE.equals(request.rememberMe())), user.getEmail());
@@ -173,6 +177,7 @@ public class AuthService {
     /** Bu cihaz dahil bütün oturumları kapatır. */
     public void logoutEverywhere(Long userId) {
         users.findById(userId).ifPresent(AppUser::invalidateSessions);
+        events.publishEvent(new SessionsRevoked(userId));
     }
 
     @Transactional
