@@ -53,6 +53,7 @@ Bilgisayar Mühendisliği'nde 3. sınıftayım. OBS notlarımı gösteriyordu am
 | 🧮 **"Ya şu notları alırsam?"** | Not tahmini gir, GNO'nun ne olacağını gör; hiçbir şey kaydedilmez. |
 | ✅ **Mezuniyet takibi** | Tamamlanan / kalan AKTS, eksik dersler ve tahmini mezuniyet dönemi. |
 | 🧮 **Not hesaplayıcı** | “Finalden kaç almalıyım?”: vize, quiz, ödev ağırlıklarını gir; sabit tablo, çan ya da hocanın sınırlarıyla her harf için gereken puanı gör. |
+| ⏰ **Sınav takvimi** | Vize, quiz, final ve proje teslimlerini geri sayımla gör; .ics olarak indir ya da telefon takvimine abone ol (Google, iPhone, Outlook). |
 | 📅 **Devamsızlık takibi** | Her derste kaç saat devamsızlık hakkın kaldığını gör; kaçırdığın saati hemen işaretle, kayıtlarını düzenle. |
 | 🔑 **Passkey ile giriş** | Parmak izi, yüz tanıma ya da cihaz PIN'iyle, e-posta ve şifre yazmadan giriş (WebAuthn). |
 | 👤 **Hesapsız dene** | Misafir olarak başla; kayıt olunca planın yeni hesabına taşınır. |

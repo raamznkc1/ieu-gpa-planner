@@ -143,6 +143,7 @@ describe('Sol menü', () => {
     expect(within(tools).getAllByRole('link').map((l) => l.textContent)).toEqual([
       'Not Simülasyonu',
       'Not Hesaplayıcı',
+      'Sınav Takvimi',
       'Devamsızlık',
       'Transkript Yükle',
       'Ders ekle',
