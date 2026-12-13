@@ -254,6 +254,12 @@ export const api = {
     request<void>('/stats/view', { method: 'POST', body: json({ page }), keepalive: true }, true),
   /** Hedef belirlendi (kullanıcı başına günde bir sayılır). */
   trackTarget: () => request<void>('/stats/target', { method: 'POST', keepalive: true }),
+  gradeCalc: () =>
+    request<{ setups: { courseId: number; data: string }[]; defaultTable: string | null }>('/grade-calc'),
+  saveGradeSetup: (courseId: number, data: string) =>
+    request<void>(`/grade-calc/courses/${courseId}`, { method: 'PUT', body: json({ data }), keepalive: true }),
+  saveGradeTable: (table: string) => request<void>('/grade-calc/default-table', { method: 'PUT', body: json({ table }) }),
+  trackGradeCalc: () => request<void>('/stats/grade-calc', { method: 'POST', keepalive: true }),
   markTourSeen: () => request<void>('/auth/tour-seen', { method: 'PUT' }),
   deleteFeedback: (id: number) => request<void>(`/admin/feedback/${id}`, { method: 'DELETE' }),
   /** Kayıt olmadan dene: geçici misafir oturumu. */

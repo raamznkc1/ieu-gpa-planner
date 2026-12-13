@@ -23,6 +23,14 @@ export function trackingAllowed(): boolean {
 
 let lastPage: StatsPage | null = null;
 let targetTimer: ReturnType<typeof setTimeout> | null = null;
+let gradeCalcSent = false;
+
+/** Not hesaplayıcının kullanıldığını sayfa başına bir kez bildirir. */
+export function trackGradeCalc() {
+  if (gradeCalcSent || !trackingAllowed() || !loadSession()) return;
+  gradeCalcSent = true;
+  api.trackGradeCalc().catch(() => {});
+}
 
 /** Sayfa görüntülemesini bildirir (aynı sayfa üst üste bir kez). Hatalar yok sayılır. */
 export function trackView(page: StatsPage) {
@@ -45,6 +53,7 @@ export function trackTargetSet() {
 /** Testler için. */
 export function resetStats() {
   lastPage = null;
+  gradeCalcSent = false;
   if (targetTimer) clearTimeout(targetTimer);
   targetTimer = null;
 }
