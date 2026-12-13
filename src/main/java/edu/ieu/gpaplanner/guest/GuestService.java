@@ -65,7 +65,7 @@ public class GuestService {
         limiter.acquire(clientIp);
         AppUser guest = users.save(AppUser.guest("guest-" + UUID.randomUUID() + EMAIL_DOMAIN, clock.instant()));
         stats.record(StatMetric.GUEST_START, null);
-        return new AuthResponse(jwtService.issue(guest), null);
+        return new AuthResponse(jwtService.issue(guest, false), null);
     }
 
     /**

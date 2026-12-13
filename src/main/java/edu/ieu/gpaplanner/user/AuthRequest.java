@@ -13,7 +13,10 @@ public record AuthRequest(
 
         @NotBlank(message = "Şifre boş olamaz")
         @Size(max = 72, message = "Şifre en fazla 72 karakter olabilir")
-        String password
+        String password,
+
+        /** true ise uzun ömürlü token; gönderilmezse kısa. */
+        Boolean rememberMe
 ) {
 
     /** E-postadaki baş/son boşluklar doğrulamadan önce kırpılır. */
