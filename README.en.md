@@ -48,6 +48,7 @@ This was also the first project where I learned what it takes to build a web app
 - **Graduation Tracker**: completed ECTS, estimated graduation term and the curriculum courses you still need.
 - **Grade calculator**: “What do I need on the final?” Enter weighted components and see the score required for each letter, with a fixed table, curving or your instructor's limits.
 - **Exam calendar**: keep midterms, quizzes, finals and project deadlines with a countdown; download them as .ics or subscribe from your phone calendar (Google, iPhone, Outlook).
+- **Notifications**: class, attendance, exam and grade-entry reminders via Web Push (on iPhone, in the app added to the Home Screen). Each type can be turned off and quiet hours set. Server keys: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (see `.env.example`).
 - **Attendance**: see how many hours you can still miss in each course, log missed hours quickly and edit your entries.
 - **Grade simulator** ("what if I get these grades?"), retakes that replace the old grade, **Ctrl K** search.
 - Accounts with **email verification codes**, password reset, password change and sign out of all devices; every user sees only their own data.

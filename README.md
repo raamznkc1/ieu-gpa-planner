@@ -54,6 +54,7 @@ Bilgisayar Mühendisliği'nde 3. sınıftayım. OBS notlarımı gösteriyordu am
 | ✅ **Mezuniyet takibi** | Tamamlanan / kalan AKTS, eksik dersler ve tahmini mezuniyet dönemi. |
 | 🧮 **Not hesaplayıcı** | “Finalden kaç almalıyım?”: vize, quiz, ödev ağırlıklarını gir; sabit tablo, çan ya da hocanın sınırlarıyla her harf için gereken puanı gör. |
 | ⏰ **Sınav takvimi** | Vize, quiz, final ve proje teslimlerini geri sayımla gör; .ics olarak indir ya da telefon takvimine abone ol (Google, iPhone, Outlook). |
+| 🔔 **Bildirimler** | Ders, devamsızlık, sınav ve not girme hatırlatmaları telefonuna ya da bilgisayarına gelsin (Web Push; iPhone’da ana ekrana eklenen uygulamada). Her tür ayrı kapatılır, sessiz saatler ayarlanır. |
 | 📅 **Devamsızlık takibi** | Her derste kaç saat devamsızlık hakkın kaldığını gör; kaçırdığın saati hemen işaretle, kayıtlarını düzenle. |
 | 🔑 **Passkey ile giriş** | Parmak izi, yüz tanıma ya da cihaz PIN'iyle, e-posta ve şifre yazmadan giriş (WebAuthn). |
 | 👤 **Hesapsız dene** | Misafir olarak başla; kayıt olunca planın yeni hesabına taşınır. |
@@ -141,6 +142,8 @@ node scripts/fetch-curriculum.mjs          # tüm bölümler (ya da: ... ce se)
 | `LINKEDIN_URL` | Altbilgideki LinkedIn bağlantısı; boşsa gizlenir | boş |
 | `FEEDBACK_NOTIFY_EMAIL` | Yeni geri bildirimde bildirim gidecek adres | boş |
 | `ADMIN_EMAILS` | Yönetici sayfasına girebilecek e-postalar, virgülle | boş |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Web Push anahtar çifti (base64url; ör. `npx web-push generate-vapid-keys`). Özel anahtar gizli kalmalı; boşsa bildirimler kapalı | boş |
+| `VAPID_SUBJECT` | Bildirim servislerine verilen iletişim adresi (`mailto:…`) | boş |
 | `CLIENT_IP_SOURCE` | `remote` ya da `forwarded-last` (Heroku) | `remote` (`prod`: `forwarded-last`) |
 
 </details>

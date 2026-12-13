@@ -161,8 +161,10 @@ export const EN: Record<string, string> = {
   Gizlilik: 'Privacy',
   "Transkript PDF'in yalnızca tarayıcında okunur, sunucuya gönderilmez.":
     "Your transcript PDF is read only in your browser and never uploaded.",
-  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme, hedef belirleme, devamsızlık kaydı ve sınav ekleme.":
-    "To see how much the site is used, only daily totals are kept: page views (by page name), daily unique visitors, new sign-ups, tries without signing up, transcript imports, targets set, absence records and added exams.",
+  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme, hedef belirleme, devamsızlık kaydı, sınav ekleme, bildirim aboneliği ve gönderilen bildirim.":
+    "To see how much the site is used, only daily totals are kept: page views (by page name), daily unique visitors, new sign-ups, tries without signing up, transcript imports, targets set, absence records, added exams, notification subscriptions and notifications sent.",
+  'Bildirimleri açarsan tarayıcının bildirim adresi ve anahtarları, cihaz adın, bildirim tercihlerin ve hangi hatırlatmanın ne zaman gönderildiği hesabınla birlikte saklanır; mesaj şifreli olarak tarayıcının bildirim servisine (Google, Mozilla, Apple, Microsoft) iletilir. Cihazı Ayarlar’dan kaldırınca adresi silinir.':
+    'If you turn notifications on, your browser’s push address and keys, your device name, your notification preferences and which reminder was sent when are stored with your account; messages go encrypted to your browser’s push service (Google, Mozilla, Apple, Microsoft). Removing a device in Settings deletes its address.',
   'Kayıt olmadan denerken girdiğin ve transkriptten yüklediğin notlar geçici bir misafir hesabında tutulur; sekmeyi kapatınca silinir, silme isteği ulaşmazsa 2 saat kullanılmayınca silinir.':
     'Grades you enter or upload from a transcript without signing up are kept in a temporary guest account; they are deleted when you close the tab, or after 2 hours of inactivity if that request does not arrive.',
   // --- Misafir (kayıt olmadan deneme) ---

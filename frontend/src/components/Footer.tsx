@@ -9,7 +9,8 @@ export const PRIVACY_NOTES = [
   'Kayıt olmadan denerken girdiğin ve transkriptten yüklediğin notlar geçici bir misafir hesabında tutulur; sekmeyi kapatınca silinir, silme isteği ulaşmazsa 2 saat kullanılmayınca silinir.',
   'Devamsızlık takibine girdiğin haftalık saatler, ders programı ve devamsızlık tarihleri hesabınla birlikte saklanır ve yalnızca sana gösterilir; misafirken girdiklerin misafir notların gibi geçicidir.',
   'Sınav takvimine girdiğin tarih, saat, yer ve notlar hesabınla birlikte saklanır; misafirken girdiklerin geçicidir. Takvim aboneliği açarsan gizli bir bağlantı oluşur: bağlantıyı bilen herkes sınav tarihlerini (eklediysen ders programını) görebilir, “Bağlantıyı yenile” eskisini iptal eder.',
-  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme, hedef belirleme, devamsızlık kaydı ve sınav ekleme.",
+  'Bildirimleri açarsan tarayıcının bildirim adresi ve anahtarları, cihaz adın, bildirim tercihlerin ve hangi hatırlatmanın ne zaman gönderildiği hesabınla birlikte saklanır; mesaj şifreli olarak tarayıcının bildirim servisine (Google, Mozilla, Apple, Microsoft) iletilir. Cihazı Ayarlar’dan kaldırınca adresi silinir.',
+  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme, hedef belirleme, devamsızlık kaydı, sınav ekleme, bildirim aboneliği ve gönderilen bildirim.",
   "Çerez kullanılmaz; IP adresin, tarayıcı bilgin ya da hesabın bu sayılarla birlikte saklanmaz. Aynı kişinin tekrar sayılmaması için bunlar o güne özel rastgele bir anahtarla özetlenip yalnızca bellekte tutulur ve gün bitince silinir.",
   "Tarayıcında \"Do Not Track\" ya da Global Privacy Control açıksa sayaca hiçbir şey gönderilmez.",
 ];
