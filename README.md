@@ -52,6 +52,7 @@ Bilgisayar Mühendisliği'nde 3. sınıftayım. OBS notlarımı gösteriyordu am
 | 🎯 **Hedef GNO** | Hedefine ulaşmak için bu dönem ve mezuniyete kadar hangi ortalamayı tutturman gerektiğini gör. |
 | 🧮 **"Ya şu notları alırsam?"** | Not tahmini gir, GNO'nun ne olacağını gör; hiçbir şey kaydedilmez. |
 | ✅ **Mezuniyet takibi** | Tamamlanan / kalan AKTS, eksik dersler ve tahmini mezuniyet dönemi. |
+| 📅 **Devamsızlık takibi** | Her derste kaç ders daha kaçırabileceğini gör; kaçırdığın dersi tek dokunuşla işaretle. |
 | 🔑 **Passkey ile giriş** | Parmak izi, yüz tanıma ya da cihaz PIN'iyle, e-posta ve şifre yazmadan giriş (WebAuthn). |
 | 👤 **Hesapsız dene** | Misafir olarak başla; kayıt olunca planın yeni hesabına taşınır. |
 | 🌐 **TR / EN, açık / koyu mod, PWA** | Telefona yüklenir, tam ekran açılır. |
