@@ -9,6 +9,8 @@ import { Footer } from './Footer';
 import { Icon, type IconName } from './icons';
 import { InstallApp } from './InstallApp';
 import { TargetProgressCard } from './TargetProgressCard';
+import { TourBanner, TourContext, useProductTour, useTour } from './Tour';
+import type { PageTourId } from '../tour';
 
 type NavItem = { route: Route; icon: IconName; label?: string; highlight?: boolean };
 
@@ -63,6 +65,7 @@ function NavLink({
       href={ROUTE_PATHS[route]}
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
+      data-tour={label ? undefined : `nav-${route}`}
       className={`${NAV_ITEM} ${
         active
           ? 'bg-orange-600 font-semibold text-white shadow-md shadow-orange-900/30'
@@ -111,6 +114,7 @@ function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: (
   const { me } = usePlanData();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const email = me?.email ?? '';
+  const { startTour } = useTour();
   return (
     <div className="flex min-h-full flex-col gap-5 p-4">
       <Brand />
@@ -128,6 +132,7 @@ function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: (
           <button
             type="button"
             onClick={() => setFeedbackOpen(true)}
+            data-tour="nav-feedback"
             className={`${NAV_ITEM} text-slate-300 hover:bg-white/[0.07] hover:text-white`}
           >
             <Icon name="help" className="size-[1.1875rem]" />
@@ -138,6 +143,16 @@ function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: (
       <div className="mt-auto flex flex-col gap-3">
         <TargetProgressCard onNavigate={onNavigate} />
         <InstallApp />
+        <button
+          type="button"
+          className="self-start px-3 text-xs font-semibold text-slate-400 hover:text-white hover:underline"
+          onClick={() => {
+            onNavigate();
+            startTour();
+          }}
+        >
+          {t('Turu tekrar başlat')}
+        </button>
         {me?.guest ? (
           <div className="-mx-4 flex flex-col gap-2 border-t border-white/10 px-6 pt-4 pb-1">
             <button
@@ -287,12 +302,16 @@ interface Props {
   /** Üst bardaki arama (Ctrl K) düğmesi; yoksa gösterilmez. */
   search?: ReactNode;
   children: ReactNode;
+  /** Bölüm az önce ilk kez seçildi: ana tur kendiliğinden açılır. */
+  autoTour?: boolean;
+  onAutoTourHandled?: () => void;
 }
 
 /** Giriş yapılmışken sayfa çerçevesi: solda menü (mobilde açılır çekmece), üstte arama, bölüm ve tema. */
-export function AppShell({ route, search, children }: Props) {
+export function AppShell({ route, search, children, autoTour = false, onAutoTourHandled = () => undefined }: Props) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { me } = usePlanData();
+  const tour = useProductTour(autoTour, onAutoTourHandled, setDrawerOpen);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -306,9 +325,10 @@ export function AppShell({ route, search, children }: Props) {
   }, [route]);
 
   return (
+    <TourContext.Provider value={tour}>
     <div className="relative isolate min-h-screen bg-cream lg:pl-64 dark:bg-slate-950">
       <Decorations />
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 overflow-y-auto bg-slate-900 lg:block dark:border-r dark:border-slate-800">
+      <aside data-tour-root="sidebar" className="fixed inset-y-0 left-0 z-30 hidden w-64 overflow-y-auto bg-slate-900 lg:block dark:border-r dark:border-slate-800">
         <SidebarContent current={route} onNavigate={() => undefined} />
       </aside>
 
@@ -317,6 +337,7 @@ export function AppShell({ route, search, children }: Props) {
           <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={() => setDrawerOpen(false)} />
           <aside
             role="dialog"
+            data-tour-root="drawer"
             aria-modal="true"
             aria-label={t('Menü')}
             className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-slate-900 shadow-xl motion-safe:animate-fade-up"
@@ -357,20 +378,50 @@ export function AppShell({ route, search, children }: Props) {
         </header>
         <main className="flex-1 pt-2 pb-10 lg:pt-4" aria-label={routeTitle(route)}>
           {me?.guest && <GuestBanner />}
+          {tour.showBanner && <TourBanner onStart={tour.startTour} onClose={tour.closeBanner} />}
           {children}
         </main>
         <Footer userEmail={me?.email} />
       </div>
     </div>
+    </TourContext.Provider>
   );
 }
 
 /** Sayfa başlığı. */
-export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  actions,
+  tour,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+  /** Verilirse başlığın yanında o sayfanın mini turunu açan (?) düğmesi çıkar. */
+  tour?: PageTourId;
+}) {
+  const { startPageTour } = useTour();
+  const heading = <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{title}</h1>;
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0 flex-[1_1_18rem]">
-        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">{title}</h1>
+        {tour ? (
+          <div className="flex items-center gap-2">
+            {heading}
+            <button
+              type="button"
+              className="grid size-7 shrink-0 place-items-center rounded-full border border-slate-300 text-sm font-bold text-slate-500 transition hover:border-orange-500 hover:text-orange-600 dark:border-slate-700 dark:text-slate-400"
+              onClick={() => startPageTour(tour)}
+              aria-label={t('Bu sayfayı tanıt')}
+              title={t('Bu sayfayı tanıt')}
+            >
+              ?
+            </button>
+          </div>
+        ) : (
+          heading
+        )}
         {subtitle && <p className="muted mt-1 text-sm sm:text-base">{subtitle}</p>}
       </div>
       {actions}

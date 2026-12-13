@@ -135,6 +135,7 @@ function SignedIn(props: SignedInProps) {
   const route = useRoute();
   const { plan, error, me, setMe } = usePlanData();
   const [justChose, setJustChose] = useState(false);
+  const [newPlan, setNewPlan] = useState(false);
 
   function page(route: Route): ReactNode {
     if (route === 'profile' && session.guest) {
@@ -162,7 +163,14 @@ function SignedIn(props: SignedInProps) {
         <LoadingSkeleton />
       );
     }
-    if (plan === null) return <ChooseProgram onChosen={() => setJustChose(true)} />;
+    if (plan === null) return (
+      <ChooseProgram
+        onChosen={() => {
+          setJustChose(true);
+          setNewPlan(true);
+        }}
+      />
+    );
     if (justChose) {
       return (
         <ChooseStart
@@ -177,7 +185,7 @@ function SignedIn(props: SignedInProps) {
   }
 
   return (
-    <AppShell route={route} search={<SearchPalette />}>
+    <AppShell route={route} search={<SearchPalette />} autoTour={newPlan} onAutoTourHandled={() => setNewPlan(false)}>
       <TrackView page={route} />
       {suggestPasskey && <PasskeySuggestion onClose={onCloseSuggestion} />}
       {page(route)}

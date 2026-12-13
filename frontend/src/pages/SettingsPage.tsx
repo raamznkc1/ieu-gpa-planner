@@ -3,6 +3,7 @@ import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
 import { PlanResetActions } from '../components/PlanResetActions';
 import { PlanSetup } from '../components/PlanSetup';
+import { useTour } from '../components/Tour';
 import { useDepartmentName, usePlanData } from '../planData';
 import { semesterTermLabel, type Plan } from '../types';
 import { ErrorBox } from './shared';
@@ -11,6 +12,7 @@ import { ErrorBox } from './shared';
 export function SettingsPage({ plan }: { plan: Plan }) {
   const { departments, run } = usePlanData();
   const departmentName = useDepartmentName();
+  const { startTour } = useTour();
   return (
     <div className="flex max-w-2xl flex-col gap-4">
       <PageHeader title={t('Ayarlar')} subtitle={t('Bölümün, müfredatın ve planla ilgili tercihlerin.')} />
@@ -76,6 +78,18 @@ export function SettingsPage({ plan }: { plan: Plan }) {
           </p>
         </div>
         <PlanResetActions plan={plan} />
+      </section>
+
+      <section className="card flex flex-wrap items-center justify-between gap-3" aria-labelledby="tour-title">
+        <div>
+          <h2 id="tour-title" className="text-lg font-bold">
+            {t('Ürün turu')}
+          </h2>
+          <p className="muted text-sm">{t('Sitede ne nerede, bir dakikada tekrar gör.')}</p>
+        </div>
+        <button type="button" className="btn" onClick={startTour}>
+          {t('Turu tekrar başlat')}
+        </button>
       </section>
     </div>
   );

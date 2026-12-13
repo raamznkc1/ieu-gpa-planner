@@ -253,6 +253,7 @@ export const api = {
     request<void>('/stats/view', { method: 'POST', body: json({ page }), keepalive: true }, true),
   /** Hedef belirlendi (kullanıcı başına günde bir sayılır). */
   trackTarget: () => request<void>('/stats/target', { method: 'POST', keepalive: true }),
+  markTourSeen: () => request<void>('/auth/tour-seen', { method: 'PUT' }),
   deleteFeedback: (id: number) => request<void>(`/admin/feedback/${id}`, { method: 'DELETE' }),
   /** Kayıt olmadan dene: geçici misafir oturumu. */
   /** Sekme kapanırken: sunucu misafiri siler (sayfa yenilenirse yeni istekler silmeyi iptal eder). */

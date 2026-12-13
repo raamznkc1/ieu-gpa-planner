@@ -23,6 +23,8 @@ export interface Me {
   guest?: boolean;
   /** Hesapta kayıtlı hedef GNO. */
   targetGpa?: number | null;
+  /** Ürün turu görüldü mü (misafirde tarayıcıda tutulur). */
+  tourSeen?: boolean;
 }
 
 export interface PlanData {
