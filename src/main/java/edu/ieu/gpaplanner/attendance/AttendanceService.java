@@ -15,6 +15,9 @@ import edu.ieu.gpaplanner.common.ConflictException;
 import edu.ieu.gpaplanner.common.NotFoundException;
 import edu.ieu.gpaplanner.plan.PlanCourse;
 import edu.ieu.gpaplanner.plan.PlanService;
+import edu.ieu.gpaplanner.plan.StudyPlan;
+import edu.ieu.gpaplanner.plan.StudyPlanRepository;
+import edu.ieu.gpaplanner.user.AppUser;
 import edu.ieu.gpaplanner.plan.PlanStatus;
 import edu.ieu.gpaplanner.stats.StatMetric;
 import edu.ieu.gpaplanner.stats.StatsService;
@@ -27,13 +30,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class AttendanceService {
 
     private final PlanService plan;
+    private final StudyPlanRepository plans;
     private final AttendanceSettingRepository settings;
     private final AbsenceRepository absences;
     private final Clock clock;
     private final StatsService stats;
 
     public AttendanceService(PlanService plan, AttendanceSettingRepository settings, AbsenceRepository absences,
-            Clock clock, StatsService stats) {
+            Clock clock, StatsService stats, StudyPlanRepository plans) {
+        this.plans = plans;
         this.stats = stats;
         this.plan = plan;
         this.settings = settings;
@@ -82,6 +87,26 @@ public class AttendanceService {
         Absence saved = absences.save(new Absence(course, request.date(), request.hours(), request.kind()));
         stats.record(StatMetric.ATTENDANCE_LOG, null);
         return AttendanceResponses.Entry.from(saved);
+    }
+
+    /**
+     * Bildirimdeki "Gitmedim": oturum yerine gönderilen tek kullanımlık anahtarla gelir, bu yüzden ders verilen
+     * kullanıcının planında aranır. O gün o tür için kayıt varsa ikinci kez eklenmez.
+     */
+    public void addFromReminder(AppUser owner, Long courseId, AttendanceRequests.NewAbsence request) {
+        PlanCourse course = plans.findByOwner(owner).map(StudyPlan::getCourses).orElse(List.of()).stream()
+                .filter(c -> c.getId().equals(courseId) && c.getStatus() == PlanStatus.IN_PROGRESS)
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("Bu dönem aldığın dersler arasında bulunamadı"));
+        AttendanceSetting setting = settings.findByCourse_Id(courseId)
+                .orElseThrow(() -> new ConflictException("Önce dersin haftalık saatini girmelisin"));
+        validate(setting, request);
+        boolean marked = absences.findByCourse_IdInOrderByDateDescIdDesc(List.of(courseId)).stream()
+                .anyMatch(a -> a.getDate().equals(request.date()) && a.getKind() == request.kind());
+        if (!marked) {
+            absences.save(new Absence(course, request.date(), request.hours(), request.kind()));
+            stats.record(StatMetric.ATTENDANCE_LOG, null);
+        }
     }
 
     public AttendanceResponses.Entry updateAbsence(Long id, AttendanceRequests.NewAbsence request) {

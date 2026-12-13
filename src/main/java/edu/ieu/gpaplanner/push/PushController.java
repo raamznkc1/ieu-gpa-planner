@@ -60,9 +60,14 @@ public class PushController {
     public record EndpointRequest(@NotBlank @Size(max = PushDevice.MAX_ENDPOINT) String endpoint) {
     }
 
-    private final PushService service;
+    public record AbsenceRequest(@NotBlank @Size(max = 50) String token) {
+    }
 
-    public PushController(PushService service) {
+    private final PushService service;
+    private final PushAbsenceService absences;
+
+    public PushController(PushService service, PushAbsenceService absences) {
+        this.absences = absences;
         this.service = service;
     }
 
@@ -93,6 +98,13 @@ public class PushController {
     @DeleteMapping("/subscriptions/{id}")
     public ResponseEntity<Void> remove(@PathVariable Long id) {
         service.remove(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Hizmet çalışanı oturum anahtarına erişemez; bildirimdeki tek kullanımlık anahtar yeterlidir. */
+    @PostMapping("/absence")
+    public ResponseEntity<Void> absence(@Valid @RequestBody AbsenceRequest request) {
+        absences.record(request.token());
         return ResponseEntity.noContent().build();
     }
 

@@ -32,6 +32,7 @@ import org.springframework.security.web.SecurityFilterChain;
  *   <li>Site bilgileri ({@code GET /api/site}), geri bildirim gönderme ({@code POST /api/feedback}) ve sayfa görüntüleme sayacı
  *       ({@code POST /api/stats/view}) herkese açık.</li>
  *   <li>Takvim aboneliği ({@code GET /api/calendar/{token}.ics}) gizli anahtarla herkese açık.</li>
+ *   <li>Bildirimdeki devamsızlık eylemi ({@code POST /api/push/absence}) tek kullanımlık anahtarla herkese açık.</li>
  *   <li>Diğer /api/** adresleri geçerli bir JWT ister (Authorization: Bearer ...).</li>
  *   <li>Arayüz dosyaları (/, /assets/...) herkese açık.</li>
  *   <li>Oturum (session) tutulmaz; her istek token ile kendini tanıtır.</li>
@@ -67,6 +68,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/calendar/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/feedback").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/stats/view").permitAll()
+                        // Bildirimdeki "Gitmedim": tek kullanımlık anahtar kimliktir
+                        .requestMatchers(HttpMethod.POST, "/api/push/absence").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()));

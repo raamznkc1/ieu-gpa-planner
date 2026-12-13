@@ -199,6 +199,19 @@ class PushSchedulerTest {
     }
 
     @Test
+    void reminderActionRecordsTheAbsenceOnceWithoutSignIn() throws Exception {
+        schedule();
+        tickAt("2026-12-14T13:46:00");
+        String token = com.jayway.jsonpath.JsonPath.read(lastPayload(), "$.absence.token");
+        String body = "{\"token\": \"%s\"}".formatted(token);
+        TestAuth.postJson(anonymous, "/api/push/absence", body).andExpect(status().isNoContent());
+        TestAuth.postJson(anonymous, "/api/push/absence", body).andExpect(status().isNotFound());
+        user.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/attendance"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$..absences[0].hours").value(2));
+    }
+
+    @Test
     void turkishTimeSuffixes() {
         assertThat(PushTexts.at(LocalTime.of(9, 0))).isEqualTo("09:00'da");
         assertThat(PushTexts.at(LocalTime.of(9, 40))).isEqualTo("09:40'ta");
