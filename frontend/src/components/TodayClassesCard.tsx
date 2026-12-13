@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api';
-import { isoDate, KIND_LABELS, sessionHoursOn, useAttendance, weekdayOf, type AbsenceKind, type AttendanceCourse } from '../attendance';
+import { isoDate, KIND_LABELS, lessonHours, useAttendance, weekdayOf, type AbsenceKind, type AttendanceCourse } from '../attendance';
 import { t } from '../i18n';
 import { RouteLink } from './RouteLink';
 
@@ -83,7 +83,7 @@ export function TodayClassesCard() {
                   aria-label={t('{name} dersine gitmedim', { name })}
                   onClick={() =>
                     run(() =>
-                      api.addAbsence(course.courseId, { date: isoDate(today), kind, hours: sessionHoursOn(course, kind, today) }),
+                      api.addAbsence(course.courseId, { date: isoDate(today), kind, hours: lessonHours(course, kind, today) }),
                     )
                   }
                 >

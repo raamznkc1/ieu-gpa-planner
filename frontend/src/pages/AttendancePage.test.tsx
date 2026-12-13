@@ -11,14 +11,12 @@ const course: AttendanceCourse = {
   courseCode: 'SE 115',
   courseName: 'Programming',
   ects: 6,
-  settings: { theoryHours: 3, practiceHours: 0, weeks: 14, theoryLimit: 70, practiceLimit: 80, schedule: [] },
+  settings: { theoryHours: 3, practiceHours: 0, weeks: 14, theoryLimit: 70, practiceLimit: 80, theoryAllowance: null, practiceAllowance: null, schedule: [] },
   theory: {
     totalHours: 42,
     allowedHours: 12.6,
     usedHours: 3,
     remainingHours: 9.6,
-    sessionHours: 3,
-    remainingSessions: 3,
     status: 'RAHAT',
   },
   practice: null,
@@ -59,6 +57,9 @@ describe('Devamsızlık', () => {
     render(<App />);
     const form = await screen.findByRole('form', { name: 'SE 115 devam ayarları' });
     await userEvent.click(within(form).getByRole('button', { name: 'Gün ekle' }));
+    await userEvent.click(within(form).getByText('Hafta sayısı ve devam sınırı'));
+    await userEvent.click(within(form).getByRole('checkbox', { name: 'Devamsızlık hakkımı kendim gireceğim' }));
+    await userEvent.type(within(form).getByRole('spinbutton', { name: 'Teorik hak (saat)' }), '13');
     await userEvent.click(within(form).getByRole('button', { name: 'Kaydet' }));
     expect(save).toHaveBeenCalledWith(7, {
       theoryHours: 3,
@@ -66,6 +67,8 @@ describe('Devamsızlık', () => {
       weeks: 14,
       theoryLimit: 70,
       practiceLimit: 80,
+      theoryAllowance: 13,
+      practiceAllowance: null,
       schedule: [{ day: 'MONDAY', start: '09:00', hours: 2, kind: 'THEORY' }],
     });
   });
@@ -78,7 +81,8 @@ describe('Devamsızlık', () => {
     const card = await screen.findByRole('region', { name: 'SE 115' });
     const map = screen.getByRole('region', { name: 'Dönemin haritası' });
     expect(within(map).getByRole('img', { name: /5 Ekim: SE 115/ })).toBeInTheDocument();
-    expect(within(card).getByRole('img', { name: 'Teorik: 3 ders daha kaçırabilirsin' })).toBeInTheDocument();
+    expect(within(card).getByRole('img', { name: 'Teorik: 9,6 saat kaldı' })).toBeInTheDocument();
+    expect(card).toHaveTextContent('Toplam hakkın 12,6 saat · 3 saat kullandın · 9,6 saat kaldı');
     expect(within(card).getByText('Rahat')).toBeInTheDocument();
     await userEvent.click(within(card).getByRole('button', { name: 'Gitmedim' }));
     expect(add).toHaveBeenCalledWith(7, { date: isoDate(new Date()), kind: 'THEORY', hours: 3 });

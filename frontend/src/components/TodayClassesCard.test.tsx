@@ -17,6 +17,8 @@ const course: AttendanceCourse = {
     weeks: 14,
     theoryLimit: 70,
     practiceLimit: 80,
+    theoryAllowance: null,
+    practiceAllowance: null,
     schedule: [{ day: weekdayOf(today), start: '09:30:00', hours: 2, kind: 'THEORY' }],
   },
   theory: null,

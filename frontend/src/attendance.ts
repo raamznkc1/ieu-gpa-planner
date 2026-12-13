@@ -1,7 +1,7 @@
 // Devamsızlık takibinin türleri ve saf yardımcıları. Hak hesabı sunucudadır (GET /api/attendance).
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError } from './api';
-import { t } from './i18n';
+import { getLang, t } from './i18n';
 import type { Tone } from './types';
 
 export type AbsenceKind = 'THEORY' | 'PRACTICE';
@@ -24,6 +24,9 @@ export interface AttendanceSettings {
   /** Zorunlu devam yüzdesi. */
   theoryLimit: number;
   practiceLimit: number;
+  /** Elle girilen hak (saat); null ise yüzdeden hesaplanır. */
+  theoryAllowance: number | null;
+  practiceAllowance: number | null;
   schedule: ClassSession[];
 }
 
@@ -32,8 +35,6 @@ export interface Allowance {
   allowedHours: number;
   usedHours: number;
   remainingHours: number;
-  sessionHours: number;
-  remainingSessions: number;
   status: AttendanceStatus;
 }
 
@@ -83,11 +84,16 @@ export function parseDate(iso: string): Date {
 
 export const weekdayOf = (date: Date): Weekday => WEEKDAYS[(date.getDay() + 6) % 7];
 
-/** Tek dokunuşta yazılacak saat: verilen günde programda varsa o kadar, yoksa bir ders. */
-export function sessionHoursOn(course: AttendanceCourse, kind: AbsenceKind, date: Date): number {
-  const today = (course.settings?.schedule ?? []).filter((s) => s.kind === kind && s.day === weekdayOf(date));
-  if (today.length) return Math.min(12, today.reduce((sum, s) => sum + s.hours, 0));
-  return (kind === 'THEORY' ? course.theory : course.practice)?.sessionHours ?? 1;
+/** Saat: en fazla bir ondalık, Türkçede virgülle. */
+export const formatHours = (hours: number) =>
+  hours.toLocaleString(getLang() === 'tr' ? 'tr-TR' : 'en-GB', { maximumFractionDigits: 1 });
+
+/** O günkü ders satırının süresi: programda varsa o, yoksa o türün en uzun satırı, o da yoksa haftalık saat. */
+export function lessonHours(course: AttendanceCourse, kind: AbsenceKind, date: Date): number {
+  const rows = (course.settings?.schedule ?? []).filter((s) => s.kind === kind);
+  const today = rows.filter((s) => s.day === weekdayOf(date)).reduce((sum, s) => sum + s.hours, 0);
+  const weekly = kind === 'THEORY' ? course.settings?.theoryHours : course.settings?.practiceHours;
+  return Math.min(12, today || Math.max(0, ...rows.map((s) => s.hours)) || weekly || 1);
 }
 
 /** Devamsızlık verisi; `act` bir işlemi yapar, hatayı gösterir ve listeyi yeniler. */

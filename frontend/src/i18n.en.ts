@@ -1,6 +1,15 @@
 // İngilizce çeviriler: anahtar, arayüzdeki Türkçe metnin kendisidir (bkz. i18n.ts).
 // Yeni bir t('...') eklediğinde karşılığını buraya yaz; i18n.test.ts eksik olanı yakalar.
 export const EN: Record<string, string> = {
+  '{n} saat aştın': '{n} h over the limit',
+  '{n} saat kaldı': '{n} h left',
+  'Toplam hakkın {total} saat · {used} saat kullandın': 'Total allowance {total} h · used {used} h',
+  'Devamsızlık hakkımı kendim gireceğim': 'I\'ll enter my absence allowance myself',
+  'Teorik hak (saat)': 'Theory allowance (hours)',
+  'Uygulama hak (saat)': 'Practice allowance (hours)',
+  'Boş bıraktığın alan yüzdeden hesaplanır.': 'A field left empty is calculated from the percentage.',
+  'Devamsızlık hakkı negatif olamaz': 'The allowance can\'t be negative',
+  'Devamsızlık hakkı en fazla 600 saat olabilir': 'The allowance can be at most 600 hours',
   'Devamsızlık takibine girdiğin haftalık saatler, ders programı ve devamsızlık tarihleri hesabınla birlikte saklanır ve yalnızca sana gösterilir; misafirken girdiklerin misafir notların gibi geçicidir.': 'The weekly hours, class schedule and absence dates you enter in the attendance tracker are stored with your account and shown only to you; as a guest they are temporary, like your guest grades.',
   'Sınırı aşarsan NA alırsın': 'If you go over the limit you\'ll get NA',
   '; NA alırsan GNO\'n {from} → {to} olur': '; with NA your CGPA goes {from} → {to}',
@@ -16,9 +25,6 @@ export const EN: Record<string, string> = {
   'Çok': 'More',
   'Başlamak için haftalık saatini gir; günü ve saati eklersen Genel Bakış’ta tek dokunuşla işaretlersin.': 'Enter the weekly hours to start; add the day and time to mark classes with one tap on the Overview.',
   'Sınırı aştın': 'You\'re over the limit',
-  'Ders kaçırma hakkın kalmadı': 'You can\'t miss any more classes',
-  '{n} ders daha kaçırabilirsin': '{n} more {n|class|classes} you can miss',
-  '{used} / {allowed} saat kullanıldı': '{used} / {allowed} hours used',
   'Geçmiş tarih ekle': 'Add a past date',
   'Tarih': 'Date',
   'Ders saati': 'Class hours',

@@ -22,6 +22,9 @@ export function AttendanceSetup({ course, act, onDone }: { course: AttendanceCou
   const [weeks, setWeeks] = useState(String(saved?.weeks ?? 14));
   const [theoryLimit, setTheoryLimit] = useState(String(saved?.theoryLimit ?? 70));
   const [practiceLimit, setPracticeLimit] = useState(String(saved?.practiceLimit ?? 80));
+  const [ownMode, setOwnMode] = useState(saved?.theoryAllowance != null || saved?.practiceAllowance != null);
+  const [ownTheory, setOwnTheory] = useState(String(saved?.theoryAllowance ?? ''));
+  const [ownPractice, setOwnPractice] = useState(String(saved?.practiceAllowance ?? ''));
   const [schedule, setSchedule] = useState<ClassSession[]>(
     saved?.schedule.map((s) => ({ ...s, start: s.start.slice(0, 5) })) ?? [],
   );
@@ -38,6 +41,8 @@ export function AttendanceSetup({ course, act, onDone }: { course: AttendanceCou
         weeks: Number(weeks),
         theoryLimit: Number(theoryLimit),
         practiceLimit: Number(practiceLimit),
+        theoryAllowance: ownMode && ownTheory !== '' ? Number(ownTheory) : null,
+        practiceAllowance: ownMode && ownPractice !== '' ? Number(ownPractice) : null,
         schedule,
       }),
     );
@@ -48,6 +53,13 @@ export function AttendanceSetup({ course, act, onDone }: { course: AttendanceCou
     <label className="field">
       {label}
       <input type="number" inputMode="numeric" required min={min} max={max} value={value} onChange={(e) => set(e.target.value)} />
+    </label>
+  );
+
+  const own = (label: string, value: string, set: (v: string) => void) => (
+    <label className="field">
+      {label}
+      <input type="number" inputMode="numeric" min={0} max={600} value={value} onChange={(e) => set(e.target.value)} />
     </label>
   );
 
@@ -101,6 +113,19 @@ export function AttendanceSetup({ course, act, onDone }: { course: AttendanceCou
           {number(t('Teorik devam sınırı (%)'), theoryLimit, setTheoryLimit, 0, 100)}
           {number(t('Uygulama devam sınırı (%)'), practiceLimit, setPracticeLimit, 0, 100)}
         </div>
+        <label className="mt-3 flex items-center gap-2 text-sm font-medium">
+          <input type="checkbox" checked={ownMode} onChange={(e) => setOwnMode(e.target.checked)} />
+          {t('Devamsızlık hakkımı kendim gireceğim')}
+        </label>
+        {ownMode && (
+          <>
+            <div className="mt-2 grid grid-cols-2 gap-3">
+              {own(t('Teorik hak (saat)'), ownTheory, setOwnTheory)}
+              {own(t('Uygulama hak (saat)'), ownPractice, setOwnPractice)}
+            </div>
+            <p className="muted mt-1 text-xs">{t('Boş bıraktığın alan yüzdeden hesaplanır.')}</p>
+          </>
+        )}
       </details>
 
       <div className="flex gap-2">
