@@ -1,10 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api';
 import {
   formatHours,
   isoDate,
   KIND_LABELS,
-  parseDate,
   lessonHours,
   STATUS,
   type AbsenceKind,
@@ -12,15 +11,13 @@ import {
   type Allowance,
   type AttendanceCourse,
 } from '../attendance';
-import { getLang, t } from '../i18n';
+import { t } from '../i18n';
 import { formatGpa } from '../types';
+import { EntryForm, EntryRow } from './AbsenceEntries';
 import { AttendanceSetup } from './AttendanceSetup';
 import { DonutRing } from './DonutRing';
 import { HourChoice } from './HourChoice';
 import { TONE_CLASSES } from './tones';
-
-export const shortDate = (iso: string) =>
-  parseDate(iso).toLocaleDateString(getLang() === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'short', weekday: 'short' });
 
 /** Bir türün hakkı: solda kalan saat oranını gösteren halka, sağda saat dökümü. */
 function AllowanceRow({ kind, allowance }: { kind: AbsenceKind; allowance: Allowance }) {
@@ -48,52 +45,6 @@ function AllowanceRow({ kind, allowance }: { kind: AbsenceKind; allowance: Allow
         </p>
       </div>
     </div>
-  );
-}
-
-/** Geçmiş bir tarihe devamsızlık ekleme. */
-function PastForm({ course, kinds, act, onDone }: { course: AttendanceCourse; kinds: AbsenceKind[]; act: Act; onDone: () => void }) {
-  const [date, setDate] = useState(isoDate(new Date()));
-  const [kind, setKind] = useState(kinds[0]);
-  const [hours, setHours] = useState<string | null>(null);
-  const value = hours ?? String(lessonHours(course, kind, parseDate(date || isoDate(new Date()))));
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (await act(() => api.addAbsence(course.courseId, { date, kind, hours: Number(value) }))) onDone();
-  }
-
-  return (
-    <form className="grid grid-cols-2 gap-2" onSubmit={submit} aria-label={t('Geçmiş tarih ekle')}>
-      <label className="field">
-        {t('Tarih')}
-        <input type="date" required max={isoDate(new Date())} value={date} onChange={(e) => setDate(e.target.value)} />
-      </label>
-      <label className="field">
-        {t('Ders saati')}
-        <input type="number" inputMode="numeric" required min={1} max={12} value={value} onChange={(e) => setHours(e.target.value)} />
-      </label>
-      {kinds.length > 1 && (
-        <label className="field">
-          {t('Tür')}
-          <select value={kind} onChange={(e) => setKind(e.target.value as AbsenceKind)}>
-            {kinds.map((k) => (
-              <option key={k} value={k}>
-                {t(KIND_LABELS[k])}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <div className="col-span-2 flex gap-2">
-        <button type="submit" className="btn-primary">
-          {t('Ekle')}
-        </button>
-        <button type="button" className="btn" onClick={onDone}>
-          {t('Vazgeç')}
-        </button>
-      </div>
-    </form>
   );
 }
 
@@ -187,27 +138,14 @@ export function AttendanceCard({ course, act }: { course: AttendanceCourse; act:
               {t('Saat ve programı düzenle')}
             </button>
           </div>
-          {past && <PastForm course={course} kinds={kinds} act={act} onDone={() => setPast(false)} />}
+          {past && <EntryForm course={course} act={act} onDone={() => setPast(false)} />}
 
           {course.absences.length > 0 && (
             <details>
               <summary className="btn-link w-fit cursor-pointer">{t('Kayıtlar ({n})', { n: course.absences.length })}</summary>
               <ul className="mt-2 flex flex-col divide-y divide-slate-100 text-sm dark:divide-slate-800" aria-label={t('Devamsızlık kayıtları')}>
                 {course.absences.map((entry) => (
-                  <li key={entry.id} className="flex items-center justify-between gap-2 py-1.5">
-                    <span className="tabular-nums">
-                      {shortDate(entry.date)} · {t('{n} saat', { n: entry.hours })}
-                      {kinds.length > 1 && ` · ${t(KIND_LABELS[entry.kind])}`}
-                    </span>
-                    <button
-                      type="button"
-                      className="btn-danger"
-                      aria-label={t('{date} kaydını sil', { date: shortDate(entry.date) })}
-                      onClick={() => act(() => api.deleteAbsence(entry.id))}
-                    >
-                      {t('Sil')}
-                    </button>
-                  </li>
+                  <EntryRow key={entry.id} course={course} entry={entry} act={act} />
                 ))}
               </ul>
             </details>

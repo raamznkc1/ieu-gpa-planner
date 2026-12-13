@@ -1,6 +1,15 @@
 // İngilizce çeviriler: anahtar, arayüzdeki Türkçe metnin kendisidir (bkz. i18n.ts).
 // Yeni bir t('...') eklediğinde karşılığını buraya yaz; i18n.test.ts eksik olanı yakalar.
 export const EN: Record<string, string> = {
+  'Kaydı düzenle': 'Edit entry',
+  '{entry} kaydını düzenle': 'Edit the entry {entry}',
+  '{entry} kaydını sil': 'Delete the entry {entry}',
+  'Düzenle': 'Edit',
+  'Tüm kayıtlar': 'All entries',
+  'Tüm dersler': 'All courses',
+  'Derslerim': 'My courses',
+  'Henüz kayıt yok.': 'No entries yet.',
+  'Toplam {n} saat kaçırıldı': '{n} {n|hour|hours} missed in total',
   'Kaç saat gitmedin?': 'How many hours did you miss?',
   'Tamamı ({n} saat)': 'All of it ({n} h)',
   '{n} saat devamsızlık işaretlendi': '{n} {n|hour|hours} marked as absent',
@@ -23,7 +32,6 @@ export const EN: Record<string, string> = {
   'Geri al': 'Undo',
   '{name} dersine gitmedim': 'I missed {name}',
   'Dönemin haritası': 'Your term at a glance',
-  'Toplam {n} ders kaçırıldı': '{n} {n|class|classes} missed in total',
   'Az': 'Less',
   'Çok': 'More',
   'Başlamak için haftalık saatini gir; günü ve saati eklersen Genel Bakış’ta tek dokunuşla işaretlersin.': 'Enter the weekly hours to start; add the day and time to mark classes with one tap on the Overview.',
@@ -37,7 +45,6 @@ export const EN: Record<string, string> = {
   'Kayıtlar ({n})': 'Entries ({n})',
   'Devamsızlık kayıtları': 'Absence entries',
   '{n} saat': '{n} {n|hour|hours}',
-  '{date} kaydını sil': 'Delete the entry of {date}',
   'Devamsızlık': 'Attendance',
   'Bu dönem hangi derste ne kadar hakkın kaldı?': 'How much can you still miss in each course this term?',
   'Devam oranları derse göre değişebilir; kesin oran için ders izlencene bak. Buradaki veriler senin girdiklerindir, resmi kayıt değildir.': 'Attendance requirements can differ by course; check the syllabus for the exact rate. The data here is what you entered, not an official record.',

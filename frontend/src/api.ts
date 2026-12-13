@@ -325,6 +325,8 @@ export const api = {
     request<AttendanceSettings>(`/attendance/courses/${courseId}/settings`, { method: 'PUT', body: json(settings) }),
   addAbsence: (courseId: number, absence: Omit<AbsenceEntry, 'id'>) =>
     request<AbsenceEntry>(`/attendance/courses/${courseId}/absences`, { method: 'POST', body: json(absence) }),
+  updateAbsence: (id: number, absence: Omit<AbsenceEntry, 'id'>) =>
+    request<AbsenceEntry>(`/attendance/absences/${id}`, { method: 'PUT', body: json(absence) }),
   deleteAbsence: (id: number) => request<void>(`/attendance/absences/${id}`, { method: 'DELETE' }),
   simulate: (courses: SimulatedCourse[]) =>
     request<SimulationResult>('/gpa/simulate', { method: 'POST', body: json({ courses }) }),
