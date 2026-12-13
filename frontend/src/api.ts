@@ -5,6 +5,7 @@ import type {
   RegistrationResponseJSON,
 } from '@simplewebauthn/browser';
 import type { AbsenceEntry, AttendanceOverview, AttendanceSettings } from './attendance';
+import type { Exam, ExamInput } from './exams';
 import { t, translateServerMessage } from './i18n';
 import type { Me } from './planData';
 import type { ImportCourse } from './transcript/termMapping';
@@ -260,6 +261,22 @@ export const api = {
     request<void>(`/grade-calc/courses/${courseId}`, { method: 'PUT', body: json({ data }), keepalive: true }),
   saveGradeTable: (table: string) => request<void>('/grade-calc/default-table', { method: 'PUT', body: json({ table }) }),
   trackGradeCalc: () => request<void>('/stats/grade-calc', { method: 'POST', keepalive: true }),
+  exams: () => request<Exam[]>('/exams'),
+  addExam: (input: ExamInput) => request<Exam>('/exams', { method: 'POST', body: json(input) }),
+  updateExam: (id: number, input: ExamInput) => request<Exam>(`/exams/${id}`, { method: 'PUT', body: json(input) }),
+  deleteExam: (id: number) => request<void>(`/exams/${id}`, { method: 'DELETE' }),
+  /** İndirilecek .ics dosyası (kimlik başlığı gerektiği için bağlantı yerine fetch). */
+  examCalendar: async (query: URLSearchParams) => {
+    const res = await fetch(`/api/exams/calendar.ics?${query}`, {
+      headers: { Authorization: `Bearer ${loadSession()?.token}` },
+    });
+    if (!res.ok) throw new ApiError(t('İstek başarısız ({status})', { status: res.status }), res.status);
+    return res.blob();
+  },
+  /** Takvim aboneliğinin gizli anahtarı; açılmadıysa null. */
+  calendarSubscription: () => request<{ token: string | null }>('/exams/subscription'),
+  /** Aboneliği açar ya da bağlantıyı yeniler. */
+  renewCalendarSubscription: () => request<{ token: string }>('/exams/subscription', { method: 'POST' }),
   markTourSeen: () => request<void>('/auth/tour-seen', { method: 'PUT' }),
   deleteFeedback: (id: number) => request<void>(`/admin/feedback/${id}`, { method: 'DELETE' }),
   /** Kayıt olmadan dene: geçici misafir oturumu. */
