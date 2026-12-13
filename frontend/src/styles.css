@@ -128,3 +128,91 @@
   --viz-text: #f1f5f9;
   --viz-text-2: #94a3b8;
 }
+
+/* Ürün turu (driver.js) balonu: sitenin kartlarıyla aynı dil */
+.driver-popover.gpa-tour {
+  --tour-bg: #fff;
+  box-sizing: border-box;
+  min-width: min(16rem, calc(100vw - 1.5rem));
+  max-width: min(20rem, calc(100vw - 1.5rem));
+  border: 1px solid var(--color-slate-200);
+  border-radius: 1rem;
+  background: var(--tour-bg);
+  color: var(--color-slate-900);
+  padding: 1rem;
+  font-family: inherit;
+}
+.dark .driver-popover.gpa-tour {
+  --tour-bg: var(--color-slate-900);
+  border-color: var(--color-slate-700);
+  color: var(--color-slate-100);
+}
+.driver-popover.gpa-tour * {
+  font-family: inherit;
+}
+.gpa-tour .driver-popover-title {
+  font-size: 1rem;
+  font-weight: 800;
+}
+.gpa-tour .driver-popover-description {
+  font-size: 0.875rem;
+  color: var(--color-slate-600);
+}
+.dark .gpa-tour .driver-popover-description {
+  color: var(--color-slate-300);
+}
+.gpa-tour .driver-popover-footer {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+}
+.gpa-tour .driver-popover-progress-text {
+  font-size: 0.75rem;
+  color: var(--color-slate-500);
+}
+.gpa-tour .driver-popover-navigation-btns {
+  gap: 0.375rem;
+  align-items: center;
+}
+.gpa-tour .driver-popover-footer button {
+  border: 1px solid var(--color-slate-200);
+  border-radius: 0.625rem;
+  background: transparent;
+  color: inherit;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-shadow: none;
+}
+.dark .gpa-tour .driver-popover-footer button {
+  border-color: var(--color-slate-700);
+}
+.gpa-tour .driver-popover-footer button.driver-popover-next-btn {
+  border-color: var(--color-orange-600);
+  background: var(--color-orange-600);
+  color: #fff;
+}
+.gpa-tour .driver-popover-footer button.gpa-tour-skip {
+  border-color: transparent;
+  color: var(--color-slate-500);
+}
+.gpa-tour .driver-popover-footer button:focus-visible {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 2px;
+}
+.gpa-tour .driver-popover-arrow-side-left {
+  border-left-color: var(--tour-bg);
+}
+.gpa-tour .driver-popover-arrow-side-right {
+  border-right-color: var(--tour-bg);
+}
+.gpa-tour .driver-popover-arrow-side-top {
+  border-top-color: var(--tour-bg);
+}
+.gpa-tour .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--tour-bg);
+}
+.driver-active .driver-active-element:not(body) {
+  outline: 2px solid var(--color-orange-500);
+  outline-offset: 3px;
+}
