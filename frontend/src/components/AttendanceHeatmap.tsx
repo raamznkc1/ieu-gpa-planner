@@ -1,6 +1,5 @@
 import { isoDate, parseDate, WEEKDAYS, type AttendanceCourse } from '../attendance';
 import { getLang, t } from '../i18n';
-import { WEEKDAY_LABELS } from './AttendanceSetup';
 
 const locale = () => (getLang() === 'tr' ? 'tr-TR' : 'en-GB');
 
@@ -69,7 +68,9 @@ export function AttendanceHeatmap({ courses, today = new Date() }: { courses: At
           </div>
           {days.map((day) => (
             <div key={day} className="grid items-center gap-1" style={columns}>
-              <span className="muted text-[0.6875rem]">{t(WEEKDAY_LABELS[WEEKDAYS[day]]).slice(0, 3)}</span>
+              <span className="muted text-[0.6875rem]">
+                {addDays(start, day).toLocaleDateString(locale(), { weekday: 'short' })}
+              </span>
               {weeks.map((week) => {
                 const date = addDays(week, day);
                 const iso = isoDate(date);
