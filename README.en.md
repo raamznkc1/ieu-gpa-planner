@@ -46,7 +46,7 @@ This was also the first project where I learned what it takes to build a web app
 - **Overview**: CGPA and its change, last semester's GPA, completed/remaining ECTS, a GPA trend chart and graduation progress.
 - **Target CGPA**: enter a target and see the average (and roughly the letter grade) you need this semester and until graduation.
 - **Graduation Tracker**: completed ECTS, estimated graduation term and the curriculum courses you still need.
-- **Attendance**: see how many more classes you can miss in each course and log a missed class with one tap.
+- **Attendance**: see how many hours you can still miss in each course, log missed hours quickly and edit your entries.
 - **Grade simulator** ("what if I get these grades?"), retakes that replace the old grade, **Ctrl K** search.
 - Accounts with **email verification codes**, password reset, password change and sign out of all devices; every user sees only their own data.
 - **Turkish and English interface** and an **installable PWA** with offline start-up.
