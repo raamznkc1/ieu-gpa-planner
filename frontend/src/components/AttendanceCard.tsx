@@ -32,8 +32,8 @@ function AllowanceRing({ kind, allowance }: { kind: AbsenceKind; allowance: Allo
       : t('{n} ders daha kaçırabilirsin', { n: remainingSessions });
   return (
     <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
-      <DonutRing size={144} label={`${t(KIND_LABELS[kind])}: ${message}`} segments={[{ percent, className: STATUS[status].ring }]}>
-        <span className="px-4">
+      <DonutRing size={152} label={`${t(KIND_LABELS[kind])}: ${message}`} segments={[{ percent, className: STATUS[status].ring }]}>
+        <span className="px-6">
           <span className="block text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums dark:text-white">
             {over ? '!' : remainingSessions}
           </span>
