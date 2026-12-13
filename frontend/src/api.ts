@@ -192,6 +192,8 @@ export interface StatsCounts {
   targetsSet: number;
   /** Kayıt olmadan denemeye başlayan misafir. */
   guestStarts: number;
+  /** Passkey ile başarılı giriş. */
+  passkeyLogins: number;
 }
 
 export interface StatsDay extends StatsCounts {

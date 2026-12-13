@@ -72,6 +72,8 @@ export const EN: Record<string, string> = {
   'Hedef belirleme': 'Targets set',
   'Kayıt olmadan deneme': 'Tries without signing up',
   'Açılan misafir oturumları.': 'Guest sessions started.',
+  'Passkey ile giriş': 'Passkey sign-ins',
+  'Başarılı passkey girişleri.': 'Successful passkey sign-ins.',
   Gün: 'Day',
   'En çok görüntülenen sayfalar': 'Most viewed pages',
   'Henüz görüntüleme yok.': 'No views yet.',

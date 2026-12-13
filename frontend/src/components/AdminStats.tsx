@@ -11,6 +11,7 @@ export const METRICS: { key: Metric; label: string; hint: string }[] = [
   { key: 'pageViews', label: 'Sayfa görüntüleme', hint: 'Aynı kişi aynı sayfada günde bir kez.' },
   { key: 'signups', label: 'Yeni kayıt', hint: 'E-postası doğrulanan hesaplar.' },
   { key: 'guestStarts', label: 'Kayıt olmadan deneme', hint: 'Açılan misafir oturumları.' },
+  { key: 'passkeyLogins', label: 'Passkey ile giriş', hint: 'Başarılı passkey girişleri.' },
   { key: 'transcriptImports', label: 'Transkript yükleme', hint: 'Kullanıcı başına günde bir kez.' },
   { key: 'targetsSet', label: 'Hedef belirleme', hint: 'Kullanıcı başına günde bir kez.' },
 ];
@@ -150,7 +151,7 @@ export function AdminStats() {
       )}
       {load.state === 'ready' && (
         <>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6" role="group" aria-label={t('Grafikte gösterilen')}>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" role="group" aria-label={t('Grafikte gösterilen')}>
             {METRICS.map((m, i) => (
               <button
                 key={m.key}
