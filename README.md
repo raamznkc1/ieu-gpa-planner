@@ -119,6 +119,7 @@ node scripts/fetch-curriculum.mjs          # tüm bölümler (ya da: ... ce se)
 |----------|----------|------------|
 | `JWT_SECRET` | Token imzalama anahtarı, **en az 32 karakter**. Docker'da zorunlu. | Geliştirmede sabit bir deneme anahtarı |
 | `JWT_EXPIRATION` | Token geçerlilik süresi (ör. `24h`, `30m`) | `24h` |
+| `JWT_REMEMBER_EXPIRATION` | "Beni hatırla" işaretliyken token geçerlilik süresi | `30d` |
 | `POSTGRES_PASSWORD` | PostgreSQL şifresi (Docker Compose) | `gpa` |
 | `SPRING_PROFILES_ACTIVE` | `prod` → PostgreSQL ayarları (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`) | — |
 | `DATABASE_URL` | `postgres://…` (Heroku verir); `DB_URL` yoksa JDBC adresine çevrilir | — |
