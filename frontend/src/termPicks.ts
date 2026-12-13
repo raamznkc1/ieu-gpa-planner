@@ -96,6 +96,11 @@ export function projectTerm(plan: Plan, picks: TermPicks): TermProjection | null
   };
 }
 
+/** Kullanıcının bu ders için seçtiği beklenen not (seçmediyse undefined). */
+export function useSavedPick(courseCode: string): PickGrade | undefined {
+  return parsePicks(useSyncExternalStore(subscribe, storedText))[courseCode];
+}
+
 /** Bu dönemin seçimleri ve seçim değiştirme; aynı sayfadaki bütün kartlar aynı seçimleri görür. */
 export function useTermPicks(plan: Plan): { picks: TermPicks; setPick: (courseCode: string, grade: PickGrade) => void } {
   const text = useSyncExternalStore(subscribe, storedText);

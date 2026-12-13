@@ -10,6 +10,9 @@ import {
   type PlanStatus,
   type SlotData,
 } from '../types';
+import { pickGradeCourse } from '../gradeStore';
+import { navigate } from '../routes';
+import { useSavedPick } from '../termPicks';
 import { GradeSelect } from './GradeSelect';
 import { SlotChooser } from './SlotChooser';
 
@@ -42,6 +45,7 @@ const STATUS_STYLES: Record<PlanStatus, string> = {
 /** Plandaki bir ders: durum (Aldım / Alıyorum / Almadım) ve "Aldım" ise harf notu. */
 export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData, tourTarget }: Props) {
   const label = course.courseCode;
+  const expected = useSavedPick(course.courseCode);
   const [retakeTo, setRetakeTo] = useState<number | null>(null);
   const canRetake =
     onRetake != null &&
@@ -125,6 +129,22 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
         </div>
       </td>
       <td className={`${CELL} whitespace-nowrap text-right empty:hidden max-md:[grid-area:act] max-md:text-left`}>
+        {course.status === 'IN_PROGRESS' && isGraded(course) && (
+          <button
+            type="button"
+            className="btn px-2.5 py-1 text-xs"
+            aria-label={t('{code} için not hesapla', { code: label })}
+            onClick={() => {
+              pickGradeCourse(course.id);
+              navigate('gradeCalc');
+            }}
+          >
+            {t('Hesapla')}
+          </button>
+        )}
+        {course.status === 'IN_PROGRESS' && expected && (
+          <span className="muted ml-2 text-xs">{t('Beklenen: {grade}', { grade: expected })}</span>
+        )}
         {canRetake && retakeTo == null && (
           <button className="btn-link" onClick={() => setRetakeTo(course.semester + 1)}>
             <span aria-hidden="true">↻ </span>
