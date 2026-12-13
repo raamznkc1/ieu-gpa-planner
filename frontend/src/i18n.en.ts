@@ -1,6 +1,9 @@
 // İngilizce çeviriler: anahtar, arayüzdeki Türkçe metnin kendisidir (bkz. i18n.ts).
 // Yeni bir t('...') eklediğinde karşılığını buraya yaz; i18n.test.ts eksik olanı yakalar.
 export const EN: Record<string, string> = {
+  'Sınırı aşarsan NA alırsın': 'If you go over the limit you\'ll get NA',
+  '; NA alırsan GNO\'n {from} → {to} olur': '; with NA your CGPA goes {from} → {to}',
+  '; NA alırsan GNO\'n {to} olur': '; with NA your CGPA would be {to}',
   'Bugünkü derslerin': 'Today\'s classes',
   'Devamsızlık olarak işaretlendi': 'Marked as absent',
   '{name} işaretini geri al': 'Undo the mark for {name}',

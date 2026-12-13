@@ -37,6 +37,20 @@ afterEach(() => {
 });
 
 describe('Devamsızlık', () => {
+  it('son hakta NA uyarısını simülasyon sonucuyla gösterir', async () => {
+    vi.mocked(api.attendance).mockResolvedValue({ courses: [{ ...course, status: 'SON_HAK' }] });
+    const simulate = vi.spyOn(api, 'simulate').mockResolvedValue({
+      currentGpa: 3.1,
+      currentEcts: 30,
+      simulatedGpa: 2.6,
+      simulatedEcts: 36,
+      difference: -0.5,
+    });
+    render(<App />);
+    expect(await screen.findByText(/GNO'n 3,10 → 2,60 olur/)).toHaveTextContent('Sınırı aşarsan NA alırsın');
+    expect(simulate).toHaveBeenCalledWith([{ courseCode: 'SE 115', ects: 6, grade: 'NA' }]);
+  });
+
   it('ayarı olmayan derste haftalık saati sorar ve kaydeder', async () => {
     vi.mocked(api.attendance).mockResolvedValue({
       courses: [{ ...course, settings: null, theory: null, status: null, absences: [] }],

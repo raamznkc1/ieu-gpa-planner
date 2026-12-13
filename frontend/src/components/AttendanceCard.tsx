@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../api';
 import {
   isoDate,
@@ -12,6 +12,7 @@ import {
   type AttendanceCourse,
 } from '../attendance';
 import { getLang, t } from '../i18n';
+import { formatGpa } from '../types';
 import { AttendanceSetup } from './AttendanceSetup';
 import { DonutRing } from './DonutRing';
 import { TONE_CLASSES } from './tones';
@@ -94,6 +95,32 @@ function PastForm({ course, kinds, act, onDone }: { course: AttendanceCourse; ki
   );
 }
 
+/** Sınıra dayanan derste: NA'nın GNO'ya etkisi (hesap sunucudaki not simülasyonunda). */
+function NaWarning({ course }: { course: AttendanceCourse }) {
+  const [gpa, setGpa] = useState<{ current: number | null; simulated: number | null } | null>(null);
+  useEffect(() => {
+    let active = true;
+    api
+      .simulate([{ courseCode: course.courseCode, ects: course.ects, grade: 'NA' }])
+      .then((r) => active && setGpa({ current: r.currentGpa, simulated: r.simulatedGpa }))
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [course.courseCode, course.ects]);
+
+  return (
+    <p className="error">
+      {t('Sınırı aşarsan NA alırsın')}
+      {gpa?.simulated != null &&
+        (gpa.current != null
+          ? t("; NA alırsan GNO'n {from} → {to} olur", { from: formatGpa(gpa.current), to: formatGpa(gpa.simulated) })
+          : t("; NA alırsan GNO'n {to} olur", { to: formatGpa(gpa.simulated) }))}
+      .
+    </p>
+  );
+}
+
 /** Ayarı girilmiş bir dersin kartı. */
 export function AttendanceCard({ course, act }: { course: AttendanceCourse; act: Act }) {
   const [editing, setEditing] = useState(false);
@@ -126,6 +153,7 @@ export function AttendanceCard({ course, act }: { course: AttendanceCourse; act:
         <AttendanceSetup course={course} act={act} onDone={() => setEditing(false)} />
       ) : (
         <>
+          {(course.status === 'SON_HAK' || course.status === 'NA_RISKI') && <NaWarning course={course} />}
           <div className="flex flex-wrap items-start justify-center gap-4">
             {kinds.map((kind) => (
               <AllowanceRing key={kind} kind={kind} allowance={(kind === 'THEORY' ? course.theory : course.practice)!} />
