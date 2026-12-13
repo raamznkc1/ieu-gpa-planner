@@ -3,8 +3,8 @@ import { useAttendance } from '../attendance';
 import { AllEntries } from '../components/AllEntries';
 import { PageHeader } from '../components/AppShell';
 import { AttendanceCard } from '../components/AttendanceCard';
-import { AttendanceHeatmap } from '../components/AttendanceHeatmap';
 import { AttendanceSetup } from '../components/AttendanceSetup';
+import { AttendanceTable } from '../components/AttendanceTable';
 import { RouteLink } from '../components/RouteLink';
 import { t } from '../i18n';
 import { LoadingSkeleton } from './shared';
@@ -57,7 +57,7 @@ export function AttendancePage() {
         <AllEntries courses={courses} act={act} />
       ) : (
         <>
-          {courses && courses.length > 0 && <AttendanceHeatmap courses={courses} />}
+          {courses && courses.length > 0 && <AttendanceTable courses={courses} />}
           <div className="grid items-start gap-4 lg:grid-cols-2">
             {courses?.map((course) =>
               course.settings ? (

@@ -97,8 +97,8 @@ describe('Devamsızlık', () => {
     const remove = vi.spyOn(api, 'deleteAbsence').mockResolvedValue();
     render(<App />);
     const card = await screen.findByRole('region', { name: 'SE 115' });
-    const map = screen.getByRole('region', { name: 'Dönemin haritası' });
-    expect(within(map).getByRole('img', { name: /5 Ekim: SE 115/ })).toBeInTheDocument();
+    const table = screen.getByRole('region', { name: 'Ders ders devamsızlık' });
+    expect(within(table).getByRole('rowheader', { name: /SE 115/ }).closest('tr')).toHaveTextContent('3 / 12,6');
     expect(within(card).getByRole('img', { name: 'Teorik: 9,6 saat kaldı' })).toBeInTheDocument();
     expect(card).toHaveTextContent('Toplam hakkın 12,6 saat · 3 saat kullandın · 9,6 saat kaldı');
     expect(within(card).getByText('Rahat')).toBeInTheDocument();
