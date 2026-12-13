@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
+import { ExamExport } from '../components/ExamExport';
 import { ExamForm } from '../components/ExamForm';
 import { ExamMonth } from '../components/ExamMonth';
 import { examTitle, ExamRow } from '../components/ExamRow';
@@ -90,6 +91,7 @@ export function ExamsPage({ plan }: { plan: Plan }) {
             {upcoming.length ? list(upcoming, t('Yaklaşan sınavlar')) : <p className="muted text-sm">{t('Yaklaşan sınav yok.')}</p>}
           </section>
           <ExamMonth exams={exams} now={now} />
+          <ExamExport guest={guest} />
           {past.length > 0 && (
             <details className="card">
               <summary className="cursor-pointer font-semibold">{t('Geçmiş sınavlar ({n})', { n: past.length })}</summary>

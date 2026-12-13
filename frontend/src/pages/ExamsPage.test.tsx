@@ -31,10 +31,19 @@ function open(exams: Exam[]) {
   vi.spyOn(api, 'exams').mockResolvedValue(exams);
   const setup = { ...emptySetup(), components: [component('FINAL', 'Final', 60)] };
   vi.spyOn(api, 'gradeCalc').mockResolvedValue({ setups: [{ courseId: 90, data: JSON.stringify(setup) }], defaultTable: null });
+  vi.spyOn(api, 'calendarSubscription').mockResolvedValue({ token: null });
   render(<App />);
 }
 
 describe('Sınav Takvimi sayfası', () => {
+  it('abonelik bağlantısını oluşturur', async () => {
+    open([exam]);
+    vi.spyOn(api, 'renewCalendarSubscription').mockResolvedValue({ token: 'gizli' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Abonelik bağlantısı oluştur' }));
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Abonelik bağlantısı' });
+    expect(input.value).toBe(`webcal://${window.location.host}/api/calendar/gizli.ics?classes=false&lang=tr`);
+  });
+
   it('yaklaşan ve geçmiş sınavları gösterir, yenisini ekler', async () => {
     open([exam, { ...exam, id: 2, type: 'MIDTERM', date: '2020-01-01' }]);
     const add = vi.spyOn(api, 'addExam').mockResolvedValue(exam);
