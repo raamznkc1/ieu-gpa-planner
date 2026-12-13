@@ -17,7 +17,10 @@ public record ResetPasswordRequest(
         String code,
 
         @ValidPassword
-        String newPassword
+        String newPassword,
+
+        /** Gönderilmezse uzun ömürlü token. */
+        Boolean rememberMe
 ) {
 
     public ResetPasswordRequest {

@@ -20,7 +20,10 @@ public record VerifyRequest(
         String code,
 
         @ValidPassword
-        String password
+        String password,
+
+        /** Gönderilmezse uzun ömürlü token. */
+        Boolean rememberMe
 ) {
 
     public VerifyRequest {

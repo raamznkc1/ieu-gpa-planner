@@ -10,6 +10,9 @@ public record ChangePasswordRequest(
         String currentPassword,
 
         @ValidPassword
-        String newPassword
+        String newPassword,
+
+        /** Bu cihazın yeni token'ı uzun ömürlü olsun mu; gönderilmezse kısa. */
+        Boolean rememberMe
 ) {
 }

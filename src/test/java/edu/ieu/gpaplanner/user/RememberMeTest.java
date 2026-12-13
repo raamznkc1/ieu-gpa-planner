@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.context.WebApplicationContext;
@@ -64,6 +65,24 @@ class RememberMeTest {
         assertThat(lifetime(login(", \"rememberMe\": true"))).isEqualTo(Duration.ofDays(30));
         assertThat(lifetime(login(", \"rememberMe\": false"))).isEqualTo(Duration.ofHours(24));
         assertThat(lifetime(login(""))).isEqualTo(Duration.ofHours(24));
+    }
+
+    @Test
+    void verificationRemembersByDefaultAndPasswordChangeFollowsTheRequest() throws Exception {
+        TestAuth.cleanDatabase(context);
+        String verified = TestAuth.register(context, mvc, EMAIL);
+        assertThat(lifetime(verified)).isEqualTo(Duration.ofDays(30));
+
+        String body = mvc.perform(post("/api/auth/change-password")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + verified)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\": \"%s\", \"newPassword\": \"yeni-sifre-456\", \"rememberMe\": true}"
+                                .formatted(TestAuth.PASSWORD)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(lifetime(JsonPath.read(body, "$.token"))).isEqualTo(Duration.ofDays(30));
+        me(verified).andExpect(status().isUnauthorized());
     }
 
     @Test

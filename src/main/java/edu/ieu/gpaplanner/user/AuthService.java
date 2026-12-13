@@ -108,7 +108,7 @@ public class AuthService {
         user.markEmailVerified(clock.instant());
         // Hesap başına bir kez: doğrulanmış hesap yeniden doğrulanamaz
         stats.record(StatMetric.SIGNUP, null);
-        return new AuthResponse(jwtService.issue(user, false), user.getEmail());
+        return new AuthResponse(jwtService.issue(user, !Boolean.FALSE.equals(request.rememberMe())), user.getEmail());
     }
 
     public MessageResponse resendVerificationCode(EmailRequest request) {
@@ -153,7 +153,7 @@ public class AuthService {
         user.markEmailVerified(clock.instant());
         // E-posta sahipliği kanıtlandı: hatalı giriş sayacı da sıfırlanır
         loginLimiter.recordSuccess(user.getEmail());
-        return new AuthResponse(jwtService.issue(user, false), user.getEmail());
+        return new AuthResponse(jwtService.issue(user, !Boolean.FALSE.equals(request.rememberMe())), user.getEmail());
     }
 
     /**
@@ -167,7 +167,7 @@ public class AuthService {
             throw new BadRequestException(WRONG_CURRENT_PASSWORD_MESSAGE);
         }
         user.changePassword(passwordEncoder.encode(request.newPassword()));
-        return new AuthResponse(jwtService.issue(user, false), user.getEmail());
+        return new AuthResponse(jwtService.issue(user, Boolean.TRUE.equals(request.rememberMe())), user.getEmail());
     }
 
     /** Bu cihaz dahil bütün oturumları kapatır. */
