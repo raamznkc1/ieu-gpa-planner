@@ -38,7 +38,8 @@ describe('ürün turu', () => {
       return samplePlan;
     });
     render(<App />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Planımı oluştur' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Yazılım Mühendisliği' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Planımı oluştur' }));
 
     await tourOpens();
     expect(popover()).toHaveTextContent('Genel Bakış');

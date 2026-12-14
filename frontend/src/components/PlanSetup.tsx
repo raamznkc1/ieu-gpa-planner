@@ -39,13 +39,11 @@ const openCurricula = (d?: DepartmentSummary) => d?.curricula.filter((c) => c.av
  * Düzey → fakülte → program → müfredat seçimi. Plan varken değiştirmek tüm durumları sıfırlar (onay istenir).
  */
 export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
-  const initial =
-    departments.find((d) => d.code === current?.departmentCode) ??
-    departments.find((d) => openCurricula(d).length > 0);
+  const initial = departments.find((d) => d.code === current?.departmentCode);
   const [level, setLevel] = useState<Level>(initial?.level ?? 'LISANS');
   const [faculty, setFaculty] = useState(initial?.faculty ?? '');
   const [department, setDepartment] = useState(initial?.code ?? '');
-  const [curriculum, setCurriculum] = useState(current?.curriculumCode ?? openCurricula(initial)[0]?.code ?? '');
+  const [curriculum, setCurriculum] = useState(initial ? (current?.curriculumCode ?? '') : '');
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -57,22 +55,31 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
   const needle = normalize(query);
   const programs = needle
     ? inLevel.filter((d) => normalize(d.name).includes(needle) || normalize(d.nameEn).includes(needle))
-    : inLevel.filter((d) => d.faculty === faculty);
+    : inLevel.filter((d) => !faculty || d.faculty === faculty);
   const selected = inLevel.find((d) => d.code === department);
   const curricula = selected?.curricula ?? [];
 
-  function choose(d?: DepartmentSummary) {
-    setFaculty(d?.faculty ?? '');
-    setDepartment(d?.code ?? '');
+  const valid = selected?.faculty === faculty && openCurricula(selected).some((c) => c.code === curriculum);
+
+  function reset(nextFaculty: string) {
+    setFaculty(nextFaculty);
+    setDepartment('');
+    setCurriculum('');
+  }
+
+  function choose(d: DepartmentSummary) {
+    setFaculty(d.faculty);
+    // Aynı program yeniden seçilirse müfredat seçimi korunur
+    if (d.code === department) return;
+    setDepartment(d.code);
     setCurriculum(openCurricula(d)[0]?.code ?? '');
   }
 
-  const firstOpen = (list: DepartmentSummary[]) => list.find((d) => openCurricula(d).length > 0) ?? list[0];
-
   function changeLevel(next: Level) {
+    if (next === level) return;
     setLevel(next);
     setQuery('');
-    choose(firstOpen(departments.filter((d) => d.level === next)));
+    reset('');
   }
 
   /** Aramada Enter formu göndermesin; ilk eşleşen programı seçsin. */
@@ -127,9 +134,12 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
           value={faculty}
           onChange={(e) => {
             setQuery('');
-            choose(firstOpen(inLevel.filter((d) => d.faculty === e.target.value)));
+            reset(e.target.value);
           }}
         >
+          <option value="" disabled>
+            {t('Fakülte seç')}
+          </option>
           {faculties.map(([key, name]) => (
             <option key={key} value={key}>
               {name}
@@ -181,19 +191,18 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
         </ul>
       </div>
 
-      {curricula.length > 0 && (
-        <label className="field">
-          {t('Müfredat (giriş yılı)')}
-          <select value={curriculum} onChange={(e) => setCurriculum(e.target.value)}>
-            {curricula.map((p) => (
-              <option key={p.code} value={p.code} disabled={p.available === false}>
-                {t(p.label)}
-                {p.available === false && ` · ${t('yakında')}`}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
+      <label className="field">
+        {t('Müfredat (giriş yılı)')}
+        <select value={curriculum} disabled={curricula.length === 0} onChange={(e) => setCurriculum(e.target.value)}>
+          {curricula.length === 0 && <option value="">{t('Önce program seç')}</option>}
+          {curricula.map((p) => (
+            <option key={p.code} value={p.code} disabled={p.available === false}>
+              {t(p.label)}
+              {p.available === false && ` · ${t('yakında')}`}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <div className="flex justify-end gap-2">
         {onCancel && (
@@ -201,7 +210,7 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
             {t('Vazgeç')}
           </button>
         )}
-        <button type="submit" className="btn-primary min-h-11" disabled={busy || !selected || !curriculum}>
+        <button type="submit" className="btn-primary min-h-11" disabled={busy || !valid}>
           {current ? t('Değiştir') : t('Planımı oluştur')}
         </button>
       </div>

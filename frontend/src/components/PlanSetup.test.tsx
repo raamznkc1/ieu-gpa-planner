@@ -37,6 +37,22 @@ describe('PlanSetup', () => {
     expect(onChoose).toHaveBeenCalledWith('se', '2020');
   });
 
+  it('düğme yalnız program ve müfredat seçilince aktif olur; fakülte değişince sıfırlanır', async () => {
+    render(<PlanSetup departments={departments} onChoose={vi.fn()} />);
+    const submit = screen.getByRole('button', { name: 'Planımı oluştur' });
+    const curriculum = screen.getByLabelText('Müfredat (giriş yılı)');
+    expect(submit).toBeDisabled();
+    expect(curriculum).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Yazılım Mühendisliği' }));
+    expect(submit).toBeEnabled();
+    expect(curriculum).toHaveValue('2025');
+
+    await userEvent.selectOptions(screen.getByLabelText('Fakülte / Yüksekokul'), 'Tıp Fakültesi');
+    expect(submit).toBeDisabled();
+    expect(curriculum).toHaveValue('');
+  });
+
   it('mevcut planı değiştirmeden önce onay ister', async () => {
     const onChoose = vi.fn().mockResolvedValue(undefined);
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
@@ -73,7 +89,6 @@ describe('PlanSetup', () => {
     render(<PlanSetup departments={[...departments, soon]} onChoose={vi.fn()} />);
 
     expect(screen.getByRole('button', { name: /Ön lisans.*yakında/ })).toBeDisabled();
-    expect(screen.queryByRole('button', { name: /İşletme/ })).toBeNull();
     await userEvent.type(screen.getByLabelText('Program ara'), 'isletme');
     expect(screen.getByRole('button', { name: /İşletme.*yakında/ })).toBeDisabled();
   });
