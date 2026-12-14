@@ -31,6 +31,33 @@ const MEDICINE: DepartmentSummary = {
   curricula: [],
 };
 
+const unpublished = (
+  code: string,
+  name: string,
+  nameEn: string,
+  faculty = 'Meslek Yüksekokulu',
+  facultyEn = 'Vocational School',
+): DepartmentSummary => ({ code, name, nameEn, level: 'ON_LISANS', faculty, facultyEn, curricula: [] });
+
+/** Resmi sitede müfredatı olmayan ön lisans programları (bkz. scripts/fetch-curriculum.mjs): devre dışı durur. */
+const UNPUBLISHED = [
+  unpublished('alyet', 'Alternatif Enerji Kaynakları Teknolojisi', 'Alternative Energy Sources Technology'),
+  unpublished('ftdesign', 'Ayakkabı Tasarım ve Üretimi', 'Footwear Design and Production'),
+  unpublished('ist', 'Bilgi Güvenliği Teknolojisi', 'Information Security Technology'),
+  unpublished('ften', 'Dış Ticaret (İngilizce)', 'Foreign Trade (English)'),
+  unpublished('electric', 'Elektrik', 'Electricity'),
+  unpublished('hvac', 'İklimlendirme ve Soğutma Teknolojisi', 'Air Conditioning and Refrigeration Technology'),
+  unpublished('labtec', 'Laboratuvar Teknolojisi', 'Laboratory Technology'),
+  unpublished('logen', 'Lojistik (İngilizce)', 'Logistics (English)'),
+  unpublished('adl', 'Adalet', 'Justice', 'Adalet Meslek Yüksekokulu', 'Vocational School of Justice'),
+];
+
+/** Devre dışı programların altında yazan açıklama. */
+const soonNote = (code: string) => {
+  if (code === MEDICINE.code) return t("Tıp'ın kurul sistemi farklı olduğu için üzerinde çalışıyoruz.");
+  return UNPUBLISHED.some((d) => d.code === code) ? t('Bu programın müfredatı henüz resmi sitede yayımlanmadı.') : undefined;
+};
+
 /** Müfredat kodu "giriş yılı" ya da "giriş yılı-alan"dır (ör. "2025-pd"). */
 export const entryYearOf = (code: string) => code.split('-')[0];
 
@@ -59,7 +86,7 @@ export function PlanSetup({ departments, current, onChoose, onPreview, onCancel 
   const [curriculum, setCurriculum] = useState(initial ? (current?.curriculumCode ?? '') : '');
   const [busy, setBusy] = useState(false);
 
-  const inLevel = [...departments, MEDICINE].filter((d) => d.level === level);
+  const inLevel = [...departments, MEDICINE, ...UNPUBLISHED].filter((d) => d.level === level);
   const faculties = [...new Map(inLevel.map((d) => [d.faculty, facultyOf(d)]))].sort((a, b) =>
     a[1].localeCompare(b[1], getLang()),
   );
@@ -156,7 +183,7 @@ export function PlanSetup({ departments, current, onChoose, onPreview, onCancel 
         </select>
       </label>
 
-      <ProgramPicker programs={inLevel} faculty={faculty} value={department} onPick={pickProgram} />
+      <ProgramPicker programs={inLevel} faculty={faculty} value={department} onPick={pickProgram} noteOf={soonNote} />
 
       <label className="field">
         {t('Giriş yılı')}

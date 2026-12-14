@@ -11,6 +11,8 @@ interface Props {
   faculty: string;
   value: string;
   onPick: (program: DepartmentSummary) => void;
+  /** Programın altında yazacak açıklama (ör. neden seçilemediği). */
+  noteOf?: (code: string) => string | undefined;
 }
 
 export const nameOf = (d: DepartmentSummary) => (getLang() === 'tr' ? d.name : d.nameEn);
@@ -20,7 +22,7 @@ export const facultyOf = (d: DepartmentSummary) => (getLang() === 'tr' ? d.facul
 export const openCurricula = (d?: DepartmentSummary) => d?.curricula.filter((c) => c.available !== false) ?? [];
 
 /** Program seçim kutusu: kapalıyken tek satır, açılınca aramalı ve klavyeyle gezilebilen liste. */
-export function ProgramPicker({ programs, faculty, value, onPick }: Props) {
+export function ProgramPicker({ programs, faculty, value, onPick, noteOf }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState('');
@@ -184,11 +186,7 @@ export function ProgramPicker({ programs, faculty, value, onPick }: Props) {
                       {soon && ` · ${t('yakında')}`}
                     </span>
                     {showFaculty && <span className="muted text-xs font-normal">{facultyOf(d)}</span>}
-                    {d.code === 'tip' && (
-                      <span className="text-xs font-normal">
-                        {t("Tıp'ın kurul sistemi farklı olduğu için üzerinde çalışıyoruz.")}
-                      </span>
-                    )}
+                    {noteOf?.(d.code) && <span className="text-xs font-normal">{noteOf(d.code)}</span>}
                   </span>
                   {chosen && <Icon name="check" className="size-5" />}
                 </li>

@@ -606,6 +606,7 @@ export const EN: Record<string, string> = {
   'Ön lisans': 'Associate',
   'Düzey': 'Level',
   'yakında': 'coming soon',
+  'Bu programın müfredatı henüz resmi sitede yayımlanmadı.': 'The curriculum of this program has not been published on the official site yet.',
   'Bu ders S/U ile notlanıyorsa menüden değiştirebilirsin.': 'If this course is graded S/U, you can change it from the menu.',
   'Fakülte / Yüksekokul': 'Faculty / School',
   'Program': 'Program',

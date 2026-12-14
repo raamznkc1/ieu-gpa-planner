@@ -223,6 +223,18 @@ describe('PlanSetup', () => {
     expect(submit()).toBeDisabled();
   });
 
+  it('müfredatı yayımlanmamış ön lisans programı açıklamasıyla "yakında" görünür', async () => {
+    const vocational = { ...departments[0], code: 'cp', level: 'ON_LISANS' as const, faculty: 'Meslek Yüksekokulu' };
+    render(<PlanSetup departments={[...departments, vocational]} onChoose={async () => {}} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ön lisans' }));
+    await userEvent.selectOptions(faculty(), 'Adalet Meslek Yüksekokulu');
+    await userEvent.click(screen.getByRole('button', { name: /Program seç/ }));
+
+    const justice = screen.getByRole('option', { name: /Adalet · yakında.*henüz resmi sitede yayımlanmadı/ });
+    expect(justice).toHaveAttribute('aria-disabled', 'true');
+  });
+
   it('arama Türkçe harfsiz de bulur, verisi olmayanlar "yakında" kalır', async () => {
     const soon: DepartmentSummary = {
       ...departments[3],

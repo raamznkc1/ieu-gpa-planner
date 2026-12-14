@@ -71,6 +71,10 @@ async function startAsGuest(page: Page, level: string, faculty: string, program:
   await page.getByRole('button', { name: level, exact: true }).click();
   await page.getByLabel('Fakülte / Yüksekokul').selectOption(faculty);
   await page.getByRole('button', { name: /Program seç/ }).click();
+  if (level === 'Ön lisans') {
+    const unpublished = page.getByRole('option', { name: /^Elektrik · yakında.*henüz resmi sitede yayımlanmadı/ });
+    await expect(unpublished).toHaveAttribute('aria-disabled', 'true');
+  }
   await page.getByRole('option', { name: program, exact: true }).click();
   await page.getByRole('button', { name: 'Planımı oluştur' }).click();
   // Bölüm ilk kez seçilince tur kendiliğinden açılır
