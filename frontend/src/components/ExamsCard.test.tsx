@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api';
 import { App } from '../App';
 import { istanbulNow, type Exam } from '../exams';
@@ -18,7 +18,14 @@ const exam: Exam = {
   note: null,
 };
 
+// Sabit an: "bugünkü sınav geçti mi" gece yarısına ya da testin hızına bağlı kalmasın
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 14, 12, 0));
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   localStorage.clear();
 });

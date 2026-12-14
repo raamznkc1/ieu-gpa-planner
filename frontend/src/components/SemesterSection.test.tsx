@@ -54,6 +54,6 @@ describe('SemesterSection: taşma', () => {
     await userEvent.click(toggle);
     const body = document.getElementById(toggle.getAttribute('aria-controls')!)!.firstElementChild!;
     expect(body).toHaveClass('overflow-hidden');
-    await waitFor(() => expect(body).not.toHaveClass('overflow-hidden'), { timeout: 1500 });
+    await waitFor(() => expect(body).not.toHaveClass('overflow-hidden'));
   });
 });

@@ -12,5 +12,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
+    // Bir testte birkaç findBy art arda beklenebilir (bkz. test-setup.ts)
+    testTimeout: 30_000,
   },
 });

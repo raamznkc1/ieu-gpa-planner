@@ -25,11 +25,15 @@ const course: AttendanceCourse = {
 };
 
 beforeEach(() => {
+  // Sabit an (yalnız Date sahte): "bugün" test sürerken gün değiştirmesin
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 14, 12, 0));
   window.history.replaceState(null, '', '/devamsizlik');
   mockSignedIn();
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   localStorage.clear();
 });

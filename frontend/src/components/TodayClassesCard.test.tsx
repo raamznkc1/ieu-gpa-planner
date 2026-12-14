@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '../api';
 import { isoDate, weekdayOf, type AttendanceCourse } from '../attendance';
 import { TodayClassesCard } from './TodayClassesCard';
 
-const today = new Date();
+// Sabit bir pazartesi: ders günü ve devamsızlık tarihi gece yarısında kaymasın
+const today = new Date(2026, 11, 14, 12, 0);
 const course: AttendanceCourse = {
   courseId: 7,
   courseCode: 'SE 115',
@@ -27,7 +28,15 @@ const course: AttendanceCourse = {
   absences: [],
 };
 
-afterEach(() => vi.restoreAllMocks());
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(today);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('Bugünkü derslerin', () => {
   it('tek dokunuşla işaretler ve geri alır', async () => {

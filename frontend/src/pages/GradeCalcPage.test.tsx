@@ -30,7 +30,7 @@ describe('Not Hesaplayıcı', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Ham not 64 → DD');
     await userEvent.click(screen.getByRole('button', { name: 'Beklenen not yap' }));
     expect(localStorage.getItem('ieu-gpa-term-picks')).toContain('DD');
-    await waitFor(() => expect(save).toHaveBeenCalled(), { timeout: 2000 });
+    await waitFor(() => expect(save).toHaveBeenCalled());
     expect(save.mock.lastCall![1]).toContain('"score":70');
 
     await userEvent.type(screen.getByRole('textbox', { name: 'Final notu' }), '90');
