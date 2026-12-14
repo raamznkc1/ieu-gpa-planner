@@ -108,6 +108,18 @@ Testler:
 cd frontend && npm test         # arayüz
 ```
 
+## Yayına alma
+
+`main`'e push yeterli: GitHub Actions testleri, Docker imajını ve uçtan uca testleri (telefon ve masaüstü, Playwright) paralel çalıştırır; hepsi geçerse imaj Heroku Container Registry'den yayına alınır. Pull request'lerde yayın yapılmaz. Ekran görüntüleri her çalışmanın `ekran-goruntuleri` artifact'inde durur.
+
+Gerekenler: `HEROKU_API_KEY` (secret) ve `HEROKU_APP` (variable).
+
+Yedek yöntem (yalnızca Actions çalışmıyorsa):
+
+```bash
+git push heroku main
+```
+
 ## Müfredat verisi
 
 Öğretim programları İEÜ'nün resmi ECTS sayfalarından ([ects.ieu.edu.tr](https://ects.ieu.edu.tr/new/firstCycle.php)) çekilip `src/main/resources/curriculum/<bölüm>.json` olarak saklanır; uygulama açılışta yükler, çalışırken siteye gitmez. Güncellemek için:

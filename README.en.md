@@ -59,7 +59,7 @@ This was also the first project where I learned what it takes to build a web app
 
 - **Backend:** Java 21, Spring Boot 4 (Web MVC, Data JPA, Validation, Security, OAuth2 Resource Server / JWT), PostgreSQL (H2 in development)
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, pdf.js; PWA (web app manifest + service worker)
-- **Quality:** JUnit 5 + MockMvc, Vitest + Testing Library, GitHub Actions CI (tests, build, Docker image smoke test)
+- **Quality:** JUnit 5 + MockMvc, Vitest + Testing Library, Playwright end-to-end tests; GitHub Actions (tests, Docker image, smoke test, deploy to Heroku)
 - **Runtime:** Docker / Docker Compose, Mailpit for local email
 
 ## Running locally
