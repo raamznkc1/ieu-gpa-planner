@@ -99,7 +99,7 @@ public class Exam {
         return location;
     }
 
-    String getNote() {
+    public String getNote() {
         return note;
     }
 }

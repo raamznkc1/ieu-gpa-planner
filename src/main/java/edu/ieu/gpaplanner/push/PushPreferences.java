@@ -83,7 +83,7 @@ public class PushPreferences {
         quietEnd = v.quietEnd();
     }
 
-    Values values() {
+    public Values values() {
         return new Values(classReminder, attendanceWarning, examReminder, gradeReminder, leadMinutes, quietStart,
                 quietEnd);
     }

@@ -197,7 +197,7 @@ public class PlanCourse {
         }
     }
 
-    Boolean getPassFail() {
+    public Boolean getPassFail() {
         return passFail;
     }
 
@@ -205,7 +205,7 @@ public class PlanCourse {
         this.passFail = passFail;
     }
 
-    Boolean getTranscriptPassFail() {
+    public Boolean getTranscriptPassFail() {
         return transcriptPassFail;
     }
 
