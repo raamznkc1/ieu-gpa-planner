@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
 import { passwordStrength } from '../password';
 import { initials } from './AppShell';
+import { DangerZone } from './DangerZone';
 import { DataExport } from './DataExport';
 import { Passkeys } from './Passkeys';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
@@ -19,6 +20,9 @@ interface Props {
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   onLogout: () => void;
   onLogoutAll: () => Promise<void>;
+  /** Yönetici hesabını silerken uyarı gösterilir. */
+  isAdmin?: boolean;
+  onDeleted?: () => void;
 }
 
 /** İsteğe bağlı ad: selamlamada ve menüde görünür. */
@@ -74,6 +78,7 @@ function DisplayNameForm({ initial, onSave }: { initial: string; onSave: (name: 
 }
 
 /** Profil: e-posta, şifre değiştirme, çıkış, veri indirme ve hesap silme. */
+export function Profile({ email, displayName, onSaveName, onChangePassword, onLogout, onLogoutAll, isAdmin, onDeleted = onLogout }: Props) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -207,6 +212,7 @@ function DisplayNameForm({ initial, onSave }: { initial: string; onSave: (name: 
 
       <DataExport />
 
+      <DangerZone isAdmin={isAdmin} onDeleted={onDeleted} />
     </div>
   );
 }

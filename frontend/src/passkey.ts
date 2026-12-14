@@ -17,6 +17,11 @@ export async function signInWithPasskey(rememberMe: boolean): Promise<Session> {
   return api.passkeyLogin(await startAuthentication({ optionsJSON }), rememberMe);
 }
 
+/** Hesap silme onayı: kullanıcının kendi passkey'iyle imza. */
+export async function passkeyAssertion() {
+  return startAuthentication({ optionsJSON: await api.deletePasskeyOptions() });
+}
+
 export async function addPasskey(): Promise<Passkey> {
   const optionsJSON = await api.passkeyRegisterOptions();
   return api.passkeyRegister(await startRegistration({ optionsJSON }), deviceName());

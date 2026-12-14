@@ -68,7 +68,7 @@ public class AccountController {
     }
 
     @PostMapping("/delete/code")
-    @ResponseStatus(HttpStatus.ACCEPTED)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void sendCode() {
         reauth.sendCode(currentUser.getRegistered());
     }

@@ -12,6 +12,7 @@ import { ForgotPassword } from './components/ForgotPassword';
 import { Icon } from './components/icons';
 import { PasskeySuggestion } from './components/PasskeySuggestion';
 import { Profile } from './components/Profile';
+import { GuestDataDelete } from './components/GuestDataDelete';
 import { SearchPalette } from './components/SearchPalette';
 import { useQuickVersion } from './quickEvents';
 import { VerifyEmail } from './components/VerifyEmail';
@@ -131,6 +132,8 @@ interface SignedInProps {
   /** Doğrulama sonrası ilk girişte passkey önerisi gösterilsin mi. */
   suggestPasskey: boolean;
   onCloseSuggestion: () => void;
+  /** Hesap ya da misafir verisi silindi. */
+  onGone: () => void;
 }
 
 /** Giriş yapılmışken: menülü çerçeve ve adrese göre sayfa. */
@@ -144,7 +147,12 @@ function SignedIn(props: SignedInProps) {
 
   function page(route: Route): ReactNode {
     if (route === 'profile' && session.guest) {
-      return <SignUpCall text={t('Hesap ayarları için ücretsiz kayıt ol. Şimdiye kadar girdiğin notlar yeni hesabına taşınır.')} />;
+      return (
+        <div className="flex max-w-xl flex-col gap-5">
+          <SignUpCall text={t('Hesap ayarları için ücretsiz kayıt ol. Şimdiye kadar girdiğin notlar yeni hesabına taşınır.')} />
+          <GuestDataDelete onDelete={props.onGone} />
+        </div>
+      );
     }
     if (route === 'profile') {
       return (
@@ -155,6 +163,8 @@ function SignedIn(props: SignedInProps) {
           onChangePassword={async (current, next) => onPasswordChanged(await api.changePassword(current, next, session.remember !== false))}
           onLogout={onLogout}
           onLogoutAll={onLogoutAll}
+          isAdmin={me?.admin}
+          onDeleted={props.onGone}
         />
       );
     }
@@ -279,6 +289,16 @@ export function App() {
     navigatePublic('login', true);
   }
 
+  /** Hesap ya da misafir verisi silindi: oturumu kapatıp ana sayfaya döner. */
+  function leaveAfterDeletion() {
+    if (session?.guest) api.endGuest(session.token);
+    else void forgetPush().catch(() => undefined);
+    setSuggestPasskey(false);
+    saveSession(null);
+    setSession(null);
+    navigatePublic('landing', true);
+  }
+
   async function logoutEverywhere() {
     try {
       await api.logoutAll();
@@ -355,6 +375,7 @@ export function App() {
           }}
           onLogout={logout}
           onLogoutAll={logoutEverywhere}
+          onGone={leaveAfterDeletion}
         />
       </PlanDataProvider>
     );
