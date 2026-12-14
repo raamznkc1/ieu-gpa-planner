@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { areaName, buildVariants, parseSections, poolOf, semesterOf } from './fetch-curriculum.mjs';
+import { applyCorrections, areaName, buildVariants, parseSections, poolOf, semesterOf } from './fetch-curriculum.mjs';
 
 const row = (code, name, ects) => `<tr><td>${code}</td><td></td><td>${name}</td><td></td><td></td><td></td><td>${ects}</td></tr>`;
 const table = (title, rows, total) =>
@@ -62,4 +62,27 @@ test('offers every area elective list when the terms are not split by area', () 
     assert.deepEqual(only.problems, []);
     assert.deepEqual(only.pools.map((p) => p.name), ['Elective Courses']);
     assert.deepEqual(only.pools[0].courses.map((c) => c.code), ['AA 300', 'AA 301', 'AA 302']);
+});
+
+test('collapses a repeated course and lowers the term total', () => {
+    const sections = parseSections(
+        table('1. Year Fall Semester', [row('AA 101', 'Same', 4), row('AA 101', 'Same', 4), row('AA 101', 'Same', 4)], 12),
+    );
+    const reports = [];
+    applyCorrections(sections, [{ code: 'AA 101' }], 'x', (m) => reports.push(m));
+    const [only] = buildVariants(sections);
+
+    assert.equal(only.courses.length, 1);
+    assert.deepEqual(only.problems, []);
+    assert.deepEqual(reports, []);
+});
+
+test('leaves differing rows alone and reports their names', () => {
+    const sections = parseSections(table('1. Year Fall Semester', [row('AA 101', 'One', 4), row('AA 101', 'Two', 4)], 8));
+    const reports = [];
+    applyCorrections(sections, [{ code: 'AA 101' }], 'x', (m) => reports.push(m));
+
+    assert.equal(sections[0].courses.length, 2);
+    assert.equal(sections[0].total, 8);
+    assert.match(reports[0], /"One".*"Two"/);
 });

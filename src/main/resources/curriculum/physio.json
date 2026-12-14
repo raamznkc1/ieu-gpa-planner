@@ -111,7 +111,7 @@
       "lastYear": 2024,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=ftr.ieu.edu.tr&sid=curr_before_2025",
       "sourceTitle": "2024-2025 Academic Year (and before) Course Structure Diagram with Credits",
-      "totalEcts": 248,
+      "totalEcts": 240,
       "courses": [
         { "code": "IEU 100", "name": "Orientation and Career Planning", "ects": 2, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "TURK 100", "name": "Turkish", "ects": 4, "semester": 1, "type": "COMPULSORY", "pool": null },
@@ -151,8 +151,6 @@
         { "code": "ING 305", "name": "Clinical English III", "ects": 5, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "FTRST 304", "name": "Internship I - Summer Clinical Training I", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "FTR 310", "name": "Aquatherapy", "ects": 3, "semester": 5, "type": "COMPULSORY", "pool": null },
-        { "code": "FTR 307", "name": "Research Design and Biostatistics", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null },
-        { "code": "FTR 307", "name": "Research Design and Biostatistics", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 004", "name": "Elective Course IV", "ects": 4, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "FTR 302", "name": "Pediatric Rehabilitation", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "FTR 304", "name": "Orthopedic Rehabilitation", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },

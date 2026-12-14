@@ -132,6 +132,41 @@ const DEPARTMENTS = [
     ]),
 ];
 
+/**
+ * Resmi sayfalardaki bilinen hatalar; her çekimde yeniden uygulanır. Şimdilik tek tür: aynı dönem
+ * tablosunda tekrarlanan ders teke indirilir (yalnızca ad ve AKTS birebir aynıysa).
+ */
+export const CORRECTIONS = [
+    {
+        program: 'physio',
+        curriculum: '2020',
+        code: 'FTR 307',
+        reason: '5. dönem tablosunda üç kez yazılmış; dönem toplamı 38, resmi mezuniyet toplamı 240 AKTS',
+    },
+];
+
+/** Düzeltmeleri dönem tablolarına uygular; sayfanın dönem toplamından da çıkarılan AKTS düşülür. */
+export function applyCorrections(sections, corrections, where, report = warn) {
+    for (const { code } of corrections) {
+        let applied = false;
+        for (const s of sections.filter((s) => semesterOf(s.title))) {
+            const copies = s.courses.filter((c) => c.code === code);
+            if (copies.length < 2) continue;
+            const [first, ...rest] = copies;
+            if (rest.some((c) => c.name !== first.name || c.ects !== first.ects)) {
+                const rows = copies.map((c) => `"${c.name}" (${c.ects} AKTS)`).join(', ');
+                report(`${where}: ${code} satırları farklı, düzeltme uygulanmadı: ${rows}`);
+                applied = true;
+                continue;
+            }
+            s.courses = s.courses.filter((c) => !rest.includes(c));
+            if (s.total !== null) s.total -= rest.length * first.ects;
+            applied = true;
+        }
+        if (!applied) report(`${where}: ${code} düzeltmesi artık gerekmiyor, CORRECTIONS listesinden silin`);
+    }
+}
+
 const COURSE_CODE = /^[A-ZÇĞİÖŞÜ]{2,6} \d{3,4}[A-Z]?$/;
 // Harf notu verilmeyen (S/U) stajlar ("Internship", "Summer Training"ın eski adıdır);
 // diğer staj/uygulama adları elle kontrol için uyarı verir
@@ -340,6 +375,8 @@ async function fetchCurriculum(dept, curr) {
     const where = `${dept.key}/${curr.id}`;
     const html = await fetchPage(url);
     const sections = parseSections(html);
+    const corrections = CORRECTIONS.filter((c) => c.program === dept.key && c.curriculum === curr.id);
+    applyCorrections(sections, corrections, where);
     // "Diğer Notlar" gibi serbest metin tablolarındaki satırlar ders değildir
     for (const s of sections.filter((s) => semesterOf(s.title) || poolOf(s.title))) {
         for (const row of s.skipped) warn(`${where}: "${s.title}" tablosunda okunamayan satır: ${row}`);
