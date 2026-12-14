@@ -23,8 +23,8 @@ class SiteControllerTest {
         mvc.perform(get("/api/site"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.linkedinUrl").value("https://www.linkedin.com/in/deneme-ogrenci"))
-                .andExpect(jsonPath("$.programCount").value(35))
-                .andExpect(jsonPath("$.facultyCount").value(8));
+                .andExpect(jsonPath("$.programCount").value(63))
+                .andExpect(jsonPath("$.facultyCount").value(11));
     }
 
     @Test

@@ -71,6 +71,42 @@ const LAW_CURRICULA = [
     { id: '2013', label: '2015 ve öncesi', firstYear: 2013, lastYear: 2015, sid: 'curr_before2020' },
 ];
 
+// Ön lisans giriş yılları (sayfa başlıklarındaki aralıklar). MYO müfredatları 2024'te (bazı programlarda ayrıca
+// 2026'da) değişti. Bağlantısı verilmeyen curr_before_2025 sayfaları komşu sürümün kopyasıdır, kullanılmaz.
+const BEFORE_2024 = { id: '2020', label: '2020–2023', firstYear: 2020, lastYear: 2023, sid: 'curr_before_2024_myo' };
+const MYO_CURRICULA = [
+    { id: '2024', label: '2024 ve sonrası', firstYear: 2024, lastYear: null, sid: 'curr' },
+    BEFORE_2024,
+    CURRICULA[2],
+];
+const MYO_CURRICULA_2026 = [
+    { id: '2026', label: '2026 ve sonrası', firstYear: 2026, lastYear: null, sid: 'curr' },
+    { id: '2024', label: '2024–2025', firstYear: 2024, lastYear: 2025, sid: 'curr_before_2026' },
+    BEFORE_2024,
+    CURRICULA[2],
+];
+// SQA ortak programları ile Sağlık Hizmetleri MYO'da yıl bağlantısı ve 2024 değişikliği yok
+const SHORT_CURRICULA = [
+    { id: '2020', label: '2020 ve sonrası', firstYear: 2020, lastYear: null, sid: 'curr' },
+    CURRICULA[2],
+];
+
+const associate = (facultyName, facultyEn) => ({ level: 'ON_LISANS', faculty: facultyName, facultyEn });
+const SQA = associate('IEU - SQA Uluslararası Ortak Ön Lisans Programları', 'IUE - SQA Joint Associate Degree Programs');
+const VOCATIONAL = associate('Meslek Yüksekokulu', 'Vocational School');
+const HEALTH_VOCATIONAL = associate('Sağlık Hizmetleri Meslek Yüksekokulu', 'Vocational School of Health Services');
+
+/** Ön lisans programı; host, bölüm adresinin ".ieu.edu.tr" öncesidir. */
+const short = (key, host, name, nameEn, curricula = MYO_CURRICULA) => ({
+    key,
+    section: `${host}.ieu.edu.tr`,
+    name,
+    nameEn,
+    curricula,
+});
+const sqa = (key, host, name, nameEn) => short(key, host, `${name} (SQA)`, `${nameEn} (SQA)`, SHORT_CURRICULA);
+const health = (key, host, name, nameEn) => short(key, host, name, nameEn, SHORT_CURRICULA);
+
 const inFaculty = (info, programs) => programs.map((d) => ({ curricula: CURRICULA, ...info, ...d }));
 const DEPARTMENTS = [
     ...inFaculty(ENGINEERING, ENGINEERING_PROGRAMS),
@@ -159,6 +195,42 @@ const DEPARTMENTS = [
         { key: 'nmc', section: 'media.comm.ieu.edu.tr', name: 'Yeni Medya ve İletişim', nameEn: 'New Media and Communication' },
         { key: 'cdm', section: 'cdm.comm.ieu.edu.tr', name: 'Sinema ve Dijital Medya', nameEn: 'Cinema and Digital Media' },
     ]),
+    ...inFaculty(SQA, [
+        sqa('sqarm', 'uoolp.rm', 'Perakende Satış ve Mağaza Yönetimi', 'Retail Sales and Store Management'),
+        sqa('sqahr', 'uoolp.hr', 'İnsan Kaynakları Yönetimi', 'Human Resources Management'),
+        sqa('sqaft', 'uoolp.ft', 'Dış Ticaret', 'Foreign Trade'),
+        sqa('sqalog', 'uoolp.log', 'Lojistik', 'Logistics'),
+        sqa('sqacp', 'uoolp.cp', 'Bilgisayar Programcılığı', 'Computer Programming'),
+    ]),
+    // Sayfası olmayan MYO programları (alyet, ftdesign, ist, ften, electric, ventilation, labtec, log) ile
+    // müfredatı boş olan Adalet MYO (adl) listede yok
+    ...inFaculty(VOCATIONAL, [
+        short('bank', 'bank.vs', 'Bankacılık ve Sigortacılık', 'Banking and Insurance', MYO_CURRICULA_2026),
+        short('cp', 'cp.vs', 'Bilgisayar Programcılığı', 'Computer Programming', MYO_CURRICULA_2026),
+        short('ft', 'ft.vs', 'Dış Ticaret', 'Foreign Trade'),
+        short('graphic', 'graphic.vs', 'Grafik Tasarım', 'Graphic Design'),
+        short('intdes', 'intdesign.vs', 'İç Mekân Tasarımı', 'Interior Design', MYO_CURRICULA_2026),
+        short('consttec', 'int.vs', 'İnşaat Teknolojisi', 'Construction Technology', MYO_CURRICULA_2026),
+        short('ohs', 'ohs.vs', 'İş Sağlığı ve Güvenliği', 'Occupational Health and Safety'),
+        short('archres', 'archres.vs', 'Mimari Restorasyon', 'Architectural Restoration', MYO_CURRICULA_2026),
+        short('furdec', 'furdec.vs', 'Mobilya ve Dekorasyon', 'Furniture and Decoration'),
+        short('mv', 'mv.vs', 'Muhasebe ve Vergi Uygulamaları', 'Accounting and Tax Applications'),
+        short('rtv', 'rtv.vs', 'Radyo ve Televizyon Programcılığı', 'Radio and Television Programming'),
+        short('aviation', 'gsm.vs', 'Sivil Hava Ulaştırma İşletmeciliği', 'Civil Air Transportation Management'),
+        short('cabin', 'cacs.vs', 'Sivil Havacılık Kabin Hizmetleri', 'Civil Aviation Cabin Services'),
+        short('tourism', 'tur.vs', 'Turizm ve Otel İşletmeciliği', 'Tourism and Hotel Management', MYO_CURRICULA_2026),
+        short('uic', 'uic.vs', 'Uygulamalı İngilizce ve Çevirmenlik', 'Applied English and Translation'),
+    ]),
+    ...inFaculty(HEALTH_VOCATIONAL, [
+        health('mds', 'mds.shs', 'Tıbbi Dokümantasyon ve Sekreterlik', 'Medical Documentation and Secretarial Studies'),
+        health('eldercare', 'ec.shs', 'Yaşlı Bakımı', 'Elderly Care'),
+        health('paramedic', 'paramedic.vs', 'İlk ve Acil Yardım', 'First and Emergency Aid'),
+        health('imaging', 'mit.shs', 'Tıbbi Görüntüleme Teknikleri', 'Medical Imaging Techniques'),
+        health('medlab', 'medlabtec.shs', 'Tıbbi Laboratuvar Teknikleri', 'Medical Laboratory Techniques'),
+        health('pt', 'pt.shs', 'Fizyoterapi', 'Physiotherapy'),
+        health('optics', 'opt.shs', 'Optisyenlik', 'Opticianry'),
+        health('childdev', 'cd.shs', 'Çocuk Gelişimi', 'Child Development'),
+    ]),
 ];
 
 /**
@@ -196,7 +268,7 @@ export const CORRECTIONS = [
 ];
 
 /**
- * Toplamı resmi mezuniyet toplamından (240) farklı olduğu halde yayınlanan müfredatlar: dönem tablolarının
+ * Toplamı resmi mezuniyet toplamından (lisans 240, ön lisans 120) farklı olduğu halde yayınlanan müfredatlar: dönem tablolarının
  * kendisi bu toplamı veriyor. Gereken AKTS müfredatın kendi toplamıdır. Sayfada ayrıca tabloyla çelişen bir
  * "Toplam AKTS" satırı varsa {@code statedTotalEcts} dolar ve uygulama öğrenciyi uyarır. Listede olmayan ya da toplamı değişen her uyumsuz müfredat "yakında" olur.
  */
@@ -235,6 +307,22 @@ export const EXCEPTIONS = [
     { program: 'pra', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
     ...['2013-fm', '2013-fd'].map((curriculum) => ({ program: 'tfd', curriculum, totalEcts: 241, reason: '1. dönem 31 AKTS' })),
     { program: 'vcd', curriculum: '2013-md', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    // Ön lisans: mezuniyet koşulları sayfaları (aid=4) 120 AKTS diyor, dönem tabloları farklı
+    ...[
+        ['sqarm', 121, '1. ve 2. dönem 31, 3. dönem 29'],
+        ['sqahr', 122, '1. ve 2. dönem 31'],
+        ['sqaft', 122, '1. ve 2. dönem 31'],
+        ['sqalog', 121, '1. ve 2. dönem 31, 3. dönem 29'],
+        ['sqacp', 121, '1. ve 2. dönem 31, 3. dönem 29'],
+    ].flatMap(([program, totalEcts, terms]) =>
+        ['2020', '2013'].map((curriculum) => ({ program, curriculum, totalEcts, statedTotalEcts: 120, reason: `${terms} AKTS` })),
+    ),
+    ...[
+        ...['bank', 'cp', 'graphic', 'intdes', 'consttec', 'archres', 'furdec', 'mv', 'rtv', 'aviation', 'tourism', 'uic'],
+        ...['mds', 'eldercare', 'paramedic', 'imaging', 'medlab', 'pt', 'optics', 'childdev'],
+    ].map((program) => ({ program, curriculum: '2013', totalEcts: 121, statedTotalEcts: 120, reason: '1. dönem 31 AKTS' })),
+    { program: 'ft', curriculum: '2013', totalEcts: 122, statedTotalEcts: 120, reason: '1. ve 2. dönem 31 AKTS' },
+    { program: 'cabin', curriculum: '2013', totalEcts: 119, statedTotalEcts: 120, reason: '1. dönem 31, 3. dönem 28 AKTS' },
 ];
 
 /** Müfredatın yayınlanmasını engelleyen toplam hatası; yoksa null. */
