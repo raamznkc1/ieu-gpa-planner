@@ -36,6 +36,12 @@ import org.springframework.web.context.WebApplicationContext;
 class TranscriptImportTest {
 
     @Autowired
+    private CourseNameFixer nameFixer;
+
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Autowired
     private MockMvc anonymous;
 
     @Autowired
@@ -166,6 +172,18 @@ class TranscriptImportTest {
                 .allSatisfy(r -> assertThat(r.get("courseName")).isNotEqualTo("Ders MATH 153"));
         assertThat(rows(plan, "XYZ 999")).singleElement()
                 .satisfies(r -> assertThat(r).containsEntry("courseName", "Ders XYZ 999"));
+    }
+
+    @Test
+    void storedTranscriptNamesAreReplacedAtStartup() throws Exception {
+        choosePlan();
+        String official = (String) rows(planJson(), "MATH 153").getFirst().get("courseName");
+        jdbc.update("update plan_courses set course_name = 'Matematik I' where course_code = 'MATH 153'");
+
+        nameFixer.fix();
+
+        assertThat(rows(planJson(), "MATH 153")).singleElement()
+                .satisfies(r -> assertThat(r).containsEntry("courseName", official));
     }
 
     @Test

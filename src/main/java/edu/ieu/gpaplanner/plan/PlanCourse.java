@@ -129,6 +129,10 @@ public class PlanCourse {
     }
 
     /** Durumu ve notu ayarlar; "Aldım" dışındaki durumlarda not silinir. */
+    void rename(String courseName) {
+        this.courseName = courseName;
+    }
+
     void setProgress(PlanStatus status, LetterGrade grade) {
         this.status = status;
         this.grade = status == PlanStatus.TAKEN ? grade : null;
