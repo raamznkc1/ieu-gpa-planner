@@ -21,6 +21,17 @@ const LEVELS: { level: Level; label: string }[] = [
 const nameOf = (d: DepartmentSummary) => (getLang() === 'tr' ? d.name : d.nameEn);
 const facultyOf = (d: DepartmentSummary) => (getLang() === 'tr' ? d.faculty : d.facultyEn);
 
+/** Tıp kurul sistemiyle işlediği için müfredatı yoktur: listede açıklamasıyla devre dışı durur. */
+const MEDICINE: DepartmentSummary = {
+  code: 'tip',
+  name: 'Tıp',
+  nameEn: 'Medicine',
+  level: 'LISANS',
+  faculty: 'Tıp Fakültesi',
+  facultyEn: 'Faculty of Medicine',
+  curricula: [],
+};
+
 /** Seçilebilen (verisi doğrulanmış) müfredatlar. */
 const openCurricula = (d?: DepartmentSummary) => d?.curricula.filter((c) => c.available !== false) ?? [];
 
@@ -38,7 +49,7 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const inLevel = departments.filter((d) => d.level === level);
+  const inLevel = [...departments, MEDICINE].filter((d) => d.level === level);
   const faculties = [...new Map(inLevel.map((d) => [d.faculty, facultyOf(d)]))].sort((a, b) =>
     a[1].localeCompare(b[1], getLang()),
   );
@@ -157,6 +168,11 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
                     {soon && ` · ${t('yakında')}`}
                   </span>
                   {needle && <span className="muted text-xs font-normal">{facultyOf(d)}</span>}
+                  {d === MEDICINE && (
+                    <span className="text-xs font-normal">
+                      {t('Tıp\'ın kurul sistemi farklı olduğu için üzerinde çalışıyoruz.')}
+                    </span>
+                  )}
                 </button>
               </li>
             );
@@ -165,17 +181,19 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
         </ul>
       </div>
 
-      <label className="field">
-        {t('Müfredat (giriş yılı)')}
-        <select value={curriculum} onChange={(e) => setCurriculum(e.target.value)}>
-          {curricula.map((p) => (
-            <option key={p.code} value={p.code} disabled={p.available === false}>
-              {t(p.label)}
-              {p.available === false && ` · ${t('yakında')}`}
-            </option>
-          ))}
-        </select>
-      </label>
+      {curricula.length > 0 && (
+        <label className="field">
+          {t('Müfredat (giriş yılı)')}
+          <select value={curriculum} onChange={(e) => setCurriculum(e.target.value)}>
+            {curricula.map((p) => (
+              <option key={p.code} value={p.code} disabled={p.available === false}>
+                {t(p.label)}
+                {p.available === false && ` · ${t('yakında')}`}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <div className="flex justify-end gap-2">
         {onCancel && (

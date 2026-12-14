@@ -51,6 +51,15 @@ describe('PlanSetup', () => {
     expect(onChoose).not.toHaveBeenCalled();
   });
 
+  it('Tıp, Tıp Fakültesi altında açıklamasıyla "yakında" görünür ve seçilemez', async () => {
+    render(<PlanSetup departments={departments} onChoose={vi.fn()} />);
+
+    await userEvent.selectOptions(screen.getByLabelText('Fakülte / Yüksekokul'), 'Tıp Fakültesi');
+
+    expect(screen.getByRole('button', { name: /Tıp · yakında.*kurul sistemi/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Planımı oluştur' })).toBeDisabled();
+  });
+
   it('arama tüm fakültelerde Türkçe harfsiz de bulur, verisi olmayanlar "yakında" kalır', async () => {
     const soon: DepartmentSummary = {
       code: 'law',

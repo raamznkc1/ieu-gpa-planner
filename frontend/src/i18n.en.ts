@@ -593,6 +593,8 @@ export const EN: Record<string, string> = {
     'In which academic year did you start your first semester (excluding prep)? Semesters are then labelled like "Fall 2023-24" and your estimated graduation is shown as a year.',
   Bölüm: 'Department',
   'Müfredat yılı': 'Curriculum year',
+  'Tıp\'ın kurul sistemi farklı olduğu için üzerinde çalışıyoruz.':
+    "Medicine uses a different, committee-based system, so we're still working on it.",
   'Lisans': "Bachelor's",
   'Ön lisans': 'Associate',
   'Düzey': 'Level',
