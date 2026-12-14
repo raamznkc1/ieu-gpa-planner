@@ -49,6 +49,21 @@ export function savePick(courseCode: string, grade: PickGrade) {
   listeners.forEach((l) => l());
 }
 
+/** Bu dersin saklanan seçimi (hook dışında). */
+export const savedPick = (courseCode: string): PickGrade | undefined => parsePicks(storedText())[courseCode];
+
+/** Seçimi kaldırır (ders varsayılana döner). */
+export function removePick(courseCode: string) {
+  const picks = parsePicks(storedText());
+  delete picks[courseCode];
+  try {
+    localStorage.setItem(TERM_PICKS_KEY, JSON.stringify(picks));
+  } catch {
+    // depolama kapalı
+  }
+  listeners.forEach((l) => l());
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   window.addEventListener('storage', listener);
