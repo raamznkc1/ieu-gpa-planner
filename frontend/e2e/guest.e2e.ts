@@ -1,6 +1,7 @@
 // Misafir akışı: bölüm seç, menüdeki her sayfayı açık ve koyu temada gez, ekran görüntüsü al.
 // Yeni bir sayfa eklenince PAGES listesine de eklenmeli.
-import { expect, test, type Page } from '@playwright/test';
+// İkinci akış 4 dönemlik (ön lisans) planı dener.
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
 /** Menüdeki adıyla sayfalar; menüde olmayan atlanır. */
 const PAGES = [
@@ -16,7 +17,8 @@ const PAGES = [
   'Ayarlar',
 ];
 
-test('misafir bütün sayfaları gezer', async ({ page, viewport }, testInfo) => {
+/** Konsol hatalarını izler; sayfa denetimi ve menü gezintisi yardımcılarını döndürür. */
+function helpers(page: Page, viewport: { width: number }, testInfo: TestInfo) {
   const phone = testInfo.project.name === 'telefon';
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(`${new URL(page.url()).pathname}: ${m.text()}`));
@@ -34,7 +36,7 @@ test('misafir bütün sayfaları gezer', async ({ page, viewport }, testInfo) =>
       await page.getByRole('button', { name: button }).click();
       // Telefonda taşma görünüm alanını da genişletir: innerWidth değil, ayarlanan genişlikle karşılaştır
       const width = await page.evaluate(() => document.documentElement.scrollWidth);
-      expect.soft(width, `${name} (${theme}): yatay taşma`).toBeLessThanOrEqual(viewport!.width);
+      expect.soft(width, `${name} (${theme}): yatay taşma`).toBeLessThanOrEqual(viewport.width);
       await page.screenshot({
         path: `e2e-screens/${testInfo.project.name}-${theme}-${name.replaceAll(' ', '-')}.png`,
         fullPage: true,
@@ -59,19 +61,29 @@ test('misafir bütün sayfaları gezer', async ({ page, viewport }, testInfo) =>
     return true;
   }
 
-  await test.step('misafir girişi ve bölüm seçimi', async () => {
-    await page.goto('/');
-    await page.getByRole('button', { name: 'Kayıt olmadan dene' }).click();
-    await page.getByRole('button', { name: 'Lisans', exact: true }).click();
-    await page.getByLabel('Fakülte / Yüksekokul').selectOption('Mühendislik ve Bilgisayar Bilimleri Fakültesi');
-    await page.getByRole('button', { name: /Program seç/ }).click();
-    await page.getByRole('option', { name: 'Yazılım Mühendisliği' }).click();
-    await page.getByRole('button', { name: 'Planımı oluştur' }).click();
-    // Bölüm ilk kez seçilince tur kendiliğinden açılır
-    await page.getByRole('button', { name: 'Atla' }).click();
-    await expect(page.locator('.driver-popover')).toBeHidden();
-    await page.getByRole('button', { name: /Notlarımı elle gireceğim/ }).click();
-  });
+  return { phone, check, open };
+}
+
+/** Misafir olarak girer, programı seçer, turu atlar ve elle not girişine geçer. */
+async function startAsGuest(page: Page, level: string, faculty: string, program: string) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Kayıt olmadan dene' }).click();
+  await page.getByRole('button', { name: level, exact: true }).click();
+  await page.getByLabel('Fakülte / Yüksekokul').selectOption(faculty);
+  await page.getByRole('button', { name: /Program seç/ }).click();
+  await page.getByRole('option', { name: program, exact: true }).click();
+  await page.getByRole('button', { name: 'Planımı oluştur' }).click();
+  // Bölüm ilk kez seçilince tur kendiliğinden açılır
+  await page.getByRole('button', { name: 'Atla' }).click();
+  await expect(page.locator('.driver-popover')).toBeHidden();
+  await page.getByRole('button', { name: /Notlarımı elle gireceğim/ }).click();
+}
+
+test('misafir bütün sayfaları gezer', async ({ page, viewport }, testInfo) => {
+  const { phone, check, open } = helpers(page, viewport!, testInfo);
+
+  await test.step('misafir girişi ve bölüm seçimi', () =>
+    startAsGuest(page, 'Lisans', 'Mühendislik ve Bilgisayar Bilimleri Fakültesi', 'Yazılım Mühendisliği'));
 
   if (phone) {
     await test.step('menü çekmecesi açılıp kapanır', async () => {
@@ -96,4 +108,37 @@ test('misafir bütün sayfaları gezer', async ({ page, viewport }, testInfo) =>
       await check(name);
     });
   }
+});
+
+test('misafir ön lisans planı açar', async ({ page, viewport }, testInfo) => {
+  const { check, open } = helpers(page, viewport!, testInfo);
+  await test.step('ön lisans programı seçimi', () =>
+    startAsGuest(page, 'Ön lisans', 'Meslek Yüksekokulu', 'Bilgisayar Programcılığı'));
+
+  await test.step('Dönemlerim: 4 dönem', async () => {
+    expect(await open('Dönemlerim')).toBe(true);
+    await expect(page.getByRole('region', { name: /^\d+\. Dönem$/ })).toHaveCount(4);
+    await page.getByLabel(/ durumu$/).first().selectOption('TAKEN');
+    await page.getByLabel(/ notu$/).first().selectOption('AA');
+    await check('önlisans Dönemlerim');
+  });
+
+  await test.step('Hedef GNO', async () => {
+    expect(await open('Hedef GNO')).toBe(true);
+    await expect(page.getByRole('region', { name: 'Mezuniyete kadar' })).toBeVisible();
+    await check('önlisans Hedef GNO');
+  });
+
+  await test.step('Not Simülasyonu', async () => {
+    expect(await open('Not Simülasyonu')).toBe(true);
+    await expect(page.getByRole('region', { name: '4. dönem' })).toBeVisible();
+    await expect(page.getByRole('region', { name: '5. dönem' })).toHaveCount(0);
+    await check('önlisans Not Simülasyonu');
+  });
+
+  await test.step('Mezuniyet Takibi: 120 AKTS', async () => {
+    expect(await open('Mezuniyet Takibi')).toBe(true);
+    await expect(page.getByRole('img', { name: /\/ 120 AKTS tamamlandı/ })).toBeVisible();
+    await check('önlisans Mezuniyet Takibi');
+  });
 });
