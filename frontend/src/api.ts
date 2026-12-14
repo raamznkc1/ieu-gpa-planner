@@ -7,7 +7,7 @@ import type {
 import type { AbsenceEntry, AttendanceOverview, AttendanceSettings } from './attendance';
 import type { Exam, ExamInput } from './exams';
 import type { PushOverview, PushPreferences, PushSubscriptionInput } from './push';
-import { t, translateServerMessage } from './i18n';
+import { getLang, t, translateServerMessage } from './i18n';
 import type { Me } from './planData';
 import type { ImportCourse } from './transcript/termMapping';
 import type { SwitchPreview,
@@ -289,7 +289,7 @@ export const api = {
   },
   /** "Verilerimi indir": dosya adı sunucudan gelir. */
   exportData: async (format: 'json' | 'csv') => {
-    const res = await fetch(`/api/account/export${format === 'csv' ? '.csv' : ''}`, {
+    const res = await fetch(`/api/account/export${format === 'csv' ? '.csv' : ''}?lang=${getLang()}`, {
       headers: { Authorization: `Bearer ${loadSession()?.token}` },
     });
     if (!res.ok) {

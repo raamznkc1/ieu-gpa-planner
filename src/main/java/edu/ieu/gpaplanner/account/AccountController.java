@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -50,14 +51,14 @@ public class AccountController {
     }
 
     @GetMapping("/export")
-    public ResponseEntity<byte[]> export() {
-        return file(exports.json(currentUser.getRegistered()), MediaType.APPLICATION_JSON,
+    public ResponseEntity<byte[]> export(@RequestParam(defaultValue = "tr") String lang) {
+        return file(exports.json(currentUser.getRegistered(), "en".equals(lang)), MediaType.APPLICATION_JSON,
                 "ieugpa-verilerim-" + stats.today() + ".json");
     }
 
     @GetMapping("/export.csv")
-    public ResponseEntity<byte[]> exportCourses() {
-        return file(exports.csv(currentUser.getRegistered()), new MediaType("text", "csv", StandardCharsets.UTF_8),
+    public ResponseEntity<byte[]> exportCourses(@RequestParam(defaultValue = "tr") String lang) {
+        return file(exports.csv(currentUser.getRegistered(), "en".equals(lang)), new MediaType("text", "csv", StandardCharsets.UTF_8),
                 "ieugpa-derslerim-" + stats.today() + ".csv");
     }
 

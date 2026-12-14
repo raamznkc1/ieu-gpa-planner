@@ -7,10 +7,12 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import edu.ieu.gpaplanner.attendance.AbsenceRepository;
 import edu.ieu.gpaplanner.attendance.AttendanceSettingRepository;
 import edu.ieu.gpaplanner.common.IpRateLimiter;
+import edu.ieu.gpaplanner.curriculum.UngradedCourses;
 import edu.ieu.gpaplanner.exam.ExamRepository;
 import edu.ieu.gpaplanner.feedback.FeedbackRepository;
 import edu.ieu.gpaplanner.gpa.SimulationScenarioRepository;
@@ -41,9 +43,12 @@ public class AccountExportService {
     /** Kullanıcı başına bir saatte en fazla indirme (JSON ve CSV toplamı). */
     static final int MAX_PER_HOUR = 6;
     /** Excel'in Türkçe ayarında sütunlar noktalı virgülle ayrılır; BOM olmadan harfler bozulur. */
-    private static final String CSV_HEADER = "﻿Dönem;Ders kodu;Ders adı;AKTS;Durum;Harf notu;Kaynak;S/U\r\n";
+    private static final String CSV_HEADER_TR = "\uFEFFDönem;Ders kodu;Ders adı;AKTS;Durum;Harf notu;Kaynak;S/U\r\n";
+    private static final String CSV_HEADER_EN =
+            "\uFEFFSemester;Course code;Course name;ECTS;Status;Letter grade;Source;S/U\r\n";
 
     private final StudyPlanRepository plans;
+    private final UngradedCourses ungraded;
     private final SimulationScenarioRepository scenarios;
     private final ExamRepository exams;
     private final AttendanceSettingRepository settings;
@@ -61,7 +66,8 @@ public class AccountExportService {
     AccountExportService(StudyPlanRepository plans, SimulationScenarioRepository scenarios, ExamRepository exams,
             AttendanceSettingRepository settings, AbsenceRepository absences, GradeCalcSetupRepository gradeSetups,
             PasskeyRepository passkeys, PushPreferencesRepository pushPreferences, PushDeviceRepository pushDevices,
-            FeedbackRepository feedback, StatsService stats, JsonMapper json, Clock clock) {
+            FeedbackRepository feedback, StatsService stats, JsonMapper json, Clock clock, UngradedCourses ungraded) {
+        this.ungraded = ungraded;
         this.plans = plans;
         this.scenarios = scenarios;
         this.exams = exams;
@@ -79,8 +85,10 @@ public class AccountExportService {
                 "Çok fazla indirme isteği. {minutes} dakika sonra tekrar dene.");
     }
 
-    public byte[] json(AppUser user) {
+    /** {@code english}: değerler (durum, tür, gün...) İngilizce yazılır; alan adları aynı kalır. */
+    public byte[] json(AppUser user, boolean english) {
         acquire(user);
+        ExportWords words = new ExportWords(english);
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("olusturulmaZamani", text(clock.instant()));
         root.put("hesap", fields("eposta", user.getEmail(), "ad", user.getDisplayName(),
@@ -91,7 +99,7 @@ public class AccountExportService {
         List<PlanCourse> courses = plan == null ? List.of() : plan.getCourses();
         root.put("plan", plan == null ? null : fields("bolum", plan.getDepartmentCode(),
                 "mufredat", plan.getCurriculumCode(), "baslangicYili", plan.getStartYear(),
-                "dersler", courses.stream().map(AccountExportService::course).toList()));
+                "dersler", course(courses, words)));
 
         Map<Long, PlanCourse> byId = new LinkedHashMap<>();
         courses.forEach(c -> byId.put(c.getId(), c));
@@ -101,7 +109,7 @@ public class AccountExportService {
                         "icerik", stored(s.getData())))
                 .toList());
         root.put("sinavlar", exams.findByCourse_IdIn(byId.keySet()).stream()
-                .map(e -> fields("dersKodu", e.getCourse().getCourseCode(), "tur", e.getType(),
+                .map(e -> fields("dersKodu", e.getCourse().getCourseCode(), "tur", e.getType().label(english),
                         "tarih", text(e.getDate()), "saat", text(e.getTime()), "yer", e.getLocation(),
                         "not", e.getNote()))
                 .toList());
@@ -110,11 +118,14 @@ public class AccountExportService {
                         "uygulamaSaat", s.getPracticeHours(), "hafta", s.getWeeks(),
                         "teorikDevamYuzdesi", s.getTheoryLimit(), "uygulamaDevamYuzdesi", s.getPracticeLimit(),
                         "teorikHakSaat", s.getTheoryAllowance(), "uygulamaHakSaat", s.getPracticeAllowance(),
-                        "dersProgrami", List.copyOf(s.getSchedule())))
+                        "dersProgrami", s.getSchedule().stream()
+                                .map(c -> fields("gun", words.day(c.day()), "baslangic", text(c.start()),
+                                        "saat", c.hours(), "tur", words.kind(c.kind())))
+                                .toList()))
                 .toList());
         root.put("devamsizlikKayitlari", absences.findByCourse_IdInOrderByDateDescIdDesc(byId.keySet()).stream()
                 .map(a -> fields("dersKodu", code(byId, a.getCourseId()), "tarih", text(a.getDate()),
-                        "saat", a.getHours(), "tur", a.getKind()))
+                        "saat", a.getHours(), "tur", words.kind(a.getKind())))
                 .toList());
         root.put("notHesaplayiciKurulumlari", gradeSetups.findByCourse_IdIn(byId.keySet()).stream()
                 .map(g -> fields("dersKodu", code(byId, g.getCourseId()), "icerik", stored(g.getData())))
@@ -135,7 +146,7 @@ public class AccountExportService {
                         "sonBildirim", text(d.getLastSuccessAt())))
                 .toList());
         root.put("geriBildirimler", feedback.findByContactEmailIgnoreCaseOrderByCreatedAt(user.getEmail()).stream()
-                .map(f -> fields("tur", f.getType(), "mesaj", f.getMessage(), "iletisimEposta", f.getContactEmail(),
+                .map(f -> fields("tur", words.feedback(f.getType()), "mesaj", f.getMessage(), "iletisimEposta", f.getContactEmail(),
                         "gonderimZamani", text(f.getCreatedAt())))
                 .toList());
 
@@ -143,19 +154,22 @@ public class AccountExportService {
         return json.writerWithDefaultPrettyPrinter().writeValueAsBytes(root);
     }
 
-    public byte[] csv(AppUser user) {
+    public byte[] csv(AppUser user, boolean english) {
         acquire(user);
-        StringBuilder csv = new StringBuilder(CSV_HEADER);
-        plans.findByOwner(user).ifPresent(plan -> plan.getCourses().forEach(c -> csv
+        ExportWords words = new ExportWords(english);
+        StringBuilder csv = new StringBuilder(english ? CSV_HEADER_EN : CSV_HEADER_TR);
+        List<PlanCourse> courses = plans.findByOwner(user).map(StudyPlan::getCourses).orElse(List.of());
+        Set<String> passFail = PlanCourse.ungradedCodes(courses, ungraded.codes());
+        courses.forEach(c -> csv
                 .append(c.getSemester()).append(';')
                 .append(cell(c.getCourseCode())).append(';')
                 .append(cell(c.getCourseName())).append(';')
                 .append(c.getEcts()).append(';')
-                .append(cell(c.getStatus())).append(';')
+                .append(cell(words.status(c.getStatus()))).append(';')
                 .append(cell(c.getGrade())).append(';')
-                .append(cell(c.getSource())).append(';')
-                .append(c.getPassFail() == null ? "" : c.getPassFail() ? "S/U" : "Harf")
-                .append("\r\n")));
+                .append(cell(words.source(c.getSource()))).append(';')
+                .append(words.yes(!c.isGraded(passFail)))
+                .append("\r\n"));
         stats.record(StatMetric.DATA_EXPORT, null);
         return csv.toString().getBytes(StandardCharsets.UTF_8);
     }
@@ -169,10 +183,13 @@ public class AccountExportService {
         limiter.acquire(Long.toString(user.getId()));
     }
 
-    private static Map<String, Object> course(PlanCourse c) {
-        return fields("donem", c.getSemester(), "dersKodu", c.getCourseCode(), "dersAdi", c.getCourseName(),
-                "akts", c.getEcts(), "durum", c.getStatus(), "harfNotu", c.getGrade(), "kaynak", c.getSource(),
-                "suSecimi", c.getPassFail(), "transkripttekiSu", c.getTranscriptPassFail());
+    private List<Map<String, Object>> course(List<PlanCourse> courses, ExportWords words) {
+        Set<String> passFail = PlanCourse.ungradedCodes(courses, ungraded.codes());
+        return courses.stream()
+                .map(c -> fields("donem", c.getSemester(), "dersKodu", c.getCourseCode(), "dersAdi", c.getCourseName(),
+                        "akts", c.getEcts(), "durum", words.status(c.getStatus()), "harfNotu", c.getGrade(),
+                        "kaynak", words.source(c.getSource()), "suDersi", words.yes(!c.isGraded(passFail))))
+                .toList();
     }
 
     private static String code(Map<Long, PlanCourse> courses, Long id) {

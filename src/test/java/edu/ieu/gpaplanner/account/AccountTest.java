@@ -142,7 +142,17 @@ class AccountTest {
 
         String csv = user.perform(get("/api/account/export.csv")).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertThat(csv).startsWith("﻿Dönem;Ders kodu").contains("\"MATH 153\"");
+        assertThat(csv).startsWith("\uFEFFDönem;Ders kodu").contains("\"MATH 153\"", ";\"Alıyorum\";", ";\"Elle\";")
+                .doesNotContain("IN_PROGRESS", "NOT_TAKEN", "MANUAL");
+        assertThat(body).contains("Alıyorum", "Vize", "Pazartesi", "Teorik", "\"gun\"", "\"baslangic\"")
+                .doesNotContain("IN_PROGRESS", "MIDTERM", "MONDAY", "THEORY", "\"day\"");
+
+        String english = user.perform(get("/api/account/export.csv?lang=en"))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(english).startsWith("\uFEFFSemester;Course code").contains(";\"Taking\";", ";\"Manual\";");
+        assertThat(user.perform(get("/api/account/export?lang=en"))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("Midterm", "Monday", "Theory");
     }
 
     @Test
