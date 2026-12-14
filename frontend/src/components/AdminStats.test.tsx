@@ -46,6 +46,8 @@ describe('AdminStats', () => {
       'Bildirim aboneliği0',
       'Gönderilen bildirim0',
       'Hızlı komut0',
+      'Veri indirme0',
+      'Silinen hesap0',
       'Not hesaplayıcı0',
       'Hedef belirleme3',
     ]);
@@ -72,6 +74,8 @@ describe('AdminStats', () => {
       '5',
       '6',
       '1',
+      '0',
+      '0',
       '0',
       '0',
       '0',
