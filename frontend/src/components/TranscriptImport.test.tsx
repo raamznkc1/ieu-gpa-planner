@@ -243,3 +243,17 @@ describe('GNO karşılaştırması', () => {
     expect(formatGpa(3)).toBe('3,00');
   });
 });
+
+describe('TranscriptImport deneme uyarısı', () => {
+  const show = (trial?: boolean) =>
+    render(<TranscriptImport departmentName="Hukuk" trial={trial} onPreview={vi.fn()} onApply={vi.fn()} />);
+
+  it('yalnızca istendiğinde gösterilir', () => {
+    const { unmount } = show(true);
+    expect(screen.getByText(/deneme aşamasında/)).toBeInTheDocument();
+    unmount();
+
+    show();
+    expect(screen.queryByText(/deneme aşamasında/)).not.toBeInTheDocument();
+  });
+});

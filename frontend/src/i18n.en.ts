@@ -640,6 +640,8 @@ export const EN: Record<string, string> = {
     'The program on the transcript ("{program}") does not match your selected department ("{department}"). Make sure you picked the right department.',
   '{n} dersin mevcut notu ya da durumu değişecek (aşağıda sarıyla işaretli).':
     'The current grade or status of {n} {n|course|courses} will change (highlighted in yellow below).',
+  'Transkript okuma mühendislik dışı programlarda deneme aşamasında: plana işlemeden önce önizlemedeki dersleri ve notları kontrol et.':
+    'Transcript import is still experimental for non-engineering programs: check the courses and grades in the preview before adding them to your plan.',
   'Bazı satırlar plana işlenmeyecek:': 'Some rows will not be added to your plan:',
   'Transkript önizlemesi': 'Transcript preview',
   'Plana işle ({n} ders)': 'Add to plan ({n} {n|course|courses})',

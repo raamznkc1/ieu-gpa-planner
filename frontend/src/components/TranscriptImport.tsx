@@ -18,6 +18,8 @@ interface Props {
   currentGpa?: number | null;
   /** Planın bölüm adı (transkriptteki "Program" ile karşılaştırılır). */
   departmentName: string;
+  /** Okuyucu bu programın transkriptiyle henüz denenmedi (mühendislik dışı): uyarı gösterilir. */
+  trial?: boolean;
   onPreview: (courses: ImportCourse[]) => Promise<ImportPreview>;
   /** startYear: transkriptten çıkan başlangıç yılı (bilinmiyorsa null). */
   onApply: (courses: ImportCourse[], startYear: number | null) => Promise<void>;
@@ -74,6 +76,7 @@ function errorText(err: unknown): string {
 export function TranscriptImport({
   currentGpa,
   departmentName,
+  trial = false,
   onPreview,
   onApply,
   readTranscript = readTranscriptFile,
@@ -147,6 +150,11 @@ export function TranscriptImport({
         </p>
       </div>
       {privacy}
+      {trial && (
+        <p className="warn">
+          {t('Transkript okuma mühendislik dışı programlarda deneme aşamasında: plana işlemeden önce önizlemedeki dersleri ve notları kontrol et.')}
+        </p>
+      )}
 
       {(state.step === 'idle' || state.step === 'reading' || state.step === 'done') && (
         <div

@@ -8,7 +8,8 @@ import type { Plan } from '../types';
 
 /** Transkript Yükle: OBS transkript PDF'inden notları plana işler. */
 export function TranscriptPage({ plan }: { plan: Plan }) {
-  const { summary, reload, me } = usePlanData();
+  const { summary, reload, me, departments } = usePlanData();
+  const faculty = departments.find((d) => d.code === plan.departmentCode)?.facultyEn;
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
@@ -23,6 +24,7 @@ export function TranscriptPage({ plan }: { plan: Plan }) {
       <TranscriptImport
         currentGpa={summary?.cumulativeGpa}
         departmentName={plan.departmentName}
+        trial={faculty !== undefined && faculty !== 'Faculty of Engineering and Computer Science'}
         onPreview={api.previewImport}
         onApply={async (courses, startYear) => {
           await api.importTranscript(courses, startYear);
