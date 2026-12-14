@@ -10,7 +10,8 @@
     "test": "vitest run",
     "make:sample-transcript": "node scripts/make-sample-transcript.mjs",
     "screenshots": "node scripts/screenshots.mjs",
-    "make:icons": "node scripts/make-icons.mjs"
+    "make:icons": "node scripts/make-icons.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.2.0",
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

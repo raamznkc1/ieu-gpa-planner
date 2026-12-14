@@ -52,3 +52,8 @@ frontend/node_modules/
 frontend/dist/
 # Docker/CI'da frontend build çıktısı buraya kopyalanır
 src/main/resources/static/
+
+### Uçtan uca testler ###
+frontend/e2e-screens/
+frontend/test-results/
+frontend/playwright-report/
