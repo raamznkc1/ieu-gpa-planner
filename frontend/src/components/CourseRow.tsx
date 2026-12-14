@@ -41,6 +41,8 @@ const CELL = 'px-2 py-2.5 align-middle max-md:p-0';
 
 /** Ders adına bakılarak S/U sayılmış olabilecek stajlar. */
 const INTERNSHIP = /internship|summer training|staj/i;
+/** Ders sayfasında notlandırma türü yazmayan 30 AKTS'lik işletmede mesleki eğitim: harf notlu sayılır. */
+const WORK_BASED = /work-?based vocational training/i;
 
 const STATUS_STYLES: Record<PlanStatus, string> = {
   TAKEN:
@@ -91,6 +93,9 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
         {course.status === 'IN_PROGRESS' && exam && <ExamBadge exam={exam} />}
         {!isGraded(course) && INTERNSHIP.test(course.courseName) && (
           <div className="muted text-xs">{t('S/U sayılıyor; harf notluysa ⋯ menüsünden değiştir.')}</div>
+        )}
+        {isGraded(course) && WORK_BASED.test(course.courseName) && (
+          <div className="muted text-xs">{t('Bu ders S/U ile notlanıyorsa menüden değiştirebilirsin.')}</div>
         )}
         {note && <div className="text-xs font-medium text-amber-600 dark:text-amber-400">{note}</div>}
         {course.curriculumRow && course.editable && (

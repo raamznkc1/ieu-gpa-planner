@@ -179,4 +179,13 @@ describe('CourseRow S/U seçeneği', () => {
     renderRow(course({ courseName: 'Internship (4 weeks)', graded: false }));
     expect(screen.getByText(/harf notluysa/)).toBeInTheDocument();
   });
+
+  it('harf notlu işletmede mesleki eğitimde S/U ipucu gösterir, S/U yapılınca gizler', () => {
+    const hint = 'Bu ders S/U ile notlanıyorsa menüden değiştirebilirsin.';
+    renderRow(course({ courseName: 'Work-based Vocational Training' }));
+    expect(screen.getByText(hint)).toBeInTheDocument();
+
+    renderRow(course({ courseCode: 'X 1', courseName: 'Work-based Vocational Training', graded: false }));
+    expect(screen.getAllByText(hint)).toHaveLength(1);
+  });
 });

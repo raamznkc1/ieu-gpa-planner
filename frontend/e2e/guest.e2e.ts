@@ -120,6 +120,8 @@ test('misafir ön lisans planı açar', async ({ page, viewport }, testInfo) => 
     await expect(page.getByRole('region', { name: /^\d+\. Dönem$/ })).toHaveCount(4);
     await page.getByLabel(/ durumu$/).first().selectOption('TAKEN');
     await page.getByLabel(/ notu$/).first().selectOption('AA');
+    // 4. dönemdeki 30 AKTS'lik işletmede mesleki eğitim
+    await expect(page.getByText('Bu ders S/U ile notlanıyorsa menüden değiştirebilirsin.')).toBeVisible();
     await check('önlisans Dönemlerim');
   });
 
