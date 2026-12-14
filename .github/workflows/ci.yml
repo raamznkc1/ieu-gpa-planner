@@ -37,6 +37,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
+      - run: node --test scripts/fetch-curriculum.test.mjs
+        working-directory: .
 
   docker:
     name: Docker imajı + duman testi

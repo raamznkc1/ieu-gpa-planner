@@ -14,7 +14,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import https from 'node:https';
 import { dirname, join } from 'node:path';
 import { rootCertificates } from 'node:tls';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BASE = 'https://ects.ieu.edu.tr/new/';
@@ -47,7 +47,10 @@ const CURRICULA = [
     { id: '2020', label: '2025 öncesi (2020–2024)', firstYear: 2020, lastYear: 2024, sid: 'curr_before_2025' },
 ];
 
-const COURSE_CODE = /^[A-Z]{2,6} \d{3,4}[A-Z]?$/;
+const COURSE_CODE = /^[A-ZÇĞİÖŞÜ]{2,6} \d{3,4}[A-Z]?$/;
+// Harf notu verilmeyen (S/U) stajlar; diğer staj/uygulama adları elle kontrol için uyarı verir
+const SUMMER_TRAINING = /Summer Training/i;
+const MAYBE_UNGRADED = /Internship|\bStaj|Practicum|Clinical Practice|Field Study|Field Work|Workplace Training/i;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -93,7 +96,7 @@ const cellText = (html) => decode(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g,
  * Sayfadaki tabloları başlıklarına göre bölümlere ayırır. Tüm tablolarda (dönem tabloları ve
  * havuz sayfası) sütun sırası aynıdır: 0 = kod, 2 = ders adı, 6 = AKTS.
  */
-function parseSections(html) {
+export function parseSections(html) {
     const start = html.indexOf('col-md-9'); // sol menüyü atla
     const main = start >= 0 ? html.slice(start) : html;
     const sections = [];
@@ -125,10 +128,11 @@ function pageTitle(html) {
     return m ? cellText(m[1]) : null;
 }
 
-/** "3. Year Spring Semester" → 6 */
-function semesterOf(title) {
-    const m = title.match(/^(\d)\. Year (Fall|Spring) Semester/i);
-    return m ? (Number(m[1]) - 1) * 2 + (m[2].toLowerCase() === 'fall' ? 1 : 2) : null;
+/** "3. Year Spring Semester" → {area: null, semester: 6}; "X ALANI - 3. Year Fall Semester" → area dolu. */
+export function semesterOf(title) {
+    const m = title.match(/^(?:(.+?)\s+[-–]\s+)?(\d)\. Year (Fall|Spring) Semester/i);
+    if (!m) return null;
+    return { area: m[1] ?? null, semester: (Number(m[2]) - 1) * 2 + (m[3].toLowerCase() === 'fall' ? 1 : 2) };
 }
 
 /** Dönem tablosundaki bir satırın türü ve (yer tutucuysa) dolduran havuz. */
@@ -139,14 +143,15 @@ function classify(code) {
     return { type: 'COMPULSORY', pool: null };
 }
 
-/** Dönem dışı tablo başlığı → havuz anahtarı. */
-function poolKey(title) {
-    if (/^Elective Courses$/i.test(title)) return 'ELECTIVE';
-    if (/^Complementary Engineering Courses$/i.test(title)) return 'COMPLEMENTARY';
-    if (/^(Restricted|Kısıtlı) Elective Courses$/i.test(title)) return 'RESTRICTED';
+/** Dönem dışı tablo başlığı → havuz anahtarı (ve varsa alan). */
+export function poolOf(title) {
+    if (/^Elective Courses$/i.test(title)) return { key: 'ELECTIVE', area: null };
+    if (/^Complementary Engineering Courses$/i.test(title)) return { key: 'COMPLEMENTARY', area: null };
+    if (/^(Restricted|Kısıtlı) Elective Courses$/i.test(title)) return { key: 'RESTRICTED', area: null };
     const pool = title.match(/^(POOL \d+)\s*-\s*/);
-    if (pool) return pool[1];
-    return null;
+    if (pool) return { key: pool[1], area: null };
+    const area = title.match(/^(.+?)\s+[-–]\s+Elective Courses$/i);
+    return area ? { key: 'ELECTIVE', area: area[1] } : null;
 }
 
 const warnings = [];
@@ -158,72 +163,126 @@ const warn = (msg) => {
 function collectPools(sections, where) {
     const pools = [];
     for (const s of sections) {
-        if (semesterOf(s.title) !== null) continue;
-        const key = poolKey(s.title);
-        if (!key) {
+        if (semesterOf(s.title)) continue;
+        const pool = poolOf(s.title);
+        if (!pool) {
             if (s.courses.length > 0) warn(`${where}: tanınmayan tablo "${s.title}" (${s.courses.length} ders) atlandı`);
             continue;
         }
         if (s.courses.length === 0) continue;
-        const name = key.startsWith('POOL ') ? s.title.replace(/^POOL \d+\s*-\s*/, '') : s.title;
-        pools.push({ key, name, courses: s.courses });
+        const name = pool.key.startsWith('POOL ') ? s.title.replace(/^POOL \d+\s*-\s*/, '') : s.title;
+        pools.push({ ...pool, name, courses: s.courses });
     }
     return pools;
 }
 
+const ASCII = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' };
+
+/** "MULTIMEDIA DESIGN SPECIALIZATION" → ad "Multimedia Design", kısa ad "md". */
+export function areaName(title) {
+    const words = title.replace(/\s+(SPECIALIZATION|EXPERTISE)( AREA)?$/i, '').trim().split(/\s+/);
+    const name = words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+    const slug = name
+        .toLowerCase()
+        .split(/\s+/)
+        .map((w) => ASCII[w[0]] ?? w[0])
+        .join('')
+        .replace(/[^a-z]/g, '');
+    return { name, slug };
+}
+
+/**
+ * Tablolardan alan başına bir müfredat (alan yoksa tek). Alan müfredatı: o alanın dönem tabloları,
+ * alanın kapsamadığı dönemlerde ortak tablolar; seçmeli havuzu alanınki (yoksa ortak).
+ */
+export function buildVariants(sections, extraPools = [], where = '') {
+    const semesterSections = sections.map((s) => ({ ...s, sem: semesterOf(s.title) })).filter((s) => s.sem);
+    const allPools = [...collectPools(sections, where), ...extraPools];
+    const areas = [...new Set(semesterSections.map((s) => s.sem.area).filter(Boolean))];
+    return (areas.length ? areas : [null]).map((area) => {
+        const own = new Set(semesterSections.filter((s) => area && s.sem.area === area).map((s) => s.sem.semester));
+        const used = semesterSections
+            .filter((s) => (s.sem.area ? s.sem.area === area : !own.has(s.sem.semester)))
+            .sort((a, b) => a.sem.semester - b.sem.semester);
+        const courses = [];
+        const problems = [];
+        for (const s of used) {
+            const sum = s.courses.reduce((acc, c) => acc + c.ects, 0);
+            if (s.total !== null && s.total !== sum) {
+                problems.push(`${s.sem.semester}. dönem AKTS toplamı ${sum}, sayfada ${s.total}`);
+            }
+            for (const c of s.courses) {
+                if (MAYBE_UNGRADED.test(c.name)) warn(`${where}: "${c.code} ${c.name}" S/U olabilir, kontrol edin`);
+                const ungraded = SUMMER_TRAINING.test(c.name) ? { graded: false } : {};
+                courses.push({ ...c, semester: s.sem.semester, ...classify(c.code), ...ungraded });
+            }
+        }
+        const areaPools = allPools.filter((p) => area && p.area === area);
+        const pools = allPools
+            .filter((p) => !p.area && !areaPools.some((a) => a.key === p.key))
+            .concat(areaPools)
+            .map(({ key, name, courses }) => ({ key, name, courses }));
+        for (const c of courses.filter((c) => c.pool)) {
+            if (!pools.some((p) => p.key === c.pool)) problems.push(`${c.code} için "${c.pool}" havuzunda ders yok`);
+        }
+        return { area: area && areaName(area), courses, pools, problems };
+    });
+}
+
+/**
+ * Bir sayfanın müfredatları. Doğrulanamayanlar {@code unavailable} olarak döner (uygulamada "yakında").
+ */
 async function fetchCurriculum(dept, curr) {
     const url = `${BASE}akademik.php?section=${dept.section}&sid=${curr.sid}`;
     const where = `${dept.key}/${curr.id}`;
     const html = await fetchPage(url);
     const sections = parseSections(html);
-
-    const courses = [];
-    for (const s of sections) {
-        const semester = semesterOf(s.title);
-        if (semester === null) continue;
-        const sum = s.courses.reduce((acc, c) => acc + c.ects, 0);
-        if (s.total !== null && s.total !== sum) {
-            warn(`${where}: ${semester}. dönem AKTS toplamı ${sum}, sayfada ${s.total}`);
-        }
-        for (const c of s.courses) courses.push({ ...c, semester, ...classify(c.code) });
-    }
     // "Diğer Notlar" gibi serbest metin tablolarındaki satırlar ders değildir
-    for (const s of sections.filter((s) => semesterOf(s.title) !== null || poolKey(s.title))) {
+    for (const s of sections.filter((s) => semesterOf(s.title) || poolOf(s.title))) {
         for (const row of s.skipped) warn(`${where}: "${s.title}" tablosunda okunamayan satır: ${row}`);
     }
-    if (courses.length === 0) throw new Error(`${where}: hiç ders bulunamadı (${url})`);
-    const semesters = new Set(courses.map((c) => c.semester));
-    if (semesters.size !== 8) warn(`${where}: ${semesters.size} dönem bulundu (8 bekleniyordu)`);
-
-    const pools = collectPools(sections, where);
 
     // GEC/GED havuzlarının ders listeleri ayrı bir sayfada
-    if (courses.some((c) => c.type === 'POOL')) {
+    const extraPools = [];
+    if (sections.some((s) => semesterOf(s.title) && s.courses.some((c) => /^POOL \d+$/.test(c.code)))) {
         const link = html.match(/href="(akademik\.php\?section=[^"]*&(?:amp;)?sid=pool[^"]*)"/);
         if (link) {
             const poolHtml = await fetchPage(BASE + decode(link[1]));
-            pools.push(...collectPools(parseSections(poolHtml), `${where}/pool`));
+            extraPools.push(...collectPools(parseSections(poolHtml), `${where}/pool`));
         } else {
             warn(`${where}: POOL dersleri var ama havuz sayfası bağlantısı bulunamadı`);
         }
     }
-    for (const c of courses.filter((c) => c.pool)) {
-        if (!pools.some((p) => p.key === c.pool)) warn(`${where}: ${c.code} için "${c.pool}" havuzunda ders yok`);
-    }
 
-    const totalEcts = courses.reduce((acc, c) => acc + c.ects, 0);
-    console.log(`  ${where}: ${courses.length} ders, ${totalEcts} AKTS, ${pools.length} havuz`);
-    return {
-        id: curr.id,
-        label: curr.label,
-        firstYear: curr.firstYear,
-        lastYear: curr.lastYear,
-        sourceUrl: url,
-        sourceTitle: pageTitle(html),
-        totalEcts,
-        courses,
-        pools,
-    };
+    const curricula = [];
+    const unavailable = [];
+    for (const v of buildVariants(sections, extraPools, where)) {
+        const meta = {
+            id: v.area ? `${curr.id}-${v.area.slug}` : curr.id,
+            label: v.area ? `${curr.label} · ${v.area.name}` : curr.label,
+            firstYear: curr.firstYear,
+            lastYear: curr.lastYear,
+        };
+        const semesters = new Set(v.courses.map((c) => c.semester));
+        const expected = dept.level === 'ON_LISANS' ? 4 : 8;
+        if (semesters.size !== expected) v.problems.push(`${semesters.size} dönem bulundu (${expected} bekleniyordu)`);
+        if (v.problems.length) {
+            v.problems.forEach((p) => warn(`${where}: YAYINLANMADI: ${p}`));
+            unavailable.push(meta);
+            continue;
+        }
+        const totalEcts = v.courses.reduce((acc, c) => acc + c.ects, 0);
+        console.log(`  ${dept.key}/${meta.id}: ${v.courses.length} ders, ${totalEcts} AKTS, ${v.pools.length} havuz`);
+        curricula.push({
+            ...meta,
+            sourceUrl: url,
+            sourceTitle: pageTitle(html),
+            totalEcts,
+            courses: v.courses,
+            pools: v.pools,
+        });
+    }
+    return { curricula, unavailable };
 }
 
 /** Okunabilir ve küçük diff'ler için: her ders tek satırda. */
@@ -255,13 +314,16 @@ async function main() {
             nameEn: dept.nameEn,
             source: `${BASE}akademik.php?section=${dept.section}`,
             curricula,
+            ...(unavailable.length ? { unavailable } : {}),
         };
         await writeFile(join(OUT_DIR, `${dept.key}.json`), format(data), 'utf8');
     }
     console.log(warnings.length ? `\n${warnings.length} uyarı var, yukarıya bakın.` : '\nUyarı yok.');
 }
 
-main().catch((err) => {
-    console.error(err.message ?? err);
-    process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    main().catch((err) => {
+        console.error(err.message ?? err);
+        process.exit(1);
+    });
+}
