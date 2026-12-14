@@ -151,6 +151,44 @@ export const CORRECTIONS = [
     })),
 ];
 
+/**
+ * Toplamı resmi mezuniyet toplamından (240) farklı olduğu halde yayınlanan müfredatlar: dönem tablolarının
+ * kendisi bu toplamı veriyor; tekrarlanan ders ya da çelişen bir "Toplam AKTS" satırı yok. Gereken AKTS
+ * müfredatın kendi toplamıdır. Listede olmayan ya da toplamı değişen her uyumsuz müfredat "yakında" olur.
+ */
+export const EXCEPTIONS = [
+    { program: 'acc', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'ae', curriculum: '2013', totalEcts: 242, reason: '1. dönem 31, 5. dönem 31 AKTS' },
+    { program: 'ba', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'bme', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'ce', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'cive', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'eco', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'eee', curriculum: '2013', totalEcts: 238, reason: '1. dönem 31, 3. dönem 31, 7. dönem 26 AKTS' },
+    { program: 'eti', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'fe', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'gastro', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'gbe', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'ie', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'itf', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'log', curriculum: '2013', totalEcts: 244, reason: '1. dönem 31, 3. dönem 32, 8. dönem 31 AKTS' },
+    { program: 'math', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'me', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31, 3. dönem 31, 4. dönem 29 AKTS' },
+    { program: 'phys', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'psir', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'psy', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'se', curriculum: '2013', totalEcts: 239, reason: '1. dönem 31, 5. dönem 28 AKTS' },
+    { program: 'soc', curriculum: '2013', totalEcts: 237, reason: '1. dönem 31, 3. dönem 31, 4. dönem 31, 6. dönem 29, 7. dönem 27, 8. dönem 28 AKTS' },
+];
+
+/** Müfredatın yayınlanmasını engelleyen toplam hatası; yoksa null. */
+export function ectsProblem(program, level, curriculum, total) {
+    const official = level === 'ON_LISANS' ? 120 : 240;
+    if (total === official) return null;
+    const allowed = EXCEPTIONS.some((e) => e.program === program && e.curriculum === curriculum && e.totalEcts === total);
+    return allowed ? null : `toplam ${total} AKTS, resmi toplam ${official} (EXCEPTIONS listesinde yok)`;
+}
+
 /** Düzeltmeleri dönem tablolarına uygular; sayfanın dönem toplamından da çıkarılan AKTS düşülür. */
 export function applyCorrections(sections, corrections, where, report = warn) {
     for (const { code } of corrections) {
@@ -412,12 +450,14 @@ async function fetchCurriculum(dept, curr) {
         const semesters = new Set(v.courses.map((c) => c.semester));
         const expected = dept.level === 'ON_LISANS' ? 4 : 8;
         if (semesters.size !== expected) v.problems.push(`${semesters.size} dönem bulundu (${expected} bekleniyordu)`);
+        const totalEcts = v.courses.reduce((acc, c) => acc + c.ects, 0);
+        const mismatch = ectsProblem(dept.key, dept.level, meta.id, totalEcts);
+        if (mismatch) v.problems.push(mismatch);
         if (v.problems.length) {
             v.problems.forEach((p) => warn(`${where}: YAYINLANMADI: ${p}`));
             unavailable.push(meta);
             continue;
         }
-        const totalEcts = v.courses.reduce((acc, c) => acc + c.ects, 0);
         console.log(`  ${dept.key}/${meta.id}: ${v.courses.length} ders, ${totalEcts} AKTS, ${v.pools.length} havuz`);
         curricula.push({
             ...meta,

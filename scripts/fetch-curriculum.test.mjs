@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { applyCorrections, areaName, buildVariants, parseSections, poolOf, semesterOf } from './fetch-curriculum.mjs';
+import { applyCorrections, areaName, buildVariants, ectsProblem, EXCEPTIONS, parseSections, poolOf, semesterOf } from './fetch-curriculum.mjs';
 
 const row = (code, name, ects) => `<tr><td>${code}</td><td></td><td>${name}</td><td></td><td></td><td></td><td>${ects}</td></tr>`;
 const table = (title, rows, total) =>
@@ -85,4 +86,28 @@ test('leaves differing rows alone and reports their names', () => {
     assert.equal(sections[0].courses.length, 2);
     assert.equal(sections[0].total, 8);
     assert.match(reports[0], /"One".*"Two"/);
+});
+
+test('blocks a total that is neither official nor a listed exception', () => {
+    assert.equal(ectsProblem('ce', 'LISANS', '2025', 240), null);
+    assert.equal(ectsProblem('ce', 'LISANS', '2013', 241), null);
+    assert.match(ectsProblem('ce', 'LISANS', '2025', 241), /resmi toplam 240/);
+    assert.match(ectsProblem('ce', 'LISANS', '2013', 242), /EXCEPTIONS/);
+});
+
+test('publishes no curriculum whose courses miss the official total', () => {
+    const dir = new URL('../src/main/resources/curriculum/', import.meta.url);
+    const listed = new Set();
+    for (const file of readdirSync(dir)) {
+        const data = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
+        for (const c of data.curricula) {
+            const sum = c.courses.reduce((acc, x) => acc + x.ects, 0);
+            assert.equal(c.totalEcts, sum, `${data.key}/${c.id}`);
+            assert.equal(ectsProblem(data.key, data.level, c.id, sum), null, `${data.key}/${c.id}`);
+            listed.add(`${data.key}/${c.id}`);
+        }
+    }
+    // Artık yayında olmayan ya da silinmiş müfredatın istisnası listede kalmasın
+    assert.deepEqual(EXCEPTIONS.filter((e) => !listed.has(`${e.program}/${e.curriculum}`)), []);
+    assert.ok(EXCEPTIONS.every((e) => e.totalEcts <= 250 && e.reason));
 });

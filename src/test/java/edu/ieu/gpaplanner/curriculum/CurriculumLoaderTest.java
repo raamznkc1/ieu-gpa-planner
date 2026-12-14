@@ -46,7 +46,7 @@ class CurriculumLoaderTest {
                 default -> List.of("2025", "2020", "2013");
             };
             assertThat(d.getCurricula()).extracting(Curriculum::getCode).containsExactlyElementsOf(expected);
-            for (Curriculum c : d.getCurricula()) {
+            for (Curriculum c : d.getCurricula().stream().filter(Curriculum::isAvailable).toList()) {
                 int terms = d.getLevel() == Level.ON_LISANS ? 4 : 8;
                 assertThat(c.getCourses().stream().map(CurriculumCourse::getSemester).distinct())
                         .containsExactlyInAnyOrderElementsOf(IntStream.rangeClosed(1, terms).boxed().toList());
@@ -54,6 +54,16 @@ class CurriculumLoaderTest {
                 assertThat(sum).isEqualTo(c.getTotalEcts());
             }
         }
+    }
+
+    /** Toplamı resmi toplamla açıklanamayacak biçimde tutmayanlar "yakında" (bkz. scripts/fetch-curriculum.mjs). */
+    @Test
+    void curriculaThatMissTheOfficialTotalAreNotPublished() {
+        assertThat(departments.findAll().stream()
+                .flatMap(d -> d.getCurricula().stream()
+                        .filter(c -> !c.isAvailable())
+                        .map(c -> d.getCode() + "/" + c.getCode())))
+                .containsExactlyInAnyOrder("ae/2020", "eee/2020", "me/2020", "law/2013");
     }
 
     @Test
