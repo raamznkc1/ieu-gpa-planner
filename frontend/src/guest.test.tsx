@@ -14,7 +14,7 @@ function mockGuestApi(plan: typeof samplePlan | null) {
 }
 
 beforeEach(() => {
-  vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+  vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null, programCount: 35, facultyCount: 8 });
 });
 
 afterEach(() => {

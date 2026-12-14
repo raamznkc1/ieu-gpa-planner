@@ -145,7 +145,7 @@ describe('dil seçimi', () => {
   });
 
   it('tanıtım sayfasındaki düğmeyle İngilizceye geçilir ve tercih saklanır', async () => {
-    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null, programCount: 35, facultyCount: 8 });
     const { unmount } = render(<App />);
     await userEvent.click(screen.getByRole('button', { name: 'Switch to English' }));
     expect(getLang()).toBe('en');

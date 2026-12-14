@@ -4,6 +4,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
 
+import edu.ieu.gpaplanner.curriculum.CurriculumService;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,19 +19,26 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/site")
 public class SiteController {
 
-    /** @param linkedinUrl altbilgideki LinkedIn bağlantısı; ayarlı değilse {@code null} (simge gizlenir) */
-    public record SiteInfo(String linkedinUrl) {
+    /**
+     * @param linkedinUrl altbilgideki LinkedIn bağlantısı; ayarlı değilse {@code null} (simge gizlenir)
+     * @param programCount müfredatı yüklü program sayısı
+     * @param facultyCount bu programların fakülte ve yüksekokul sayısı
+     */
+    public record SiteInfo(String linkedinUrl, int programCount, int facultyCount) {
     }
 
-    private final SiteInfo info;
+    private final String linkedinUrl;
+    private final CurriculumService curricula;
 
-    public SiteController(@Value("${app.linkedin-url:}") String linkedinUrl) {
-        this.info = new SiteInfo(safeLinkedinUrl(linkedinUrl));
+    public SiteController(@Value("${app.linkedin-url:}") String linkedinUrl, CurriculumService curricula) {
+        this.linkedinUrl = safeLinkedinUrl(linkedinUrl);
+        this.curricula = curricula;
     }
 
     @GetMapping
     public SiteInfo info() {
-        return info;
+        var counts = curricula.counts();
+        return new SiteInfo(linkedinUrl, counts.programs(), counts.faculties());
     }
 
     /** Yalnızca https ile başlayan bir linkedin.com adresi kabul edilir; başka her şey yok sayılır. */

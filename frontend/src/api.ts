@@ -155,6 +155,8 @@ async function sessionRequest(path: string, body: object, rememberMe: boolean, a
 export interface SiteInfo {
   /** Ayarlı değilse null: simge gösterilmez. */
   linkedinUrl: string | null;
+  programCount: number;
+  facultyCount: number;
 }
 
 export type FeedbackType = 'SUGGESTION' | 'BUG' | 'OTHER';

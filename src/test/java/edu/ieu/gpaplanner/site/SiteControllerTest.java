@@ -22,7 +22,9 @@ class SiteControllerTest {
     void siteInfoIsPublicAndReadsTheLinkedinUrlFromConfig() throws Exception {
         mvc.perform(get("/api/site"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.linkedinUrl").value("https://www.linkedin.com/in/deneme-ogrenci"));
+                .andExpect(jsonPath("$.linkedinUrl").value("https://www.linkedin.com/in/deneme-ogrenci"))
+                .andExpect(jsonPath("$.programCount").value(35))
+                .andExpect(jsonPath("$.facultyCount").value(8));
     }
 
     @Test

@@ -9,7 +9,7 @@ import { LANDING_TITLE } from './LandingPage';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/');
-  vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+  vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null, programCount: 35, facultyCount: 8 });
 });
 
 afterEach(() => {
@@ -36,6 +36,11 @@ describe('Tanıtım sayfası', () => {
     expect(screen.getByRole('img', { name: /Hedef GNO ekranı/ })).toHaveAttribute('loading', 'lazy');
     expect(screen.getAllByRole('link', { name: /Ücretsiz başla/ })[0]).toHaveAttribute('href', '/kayit');
     expect(screen.queryByLabelText('Şifre')).not.toBeInTheDocument();
+  });
+
+  it('program ve fakülte sayısı sunucudaki verilerden gelir', async () => {
+    render(<App />);
+    expect(await screen.findByText(/8 fakülte ve yüksekokuldan 35 lisans programı/)).toBeInTheDocument();
   });
 
   it('"Giriş yap" giriş formunu açar; sekme değişince adres de değişir; logo tanıtıma döner', async () => {

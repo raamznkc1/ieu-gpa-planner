@@ -8,6 +8,9 @@ public final class CurriculumResponse {
     private CurriculumResponse() {
     }
 
+    public record Counts(int programs, int faculties) {
+    }
+
     public record DepartmentSummary(String code, String name, String nameEn, Level level, String faculty,
             String facultyEn, List<ProgramSummary> curricula) {
     }

@@ -14,7 +14,7 @@ const thanks = { message: 'Teşekkürler! Mesajın bize ulaştı.' };
 
 describe('FeedbackDialog', () => {
   it('altbilgideki bağlantı formu açar, Vazgeç ve Esc kapatır', async () => {
-    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null, programCount: 35, facultyCount: 8 });
     render(<Footer />);
     const link = screen.getByRole('button', { name: '💬 Öneri / Hata bildir' });
     await userEvent.click(link);

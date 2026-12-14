@@ -62,7 +62,7 @@ export function mockSignedIn(overrides: { plan?: Plan | null; summary?: GpaSumma
   vi.spyOn(api, 'attendance').mockResolvedValue({ courses: [] });
   vi.spyOn(api, 'exams').mockResolvedValue([]);
   vi.spyOn(api, 'gradeCalc').mockResolvedValue({ setups: [], defaultTable: null });
-  vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+  vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null, programCount: 35, facultyCount: 8 });
   vi.spyOn(api, 'push').mockResolvedValue({
     publicKey: 'BAAA',
     preferences: {

@@ -36,6 +36,13 @@ public class CurriculumService {
                 .toList();
     }
 
+    /** Tanıtım sayfasındaki sayılar; yüklenen verilerden. */
+    public CurriculumResponse.Counts counts() {
+        List<Department> all = departments.findAll();
+        return new CurriculumResponse.Counts(all.size(),
+                (int) all.stream().map(Department::getFaculty).distinct().count());
+    }
+
     /** Bir programın dönem dersleri ve seçmeli/GEC havuzları. */
     public CurriculumResponse.Detail get(String departmentCode, String curriculumCode) {
         Curriculum curriculum = find(departmentCode, curriculumCode);

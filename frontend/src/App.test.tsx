@@ -19,7 +19,7 @@ describe('App', () => {
     localStorage.setItem('ieu-gpa-token', 't');
     localStorage.setItem('ieu-gpa-email', 'yonetici@ornek.test');
     window.history.replaceState(null, '', '/?yonetim=1');
-    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null, programCount: 35, facultyCount: 8 });
     vi.spyOn(api, 'adminFeedback').mockResolvedValue([]);
     vi.spyOn(api, 'adminStats').mockResolvedValue({
       from: '2026-11-08',

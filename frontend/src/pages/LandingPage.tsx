@@ -2,6 +2,7 @@ import { getLang, t } from '../i18n';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../components/icons';
 import { InstallApp } from '../components/InstallApp';
+import { api, type SiteInfo } from '../api';
 import { navigatePublic, PUBLIC_PATHS, type PublicPage } from '../routes';
 
 /** Arama motorları ve sekme başlığı için (Türkçesi index.html'deki <title> ile aynı). */
@@ -31,7 +32,7 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
 ];
 
 const STEPS: { title: string; text: string }[] = [
-  { title: 'Bölümünü seç', text: 'Mühendislik Fakültesi’nin 11 bölümü; dönem dersleri resmi müfredattan gelir.' },
+  { title: 'Bölümünü seç', text: 'Fakülteni ve programını seç; dönem dersleri resmi müfredattan gelir.' },
   { title: 'Notlarını getir', text: 'Transkriptini yükle ya da her ders için "Aldım / Alıyorum" seçip notunu gir.' },
   { title: 'Planını gör', text: 'DNO, GNO, hedefler ve mezuniyet durumu İEÜ kurallarıyla anında hesaplanır.' },
 ];
@@ -116,6 +117,11 @@ export function LandingPage({ onTryAsGuest }: { onTryAsGuest?: () => Promise<voi
   const [guestError, setGuestError] = useState<string | null>(null);
   useEffect(() => {
     document.title = t(LANDING_TITLE);
+  }, []);
+  const [site, setSite] = useState<SiteInfo | null>(null);
+  useEffect(() => {
+    // Alınamazsa sayısız metin kalır
+    api.siteInfo().then(setSite, () => {});
   }, []);
 
   return (
@@ -279,7 +285,14 @@ export function LandingPage({ onTryAsGuest }: { onTryAsGuest?: () => Promise<voi
                 {i + 1}
               </span>
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t(s.title)}</h3>
-              <p className="muted text-sm leading-relaxed">{t(s.text)}</p>
+              <p className="muted text-sm leading-relaxed">
+                {i === 0 && site
+                  ? t('{faculties} fakülte ve yüksekokuldan {programs} lisans programı; dönem dersleri resmi müfredattan gelir.', {
+                      faculties: site.facultyCount,
+                      programs: site.programCount,
+                    })
+                  : t(s.text)}
+              </p>
             </li>
           ))}
         </ol>

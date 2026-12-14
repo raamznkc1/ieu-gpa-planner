@@ -11,7 +11,7 @@ afterEach(() => {
 
 describe('Footer', () => {
   it('geliştiriciyi, GitHub bağlantısını ve resmi site olmadığı notunu gösterir', async () => {
-    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null, programCount: 35, facultyCount: 8 });
     render(<Footer />);
     const footer = screen.getByRole('contentinfo');
     expect(footer).toHaveTextContent('Ramazan Koç tarafından geliştirildi');
@@ -23,7 +23,7 @@ describe('Footer', () => {
   });
 
   it('gizlilik notu neyin toplandığını ve toplanmadığını anlatır', async () => {
-    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null, programCount: 35, facultyCount: 8 });
     render(<Footer />);
     await userEvent.click(screen.getByText('Gizlilik'));
     const note = screen.getByRole('list');
@@ -38,14 +38,14 @@ describe('Footer', () => {
 
   it('gizlilik notu İngilizcede çevrilir', () => {
     setLang('en', false);
-    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null, programCount: 35, facultyCount: 8 });
     render(<Footer />);
     expect(screen.getByText('Privacy')).toBeInTheDocument();
     expect(screen.getByRole('list', { hidden: true })).toHaveTextContent('No cookies are used');
   });
 
   it('LinkedIn adresi ayarlıysa simgeyi gösterir', async () => {
-    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: 'https://www.linkedin.com/in/deneme' });
+    vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: 'https://www.linkedin.com/in/deneme', programCount: 35, facultyCount: 8 });
     render(<Footer />);
     expect(await screen.findByRole('link', { name: 'LinkedIn' })).toHaveAttribute(
       'href',
@@ -54,7 +54,7 @@ describe('Footer', () => {
   });
 
   it('LinkedIn adresi boşsa ya da okunamazsa simge gizlenir', async () => {
-    const info = vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null });
+    const info = vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null, programCount: 35, facultyCount: 8 });
     const { unmount } = render(<Footer />);
     await vi.waitFor(() => expect(info).toHaveBeenCalled());
     expect(screen.queryByRole('link', { name: 'LinkedIn' })).not.toBeInTheDocument();
@@ -71,7 +71,7 @@ describe('Footer', () => {
     localStorage.setItem('ieu-gpa-email', 'ayse@std.ieu.edu.tr');
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(new Response(JSON.stringify({ linkedinUrl: null }), { status: 200 }));
+      .mockResolvedValue(new Response(JSON.stringify({ linkedinUrl: null, programCount: 35, facultyCount: 8 }), { status: 200 }));
     await api.siteInfo();
     const headers = new Headers((fetchSpy.mock.calls[0][1] as RequestInit).headers);
     expect(headers.has('Authorization')).toBe(false);
