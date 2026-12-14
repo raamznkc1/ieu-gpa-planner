@@ -56,6 +56,7 @@ Bilgisayar Mühendisliği'nde 3. sınıftayım. OBS notlarımı gösteriyordu am
 | ⏰ **Sınav takvimi** | Vize, quiz, final ve proje teslimlerini geri sayımla gör; .ics olarak indir ya da telefon takvimine abone ol (Google, iPhone, Outlook). |
 | 🔔 **Bildirimler** | Ders, devamsızlık, sınav ve not girme hatırlatmaları telefonuna ya da bilgisayarına gelsin (Web Push; iPhone’da ana ekrana eklenen uygulamada). Her tür ayrı kapatılır, sessiz saatler ayarlanır. |
 | 📅 **Devamsızlık takibi** | Her derste kaç saat devamsızlık hakkın kaldığını gör; kaçırdığın saati hemen işaretle, kayıtlarını düzenle. |
+| ⚡ **Hızlı komut çubuğu** | `ce323 gitmedim`, `ce323 vize 75`, `final 20 ocak 10:00 D101`, `ce323 BA`, `hedef 3.5` yaz; anlaşılanı gör, Enter ile kaydet, istersen geri al. Ctrl K ya da mobilde yüzen düğme; `?` örnekleri listeler. Yapay zekâ yok, kurallar tarayıcıda çalışır. |
 | 🔑 **Passkey ile giriş** | Parmak izi, yüz tanıma ya da cihaz PIN'iyle, e-posta ve şifre yazmadan giriş (WebAuthn). |
 | 👤 **Hesapsız dene** | Misafir olarak başla; kayıt olunca planın yeni hesabına taşınır. |
 | 🌐 **TR / EN, açık / koyu mod, PWA** | Telefona yüklenir, tam ekran açılır. |
