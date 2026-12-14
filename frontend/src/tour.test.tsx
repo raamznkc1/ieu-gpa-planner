@@ -44,7 +44,7 @@ describe('ürün turu', () => {
 
     await tourOpens();
     expect(popover()).toHaveTextContent('Genel Bakış');
-    expect(popover()).toHaveTextContent('1/10');
+    expect(popover()).toHaveTextContent('1/11');
     expect(screen.queryByRole('button', { name: BANNER })).not.toBeInTheDocument();
     await skip();
 
@@ -80,7 +80,7 @@ describe('ürün turu', () => {
     render(<App />);
     await userEvent.click(await screen.findByRole('button', { name: 'Turu tekrar başlat' }));
     await tourOpens();
-    expect(popover()).toHaveTextContent('1/10');
+    expect(popover()).toHaveTextContent('1/11');
     expect(screen.queryByRole('button', { name: BANNER })).not.toBeInTheDocument();
     await skip();
     expect(marked).not.toHaveBeenCalled();

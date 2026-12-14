@@ -12,6 +12,7 @@ import { InstallApp } from './InstallApp';
 import { TargetProgressCard } from './TargetProgressCard';
 import { TourBanner, TourContext, useProductTour, useTour } from './Tour';
 import type { PageTourId } from '../tour';
+import { QUICK_OPEN } from '../quickEvents';
 
 type NavItem = { route: Route; icon: IconName; label?: string; highlight?: boolean };
 
@@ -139,6 +140,18 @@ function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: (
         <NavGroup title={t('Diğer')}>
           <NavLink route="settings" icon="settings" current={current} onNavigate={onNavigate} />
           {me?.admin && <NavLink route="admin" icon="inbox" current={current} onNavigate={onNavigate} />}
+          <button
+            type="button"
+            onClick={() => {
+              onNavigate();
+              window.dispatchEvent(new Event(QUICK_OPEN));
+            }}
+            data-tour="nav-quick"
+            className={`${NAV_ITEM} text-slate-300 hover:bg-white/[0.07] hover:text-white`}
+          >
+            <Icon name="bolt" className="size-[1.1875rem]" />
+            {t('Hızlı komut')}
+          </button>
           <button
             type="button"
             onClick={() => setFeedbackOpen(true)}
