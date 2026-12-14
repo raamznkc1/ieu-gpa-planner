@@ -104,6 +104,47 @@ describe('hızlı komut', () => {
     expect(remove).toHaveBeenCalledWith(9);
   });
 
+  it('alınmayan derste önce durumu ve haftalık saati sorar, sonra kaydeder; geri alınca ikisi de döner', async () => {
+    mockSignedIn();
+    const settings = { theoryHours: 3, practiceHours: 0, weeks: 14, theoryLimit: 70, practiceLimit: 80, theoryAllowance: null, practiceAllowance: null, schedule: [] };
+    const entry = { courseId: 5, courseCode: 'CE 221', courseName: 'x', ects: 7, theory: null, practice: null, status: null, absences: [] };
+    let status: 'NOT_TAKEN' | 'IN_PROGRESS' = 'NOT_TAKEN';
+    let saved = false;
+    vi.spyOn(api, 'getPlan').mockImplementation(async () => ({
+      ...samplePlan,
+      courses: samplePlan.courses.map((c) => (c.id === 5 ? { ...c, status } : c)),
+    }));
+    vi.spyOn(api, 'attendance').mockImplementation(async () => ({
+      courses: status === 'IN_PROGRESS' ? [{ ...entry, settings: saved ? settings : null }] : [],
+    }));
+    const update = vi.spyOn(api, 'updatePlanCourse').mockImplementation(async (_, body) => {
+      status = body.status as typeof status;
+      return samplePlan.courses[4];
+    });
+    const save = vi.spyOn(api, 'saveAttendanceSettings').mockImplementation(async () => {
+      saved = true;
+      return settings;
+    });
+    const add = vi.spyOn(api, 'addAbsence').mockResolvedValue({ id: 9, date: '2026-01-01', hours: 1, kind: 'THEORY' });
+    vi.spyOn(api, 'deleteAbsence').mockResolvedValue(undefined);
+
+    await userEvent.type(await openPalette(), 'ce221 gitmedim');
+    expect(screen.getByText('CE 221 dersini bu dönem alıyor musun?')).toBeInTheDocument();
+    await userEvent.keyboard('{Enter}');
+    expect(update).toHaveBeenCalledWith(5, { status: 'IN_PROGRESS', grade: null });
+
+    const form = await screen.findByRole('form', { name: 'CE 221 haftada kaç saat?' });
+    expect(within(form).getByLabelText('Teorik')).toHaveValue(3);
+    expect(add).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Enter}{Enter}');
+
+    await screen.findByRole('button', { name: 'Geri al' });
+    expect(save).toHaveBeenCalledWith(5, expect.objectContaining({ theoryHours: 3, practiceHours: 0 }));
+    expect(add).toHaveBeenCalledWith(5, expect.objectContaining({ hours: 1, kind: 'THEORY' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Geri al' }));
+    expect(update).toHaveBeenLastCalledWith(5, { status: 'NOT_TAKEN', grade: null });
+  });
+
   it('hedefi kaydeder, komutu geçmişe yazar; Tab tamamlar', async () => {
     mockSignedIn();
     const input = await openPalette();

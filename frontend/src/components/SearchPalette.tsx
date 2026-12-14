@@ -7,13 +7,14 @@ import type { AttendanceCourse } from '../attendance';
 import { istanbulNow, type Exam } from '../exams';
 import { getLang } from '../i18n';
 import { usePlanData } from '../planData';
-import { courseSummary, previews, type Preview, type QuickData, type Undo } from '../quickActions';
+import { courseSummary, previews, type Ask, type Preview, type QuickData, type Undo } from '../quickActions';
 import { completion, fold, parseCommand, type Command } from '../quickCommand';
 import { QUICK_CHANGED, QUICK_OPEN, readHistory, remember } from '../quickEvents';
 import { navigate, routeTitle, type Route } from '../routes';
 import { trackQuickCommand } from '../stats';
 import type { PlanCourse } from '../types';
 import { Icon } from './icons';
+import { QuickQuestion } from './QuickQuestion';
 
 const PAGES: Route[] = [
   'overview',
@@ -92,6 +93,9 @@ export function SearchPalette() {
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const questionRef = useRef<HTMLInputElement>(null);
+  /** Bu komut için "Alıyorum" yapılan dersin önceki hali: geri alınabilsin. */
+  const taken = useRef<PlanCourse | null>(null);
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -167,7 +171,16 @@ export function SearchPalette() {
   const unclear = command?.type === 'unknown' || (open && !!query && items.length === 0);
   if (unclear) items = [...examples().map((text) => fill(text, t('Örnek'))), ...results];
 
+  const current = items[active];
+  const ask = current?.kind === 'command' ? current.preview.ask : undefined;
+
+  const restore = (course: PlanCourse) => api.updatePlanCourse(course.id, { status: course.status, grade: course.grade });
+
   function close() {
+    // Kaydetmeden vazgeçildiyse silinen harf notu geri yazılır
+    const before = taken.current;
+    taken.current = null;
+    if (before?.grade) restore(before).then(refresh, (err) => setDone({ title: message(err) }));
     setOpen(false);
     setQuery('');
     setActive(0);
@@ -191,15 +204,57 @@ export function SearchPalette() {
     err instanceof ApiError ? Object.values(err.fieldErrors).join(' · ') || err.message : t('Sunucuya ulaşılamadı');
 
   async function save(preview: Preview) {
-    if (busy || !preview.run) return;
+    if (!preview.run) return;
     setBusy(true);
     try {
-      const undo = await preview.run();
+      const saved = await preview.run();
+      const before = taken.current;
+      taken.current = null;
+      const undo = before
+        ? async () => {
+            await saved();
+            await restore(before);
+          }
+        : saved;
       if (me) remember(me.id, query.trim());
       trackQuickCommand();
       close();
       setDone({ title: preview.title, undo });
       await refresh();
+    } catch (err) {
+      setFailed(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** "Bu dönem alıyor musun?" → Evet. */
+  async function take(course: PlanCourse) {
+    setBusy(true);
+    try {
+      await api.updatePlanCourse(course.id, { status: 'IN_PROGRESS', grade: null });
+      taken.current = course;
+      await refresh();
+      setAttendance((await api.attendance()).courses);
+      inputRef.current?.focus();
+    } catch (err) {
+      setFailed(message(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Haftalık saati kaydeder, ardından bekleyen devamsızlığı işler. */
+  async function saveHours(question: Extract<Ask, { type: 'hours' }>, theoryHours: number, practiceHours: number) {
+    const { course, settings } = question;
+    setBusy(true);
+    setFailed(null);
+    try {
+      await api.saveAttendanceSettings(course.id, { ...settings, theoryHours, practiceHours });
+      const fresh = (await api.attendance()).courses;
+      setAttendance(fresh);
+      const next = command && previews(command, { ...data, attendance: fresh }).find((p) => p.key === `command-${course.id}`);
+      if (next?.run) await save(next);
     } catch (err) {
       setFailed(message(err));
     } finally {
@@ -225,8 +280,11 @@ export function SearchPalette() {
       return;
     }
     if (item.kind === 'command') {
-      const { route, run, key } = item.preview;
-      if (run) void save(item.preview);
+      const { route, run, key, ask } = item.preview;
+      if (busy) return;
+      if (ask?.type === 'take') void take(ask.course);
+      else if (ask) questionRef.current?.focus();
+      else if (run) void save(item.preview);
       else if (route) {
         const course = courses.find((c) => key === `summary-${c.id}`);
         navigate(route, course && `donem-${course.semester}`);
@@ -333,6 +391,17 @@ export function SearchPalette() {
                   Esc
                 </kbd>
               </div>
+              {ask && (
+                <QuickQuestion
+                  key={`${ask.type}-${ask.course.id}`}
+                  ask={ask}
+                  busy={busy}
+                  firstField={questionRef}
+                  onTake={() => ask.type === 'take' && void take(ask.course)}
+                  onHours={(theory, practice) => ask.type === 'hours' && void saveHours(ask, theory, practice)}
+                  onCancel={close}
+                />
+              )}
               {completed && (
                 <button
                   type="button"

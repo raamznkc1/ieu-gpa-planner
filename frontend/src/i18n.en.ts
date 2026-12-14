@@ -1074,8 +1074,6 @@ export const EN: Record<string, string> = {
   'Enter: kaydet': 'Enter: save',
   '{code} bu dönem aldığın derslerde değil': '{code} is not one of your current courses',
   'Dönemlerim’de “Alıyorum” olarak işaretle.': 'Mark it “In progress” in My Semesters.',
-  '{code} için önce haftalık ders saatini gir': 'Enter the weekly hours of {code} first',
-  '{code}: bu türde haftalık saat yok': '{code}: no weekly hours of this kind',
   '{n} saat devamsızlık': '{n} h absence',
   '{code}: {name} içinde boş not yeri yok': '{code}: no free score slot in {name}',
   'Bu bileşen yok; oluşturulacak (ağırlığını Not Hesaplayıcı’da gir).': 'This component doesn’t exist yet; it will be created (set its weight in the grade calculator).',
@@ -1086,4 +1084,8 @@ export const EN: Record<string, string> = {
   '{grade} için finalde (kalan notlarda) en az {score} gerekiyor': 'For {grade} you need at least {score} on the final (remaining scores)',
   '{grade} garanti': '{grade} is secured',
   '{grade} artık mümkün değil': '{grade} is no longer possible',
+  '{code} dersini bu dönem alıyor musun?': 'Are you taking {code} this semester?',
+  'Kayıtlı {grade} notu kaldırılır.': 'The saved grade {grade} will be removed.',
+  '{code} haftada kaç saat?': 'How many hours a week is {code}?',
+  'Evet': 'Yes',
 };

@@ -1,6 +1,14 @@
 // Ayrıştırılan komutu insan diliyle anlatır ve mevcut API uçlarıyla kaydeder; her kayıt geri alınabilir.
 import { api } from './api';
-import { formatHours, KIND_LABELS, weekdayOf, parseDate, type AbsenceKind, type AttendanceCourse } from './attendance';
+import {
+  formatHours,
+  KIND_LABELS,
+  weekdayOf,
+  parseDate,
+  type AbsenceKind,
+  type AttendanceCourse,
+  type AttendanceSettings,
+} from './attendance';
 import { EXAM_TYPES, formatDay, splitExams, type Exam } from './exams';
 import {
   COMPONENT_TYPES,
@@ -38,7 +46,25 @@ export interface Preview {
   note?: string;
   route?: Route;
   run?: () => Promise<Undo>;
+  /** Kaydetmeden önce palette içinde sorulacak eksik bilgi. */
+  ask?: Ask;
 }
+
+export type Ask =
+  | { type: 'take'; course: PlanCourse }
+  | { type: 'hours'; course: PlanCourse; settings: AttendanceSettings };
+
+/** Haftalık saati hiç girilmemiş dersin öneri değerleri (devam formundakiyle aynı). */
+const newSettings = (practice: boolean): AttendanceSettings => ({
+  theoryHours: 3,
+  practiceHours: practice ? 2 : 0,
+  weeks: 14,
+  theoryLimit: 70,
+  practiceLimit: 80,
+  theoryAllowance: null,
+  practiceAllowance: null,
+  schedule: [],
+});
 
 type Saving = Extract<Command, { courses: PlanCourse[] }>;
 
@@ -53,18 +79,20 @@ const notCurrent = (key: string, code: string): Preview => ({
 
 function absence(cmd: Extract<Command, { type: 'absence' }>, course: PlanCourse, data: QuickData, key: string): Preview {
   const code = course.courseCode;
-  if (!data.attendance) return loading(key, code);
-  const entry = data.attendance.find((c) => c.courseId === course.id);
-  if (!entry) return notCurrent(key, code);
+  const pending = `${code} · ${day(cmd.date)} · ${t('Devamsızlık')}`;
+  if (course.status !== 'IN_PROGRESS') return { key, title: pending, ask: { type: 'take', course } };
+  const entry = data.attendance?.find((c) => c.courseId === course.id);
+  if (!entry) return loading(key, code);
   const settings = entry.settings;
   if (!settings) {
-    return { key, title: t('{code} için önce haftalık ders saatini gir', { code }), route: 'attendance' };
+    return { key, title: pending, ask: { type: 'hours', course, settings: newSettings(cmd.kind === 'PRACTICE') } };
   }
   const today = settings.schedule.filter((s) => s.day === weekdayOf(parseDate(cmd.date)));
   const onlyPractice = today.length > 0 && today.every((s) => s.kind === 'PRACTICE');
   const kind: AbsenceKind = cmd.kind ?? (onlyPractice || !settings.theoryHours ? 'PRACTICE' : 'THEORY');
   if (!(kind === 'THEORY' ? settings.theoryHours : settings.practiceHours)) {
-    return { key, title: t('{code}: bu türde haftalık saat yok', { code }), route: 'attendance' };
+    // Seçilen türün saati 0: saatler yeniden sorulur
+    return { key, title: pending, ask: { type: 'hours', course, settings } };
   }
   const scheduled = today.filter((s) => s.kind === kind).reduce((sum, s) => sum + s.hours, 0);
   const hours = cmd.hours ?? Math.min(12, scheduled || 1);

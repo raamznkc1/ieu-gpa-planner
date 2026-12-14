@@ -154,17 +154,6 @@ test('misafir hızlı komutla devamsızlık ve hedef kaydeder', async ({ page, v
   await test.step('mühendislik programı seçimi', () =>
     startAsGuest(page, 'Lisans', 'Mühendislik ve Bilgisayar Bilimleri Fakültesi', 'Bilgisayar Mühendisliği'));
 
-  await test.step('CE 323 bu dönem alınıyor, haftada 3 saat', async () => {
-    expect(await open('Dönemlerim')).toBe(true);
-    await page.getByLabel('CE 323 durumu').selectOption('IN_PROGRESS');
-    await page.waitForLoadState('networkidle');
-    expect(await open('Devamsızlık')).toBe(true);
-    const form = page.getByRole('form', { name: 'CE 323 devam ayarları' });
-    await form.getByLabel('Haftalık teorik saat').fill('3');
-    await form.getByRole('button', { name: 'Kaydet' }).click();
-    await expect(form).toBeHidden();
-  });
-
   /** Komut çubuğunu açar (telefonda yüzen düğme), komutu yazar, önizlemeyi görüp Enter ile kaydeder. */
   async function command(text: string, preview: RegExp) {
     if (phone) await page.getByRole('button', { name: 'Hızlı komut' }).click();
@@ -177,9 +166,18 @@ test('misafir hızlı komutla devamsızlık ve hedef kaydeder', async ({ page, v
     await expect(page.getByRole('status').filter({ hasText: 'Kaydedildi' })).toBeVisible();
   }
 
-  await test.step('ce323 gitmedim', async () => {
-    await command('ce323 gitmedim', /CE 323 · .* · 1 saat devamsızlık \(Teorik\)/);
-    await expect(page.getByRole('status').filter({ hasText: 'Kaydedildi' })).toContainText('CE 323');
+  await test.step('ce323 gitmedim: ders durumu ve haftalık saat çubukta sorulur', async () => {
+    if (phone) await page.getByRole('button', { name: 'Hızlı komut' }).click();
+    else await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Ara' });
+    await dialog.getByRole('combobox').fill('ce323 gitmedim');
+    await dialog.getByRole('button', { name: 'Evet' }).click();
+    const form = dialog.getByRole('form', { name: 'CE 323 haftada kaç saat?' });
+    await expect(form.getByLabel('Teorik')).toHaveValue('3');
+    await form.getByRole('button', { name: 'Kaydet' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('status').filter({ hasText: 'Kaydedildi' })).toContainText('1 saat devamsızlık');
+    expect(await open('Devamsızlık')).toBe(true);
     await check('hızlı komut Devamsızlık');
   });
 
