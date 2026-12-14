@@ -27,8 +27,8 @@ describe('biçimlendirme', () => {
 });
 
 describe('groupBySemester', () => {
-  it('1–8. dönemler her zaman, ek dönemler yalnızca dersi varsa listelenir', () => {
-    const groups = groupBySemester([planCourse({ id: 1, semester: 1 }), planCourse({ id: 2, semester: 3 })]);
+  it('istenen döneme kadar hepsi, sonrası yalnızca dersi varsa listelenir', () => {
+    const groups = groupBySemester([planCourse({ id: 1, semester: 1 }), planCourse({ id: 2, semester: 3 })], 8);
     expect(groups.map((g) => g.semester)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(groups[0].courses).toHaveLength(1);
     expect(groups[1].courses).toHaveLength(0);

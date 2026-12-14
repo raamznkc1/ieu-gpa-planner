@@ -1,6 +1,6 @@
 import { formatPercent, t } from '../i18n';
 import type { ReactNode } from 'react';
-import { estimateGraduation, inProgress } from '../academic';
+import { estimateGraduation, inProgress, requiredEcts } from '../academic';
 import { usePlanData } from '../planData';
 import { graduationProgress, type Plan } from '../types';
 import { RouteLink } from './RouteLink';
@@ -9,7 +9,7 @@ import { RouteLink } from './RouteLink';
 /** Mezuniyet ilerlemesi: AKTS çubuğu, kalan ve tahmini mezuniyet. */
 export function GraduationCard({ plan, showLink = true }: { plan: Plan; showLink?: boolean }) {
   const { summary } = usePlanData();
-  const required = summary?.requiredEcts ?? 240;
+  const required = requiredEcts(plan, summary);
   const completed = summary?.completedEcts ?? 0;
   const current = inProgress(plan);
   const progress = graduationProgress(completed, current.ects, required);

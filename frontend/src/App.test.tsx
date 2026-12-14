@@ -39,7 +39,7 @@ describe('App', () => {
     vi.spyOn(api, 'register').mockResolvedValue({ message: 'Kod gönderildi' });
     vi.spyOn(api, 'verifyEmail').mockResolvedValue({ token: 't', email: 'ayse@std.ieu.edu.tr' });
     vi.spyOn(api, 'getPlan').mockResolvedValue(null);
-    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, terms: [] });
+    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, termCount: 8, terms: [] });
     vi.spyOn(api, 'listCurricula').mockResolvedValue([]);
     const pages = () => vi.mocked(api.trackView).mock.calls.map((c) => c[0]);
     render(<App />);
@@ -69,7 +69,7 @@ describe('App', () => {
     vi.spyOn(api, 'register').mockResolvedValue({ message: 'Kod gönderildi' });
     vi.spyOn(api, 'verifyEmail').mockResolvedValue({ token: 't', email: 'ayse@std.ieu.edu.tr' });
     vi.spyOn(api, 'getPlan').mockResolvedValue(null);
-    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, terms: [] });
+    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, termCount: 8, terms: [] });
     vi.spyOn(api, 'listCurricula').mockResolvedValue([]);
     render(<App />);
 
@@ -96,7 +96,7 @@ describe('App', () => {
     vi.spyOn(api, 'register').mockResolvedValue({ message: 'Kod gönderildi' });
     const verify = vi.spyOn(api, 'verifyEmail').mockResolvedValue({ token: 't', email: 'ayse@std.ieu.edu.tr' });
     vi.spyOn(api, 'getPlan').mockResolvedValue(null);
-    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, terms: [] });
+    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, termCount: 8, terms: [] });
     vi.spyOn(api, 'listCurricula').mockResolvedValue([]);
     render(<App />);
 
@@ -160,7 +160,7 @@ describe('App', () => {
     window.history.replaceState(null, '', '/?sifirla=1&email=ali%40std.ieu.edu.tr&kod=123456');
     const reset = vi.spyOn(api, 'resetPassword').mockResolvedValue({ token: 't2', email: 'ali@std.ieu.edu.tr' });
     vi.spyOn(api, 'getPlan').mockResolvedValue(null);
-    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, terms: [] });
+    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, termCount: 8, terms: [] });
     vi.spyOn(api, 'listCurricula').mockResolvedValue([]);
     render(<App />);
 
@@ -178,7 +178,7 @@ describe('App', () => {
     localStorage.setItem('ieu-gpa-token', 'eski');
     localStorage.setItem('ieu-gpa-email', 'ali@std.ieu.edu.tr');
     vi.spyOn(api, 'getPlan').mockResolvedValue(null);
-    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, terms: [] });
+    vi.spyOn(api, 'gpa').mockResolvedValue({ cumulativeGpa: null, countedEcts: 0, completedEcts: 0, requiredEcts: 240, termCount: 8, terms: [] });
     vi.spyOn(api, 'listCurricula').mockResolvedValue([]);
     const change = vi.spyOn(api, 'changePassword').mockResolvedValue({ token: 'yeni', email: 'ali@std.ieu.edu.tr' });
     const logoutAll = vi.spyOn(api, 'logoutAll').mockResolvedValue(undefined);

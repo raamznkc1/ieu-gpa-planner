@@ -380,8 +380,8 @@ export const EN: Record<string, string> = {
   'Telefonda da aynı kolaylık.': 'Just as easy on your phone.',
   'Üç adımda hazır': 'Ready in three steps',
   'Bölümünü seç': 'Pick your department',
-  'Mühendislik Fakültesi’nin 11 bölümü; 8 dönemlik dersler resmi müfredattan gelir.':
-    'All 11 departments of the Faculty of Engineering; the 8 semesters of courses come from the official curriculum.',
+  'Mühendislik Fakültesi’nin 11 bölümü; dönem dersleri resmi müfredattan gelir.':
+    'All 11 departments of the Faculty of Engineering; semester courses come from the official curriculum.',
   'Notlarını getir': 'Bring in your grades',
   'Transkriptini yükle ya da her ders için "Aldım / Alıyorum" seçip notunu gir.':
     'Upload your transcript, or mark each course "Taken / In progress" and enter your grade.',
@@ -596,8 +596,8 @@ export const EN: Record<string, string> = {
   'Planımı oluştur': 'Create my plan',
   'Bölüm ya da müfredat değişirse plandaki tüm ders durumları ve notlar silinir. Devam edilsin mi?':
     'Changing the department or curriculum deletes all course statuses and grades in your plan. Continue?',
-  'Bölümünü ve müfredat yılını seç; 8 dönemlik dersler otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum" ya da "Almadım" seçip notlarını gir.':
-    'Pick your department and curriculum year to load 8 semesters of courses. Then mark each course "Taken", "In progress" or "Not taken" and enter your grades.',
+  'Bölümünü ve müfredat yılını seç; dönem dersleri otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum" ya da "Almadım" seçip notlarını gir.':
+    'Pick your department and curriculum year to load your semester courses. Then mark each course "Taken", "In progress" or "Not taken" and enter your grades.',
   '2025 ve sonrası': '2025 and later',
   '2025 öncesi (2020–2024)': 'Before 2025 (2020–2024)',
 

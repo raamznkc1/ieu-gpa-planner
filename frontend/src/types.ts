@@ -18,8 +18,10 @@ export interface GpaSummary {
   countedEcts: number;
   /** Geçilen derslerin AKTS'si (her dersin en son alınışı; AA–DD, S, EX). */
   completedEcts: number;
-  /** Mezuniyet için gereken AKTS (240). */
+  /** Mezuniyet için gereken AKTS: müfredatın resmi toplamı (plan yoksa 0). */
   requiredEcts: number;
+  /** Müfredatın dönem sayısı (plan yoksa 0). */
+  termCount: number;
   terms: SemesterGpa[];
 }
 
@@ -239,11 +241,11 @@ export function courseNotes(courses: PlanCourse[]): Map<number, string> {
 }
 
 /**
- * Plan dersleri dönemlere göre; 1–8 her zaman vardır, ek dönemler (9+) dersi varsa ya da
+ * Plan dersleri dönemlere göre; müfredatın dönemleri (satırlardan) her zaman vardır, ek dönemler dersi varsa ya da
  * {@code minLast} ile istendiyse.
  */
-export function groupBySemester(courses: PlanCourse[], minLast = 8): { semester: number; courses: PlanCourse[] }[] {
-  const last = Math.max(8, minLast, ...courses.map((c) => c.semester));
+export function groupBySemester(courses: PlanCourse[], minLast = 0): { semester: number; courses: PlanCourse[] }[] {
+  const last = Math.max(minLast, ...courses.map((c) => c.semester));
   return Array.from({ length: last }, (_, i) => i + 1).map((semester) => ({
     semester,
     courses: courses.filter((c) => c.semester === semester),

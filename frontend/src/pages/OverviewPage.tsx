@@ -1,6 +1,6 @@
 import { formatPercent, t, tn } from '../i18n';
 import type { ReactNode } from 'react';
-import { gpaTrend, gradedTerms, termCards, type TermCard } from '../academic';
+import { gpaTrend, gradedTerms, termCards, type TermCard, requiredEcts } from '../academic';
 import { PageHeader } from '../components/AppShell';
 import { GpaChart } from '../components/GpaChart';
 import { Icon, type IconName } from '../components/icons';
@@ -312,7 +312,7 @@ export function OverviewPage({ plan }: { plan: Plan }) {
   const { summary, me } = usePlanData();
   const firstName = me?.displayName?.trim().split(/\s+/)[0];
   const trend = gpaTrend(summary);
-  const required = summary?.requiredEcts ?? 240;
+  const required = requiredEcts(plan, summary);
   const completed = summary?.completedEcts ?? 0;
   const cards = termCards(plan, summary);
   const graded = gradedTerms(summary);

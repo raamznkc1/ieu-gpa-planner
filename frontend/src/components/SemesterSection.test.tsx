@@ -6,7 +6,7 @@ import { SemesterSection } from './SemesterSection';
 
 function renderSection(termGpa: number | null) {
   render(
-    <SemesterSection
+    <SemesterSection termCount={8}
       semester={3}
       courses={[
         planCourse({ id: 1, semester: 3, courseCode: 'CE 221', ects: 6, status: 'TAKEN', grade: 'BA' }),

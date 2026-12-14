@@ -42,7 +42,7 @@ export function ChooseProgram({ onChosen }: { onChosen?: () => void } = {}) {
       <section className="card">
         <p className="muted mb-4 text-sm">
           {t(
-            'Bölümünü ve müfredat yılını seç; 8 dönemlik dersler otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum" ya da "Almadım" seçip notlarını gir.',
+            'Bölümünü ve müfredat yılını seç; dönem dersleri otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum" ya da "Almadım" seçip notlarını gir.',
           )}
         </p>
         {departments.length > 0 && (

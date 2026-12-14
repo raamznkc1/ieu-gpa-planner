@@ -1,3 +1,4 @@
+import { termCount } from '../academic';
 import { t } from '../i18n';
 import { useEffect } from 'react';
 import { api } from '../api';
@@ -15,7 +16,8 @@ import { ErrorBox } from './shared';
 export function SemestersPage({ plan }: { plan: Plan }) {
   const { summary, catalog, slots, run, lastSemester, setLastSemester } = usePlanData();
   const hash = useHash();
-  const semesters = groupBySemester(plan.courses, lastSemester);
+  const terms = termCount(plan, summary);
+  const semesters = groupBySemester(plan.courses, Math.max(terms, lastSemester));
   const notes = courseNotes(plan.courses);
   const { exams } = useExams();
   // Ders başına en yakın sınav (listenin sonundan başa: en yakın olan en son yazılır)
@@ -40,6 +42,7 @@ export function SemestersPage({ plan }: { plan: Plan }) {
         <div key={semester} id={`donem-${semester}`} className="scroll-mt-24">
           <SemesterSection
             semester={semester}
+            termCount={terms}
             startYear={plan.startYear}
             courses={courses}
           nextExams={nextExams}

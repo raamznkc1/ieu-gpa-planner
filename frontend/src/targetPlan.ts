@@ -1,5 +1,5 @@
 // Hedef GNO sayfasının hesapları; not katsayıları ve GNO kuralı target.ts ile termPicks.ts'ten gelir.
-import { ECTS_PER_TERM } from './academic';
+import { termLoad } from './academic';
 import { t } from './i18n';
 import { GRADE_POINTS, gpaOf, gpaTotals, graduationBase, latestGraded, requirement, termRequirement } from './target';
 import { currentCourses, projectTerm, type PickGrade, type TermPicks } from './termPicks';
@@ -101,7 +101,7 @@ export function countGrades(grades: LetterGrade[]): { grade: LetterGrade; count:
 /**
  * Mezuniyete kadar dönem dönem yol haritası: müfredattaki gerçek dönem AKTS'leriyle (staj hariç) her dönem
  * tutulması gereken ortalama ve onunla dönem sonu GNO. Müfredatta kalan dersler bittiği hâlde AKTS eksikse
- * {@link ECTS_PER_TERM} AKTS'lik ek dönemler eklenir. Hedef güvendeyse ya da mezuniyet tamamsa boş.
+ * {@link termLoad} AKTS'lik ek dönemler eklenir. Hedef güvendeyse ya da mezuniyet tamamsa boş.
  */
 export function targetRoadmap(plan: Plan, summary: GpaSummary | null, target: number): RoadmapTerm[] {
   const rest = graduationBase(plan, summary);
@@ -135,7 +135,7 @@ export function targetRoadmap(plan: Plan, summary: GpaSummary | null, target: nu
     if (size > 0) push(term.semester, Math.min(remaining, size), term.courses);
   }
   let semester = (out.at(-1)?.semester ?? planned.at(-1)?.semester ?? 0) + 1;
-  while (remaining > 0 && semester <= MAX_SEMESTER) push(semester++, Math.min(remaining, ECTS_PER_TERM), []);
+  while (remaining > 0 && semester <= MAX_SEMESTER) push(semester++, Math.min(remaining, termLoad(plan, summary)), []);
   return out;
 }
 

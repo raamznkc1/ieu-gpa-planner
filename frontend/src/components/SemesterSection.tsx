@@ -7,6 +7,8 @@ import { TONE_CLASSES } from './tones';
 
 interface Props {
   semester: number;
+  /** Müfredatın dönem sayısı; sonrası ek dönemdir. */
+  termCount: number;
   /** Planın başlangıç yılı: varsa başlıkta akademik dönem yazar ("2023-24 Güz"). */
   startYear?: number | null;
   courses: PlanCourse[];
@@ -26,12 +28,12 @@ interface Props {
 /** Kartın sol şeridi: her yıl başka renk. */
 const YEAR_STRIPES = ['border-l-orange-500', 'border-l-amber-500', 'border-l-sky-600', 'border-l-slate-700'];
 
-function semesterTitle(semester: number, startYear?: number | null) {
+function semesterTitle(semester: number, extraTerm: boolean, startYear?: number | null) {
   const term = semesterTermLabel(semester, startYear);
   const name = t('{n}. Dönem', { n: semester });
-  const extra = semester > 8 ? ` (${t('ek')})` : '';
+  const extra = extraTerm ? ` (${t('ek')})` : '';
   if (term) return `${name} · ${term}${extra}`;
-  if (semester > 8) return `${name}${extra}`;
+  if (extraTerm) return `${name}${extra}`;
   const year = Math.ceil(semester / 2);
   return `${name} · ${semester % 2 === 1 ? t('{n}. yıl Güz', { n: year }) : t('{n}. yıl Bahar', { n: year })}`;
 }
@@ -39,6 +41,7 @@ function semesterTitle(semester: number, startYear?: number | null) {
 /** Bir dönemin dersleri ve DNO'su. */
 export function SemesterSection({
   semester,
+  termCount,
   startYear,
   courses,
   gpa,
@@ -56,7 +59,8 @@ export function SemesterSection({
   /** Açılma animasyonu bitince taşmaya izin ver (arama listesi kartın dışına sarkabilsin). */
   const [settled, setSettled] = useState(true);
   const bodyId = useId();
-  const stripe = semester <= 8 ? YEAR_STRIPES[Math.ceil(semester / 2) - 1] : 'border-l-slate-400';
+  const extraTerm = semester > termCount;
+  const stripe = extraTerm ? 'border-l-slate-400' : YEAR_STRIPES[Math.ceil(semester / 2) - 1];
 
   function toggle() {
     setSettled(false);
@@ -87,7 +91,7 @@ export function SemesterSection({
             >
               ▶
             </span>
-            {semesterTitle(semester, startYear)}
+            {semesterTitle(semester, extraTerm, startYear)}
           </button>
         </h3>
         <span className="muted text-sm">

@@ -9,8 +9,21 @@ import {
   type SemesterGpa,
 } from './types';
 
-/** Tahmini mezuniyet hesabında bir dönemde alınan AKTS (İEÜ lisans programlarında dönem başına 30). */
-export const ECTS_PER_TERM = 30;
+/** Mezuniyet için gereken AKTS: sunucudaki özet; henüz gelmediyse plandaki müfredat satırlarının toplamı. */
+export function requiredEcts(plan: Plan, summary: GpaSummary | null): number {
+  return summary?.requiredEcts || plan.courses.filter((c) => c.curriculumRow).reduce((sum, c) => sum + c.ects, 0);
+}
+
+/** Müfredatın dönem sayısı. */
+export function termCount(plan: Plan, summary: GpaSummary | null): number {
+  return summary?.termCount || Math.max(0, ...plan.courses.filter((c) => c.curriculumRow).map((c) => c.semester));
+}
+
+/** Müfredatın dönem başına ortalama AKTS'si (tahminlerde bir dönemde alınan yük). */
+export function termLoad(plan: Plan, summary: GpaSummary | null): number {
+  const terms = termCount(plan, summary);
+  return (terms && Math.round(requiredEcts(plan, summary) / terms)) || 30;
+}
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
@@ -103,18 +116,18 @@ export interface GraduationEstimate {
   done: boolean;
   /** Mezuniyetin beklendiği plan dönemi. */
   semester: number | null;
-  /** "2028 Bahar" ya da (yıl bilinmiyorsa) "8. dönem sonu". */
+  /** "2028 Bahar" ya da (yıl bilinmiyorsa) "{n}. dönem sonu". */
   label: string;
   /** Şu an alınanlardan sonra kalan AKTS. */
   remainingAfterCurrent: number;
 }
 
 /**
- * Tahmini mezuniyet dönemi: bu dönem alınan dersler geçilirse kalan AKTS, her dönem {@link ECTS_PER_TERM} AKTS
+ * Tahmini mezuniyet dönemi: bu dönem alınan dersler geçilirse kalan AKTS, her dönem {@link termLoad} AKTS
  * alınarak tamamlanır. Kaba bir tahmindir: ön koşullar ve dersin hangi dönemde açıldığı hesaba katılmaz.
  */
 export function estimateGraduation(plan: Plan, summary: GpaSummary | null): GraduationEstimate {
-  const required = summary?.requiredEcts ?? 240;
+  const required = requiredEcts(plan, summary);
   const completed = summary?.completedEcts ?? 0;
   const current = inProgress(plan);
   if (completed >= required) {
@@ -123,7 +136,7 @@ export function estimateGraduation(plan: Plan, summary: GpaSummary | null): Grad
   const remainingAfterCurrent = Math.max(0, required - completed - current.ects);
   const lastGraded = gradedTerms(summary).at(-1)?.semester ?? 0;
   const base = current.semester ?? lastGraded;
-  const semester = Math.max(1, base + Math.ceil(remainingAfterCurrent / ECTS_PER_TERM));
+  const semester = Math.max(1, base + Math.ceil(remainingAfterCurrent / termLoad(plan, summary)));
   return {
     done: false,
     semester,

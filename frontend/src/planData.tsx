@@ -72,7 +72,7 @@ export function PlanDataProvider({ children }: { children: ReactNode }) {
   const [catalog, setCatalog] = useState<CatalogCourse[]>([]);
   const [slots, setSlots] = useState<SlotData | undefined>(undefined);
   const [me, setMe] = useState<Me | null>(null);
-  const [lastSemester, setLastSemesterState] = useState(8);
+  const [lastSemester, setLastSemesterState] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {

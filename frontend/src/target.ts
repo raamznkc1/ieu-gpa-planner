@@ -1,4 +1,5 @@
 // Hedef GNO hesabı: hedefe ulaşmak için gereken ortalama (sunucudaki GpaCalculator kuralıyla aynı temel)
+import { requiredEcts } from './academic';
 import { useSyncExternalStore } from 'react';
 import { api } from './api';
 import type { Me } from './planData';
@@ -95,7 +96,7 @@ export function termRequirement(plan: Plan, target: number): Requirement | null 
  * alınacağı için temele katılmaz; kalan AKTS = gereken − tamamlanan. Mezuniyet tamamsa null.
  */
 export function graduationBase(plan: Plan, summary: GpaSummary | null): { base: Totals; remaining: number } | null {
-  const required = summary?.requiredEcts ?? 240;
+  const required = requiredEcts(plan, summary);
   // Henüz geçilmemiş stajlar nota dönüşmez: ortalaması hesaplanan AKTS'den düşülür
   const ungraded = plan.courses
     .filter((c) => !isGraded(c) && !(c.status === 'TAKEN' && c.grade === 'S'))

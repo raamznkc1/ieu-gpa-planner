@@ -1,4 +1,4 @@
-import { estimateGraduation, inProgress } from '../academic';
+import { estimateGraduation, inProgress, requiredEcts } from '../academic';
 import { formatPercent, t } from '../i18n';
 import { usePlanData } from '../planData';
 import { graduationProgress, type Plan } from '../types';
@@ -7,7 +7,7 @@ import { DonutRing } from './DonutRing';
 /** Genel Bakış'ın sağ sütunundaki mezuniyet halkası: tamamlanan, bu dönem alınan ve kalan AKTS. */
 export function GraduationRingCard({ plan }: { plan: Plan }) {
   const { summary } = usePlanData();
-  const required = summary?.requiredEcts ?? 240;
+  const required = requiredEcts(plan, summary);
   const completed = Math.min(required, summary?.completedEcts ?? 0);
   const taking = inProgress(plan).ects;
   const progress = graduationProgress(completed, taking, required);

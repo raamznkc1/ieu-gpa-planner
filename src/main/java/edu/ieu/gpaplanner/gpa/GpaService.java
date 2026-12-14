@@ -54,8 +54,9 @@ public class GpaService {
         });
 
         GpaCalculator.Result overall = GpaCalculator.cumulativeGpa(soFar);
+        PlanService.Requirements required = planService.requirements();
         return new GpaSummary(overall.gpa(), overall.countedEcts(), GpaCalculator.completedEcts(soFar),
-                GpaSummary.REQUIRED_ECTS, perSemester);
+                required.ects(), required.termCount(), perSemester);
     }
 
     /**

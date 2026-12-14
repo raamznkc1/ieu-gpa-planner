@@ -39,6 +39,7 @@ export const sampleSummary: GpaSummary = {
   countedEcts: 18,
   completedEcts: 18,
   requiredEcts: 240,
+  termCount: 8,
   terms: [
     { semester: 1, label: '1. Dönem', termGpa: 3.5, termEcts: 12, cumulativeGpa: 3.5 },
     { semester: 2, label: '2. Dönem', termGpa: 2.5, termEcts: 6, cumulativeGpa: 3.17 },

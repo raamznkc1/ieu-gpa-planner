@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,9 +36,9 @@ class CurriculumLoaderTest {
         for (Department d : departments.findAll()) {
             assertThat(d.getCurricula()).extracting(Curriculum::getCode).containsExactly("2025", "2020");
             for (Curriculum c : d.getCurricula()) {
-                assertThat(c.getCourses()).extracting(CurriculumCourse::getSemester)
-                        .containsOnly(1, 2, 3, 4, 5, 6, 7, 8)
-                        .contains(1, 2, 3, 4, 5, 6, 7, 8);
+                int terms = d.getLevel() == Level.ON_LISANS ? 4 : 8;
+                assertThat(c.getCourses().stream().map(CurriculumCourse::getSemester).distinct())
+                        .containsExactlyInAnyOrderElementsOf(IntStream.rangeClosed(1, terms).boxed().toList());
                 int sum = c.getCourses().stream().mapToInt(CurriculumCourse::getEcts).sum();
                 assertThat(sum).isEqualTo(c.getTotalEcts());
             }

@@ -31,7 +31,7 @@ const FEATURES: { icon: IconName; title: string; text: string }[] = [
 ];
 
 const STEPS: { title: string; text: string }[] = [
-  { title: 'Bölümünü seç', text: 'Mühendislik Fakültesi’nin 11 bölümü; 8 dönemlik dersler resmi müfredattan gelir.' },
+  { title: 'Bölümünü seç', text: 'Mühendislik Fakültesi’nin 11 bölümü; dönem dersleri resmi müfredattan gelir.' },
   { title: 'Notlarını getir', text: 'Transkriptini yükle ya da her ders için "Aldım / Alıyorum" seçip notunu gir.' },
   { title: 'Planını gör', text: 'DNO, GNO, hedefler ve mezuniyet durumu İEÜ kurallarıyla anında hesaplanır.' },
 ];

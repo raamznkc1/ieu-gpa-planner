@@ -56,7 +56,7 @@ class GpaControllerTest {
                 .andExpect(jsonPath("$.cumulativeGpa").isEmpty())
                 .andExpect(jsonPath("$.countedEcts").value(0))
                 .andExpect(jsonPath("$.completedEcts").value(0))
-                .andExpect(jsonPath("$.requiredEcts").value(240))
+                .andExpect(jsonPath("$.requiredEcts").value(0))
                 .andExpect(jsonPath("$.terms", hasSize(0)));
     }
 
@@ -98,6 +98,7 @@ class GpaControllerTest {
                 // geçilen: SE 115 (6) + MATH 153 tekrarı (6)
                 .andExpect(jsonPath("$.completedEcts").value(12))
                 .andExpect(jsonPath("$.requiredEcts").value(240))
+                .andExpect(jsonPath("$.termCount").value(8))
                 // 1. dönem DNO'su FF ile kalır: (0*6 + 3.0*6)/12 = 1.50
                 .andExpect(jsonPath("$.terms[0].termGpa").value(1.5))
                 .andExpect(jsonPath("$.terms[0].cumulativeGpa").value(1.5))

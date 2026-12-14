@@ -58,6 +58,29 @@ public class PlanService {
         return plans.findByOwner(currentUser.get()).map(StudyPlan::getCourses).map(List::copyOf).orElse(List.of());
     }
 
+    /** Mezuniyet koşulu: gereken AKTS ve dönem sayısı. */
+    public record Requirements(int ects, int termCount) {
+    }
+
+    /**
+     * Planın müfredatından; müfredat verisi artık yoksa plandaki müfredat satırlarından. Plan yoksa sıfır.
+     */
+    @Transactional(readOnly = true)
+    public Requirements requirements() {
+        StudyPlan plan = plans.findByOwner(currentUser.get()).orElse(null);
+        if (plan == null) {
+            return new Requirements(0, 0);
+        }
+        Curriculum curriculum = findCurriculum(plan);
+        if (curriculum != null) {
+            int terms = curriculum.getCourses().stream().mapToInt(CurriculumCourse::getSemester).max().orElse(0);
+            return new Requirements(curriculum.getTotalEcts(), terms);
+        }
+        List<PlanCourse> rows = plan.getCourses().stream().filter(PlanCourse::isCurriculumRow).toList();
+        return new Requirements(rows.stream().mapToInt(PlanCourse::getEcts).sum(),
+                rows.stream().mapToInt(PlanCourse::getSemester).max().orElse(0));
+    }
+
     /**
      * Bölüm ve programı seçer. Plan yoksa ya da program değiştiyse, plan müfredatın tüm dersleriyle
      * ("Almadım" durumunda) yeniden kurulur; aynı program yeniden seçilirse hiçbir şey değişmez.
