@@ -148,3 +148,44 @@ test('misafir ön lisans planı açar', async ({ page, viewport }, testInfo) => 
     await check('önlisans Mezuniyet Takibi');
   });
 });
+
+test('misafir hızlı komutla devamsızlık ve hedef kaydeder', async ({ page, viewport }, testInfo) => {
+  const { phone, check, open } = helpers(page, viewport!, testInfo);
+  await test.step('mühendislik programı seçimi', () =>
+    startAsGuest(page, 'Lisans', 'Mühendislik ve Bilgisayar Bilimleri Fakültesi', 'Bilgisayar Mühendisliği'));
+
+  await test.step('CE 323 bu dönem alınıyor, haftada 3 saat', async () => {
+    expect(await open('Dönemlerim')).toBe(true);
+    await page.getByLabel('CE 323 durumu').selectOption('IN_PROGRESS');
+    await page.waitForLoadState('networkidle');
+    expect(await open('Devamsızlık')).toBe(true);
+    const form = page.getByRole('form', { name: 'CE 323 devam ayarları' });
+    await form.getByLabel('Haftalık teorik saat').fill('3');
+    await form.getByRole('button', { name: 'Kaydet' }).click();
+    await expect(form).toBeHidden();
+  });
+
+  /** Komut çubuğunu açar (telefonda yüzen düğme), komutu yazar, önizlemeyi görüp Enter ile kaydeder. */
+  async function command(text: string, preview: RegExp) {
+    if (phone) await page.getByRole('button', { name: 'Hızlı komut' }).click();
+    else await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Ara' });
+    await dialog.getByRole('combobox').fill(text);
+    await expect(dialog.getByRole('option', { name: preview })).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('status').filter({ hasText: 'Kaydedildi' })).toBeVisible();
+  }
+
+  await test.step('ce323 gitmedim', async () => {
+    await command('ce323 gitmedim', /CE 323 · .* · 1 saat devamsızlık \(Teorik\)/);
+    await expect(page.getByRole('status').filter({ hasText: 'Kaydedildi' })).toContainText('CE 323');
+    await check('hızlı komut Devamsızlık');
+  });
+
+  await test.step('hedef 3.5', async () => {
+    await command('hedef 3.5', /Hedef GNO: 3,50/);
+    expect(await open('Hedef GNO')).toBe(true);
+    await expect(page.locator('[data-tour="target-input"]').getByRole('textbox').first()).toHaveValue(/3[,.]50?/);
+  });
+});
