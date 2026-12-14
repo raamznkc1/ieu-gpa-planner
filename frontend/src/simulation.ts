@@ -66,6 +66,15 @@ export function buildTerms(plan: Plan): SimTerm[] {
   return terms;
 }
 
+/** Kayıtlı senaryodaki S/U bilgisi eskimiş olabilir: plandaki dersler için plandaki geçerlidir. */
+export function syncGraded(terms: SimTerm[], plan: Plan): SimTerm[] {
+  const graded = new Map(plan.courses.map((c) => [c.courseCode, isGraded(c)]));
+  return terms.map((term) => ({
+    ...term,
+    courses: term.courses.map((c) => ({ ...c, graded: graded.get(c.courseCode) ?? c.graded })),
+  }));
+}
+
 /** Tekrar alınabilecek (DD, DC, FD, FF, NA) en son notlu dersler. */
 export function retakeOptions(plan: Plan): { courseCode: string; courseName: string; ects: number; grade: LetterGrade }[] {
   return latestGraded(plan.courses)
@@ -141,7 +150,7 @@ export function applyRows(
         courseName: known?.courseName ?? '',
         ects: row.ects,
         grade: row.grade,
-        graded: true,
+        graded: known ? isGraded(known) : true,
         retake: known?.status === 'TAKEN',
       });
     }

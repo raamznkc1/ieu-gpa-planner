@@ -14,6 +14,7 @@ import {
   removeCourse,
   serializeTerms,
   simTermName,
+  syncGraded,
   toRequest,
   updateCourse,
   type SimCourse,
@@ -129,7 +130,7 @@ export function Simulator({ plan, catalog, onSimulate, initialRows, initialSemes
     const s = saved.find((x) => String(x.id) === id);
     const loaded = s && parseTerms(s.data);
     if (!s || !loaded) return;
-    setTerms(loaded);
+    setTerms(syncGraded(loaded, plan));
     setName(s.name);
     setNote(null);
   }

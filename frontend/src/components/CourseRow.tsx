@@ -39,6 +39,9 @@ const STATUSES: PlanStatus[] = ['TAKEN', 'IN_PROGRESS', 'NOT_TAKEN'];
 
 const CELL = 'px-2 py-2.5 align-middle max-md:p-0';
 
+/** Ders adına bakılarak S/U sayılmış olabilecek stajlar. */
+const INTERNSHIP = /internship|summer training|staj/i;
+
 const STATUS_STYLES: Record<PlanStatus, string> = {
   TAKEN:
     'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700/70 dark:bg-emerald-500/10 dark:text-emerald-300',
@@ -51,6 +54,7 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
   const label = course.courseCode;
   const expected = useSavedPick(course.courseCode);
   const [retakeTo, setRetakeTo] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const canRetake =
     onRetake != null &&
     course.status === 'TAKEN' &&
@@ -85,6 +89,9 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
       <td className={`${CELL} max-md:[grid-area:name]`}>
         <span className={dim}>{course.courseName}</span>
         {course.status === 'IN_PROGRESS' && exam && <ExamBadge exam={exam} />}
+        {!isGraded(course) && INTERNSHIP.test(course.courseName) && (
+          <div className="muted text-xs">{t('S/U sayılıyor; harf notluysa ⋯ menüsünden değiştir.')}</div>
+        )}
         {note && <div className="text-xs font-medium text-amber-600 dark:text-amber-400">{note}</div>}
         {course.curriculumRow && course.editable && (
           <SlotChooser
@@ -182,6 +189,25 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
               {t('Vazgeç')}
             </button>
           </span>
+        )}
+        <button
+          type="button"
+          className="btn ml-2 px-2.5 py-1 text-xs max-md:ml-0"
+          aria-label={t('{code} ders seçenekleri', { code: label })}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          <span aria-hidden="true">⋯</span>
+        </button>
+        {menuOpen && (
+          <label className="ml-auto mt-2 flex w-max max-w-44 items-start gap-2 whitespace-normal text-left text-xs font-medium motion-safe:animate-pop max-md:ml-0">
+            <input
+              type="checkbox"
+              checked={!isGraded(course)}
+              onChange={(e) => onUpdate({ status: course.status, grade: course.grade, passFail: e.target.checked })}
+            />
+            {t('Bu ders S/U ile notlanıyor')}
+          </label>
         )}
         {onDelete && (
           <button className="btn-danger ml-3" aria-label={t('{code} sil', { code: label })} onClick={onDelete}>

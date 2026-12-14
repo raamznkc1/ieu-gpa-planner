@@ -145,6 +145,8 @@ export function semesterTermLabel(semester: number, startYear: number | null | u
 export interface PlanCourseUpdate {
   status: PlanStatus;
   grade?: LetterGrade | null;
+  /** "Bu ders S/U ile notlanıyor" seçimi; gönderilmezse aynen kalır. */
+  passFail?: boolean;
   courseCode?: string;
   courseName?: string;
   ects?: number;

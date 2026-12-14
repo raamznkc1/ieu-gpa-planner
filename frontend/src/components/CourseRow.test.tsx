@@ -154,3 +154,29 @@ describe('CourseRow', () => {
     expect(screen.queryByRole('button', { name: 'Ders seç' })).not.toBeInTheDocument();
   });
 });
+
+describe('CourseRow S/U seçeneği', () => {
+  const openMenu = () => userEvent.click(screen.getByLabelText('SE 115 ders seçenekleri'));
+  const toggle = () => screen.getByRole('checkbox', { name: 'Bu ders S/U ile notlanıyor' });
+
+  it('menüden açılır ve seçimi gönderir', async () => {
+    const onUpdate = renderRow(course({ status: 'TAKEN', grade: 'BB' }));
+    await openMenu();
+    expect(toggle()).not.toBeChecked();
+    await userEvent.click(toggle());
+    expect(onUpdate).toHaveBeenCalledWith({ status: 'TAKEN', grade: 'BB', passFail: true });
+  });
+
+  it('S/U derste işaretlidir ve kapatılabilir', async () => {
+    const onUpdate = renderRow(course({ status: 'TAKEN', grade: 'S', graded: false }));
+    await openMenu();
+    expect(toggle()).toBeChecked();
+    await userEvent.click(toggle());
+    expect(onUpdate).toHaveBeenCalledWith({ status: 'TAKEN', grade: 'S', passFail: false });
+  });
+
+  it('S/U sayılan stajda ipucu gösterir', () => {
+    renderRow(course({ courseName: 'Internship (4 weeks)', graded: false }));
+    expect(screen.getByText(/harf notluysa/)).toBeInTheDocument();
+  });
+});
