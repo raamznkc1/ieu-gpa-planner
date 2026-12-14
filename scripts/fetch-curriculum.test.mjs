@@ -50,3 +50,16 @@ test('reports a wrong term total and an empty elective pool', () => {
     const [only] = buildVariants(parseSections(table('1. Year Fall Semester', [row('ELEC 001', 'Elective', 5)], 6)));
     assert.equal(only.problems.length, 2);
 });
+
+test('offers every area elective list when the terms are not split by area', () => {
+    const html = [
+        table('1. Year Fall Semester', [row('ELEC 001', 'Elective', 30)], 30),
+        table('FINANCE - Elective Courses', [row('AA 300', 'Shared', 5), row('AA 301', 'Finance', 5)]),
+        table('TRADE - Elective Courses', [row('AA 300', 'Shared', 5), row('AA 302', 'Trade', 5)]),
+    ].join('');
+    const [only] = buildVariants(parseSections(html));
+
+    assert.deepEqual(only.problems, []);
+    assert.deepEqual(only.pools.map((p) => p.name), ['Elective Courses']);
+    assert.deepEqual(only.pools[0].courses.map((c) => c.code), ['AA 300', 'AA 301', 'AA 302']);
+});

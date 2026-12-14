@@ -198,14 +198,31 @@ export function areaName(title) {
     return { name, slug };
 }
 
+/** Aynı anahtarlı havuzları tek havuzda birleştirir (ders tekrarı olmadan). */
+function mergePools(pools) {
+    const merged = new Map();
+    for (const pool of pools) {
+        const target = merged.get(pool.key);
+        if (!target) {
+            merged.set(pool.key, { ...pool, name: pool.area ? 'Elective Courses' : pool.name, area: null });
+            continue;
+        }
+        const known = new Set(target.courses.map((c) => c.code));
+        target.courses = [...target.courses, ...pool.courses.filter((c) => !known.has(c.code))];
+    }
+    return [...merged.values()];
+}
+
 /**
  * Tablolardan alan başına bir müfredat (alan yoksa tek). Alan müfredatı: o alanın dönem tabloları,
- * alanın kapsamadığı dönemlerde ortak tablolar; seçmeli havuzu alanınki (yoksa ortak).
+ * alanın kapsamadığı dönemlerde ortak tablolar; seçmeli havuzu alanınki (yoksa ortak). Dönem
+ * tabloları alana ayrılmamışsa alan adlı seçmeli listelerin hepsi birlikte sunulur.
  */
 export function buildVariants(sections, extraPools = [], where = '') {
     const semesterSections = sections.map((s) => ({ ...s, sem: semesterOf(s.title) })).filter((s) => s.sem);
-    const allPools = [...collectPools(sections, where), ...extraPools];
     const areas = [...new Set(semesterSections.map((s) => s.sem.area).filter(Boolean))];
+    const collected = [...collectPools(sections, where), ...extraPools];
+    const allPools = areas.length ? collected : mergePools(collected);
     return (areas.length ? areas : [null]).map((area) => {
         const own = new Set(semesterSections.filter((s) => area && s.sem.area === area).map((s) => s.sem.semester));
         const used = semesterSections
