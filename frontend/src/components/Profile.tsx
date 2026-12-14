@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { ApiError } from '../api';
 import { passwordStrength } from '../password';
 import { initials } from './AppShell';
+import { DataExport } from './DataExport';
 import { Passkeys } from './Passkeys';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 
@@ -20,7 +21,6 @@ interface Props {
   onLogoutAll: () => Promise<void>;
 }
 
-/** Profil: e-posta, şifre değiştirme, çıkış ve bütün cihazlardan çıkış. */
 /** İsteğe bağlı ad: selamlamada ve menüde görünür. */
 function DisplayNameForm({ initial, onSave }: { initial: string; onSave: (name: string | null) => Promise<void> }) {
   const [name, setName] = useState(initial);
@@ -73,7 +73,7 @@ function DisplayNameForm({ initial, onSave }: { initial: string; onSave: (name: 
   );
 }
 
-export function Profile({ email, displayName, onSaveName, onChangePassword, onLogout, onLogoutAll }: Props) {
+/** Profil: e-posta, şifre değiştirme, çıkış, veri indirme ve hesap silme. */
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -204,6 +204,9 @@ export function Profile({ email, displayName, onSaveName, onChangePassword, onLo
           {t('Telefonunda ya da ortak bir bilgisayarda açık kalan oturumların varsa "Tüm cihazlardan çık" hepsini kapatır.')}
         </p>
       </section>
+
+      <DataExport />
+
     </div>
   );
 }

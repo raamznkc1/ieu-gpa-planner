@@ -225,6 +225,9 @@ export interface StatsSummary {
   pages: { page: string; views: number }[];
 }
 
+/** Hesap silerken kimlik kanıtı: biri yeter. */
+export type DeleteProof = { password: string } | { code: string } | { credential: AuthenticationResponseJSON };
+
 export const api = {
   siteInfo: () => request<SiteInfo>('/site', {}, true),
   /** Giriş gerekmez; token gönderilmez. */
@@ -284,6 +287,25 @@ export const api = {
     if (!res.ok) throw new ApiError(t('İstek başarısız ({status})', { status: res.status }), res.status);
     return res.blob();
   },
+  /** "Verilerimi indir": dosya adı sunucudan gelir. */
+  exportData: async (format: 'json' | 'csv') => {
+    const res = await fetch(`/api/account/export${format === 'csv' ? '.csv' : ''}`, {
+      headers: { Authorization: `Bearer ${loadSession()?.token}` },
+    });
+    if (!res.ok) {
+      const problem = await res.json().catch(() => null);
+      const message = problem?.detail
+        ? translateServerMessage(problem.detail)
+        : t('İstek başarısız ({status})', { status: res.status });
+      throw new ApiError(message, res.status);
+    }
+    const name = /filename="?([^";]+)/.exec(res.headers.get('Content-Disposition') ?? '')?.[1];
+    return { blob: await res.blob(), name: name ?? `ieugpa-verilerim.${format}` };
+  },
+  deletePasskeyOptions: () =>
+    request<PublicKeyCredentialRequestOptionsJSON>('/account/delete/passkey-options', { method: 'POST' }),
+  sendDeleteCode: () => request<void>('/account/delete/code', { method: 'POST' }),
+  deleteAccount: (proof: DeleteProof) => request<void>('/account', { method: 'DELETE', body: json(proof) }),
   /** Takvim aboneliğinin gizli anahtarı; açılmadıysa null. */
   calendarSubscription: () => request<{ token: string | null }>('/exams/subscription'),
   /** Aboneliği açar ya da bağlantıyı yeniler. */
