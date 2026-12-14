@@ -607,6 +607,7 @@ export const EN: Record<string, string> = {
   'Program ara': 'Search programs',
   'Tüm programlarda ara': 'Search all programs',
   'Program bulunamadı': 'No program found',
+  'Program seç': 'Choose a program',
   'Fakülte seç': 'Choose a faculty',
   'Önce program seç': 'Choose a program first',
   'Müfredat (giriş yılı)': 'Curriculum (entry year)',

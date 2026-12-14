@@ -38,7 +38,8 @@ describe('ürün turu', () => {
       return samplePlan;
     });
     render(<App />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Yazılım Mühendisliği' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Program / }));
+    await userEvent.click(screen.getByRole('option', { name: /Yazılım/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Planımı oluştur' }));
 
     await tourOpens();

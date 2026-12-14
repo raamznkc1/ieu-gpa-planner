@@ -77,6 +77,7 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M12 17h.01" />
     </>
   ),
+  chevronDown: <path d="m6 9 6 6 6-6" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,
   trophy: (
     <>
