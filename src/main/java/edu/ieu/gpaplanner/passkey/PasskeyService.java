@@ -145,6 +145,42 @@ public class PasskeyService {
                 "required", List.of());
     }
 
+    /** Hesap silme onayı: yalnızca kullanıcının kendi passkey'leri istenir. */
+    public PasskeyOptions.Request confirmOptions(AppUser user) {
+        List<PasskeyOptions.Descriptor> own = passkeys.findByUserOrderByCreatedAtAsc(user).stream()
+                .map(p -> new PasskeyOptions.Descriptor("public-key", p.getCredentialId()))
+                .toList();
+        if (own.isEmpty()) {
+            throw new BadRequestException("Kayıtlı passkey'in yok.");
+        }
+        return new PasskeyOptions.Request(rpId, base64(challenges.issue(user.getId())), ChallengeStore.TTL.toMillis(),
+                "required", own);
+    }
+
+    /** Cevap, {@link #confirmOptions} ile verilen challenge'ı bu kullanıcının passkey'iyle imzalıyorsa true. */
+    public boolean confirm(AppUser user, String responseJson) {
+        try {
+            AuthenticationData data = webAuthn.parseAuthenticationResponseJSON(responseJson);
+            byte[] challenge = data.getCollectedClientData().getChallenge().getValue();
+            Passkey passkey = passkeys.findByCredentialId(base64(data.getCredentialId())).orElse(null);
+            if (!challenges.consume(challenge, user.getId()) || passkey == null
+                    || !passkey.getUser().getId().equals(user.getId())) {
+                return false;
+            }
+            verify(passkey, data, challenge);
+            return true;
+        } catch (RuntimeException e) {
+            log.debug("Passkey onayı reddedildi: {}", e.toString());
+            return false;
+        }
+    }
+
+    private void verify(Passkey passkey, AuthenticationData data, byte[] challenge) {
+        var record = new CredentialRecordImpl(new NoneAttestationStatement(), null, null, null,
+                passkey.getSignCount(), credentialConverter.convert(passkey.getPublicKey()), null, null, null, null);
+        webAuthn.verify(data, new AuthenticationParameters(serverProperty(challenge), record, null, true, true));
+    }
+
     /** İmza, origin, challenge ve sayaç doğrulanırsa kullanıcının JWT'si döner. */
     public AuthResponse login(String responseJson, boolean rememberMe, String clientIp) {
         String key = "passkey:" + clientIp;
@@ -160,10 +196,7 @@ public class PasskeyService {
                             && !Arrays.equals(data.getUserHandle(), userHandle(passkey.getUser()))) {
                 throw loginFailed(key);
             }
-            var record = new CredentialRecordImpl(new NoneAttestationStatement(), null, null, null,
-                    passkey.getSignCount(), credentialConverter.convert(passkey.getPublicKey()), null, null, null,
-                    null);
-            webAuthn.verify(data, new AuthenticationParameters(serverProperty(challenge), record, null, true, true));
+            verify(passkey, data, challenge);
             signCount = data.getAuthenticatorData().getSignCount();
         } catch (UnauthorizedException e) {
             throw e;
