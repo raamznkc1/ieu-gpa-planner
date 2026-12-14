@@ -17,6 +17,7 @@ export const METRICS: { key: Metric; label: string; hint: string }[] = [
   { key: 'examAdds', label: 'Sınav ekleme', hint: 'Sınav takvimine eklenen sınavlar.' },
   { key: 'pushSubscribes', label: 'Bildirim aboneliği', hint: 'Bildirim açılan yeni cihazlar.' },
   { key: 'pushSends', label: 'Gönderilen bildirim', hint: 'Cihaza iletilen her bildirim.' },
+  { key: 'quickCommands', label: 'Hızlı komut', hint: 'Komut çubuğuyla yapılan kayıtlar.' },
   { key: 'gradeCalcs', label: 'Not hesaplayıcı', hint: 'Kullanıcı başına günde bir kez.' },
   { key: 'targetsSet', label: 'Hedef belirleme', hint: 'Kullanıcı başına günde bir kez.' },
 ];

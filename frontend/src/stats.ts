@@ -32,6 +32,12 @@ export function trackGradeCalc() {
   api.trackGradeCalc().catch(() => {});
 }
 
+/** Hızlı komutla yapılan bir kaydı bildirir. */
+export function trackQuickCommand() {
+  if (!trackingAllowed() || !loadSession()) return;
+  api.trackQuickCommand().catch(() => {});
+}
+
 /** Sayfa görüntülemesini bildirir (aynı sayfa üst üste bir kez). Hatalar yok sayılır. */
 export function trackView(page: StatsPage) {
   if (page === lastPage) return;

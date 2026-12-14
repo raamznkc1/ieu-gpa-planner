@@ -205,6 +205,7 @@ export interface StatsCounts {
   /** Bildirim için kaydedilen yeni cihazlar. */
   pushSubscribes: number;
   pushSends: number;
+  quickCommands: number;
 }
 
 export interface StatsDay extends StatsCounts {
@@ -267,6 +268,7 @@ export const api = {
   saveGradeSetup: (courseId: number, data: string) =>
     request<void>(`/grade-calc/courses/${courseId}`, { method: 'PUT', body: json({ data }), keepalive: true }),
   saveGradeTable: (table: string) => request<void>('/grade-calc/default-table', { method: 'PUT', body: json({ table }) }),
+  trackQuickCommand: () => request<void>('/stats/quick-command', { method: 'POST', keepalive: true }),
   trackGradeCalc: () => request<void>('/stats/grade-calc', { method: 'POST', keepalive: true }),
   exams: () => request<Exam[]>('/exams'),
   addExam: (input: ExamInput) => request<Exam>('/exams', { method: 'POST', body: json(input) }),
