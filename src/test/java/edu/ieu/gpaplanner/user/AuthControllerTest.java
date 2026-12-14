@@ -163,7 +163,7 @@ class AuthControllerTest {
         long aliCourse = TestPlan.courseId(ali, 1, "SE 115");
 
         // Ayşe, Ali'nin verisini göremez, değiştiremez, silemez
-        ayse.perform(get("/api/plan")).andExpect(status().isNotFound());
+        ayse.perform(get("/api/plan")).andExpect(status().isNoContent());
         ayse.perform(get("/api/gpa")).andExpect(jsonPath("$.cumulativeGpa").isEmpty());
         TestPlan.choose(ayse, "ce", "2025");
         ayse.perform(put("/api/plan/courses/{id}", aliCourse)

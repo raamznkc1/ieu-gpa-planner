@@ -25,8 +25,9 @@ public class PlanController {
     }
 
     @GetMapping
-    public PlanResponse get() {
-        return service.get();
+    public ResponseEntity<PlanResponse> get() {
+        // Yeni kullanıcıda plan yoktur: hata değildir (404 tarayıcı konsoluna hata yazdırır)
+        return service.find().map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PutMapping

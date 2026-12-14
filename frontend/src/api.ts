@@ -324,14 +324,7 @@ export const api = {
     request<CurriculumDetail>(`/curricula/${encodeURIComponent(department)}/${encodeURIComponent(curriculum)}`),
 
   /** Planı getirir; henüz bölüm seçilmediyse null. */
-  getPlan: async () => {
-    try {
-      return await request<Plan>('/plan');
-    } catch (err) {
-      if (err instanceof ApiError && err.status === 404) return null;
-      throw err;
-    }
-  },
+  getPlan: async () => (await request<Plan | undefined>('/plan')) ?? null,
   choosePlan: (department: string, curriculum: string) =>
     request<Plan>('/plan', { method: 'PUT', body: json({ department, curriculum }) }),
   previewPlan: (department: string, curriculum: string) =>

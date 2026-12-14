@@ -51,8 +51,8 @@ public class PlanService {
     }
 
     @Transactional(readOnly = true)
-    public PlanResponse get() {
-        return toResponse(getPlan());
+    public Optional<PlanResponse> find() {
+        return plans.findByOwner(currentUser.get()).map(this::toResponse);
     }
 
     /** Planın dersleri (GNO hesabı için); plan yoksa boş liste. */

@@ -66,7 +66,7 @@ class PlanControllerTest {
 
     @Test
     void noPlanYet() throws Exception {
-        mockMvc.perform(get("/api/plan")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/plan")).andExpect(status().isNoContent());
         anonymous.perform(get("/api/plan")).andExpect(status().isUnauthorized());
     }
 
