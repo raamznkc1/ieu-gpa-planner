@@ -40,7 +40,7 @@ export interface Transcript {
 
 const GRADES = new Set<string>([...GPA_GRADES, ...NON_GPA_GRADES]);
 const TERM_RE = /^(\d{4})\s*-\s*(\d{4})\s+Akademik Yılı\s+(Güz|Bahar|Yaz)\s+Dönemi(.*)$/;
-const CODE_RE = /^[A-ZÇĞİÖŞÜ]{2,5}\s?\d{3,4}[A-Z]?$/;
+const CODE_RE = /^[A-ZÇĞİÖŞÜ]{2,6}\s?\d{3,4}[A-Z]?$/;
 
 type Column = 'code' | 'name' | 'repl' | 'ects' | 'grade' | 'credit' | 'points';
 const HEADERS: [string, Column][] = [

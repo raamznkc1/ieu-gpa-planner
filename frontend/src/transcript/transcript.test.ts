@@ -93,6 +93,17 @@ describe('parseTranscript (birim)', () => {
     ],
   });
 
+  it('altı harfli ders kodlarını da okur (MATHST, PSIRST)', () => {
+    const t = parseTranscript([
+      title(700, '2024 - 2025 Akademik Yılı Güz Dönemi'),
+      header(690),
+      row(680, 'MATHST 400', '5', 'S'),
+      row(670, 'PSIRST 405', '5'),
+    ]);
+    expect(t.terms[0].courses.map((c) => c.code)).toEqual(['MATHST 400', 'PSIRST 405']);
+    expect(t.warnings).toEqual([]);
+  });
+
   it('tanınmayan notu ve bozuk AKTS\'yi uyarı olarak bildirir, dersi almaz', () => {
     const t = parseTranscript([
       title(700, '2024 - 2025 Akademik Yılı Güz Dönemi'),
