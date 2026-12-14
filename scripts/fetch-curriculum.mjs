@@ -143,6 +143,12 @@ export const CORRECTIONS = [
         code: 'FTR 307',
         reason: '5. dönem tablosunda üç kez yazılmış; dönem toplamı 38, resmi mezuniyet toplamı 240 AKTS',
     },
+    ...['2025', '2020'].map((curriculum) => ({
+        program: 'acc',
+        curriculum,
+        code: 'POOL 005',
+        reason: '3. dönem tablosunda iki kez yazılmış; sayfanın GEC kuralı bu havuzdan 1 ders istiyor (toplam 245)',
+    })),
 ];
 
 /** Düzeltmeleri dönem tablolarına uygular; sayfanın dönem toplamından da çıkarılan AKTS düşülür. */
