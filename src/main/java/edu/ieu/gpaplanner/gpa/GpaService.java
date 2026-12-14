@@ -83,7 +83,7 @@ public class GpaService {
         int nextOrder = courses.stream().mapToInt(PlanCourse::getSemester).max().orElse(0) + 1;
 
         List<Attempt> withSimulated = new ArrayList<>(existing);
-        Set<String> noGrade = ungraded.codes(); // stajlar simülasyona girmez
+        Set<String> noGrade = PlanCourse.ungradedCodes(courses, ungraded.codes()); // S/U simülasyona girmez
         request.courses().stream()
                 .filter(c -> !noGrade.contains(CourseCodes.normalize(c.courseCode())))
                 .forEach(c -> withSimulated.add(new Attempt(
@@ -106,7 +106,7 @@ public class GpaService {
         List<PlanCourse> courses = planService.findCourses();
         List<Attempt> existing = courses.stream().map(PlanCourse::toAttempt).filter(GpaService::isGraded).toList();
         int order = courses.stream().mapToInt(PlanCourse::getSemester).max().orElse(0);
-        Set<String> noGrade = ungraded.codes();
+        Set<String> noGrade = PlanCourse.ungradedCodes(courses, ungraded.codes());
 
         List<Attempt> soFar = new ArrayList<>(existing);
         List<SimulationResult.TermResult> perTerm = new ArrayList<>();

@@ -1,5 +1,9 @@
 package edu.ieu.gpaplanner.plan;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+
 import edu.ieu.gpaplanner.curriculum.CourseType;
 import edu.ieu.gpaplanner.gpa.GpaCalculator;
 import edu.ieu.gpaplanner.grade.LetterGrade;
@@ -80,6 +84,9 @@ public class PlanCourse {
     @Column(length = 12)
     private CourseSource source;
 
+    /** Öğrencinin ya da transkriptin S/U seçimi; {@code null}: müfredattaki gibi. */
+    private Boolean passFail;
+
     protected PlanCourse() {
         // JPA için gerekli boş yapıcı
     }
@@ -141,9 +148,38 @@ public class PlanCourse {
     }
 
     void setCourse(String courseCode, String courseName, int ects) {
+        if (!courseCode.equals(this.courseCode)) {
+            passFail = null; // seçim eski derse aitti
+        }
         this.courseCode = courseCode;
         this.courseName = courseName;
         this.ects = ects;
+    }
+
+    /** Harf notuyla mı notlanır? {@code ungraded}: müfredata göre S/U olan kodlar. */
+    public boolean isGraded(Set<String> ungraded) {
+        return passFail != null ? !passFail : !ungraded.contains(courseCode);
+    }
+
+    /** Plana göre S/U olan kodlar: müfredattakiler, üzerine öğrencinin seçimleri. */
+    public static Set<String> ungradedCodes(Collection<PlanCourse> courses, Set<String> byCurriculum) {
+        Set<String> codes = new HashSet<>(byCurriculum);
+        for (PlanCourse c : courses) {
+            if (Boolean.TRUE.equals(c.passFail)) {
+                codes.add(c.courseCode);
+            } else if (Boolean.FALSE.equals(c.passFail)) {
+                codes.remove(c.courseCode);
+            }
+        }
+        return codes;
+    }
+
+    Boolean getPassFail() {
+        return passFail;
+    }
+
+    void setPassFail(Boolean passFail) {
+        this.passFail = passFail;
     }
 
     /** GNO hesabı için: dönem sırası müfredat dönemidir, böylece sonraki dönemdeki tekrar "en son" sayılır. */

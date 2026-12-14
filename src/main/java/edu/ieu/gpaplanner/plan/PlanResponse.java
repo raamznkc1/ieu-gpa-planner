@@ -38,7 +38,7 @@ public record PlanResponse(
             boolean curriculumRow,
             boolean editable,
             CourseSource source,
-            /* false: yalnızca S/U (staj) */
+            /* false: yalnızca S/U (staj ya da öğrencinin seçimi) */
             boolean graded
     ) {
 
@@ -46,7 +46,7 @@ public record PlanResponse(
             return new CourseResponse(c.getId(), c.getSemester(), c.getSlotCode(), c.getSlotType(), c.getPoolKey(),
                     c.getCourseCode(), c.getCourseName(), c.getEcts(), c.getStatus(), c.getGrade(),
                     c.isCurriculumRow(), c.isEditable(), c.getSource(),
-                    !ungraded.contains(c.getCourseCode()));
+                    c.isGraded(ungraded));
         }
     }
 }

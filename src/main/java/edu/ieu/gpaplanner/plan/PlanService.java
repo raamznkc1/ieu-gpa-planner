@@ -149,6 +149,9 @@ public class PlanService {
             }
             c.setProgress(PlanStatus.NOT_TAKEN, null);
             c.setSource(CourseSource.MANUAL);
+            if (Boolean.TRUE.equals(c.getPassFail())) {
+                c.setPassFail(null); // S notu transkriptle gelmişti
+            }
         }
     }
 
@@ -173,7 +176,8 @@ public class PlanService {
         PlanCourse course = PlanCourse.extra(request.semester(), plan.nextPosition(request.semester()), code,
                 request.courseName().trim(), request.ects());
         PlanStatus status = request.status() == null ? PlanStatus.IN_PROGRESS : request.status();
-        course.setProgress(status, checkGrade(code, status, request.grade()));
+        inheritPassFail(plan, course);
+        course.setProgress(status, checkGrade(course, status, request.grade()));
         plan.addCourse(course);
         plans.flush();
         return PlanResponse.CourseResponse.from(course, ungraded.codes());
@@ -194,8 +198,14 @@ public class PlanService {
             }
             ensureUnique(plan, course.getSemester(), code, id);
             course.setCourse(code, name, ects);
+            inheritPassFail(plan, course);
         }
-        course.setProgress(request.status(), checkGrade(code, request.status(), request.grade()));
+        LetterGrade grade = request.grade();
+        if (request.passFail() != null && request.passFail() == course.isGraded(ungraded.codes())) {
+            switchPassFail(plan, code, request.passFail());
+            grade = converted(grade, request.passFail());
+        }
+        course.setProgress(request.status(), checkGrade(course, request.status(), grade));
         course.setSource(CourseSource.MANUAL);
         return PlanResponse.CourseResponse.from(course, ungraded.codes());
     }
@@ -249,17 +259,49 @@ public class PlanService {
     }
 
     /** Notsuz derste "Aldım" notsuz gelirse S sayılır; harf notu reddedilir. */
-    private LetterGrade checkGrade(String code, PlanStatus status, LetterGrade grade) {
-        if (status != PlanStatus.TAKEN || !ungraded.codes().contains(code)) {
+    private LetterGrade checkGrade(PlanCourse course, PlanStatus status, LetterGrade grade) {
+        if (status != PlanStatus.TAKEN || course.isGraded(ungraded.codes())) {
             return grade;
         }
         if (grade == null) {
             return LetterGrade.S;
         }
         if (grade != LetterGrade.S && grade != LetterGrade.U) {
-            throw new BadRequestException(code + " yalnızca S ya da U ile notlanır");
+            throw new BadRequestException(course.getCourseCode() + " yalnızca S ya da U ile notlanır");
         }
         return grade;
+    }
+
+    /** S/U dersin özelliğidir: aynı kodlu bütün satırlar değişir ve notları yeni ölçeğe uyar. */
+    private void switchPassFail(StudyPlan plan, String code, boolean passFail) {
+        Boolean stored = passFail == ungraded.codes().contains(code) ? null : passFail;
+        for (PlanCourse c : plan.getCourses()) {
+            if (!c.getCourseCode().equals(code)) {
+                continue;
+            }
+            c.setPassFail(stored);
+            LetterGrade grade = converted(c.getGrade(), passFail);
+            c.setProgress(c.getStatus(), passFail && grade == null ? LetterGrade.S : grade);
+        }
+    }
+
+    /** S/U'ya geçerken harf notu S/U olur; harf notuna dönerken S/U silinir (harf notu yeniden seçilir). */
+    private static LetterGrade converted(LetterGrade grade, boolean passFail) {
+        if (grade == null) {
+            return null;
+        }
+        if (passFail) {
+            return grade.asPassFail();
+        }
+        return grade == LetterGrade.S || grade == LetterGrade.U ? null : grade;
+    }
+
+    /** Yeni satır (tekrar, elle ekleme) aynı dersin S/U seçimini alır. */
+    private static void inheritPassFail(StudyPlan plan, PlanCourse course) {
+        plan.getCourses().stream()
+                .filter(c -> c != course && c.getPassFail() != null && c.getCourseCode().equals(course.getCourseCode()))
+                .findFirst()
+                .ifPresent(c -> course.setPassFail(c.getPassFail()));
     }
 
     private Curriculum findCurriculum(StudyPlan plan) {

@@ -72,6 +72,53 @@ class SummerTrainingTest {
                 .andExpect(jsonPath("$.courses[?(@.courseCode == 'CEST 400')].grade").value(LetterGrade.S.name()));
     }
 
+    private org.springframework.test.web.servlet.ResultActions toggle(int semester, String code, String grade,
+            boolean passFail) throws Exception {
+        return mvc.perform(put("/api/plan/courses/{id}", TestPlan.courseId(mvc, semester, code))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\": \"TAKEN\", \"grade\": %s, \"passFail\": %s}".formatted(grade, passFail)));
+    }
+
+    @Test
+    void studentCanSayTheTrainingIsLetterGraded() throws Exception {
+        update("\"S\"").andExpect(status().isOk());
+        toggle(7, "CEST 400", "\"S\"", false).andExpect(status().isOk())
+                .andExpect(jsonPath("$.graded").value(true))
+                .andExpect(jsonPath("$.grade").doesNotExist());
+        update("\"BB\"").andExpect(status().isOk());
+        fixer.fix(); // öğrencinin seçtiği harf notu açılışta S/U'ya çevrilmez
+        mvc.perform(get("/api/gpa")).andExpect(jsonPath("$.cumulativeGpa").value(3.0));
+    }
+
+    @Test
+    void studentCanSayACourseIsPassFail() throws Exception {
+        toggle(1, "SE 115", "\"FF\"", true).andExpect(status().isOk())
+                .andExpect(jsonPath("$.graded").value(false))
+                .andExpect(jsonPath("$.grade").value("U"));
+        update("null");
+        mvc.perform(get("/api/gpa")).andExpect(jsonPath("$.cumulativeGpa").doesNotExist());
+        mvc.perform(post("/api/gpa/simulate").contentType(MediaType.APPLICATION_JSON).content("""
+                {"courses": [{"courseCode": "SE 115", "ects": 6, "grade": "AA"}]}
+                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.simulatedGpa").doesNotExist());
+
+        toggle(1, "SE 115", "\"U\"", false).andExpect(status().isOk())
+                .andExpect(jsonPath("$.graded").value(true))
+                .andExpect(jsonPath("$.grade").doesNotExist());
+    }
+
+    @Test
+    void transcriptSGradeMakesTheCoursePassFailUntilTheTranscriptIsRemoved() throws Exception {
+        mvc.perform(post("/api/plan/import").contentType(MediaType.APPLICATION_JSON).content("""
+                {"courses": [{"semester": 1, "courseCode": "SE 115", "courseName": "Programming", "ects": 6, "grade": "S"}]}
+                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'SE 115')].graded").value(false));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/plan/import"))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'SE 115')].graded").value(true));
+    }
+
     @Test
     void oldLetterGradesAreConvertedAtStartup() throws Exception {
         update("\"S\"").andExpect(status().isOk());

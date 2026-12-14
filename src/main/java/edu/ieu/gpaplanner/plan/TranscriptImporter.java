@@ -94,13 +94,24 @@ final class TranscriptImporter {
                     }
                 }
                 course.setProgress(m.status(), m.grade());
+                // Transkriptteki not esastır: S/U ise ders notlanmaz, harf notuysa eski S/U seçimi kalkar
+                if (m.grade() == LetterGrade.S || m.grade() == LetterGrade.U) {
+                    course.setPassFail(true);
+                } else if (m.grade() != null && Boolean.TRUE.equals(course.getPassFail())) {
+                    course.setPassFail(null);
+                }
                 course.setSource(CourseSource.TRANSCRIPT);
             }
         }
     }
 
     static Result plan(StudyPlan plan, Curriculum curriculum, List<PlanRequests.ImportCourse> input,
-            Set<String> ungraded) {
+            Set<String> byCurriculum) {
+        // Öğrencinin "harf notlu" dediği derslerin notu S/U'ya çevrilmez
+        Set<String> ungraded = new HashSet<>(byCurriculum);
+        plan.getCourses().stream()
+                .filter(c -> Boolean.FALSE.equals(c.getPassFail()))
+                .forEach(c -> ungraded.remove(c.getCourseCode()));
         List<PlanRequests.ImportCourse> courses = input.stream()
                 .sorted(Comparator.comparingInt(PlanRequests.ImportCourse::semester))
                 .toList();

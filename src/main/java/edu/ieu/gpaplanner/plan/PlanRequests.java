@@ -72,7 +72,10 @@ public final class PlanRequests {
 
             @Min(value = 1, message = "AKTS en az 1 olmalı")
             @Max(value = 30, message = "AKTS en fazla 30 olabilir")
-            Integer ects) {
+            Integer ects,
+
+            /* "Bu ders S/U ile notlanıyor" seçimi; gönderilmezse aynen kalır. */
+            Boolean passFail) {
     }
 
     /** Transkriptten içe aktarma: yalnızca ders kodu, adı, AKTS, dönem ve not (PDF sunucuya gelmez). */
