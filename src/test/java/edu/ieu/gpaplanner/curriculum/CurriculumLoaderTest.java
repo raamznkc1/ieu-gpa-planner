@@ -32,7 +32,8 @@ class CurriculumLoaderTest {
             "ce", "se", "ie", "eee", "fe", "cive", "me", "gbe", "bme", "mce", "ae",
             "eco", "ba", "log", "psir", "itf", "acc",
             "math", "psy", "eti", "soc", "phys",
-            "nurs", "physio", "diet", "gastro", "law");
+            "nurs", "physio", "diet", "gastro", "law",
+            "id", "vcd", "arch", "tfd", "iaed", "pra", "nmc", "cdm");
 
     @Test
     void allDepartmentsAreLoadedWithTheirCurricula() {
@@ -43,6 +44,11 @@ class CurriculumLoaderTest {
             List<String> expected = switch (d.getCode()) {
                 case "law" -> List.of("2025", "2022", "2016", "2013");
                 case "physio", "diet" -> List.of("2025", "2020");
+                // Alanlı programlarda giriş yılı başına alan başına bir müfredat
+                case "id" -> List.of("2025-dm", "2025-pd", "2020-dm", "2020-pd", "2013-dm", "2013-pd");
+                case "tfd" -> List.of("2025-fm", "2025-fd", "2020-fm", "2020-fd", "2013-fm", "2013-fd");
+                case "vcd" -> List.of("2025-md", "2020-md", "2013-md");
+                case "nmc" -> List.of("2025", "2020", "2013-ram", "2013-n", "2013-b");
                 default -> List.of("2025", "2020", "2013");
             };
             assertThat(d.getCurricula()).extracting(Curriculum::getCode).containsExactlyElementsOf(expected);
@@ -74,6 +80,16 @@ class CurriculumLoaderTest {
             assertThat(c.getTotalEcts()).isNotEqualTo(240);
         }
         assertThat(curriculum("ce", "2020").getStatedTotalEcts()).isNull();
+    }
+
+    @Test
+    void alternativeGecSlotIsCountedOnce() {
+        Curriculum pra = curriculum("pra", "2025");
+        assertThat(pra.getTotalEcts()).isEqualTo(240);
+        assertThat(pra.getCourses()).filteredOn(c -> c.getSemester() == 2)
+                .extracting(CurriculumCourse::getCode)
+                .contains("POOL 001")
+                .doesNotContain("POOL 002", "POOL 003", "POOL 005");
     }
 
     @Test

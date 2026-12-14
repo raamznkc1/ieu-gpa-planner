@@ -88,6 +88,19 @@ test('leaves differing rows alone and reports their names', () => {
     assert.match(reports[0], /"One".*"Two"/);
 });
 
+test('keeps one of the alternative rows and offers their lists together', () => {
+    const sections = parseSections(table('1. Year Fall Semester', [row('POOL 001', 'Maths', 6), row('POOL 002', 'Science', 6)], 12));
+    const pools = [{ key: 'POOL 002', area: null, name: 'Science', courses: [{ code: 'BB 100', name: 'B', ects: 6 }] }];
+    const reports = [];
+    applyCorrections(sections, [{ alternatives: ['POOL 001', 'POOL 002'], name: 'One of two' }], 'x', (m) => reports.push(m), pools);
+    const [only] = buildVariants(sections, pools);
+
+    assert.deepEqual(only.courses.map((c) => [c.code, c.name]), [['POOL 001', 'One of two']]);
+    assert.deepEqual(only.pools.map((p) => [p.key, p.courses.length]), [['POOL 001', 1]]);
+    assert.deepEqual(only.problems, []);
+    assert.deepEqual(reports, []);
+});
+
 test('blocks a total that is neither official nor a listed exception', () => {
     assert.equal(ectsProblem('ce', 'LISANS', '2025', 240), null);
     assert.equal(ectsProblem('ce', 'LISANS', '2013', 241), null);

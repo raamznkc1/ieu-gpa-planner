@@ -41,7 +41,7 @@ class CurriculumControllerTest {
     void listsDepartmentsSortedByTurkishName() throws Exception {
         mockMvc.perform(get("/api/curricula"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(27)))
+                .andExpect(jsonPath("$", hasSize(35)))
                 .andExpect(jsonPath("$[0].name").value("Beslenme ve Diyetetik"))
                 .andExpect(jsonPath("$[?(@.code == 'ce')].curricula[0].code").value("2025"))
                 .andExpect(jsonPath("$[?(@.code == 'ce')].curricula[1].label").value("2025 öncesi (2020–2024)"))

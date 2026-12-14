@@ -52,6 +52,8 @@ const ARTS_SCIENCES = faculty('Fen-Edebiyat Fakültesi', 'Faculty of Arts and Sc
 const HEALTH = faculty('Sağlık Bilimleri Fakültesi', 'Faculty of Health Sciences');
 const APPLIED = faculty('Uygulamalı Yönetim Bilimleri Yüksekokulu', 'School of Applied Management Sciences');
 const LAW = faculty('Hukuk Fakültesi', 'Faculty of Law');
+const FINE_ARTS = faculty('Güzel Sanatlar ve Tasarım Fakültesi', 'Faculty of Fine Arts and Design');
+const COMMUNICATION = faculty('İletişim Fakültesi', 'Faculty of Communication');
 
 /** Öğretim programları (giriş yılına göre): 2025 ve sonrası, 2020–2024, 2013–2019. */
 const CURRICULA = [
@@ -130,13 +132,55 @@ const DEPARTMENTS = [
     ...inFaculty(LAW, [
         { key: 'law', section: 'law.ieu.edu.tr', name: 'Hukuk', nameEn: 'Law', curricula: LAW_CURRICULA },
     ]),
+    ...inFaculty(FINE_ARTS, [
+        { key: 'id', section: 'ent.fadf.ieu.edu.tr', name: 'Endüstriyel Tasarım', nameEn: 'Industrial Design' },
+        {
+            key: 'vcd',
+            section: 'ilt.fadf.ieu.edu.tr',
+            name: 'Görsel İletişim Tasarımı',
+            nameEn: 'Visual Communication Design',
+        },
+        { key: 'arch', section: 'mmr.fadf.ieu.edu.tr', name: 'Mimarlık', nameEn: 'Architecture' },
+        { key: 'tfd', section: 'mt.fadf.ieu.edu.tr', name: 'Tekstil ve Moda Tasarımı', nameEn: 'Textile and Fashion Design' },
+        {
+            key: 'iaed',
+            section: 'ic.fadf.ieu.edu.tr',
+            name: 'İçmimarlık ve Çevre Tasarımı',
+            nameEn: 'Interior Architecture and Environmental Design',
+        },
+    ]),
+    ...inFaculty(COMMUNICATION, [
+        {
+            key: 'pra',
+            section: 'pr.comm.ieu.edu.tr',
+            name: 'Halkla İlişkiler ve Reklamcılık',
+            nameEn: 'Public Relations and Advertising',
+        },
+        { key: 'nmc', section: 'media.comm.ieu.edu.tr', name: 'Yeni Medya ve İletişim', nameEn: 'New Media and Communication' },
+        { key: 'cdm', section: 'cdm.comm.ieu.edu.tr', name: 'Sinema ve Dijital Medya', nameEn: 'Cinema and Digital Media' },
+    ]),
 ];
 
 /**
- * Resmi sayfalardaki bilinen hatalar; her çekimde yeniden uygulanır. Şimdilik tek tür: aynı dönem
- * tablosunda tekrarlanan ders teke indirilir (yalnızca ad ve AKTS birebir aynıysa).
+ * Resmi sayfalardaki bilinen hatalar; her çekimde yeniden uygulanır. İki tür:
+ * {@code code}: aynı dönem tablosunda tekrarlanan ders teke indirilir (yalnızca ad ve AKTS birebir aynıysa).
+ * {@code alternatives}: biri alınan dersler tabloya tek tek yazılıp hepsi toplanmış; ilk satır kalır,
+ * havuzu alternatiflerin yayınlanan listelerinin birleşimi olur.
  */
 export const CORRECTIONS = [
+    {
+        program: 'iaed',
+        curriculum: '2020',
+        code: 'IAEDST 304',
+        reason: '8. dönem tablosunda iki kez yazılmış (dönem 34 AKTS); 2025 tablosunda bir kez',
+    },
+    ...['2025', '2020'].map((curriculum) => ({
+        program: 'pra',
+        curriculum,
+        alternatives: ['POOL 001', 'POOL 002', 'POOL 005', 'POOL 003'],
+        name: 'GEC (POOL 001, 002, 003 or 005)',
+        reason: '2. dönemde bu dört havuzdan biri alınıyor, sayfa dördünü de topluyor (48 AKTS, toplam 258); POOL 001 listesi yayında değil',
+    })),
     {
         program: 'physio',
         curriculum: '2020',
@@ -182,6 +226,15 @@ export const EXCEPTIONS = [
     { program: 'psy', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
     { program: 'se', curriculum: '2013', totalEcts: 239, reason: '1. dönem 31, 5. dönem 28 AKTS' },
     { program: 'soc', curriculum: '2013', totalEcts: 237, reason: '1. dönem 31, 3. dönem 31, 4. dönem 31, 6. dönem 29, 7. dönem 27, 8. dönem 28 AKTS' },
+    { program: 'arch', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'cdm', curriculum: '2013', totalEcts: 242, statedTotalEcts: 240, reason: 'sayfada 240 yazıyor; 1. dönem 31, 5. dönem 31 AKTS' },
+    { program: 'iaed', curriculum: '2020', totalEcts: 238, statedTotalEcts: 240, reason: 'sayfada 240 yazıyor; 6. dönem 28 AKTS (2025 tablosunda IA 302 9 AKTS, burada 7)' },
+    { program: 'iaed', curriculum: '2013', totalEcts: 241, statedTotalEcts: 240, reason: 'sayfada 240 yazıyor; 1. dönem 31 AKTS' },
+    ...['2013-dm', '2013-pd'].map((curriculum) => ({ program: 'id', curriculum, totalEcts: 241, reason: '1. dönem 31 AKTS' })),
+    ...['2013-ram', '2013-n', '2013-b'].map((curriculum) => ({ program: 'nmc', curriculum, totalEcts: 241, reason: '1. dönem 31 AKTS' })),
+    { program: 'pra', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    ...['2013-fm', '2013-fd'].map((curriculum) => ({ program: 'tfd', curriculum, totalEcts: 241, reason: '1. dönem 31 AKTS' })),
+    { program: 'vcd', curriculum: '2013-md', totalEcts: 241, reason: '1. dönem 31 AKTS' },
 ];
 
 /** Müfredatın yayınlanmasını engelleyen toplam hatası; yoksa null. */
@@ -192,9 +245,50 @@ export function ectsProblem(program, level, curriculum, total) {
     return allowed ? null : `toplam ${total} AKTS, resmi toplam ${official} (EXCEPTIONS listesinde yok)`;
 }
 
+/**
+ * Bölümün havuz sayfasında listesi olmayan GEC havuzları. Bir dönemin havuz listesi onu yayınlayan bütün
+ * bölümlerde aynı olduğundan, eksik liste aynı dönemin {@code POOL_DONORS} sayfasından alınır.
+ */
+export const BORROWED_POOLS = [
+    { program: 'vcd', pools: ['POOL 003', 'POOL 007'] },
+    { program: 'tfd', pools: ['POOL 003', 'POOL 006'] },
+    { program: 'pra', pools: ['POOL 002', 'POOL 005'] },
+    { program: 'nmc', pools: ['POOL 001', 'POOL 006', 'POOL 007'] },
+];
+// POOL 001 yalnızca 2013–2019 sayfalarında yayınlanıyor, fizik bölümünde yok
+const POOL_DONORS = { 'POOL 001': 'pr.comm.ieu.edu.tr' };
+const POOL_DONOR = 'physics.ieu.edu.tr';
+
+/** Alternatif satırların ilkini bırakır; havuzu, {@code pools} içindeki alternatif listelerin birleşimi olur. */
+function mergeAlternatives(sections, { alternatives, name }, pools) {
+    let applied = false;
+    for (const s of sections.filter((s) => semesterOf(s.title))) {
+        const rows = alternatives.map((code) => s.courses.find((c) => c.code === code));
+        if (rows.some((r) => !r || r.ects !== rows[0].ects)) continue;
+        s.courses = s.courses.filter((c) => !rows.slice(1).includes(c));
+        s.courses[s.courses.indexOf(rows[0])] = { ...rows[0], name };
+        if (s.total !== null) s.total -= (rows.length - 1) * rows[0].ects;
+        applied = true;
+    }
+    if (!applied) return false;
+    const listed = alternatives.flatMap((code) => pools.filter((p) => p.key === code));
+    const courses = [...new Map(listed.flatMap((p) => p.courses).map((c) => [c.code, c])).values()];
+    const key = alternatives[0];
+    const others = pools.filter((p) => !alternatives.includes(p.key));
+    pools.splice(0, pools.length, ...others, ...(courses.length ? [{ key, area: null, name, courses }] : []));
+    return true;
+}
+
 /** Düzeltmeleri dönem tablolarına uygular; sayfanın dönem toplamından da çıkarılan AKTS düşülür. */
-export function applyCorrections(sections, corrections, where, report = warn) {
-    for (const { code } of corrections) {
+export function applyCorrections(sections, corrections, where, report = warn, pools = []) {
+    for (const correction of corrections) {
+        const { code, alternatives } = correction;
+        if (alternatives) {
+            if (!mergeAlternatives(sections, correction, pools)) {
+                report(`${where}: ${alternatives.join('/')} düzeltmesi artık gerekmiyor, CORRECTIONS listesinden silin`);
+            }
+            continue;
+        }
         let applied = false;
         for (const s of sections.filter((s) => semesterOf(s.title))) {
             const copies = s.courses.filter((c) => c.code === code);
@@ -349,7 +443,7 @@ const ASCII = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' };
 /** "MULTIMEDIA DESIGN SPECIALIZATION" → ad "Multimedia Design", kısa ad "md". */
 export function areaName(title) {
     const words = title.replace(/\s+(SPECIALIZATION|EXPERTISE)( AREA)?$/i, '').trim().split(/\s+/);
-    const name = words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+    const name = words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ').replace(/ And /g, ' and ');
     const slug = name
         .toLowerCase()
         .split(/\s+/)
@@ -414,16 +508,25 @@ export function buildVariants(sections, extraPools = [], where = '') {
     });
 }
 
+/** {@code BORROWED_POOLS}'ta yazılı eksik listeleri, aynı dönemin verici havuz sayfasından ekler. */
+async function borrowPools(program, needed, poolUrl, pools, where) {
+    const borrowed = BORROWED_POOLS.find((b) => b.program === program)?.pools ?? [];
+    for (const key of borrowed.filter((k) => needed.has(k) && !pools.some((p) => p.key === k))) {
+        const donorUrl = poolUrl.replace(/section=[^&]*/, `section=${POOL_DONORS[key] ?? POOL_DONOR}`);
+        const donor = collectPools(parseSections(await fetchPage(donorUrl)), `${where}/pool`);
+        // 2025+ ve 2020–2024 sayfalarında POOL 001 listesi hiçbir bölümde yok
+        pools.push(...donor.filter((p) => p.key === key));
+    }
+}
+
 /**
- * Bir sayfanın müfredatları. Doğrulanamayanlar {@code unavailable} olarak döner (uygulamada "yakında").
+ * Bir sayfanın müfredatları.Doğrulanamayanlar {@code unavailable} olarak döner (uygulamada "yakında").
  */
 async function fetchCurriculum(dept, curr) {
     const url = `${BASE}akademik.php?section=${dept.section}&sid=${curr.sid}`;
     const where = `${dept.key}/${curr.id}`;
     const html = await fetchPage(url);
     const sections = parseSections(html);
-    const corrections = CORRECTIONS.filter((c) => c.program === dept.key && c.curriculum === curr.id);
-    applyCorrections(sections, corrections, where);
     // "Diğer Notlar" gibi serbest metin tablolarındaki satırlar ders değildir
     for (const s of sections.filter((s) => semesterOf(s.title) || poolOf(s.title))) {
         for (const row of s.skipped) warn(`${where}: "${s.title}" tablosunda okunamayan satır: ${row}`);
@@ -431,15 +534,24 @@ async function fetchCurriculum(dept, curr) {
 
     // GEC/GED havuzlarının ders listeleri ayrı bir sayfada
     const extraPools = [];
-    if (sections.some((s) => semesterOf(s.title) && s.courses.some((c) => /^POOL \d+$/.test(c.code)))) {
+    const needed = new Set(
+        sections
+            .filter((s) => semesterOf(s.title))
+            .flatMap((s) => s.courses.map((c) => c.code))
+            .filter((code) => /^POOL \d+$/.test(code)),
+    );
+    if (needed.size) {
         const link = html.match(/href="(akademik\.php\?section=[^"]*&(?:amp;)?sid=pool[^"]*)"/);
         if (link) {
-            const poolHtml = await fetchPage(BASE + decode(link[1]));
-            extraPools.push(...collectPools(parseSections(poolHtml), `${where}/pool`));
+            const poolUrl = BASE + decode(link[1]);
+            extraPools.push(...collectPools(parseSections(await fetchPage(poolUrl)), `${where}/pool`));
+            await borrowPools(dept.key, needed, poolUrl, extraPools, where);
         } else {
             warn(`${where}: POOL dersleri var ama havuz sayfası bağlantısı bulunamadı`);
         }
     }
+    const corrections = CORRECTIONS.filter((c) => c.program === dept.key && c.curriculum === curr.id);
+    applyCorrections(sections, corrections, where, warn, extraPools);
 
     const curricula = [];
     const unavailable = [];
