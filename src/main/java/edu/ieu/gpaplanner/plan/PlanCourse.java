@@ -84,8 +84,11 @@ public class PlanCourse {
     @Column(length = 12)
     private CourseSource source;
 
-    /** Öğrencinin ya da transkriptin S/U seçimi; {@code null}: müfredattaki gibi. */
+    /** Öğrencinin menüden seçtiği S/U değeri; her şeyden önce gelir. {@code null}: seçmedi. */
     private Boolean passFail;
+
+    /** Transkriptteki nota göre: S/U ise {@code true}, harf notuysa {@code false}; {@code null}: not yok. */
+    private Boolean transcriptPassFail;
 
     protected PlanCourse() {
         // JPA için gerekli boş yapıcı
@@ -150,28 +153,36 @@ public class PlanCourse {
     void setCourse(String courseCode, String courseName, int ects) {
         if (!courseCode.equals(this.courseCode)) {
             passFail = null; // seçim eski derse aitti
+            transcriptPassFail = null;
         }
         this.courseCode = courseCode;
         this.courseName = courseName;
         this.ects = ects;
     }
 
-    /** Harf notuyla mı notlanır? {@code ungraded}: müfredata göre S/U olan kodlar. */
+    /**
+     * Harf notuyla mı notlanır? Sırayla: öğrencinin seçimi, transkriptteki not, müfredat
+     * ({@code ungraded}: müfredata göre S/U olan kodlar).
+     */
     public boolean isGraded(Set<String> ungraded) {
-        return passFail != null ? !passFail : !ungraded.contains(courseCode);
+        Boolean chosen = passFail != null ? passFail : transcriptPassFail;
+        return chosen != null ? !chosen : !ungraded.contains(courseCode);
     }
 
-    /** Plana göre S/U olan kodlar: müfredattakiler, üzerine öğrencinin seçimleri. */
+    /** Plana göre S/U olan kodlar: müfredattakiler, üzerine transkript, onun üzerine öğrencinin seçimleri. */
     public static Set<String> ungradedCodes(Collection<PlanCourse> courses, Set<String> byCurriculum) {
         Set<String> codes = new HashSet<>(byCurriculum);
-        for (PlanCourse c : courses) {
-            if (Boolean.TRUE.equals(c.passFail)) {
-                codes.add(c.courseCode);
-            } else if (Boolean.FALSE.equals(c.passFail)) {
-                codes.remove(c.courseCode);
-            }
-        }
+        courses.forEach(c -> mark(codes, c.courseCode, c.transcriptPassFail));
+        courses.forEach(c -> mark(codes, c.courseCode, c.passFail));
         return codes;
+    }
+
+    private static void mark(Set<String> codes, String code, Boolean passFail) {
+        if (Boolean.TRUE.equals(passFail)) {
+            codes.add(code);
+        } else if (Boolean.FALSE.equals(passFail)) {
+            codes.remove(code);
+        }
     }
 
     Boolean getPassFail() {
@@ -180,6 +191,14 @@ public class PlanCourse {
 
     void setPassFail(Boolean passFail) {
         this.passFail = passFail;
+    }
+
+    Boolean getTranscriptPassFail() {
+        return transcriptPassFail;
+    }
+
+    void setTranscriptPassFail(Boolean transcriptPassFail) {
+        this.transcriptPassFail = transcriptPassFail;
     }
 
     /** GNO hesabı için: dönem sırası müfredat dönemidir, böylece sonraki dönemdeki tekrar "en son" sayılır. */

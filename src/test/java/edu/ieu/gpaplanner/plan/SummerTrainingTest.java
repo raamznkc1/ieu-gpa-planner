@@ -64,12 +64,43 @@ class SummerTrainingTest {
     }
 
     @Test
-    void transcriptLetterGradeBecomesS() throws Exception {
-        mvc.perform(post("/api/plan/import").contentType(MediaType.APPLICATION_JSON).content("""
-                {"courses": [{"semester": 7, "courseCode": "CEST 400", "courseName": "Staj", "ects": 5, "grade": "AA"}]}
-                """))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.courses[?(@.courseCode == 'CEST 400')].grade").value(LetterGrade.S.name()));
+    void transcriptLetterGradeMakesTheTrainingLetterGraded() throws Exception {
+        importCourse(7, "CEST 400", "AA")
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'CEST 400')].graded").value(true))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'CEST 400')].grade").value(LetterGrade.AA.name()));
+        fixer.fix();
+        mvc.perform(get("/api/gpa")).andExpect(jsonPath("$.cumulativeGpa").value(4.0));
+    }
+
+    @Test
+    void studentChoiceBeatsTheTranscriptEvenAfterAReimport() throws Exception {
+        importCourse(1, "SE 115", "BB");
+        toggle(1, "SE 115", "\"BB\"", true).andExpect(status().isOk());
+        importCourse(1, "SE 115", "AA")
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'SE 115')].graded").value(false))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'SE 115')].grade").value("S"));
+
+        toggle(1, "SE 115", "\"S\"", false).andExpect(status().isOk());
+        importCourse(1, "SE 115", "S")
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'SE 115')].graded").value(true))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'SE 115')].grade").value("S"));
+    }
+
+    @Test
+    void studentChoiceOnAnExtraTranscriptRowSurvivesAReimport() throws Exception {
+        importCourse(3, "XYZ 999", "CB");
+        toggle(3, "XYZ 999", "\"CB\"", true).andExpect(status().isOk());
+        importCourse(3, "XYZ 999", "CB")
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'XYZ 999')].graded").value(false))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'XYZ 999')].grade").value("S"));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions importCourse(int semester, String code, String grade)
+            throws Exception {
+        return mvc.perform(post("/api/plan/import").contentType(MediaType.APPLICATION_JSON).content("""
+                {"courses": [{"semester": %d, "courseCode": "%s", "courseName": "Ders", "ects": 5, "grade": "%s"}]}
+                """.formatted(semester, code, grade)))
+                .andExpect(status().isOk());
     }
 
     private org.springframework.test.web.servlet.ResultActions toggle(int semester, String code, String grade,

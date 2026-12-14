@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import edu.ieu.gpaplanner.common.BadRequestException;
 import edu.ieu.gpaplanner.common.ConflictException;
@@ -149,9 +151,7 @@ public class PlanService {
             }
             c.setProgress(PlanStatus.NOT_TAKEN, null);
             c.setSource(CourseSource.MANUAL);
-            if (Boolean.TRUE.equals(c.getPassFail())) {
-                c.setPassFail(null); // S notu transkriptle gelmişti
-            }
+            c.setTranscriptPassFail(null);
         }
     }
 
@@ -240,16 +240,18 @@ public class PlanService {
     @Transactional(readOnly = true)
     public TranscriptImportResponse previewImport(PlanRequests.ImportTranscript request) {
         StudyPlan plan = getPlan();
-        return TranscriptImporter.plan(plan, findCurriculum(plan), request.courses(), ungraded.codes()).toResponse();
+        return TranscriptImporter.plan(plan, findCurriculum(plan), request.courses(), ungraded.codes(),
+                chosenPassFail(plan)).toResponse();
     }
 
     /** Transkripti plana işler (birleştirerek: transkriptte olmayan satırlar olduğu gibi kalır). */
     public PlanResponse applyImport(PlanRequests.ImportTranscript request) {
         StudyPlan plan = getPlan();
         Curriculum curriculum = findCurriculum(plan);
+        Map<String, Boolean> chosen = chosenPassFail(plan); // silinecek satırlardaki seçimler de korunur
         clearTranscriptRows(plan, curriculum); // önceki transkriptin verisi yenisine karışmasın
         plans.flush();
-        TranscriptImporter.plan(plan, curriculum, request.courses(), ungraded.codes()).apply(plan);
+        TranscriptImporter.plan(plan, curriculum, request.courses(), ungraded.codes(), chosen).apply(plan);
         if (request.startYear() != null) {
             plan.setStartYear(request.startYear());
         }
@@ -274,12 +276,11 @@ public class PlanService {
 
     /** S/U dersin özelliğidir: aynı kodlu bütün satırlar değişir ve notları yeni ölçeğe uyar. */
     private void switchPassFail(StudyPlan plan, String code, boolean passFail) {
-        Boolean stored = passFail == ungraded.codes().contains(code) ? null : passFail;
         for (PlanCourse c : plan.getCourses()) {
             if (!c.getCourseCode().equals(code)) {
                 continue;
             }
-            c.setPassFail(stored);
+            c.setPassFail(passFail); // müfredatla aynı olsa da saklanır: transkript değiştiremesin
             LetterGrade grade = converted(c.getGrade(), passFail);
             c.setProgress(c.getStatus(), passFail && grade == null ? LetterGrade.S : grade);
         }
@@ -296,12 +297,23 @@ public class PlanService {
         return grade == LetterGrade.S || grade == LetterGrade.U ? null : grade;
     }
 
-    /** Yeni satır (tekrar, elle ekleme) aynı dersin S/U seçimini alır. */
+    /** Öğrencinin menüden seçtiği S/U değerleri, ders koduna göre. */
+    private static Map<String, Boolean> chosenPassFail(StudyPlan plan) {
+        return plan.getCourses().stream()
+                .filter(c -> c.getPassFail() != null)
+                .collect(Collectors.toMap(PlanCourse::getCourseCode, PlanCourse::getPassFail, (a, b) -> a));
+    }
+
+    /** Yeni satır (tekrar, elle ekleme) aynı dersin S/U bilgisini alır. */
     private static void inheritPassFail(StudyPlan plan, PlanCourse course) {
         plan.getCourses().stream()
-                .filter(c -> c != course && c.getPassFail() != null && c.getCourseCode().equals(course.getCourseCode()))
+                .filter(c -> c != course && c.getCourseCode().equals(course.getCourseCode())
+                        && (c.getPassFail() != null || c.getTranscriptPassFail() != null))
                 .findFirst()
-                .ifPresent(c -> course.setPassFail(c.getPassFail()));
+                .ifPresent(c -> {
+                    course.setPassFail(c.getPassFail());
+                    course.setTranscriptPassFail(c.getTranscriptPassFail());
+                });
     }
 
     private Curriculum findCurriculum(StudyPlan plan) {

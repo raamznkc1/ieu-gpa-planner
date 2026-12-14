@@ -51,7 +51,7 @@ final class TranscriptImporter {
     /** Bir yerleşim: {@code target} null ise yeni ekstra satır açılır. */
     record Move(String sourceCode, PlanCourse target, int semester, String code, String name, int ects, PlanStatus status,
             LetterGrade grade, Kind kind, String poolName, Integer fromSemester, Overwrite overwrite,
-            boolean changeCourse) {
+            boolean changeCourse, Boolean transcriptPassFail) {
 
         TranscriptImportResponse.Placement toResponse() {
             return new TranscriptImportResponse.Placement(sourceCode, semester, code, name, ects, status, grade, kind,
@@ -63,7 +63,7 @@ final class TranscriptImporter {
         }
     }
 
-    record Result(List<Move> moves, List<String> warnings, List<PlanCourse> untouched) {
+    record Result(List<Move> moves, List<String> warnings, List<PlanCourse> untouched, Map<String, Boolean> chosen) {
 
         TranscriptImportResponse toResponse() {
             List<GpaCalculator.Attempt> attempts = new ArrayList<>();
@@ -94,24 +94,16 @@ final class TranscriptImporter {
                     }
                 }
                 course.setProgress(m.status(), m.grade());
-                // Transkriptteki not esastır: S/U ise ders notlanmaz, harf notuysa eski S/U seçimi kalkar
-                if (m.grade() == LetterGrade.S || m.grade() == LetterGrade.U) {
-                    course.setPassFail(true);
-                } else if (m.grade() != null && Boolean.TRUE.equals(course.getPassFail())) {
-                    course.setPassFail(null);
-                }
+                course.setPassFail(chosen.get(m.code()));
+                course.setTranscriptPassFail(m.transcriptPassFail());
                 course.setSource(CourseSource.TRANSCRIPT);
             }
         }
     }
 
     static Result plan(StudyPlan plan, Curriculum curriculum, List<PlanRequests.ImportCourse> input,
-            Set<String> byCurriculum) {
-        // Öğrencinin "harf notlu" dediği derslerin notu S/U'ya çevrilmez
-        Set<String> ungraded = new HashSet<>(byCurriculum);
-        plan.getCourses().stream()
-                .filter(c -> Boolean.FALSE.equals(c.getPassFail()))
-                .forEach(c -> ungraded.remove(c.getCourseCode()));
+            Set<String> byCurriculum, Map<String, Boolean> chosen) {
+        Grading grading = new Grading(byCurriculum, chosen);
         List<PlanRequests.ImportCourse> courses = input.stream()
                 .sorted(Comparator.comparingInt(PlanRequests.ImportCourse::semester))
                 .toList();
@@ -143,12 +135,13 @@ final class TranscriptImporter {
                     ? null : CourseCodes.normalize(in.replacesCode());
             int semester = in.semester();
             PlanStatus status = in.grade() == null ? PlanStatus.IN_PROGRESS : PlanStatus.TAKEN;
-            LetterGrade grade = in.grade() != null && ungraded.contains(code)
-                    ? in.grade().asPassFail() : in.grade();
+            LetterGrade raw = in.grade();
+            Boolean fromTranscript = passFailOf(raw);
+            LetterGrade grade = grading.gradeFor(code, raw);
 
             if (placedCodes.contains(code)) {
                 addExtra(plan, used, newExtras, moves, warnings, Kind.RETAKE, semester, code, name, in.ects(),
-                        status, grade);
+                        status, grade, fromTranscript);
                 continue;
             }
             placedCodes.add(code);
@@ -167,8 +160,8 @@ final class TranscriptImporter {
             if (compulsory.isPresent()) {
                 PlanCourse slot = compulsory.get();
                 used.add(slot);
-                moves.add(move(code, slot, semester, slot.getCourseCode(), slot.getCourseName(), in.ects(), status, grade,
-                        Kind.COMPULSORY, null, false));
+                moves.add(move(code, slot, semester, slot.getCourseCode(), slot.getCourseName(), in.ects(), status,
+                        grading.gradeFor(slot.getCourseCode(), raw), Kind.COMPULSORY, null, false, fromTranscript));
                 continue;
             }
 
@@ -187,7 +180,7 @@ final class TranscriptImporter {
                     if (free.isPresent()) {
                         used.add(free.get());
                         moves.add(move(code, free.get(), semester, code, name, in.ects(), status, grade, Kind.LANGUAGE,
-                                null, true));
+                                null, true, fromTranscript));
                         continue;
                     }
                 }
@@ -210,30 +203,53 @@ final class TranscriptImporter {
                     used.add(s);
                     String poolName = pools.stream().filter(p -> p.getPoolKey().equals(s.getPoolKey()))
                             .map(PoolCourse::getPoolName).findFirst().orElse(null);
-                    moves.add(move(code, s, semester, code, name, in.ects(), status, grade, Kind.POOL, poolName, true));
+                    moves.add(move(code, s, semester, code, name, in.ects(), status, grade, Kind.POOL, poolName, true,
+                            fromTranscript));
                     continue;
                 }
             }
 
             addExtra(plan, used, newExtras, moves, warnings, Kind.EXTRA, semester, code, name, in.ects(), status,
-                    grade);
+                    grade, fromTranscript);
         }
 
         List<PlanCourse> untouched = plan.getCourses().stream().filter(c -> !used.contains(c)).toList();
-        return new Result(moves, warnings, untouched);
+        return new Result(moves, warnings, untouched, chosen);
+    }
+
+    /** Transkript notunun söylediği: S/U ise {@code true}, harf notuysa {@code false}, diğerleri {@code null}. */
+    private static Boolean passFailOf(LetterGrade grade) {
+        if (grade == LetterGrade.S || grade == LetterGrade.U) {
+            return true;
+        }
+        return grade != null && grade.countsInGpa() ? false : null;
+    }
+
+    /** Transkript notunu dersin notlanma biçimine uydurur: öğrencinin seçimi, not, müfredat sırasıyla. */
+    private record Grading(Set<String> byCurriculum, Map<String, Boolean> chosen) {
+
+        LetterGrade gradeFor(String code, LetterGrade grade) {
+            if (grade == null) {
+                return null;
+            }
+            Boolean passFail = chosen.containsKey(code) ? chosen.get(code) : passFailOf(grade);
+            boolean ungraded = passFail != null ? passFail : byCurriculum.contains(code);
+            return ungraded ? grade.asPassFail() : grade;
+        }
     }
 
     /** Ekstra satır: aynı dönemde aynı kodlu (henüz kullanılmamış) ekstra satır varsa o güncellenir. */
     private static void addExtra(StudyPlan plan, Set<PlanCourse> used, Set<String> newExtras, List<Move> moves,
             List<String> warnings, Kind kind, int semester, String code, String name, int ects, PlanStatus status,
-            LetterGrade grade) {
+            LetterGrade grade, Boolean fromTranscript) {
         Optional<PlanCourse> existing = plan.getCourses().stream()
                 .filter(c -> !c.isCurriculumRow() && c.getSemester() == semester && c.getCourseCode().equals(code)
                         && !used.contains(c))
                 .findFirst();
         if (existing.isPresent()) {
             used.add(existing.get());
-            moves.add(move(code, existing.get(), semester, code, name, ects, status, grade, kind, null, true));
+            moves.add(move(code, existing.get(), semester, code, name, ects, status, grade, kind, null, true,
+                    fromTranscript));
             return;
         }
         boolean takenInPlan = plan.getCourses().stream()
@@ -242,11 +258,12 @@ final class TranscriptImporter {
             warnings.add(code + " " + semester + ". dönemde zaten var; bu satır atlandı");
             return;
         }
-        moves.add(new Move(code, null, semester, code, name, ects, status, grade, kind, null, null, null, true));
+        moves.add(new Move(code, null, semester, code, name, ects, status, grade, kind, null, null, null, true,
+                fromTranscript));
     }
 
     private static Move move(String sourceCode, PlanCourse target, int semester, String code, String name, int ects, PlanStatus status,
-            LetterGrade grade, Kind kind, String poolName, boolean changeCourse) {
+            LetterGrade grade, Kind kind, String poolName, boolean changeCourse, Boolean fromTranscript) {
         Integer from = target.getSemester() == semester ? null : target.getSemester();
         Overwrite overwrite = null;
         boolean changes = target.getStatus() != status || target.getGrade() != grade
@@ -255,7 +272,7 @@ final class TranscriptImporter {
             overwrite = new Overwrite(target.getStatus(), target.getGrade(), target.getCourseCode());
         }
         return new Move(sourceCode, target, semester, code, name, ects, status, grade, kind, poolName, from, overwrite,
-                changeCourse);
+                changeCourse, fromTranscript);
     }
 
     /** Satır boş mu (ya da zaten bu ders mi)? */

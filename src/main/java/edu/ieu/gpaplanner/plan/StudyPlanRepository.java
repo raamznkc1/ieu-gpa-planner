@@ -17,6 +17,6 @@ public interface StudyPlanRepository extends JpaRepository<StudyPlan, Long> {
     Optional<StudyPlan> findByOwner(AppUser owner);
 
     /** Verilen kodlarda, S/U dışında bir notu olan ve harf notlu seçilmemiş dersler. */
-    @Query("select c from PlanCourse c where c.courseCode in :codes and c.grade <> :s and c.grade <> :u and c.passFail is null")
+    @Query("select c from PlanCourse c where c.courseCode in :codes and c.grade <> :s and c.grade <> :u and c.passFail is null and (c.transcriptPassFail is null or c.transcriptPassFail = true)")
     List<PlanCourse> findCoursesWithLetterGrade(Set<String> codes, LetterGrade s, LetterGrade u);
 }
