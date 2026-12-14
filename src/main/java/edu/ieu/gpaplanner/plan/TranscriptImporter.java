@@ -110,6 +110,7 @@ final class TranscriptImporter {
 
         Map<String, List<PoolCourse>> poolsByCode = new HashMap<>();
         Set<String> knownPrefixes = new HashSet<>();
+        Map<String, String> names = CourseNames.of(curriculum);
         if (curriculum != null) {
             for (PoolCourse p : curriculum.getPoolCourses()) {
                 poolsByCode.computeIfAbsent(p.getCode(), k -> new ArrayList<>()).add(p);
@@ -130,7 +131,8 @@ final class TranscriptImporter {
 
         for (PlanRequests.ImportCourse in : courses) {
             String code = CourseCodes.normalize(in.courseCode());
-            String name = in.courseName().trim();
+            // Müfredattaki dersin adı (İngilizce) kullanılır; müfredatta yoksa transkriptteki ad kalır
+            String name = names.getOrDefault(code, in.courseName().trim());
             String replaces = in.replacesCode() == null || in.replacesCode().isBlank()
                     ? null : CourseCodes.normalize(in.replacesCode());
             int semester = in.semester();

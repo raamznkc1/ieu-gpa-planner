@@ -155,6 +155,20 @@ class TranscriptImportTest {
     }
 
     @Test
+    void curriculumCoursesTakeTheCurriculumName() throws Exception {
+        choosePlan();
+        // MATH 153 başka dönemde tekrar (ekstra satır), XYZ 999 müfredatta yok
+        apply(courses(row(1, "MATH 153", 7, "FF"), row(2, "MATH 153", 7, "CC"), row(1, "XYZ 999", 5, "AA")))
+                .andExpect(status().isOk());
+
+        String plan = planJson();
+        assertThat(rows(plan, "MATH 153")).hasSize(2)
+                .allSatisfy(r -> assertThat(r.get("courseName")).isNotEqualTo("Ders MATH 153"));
+        assertThat(rows(plan, "XYZ 999")).singleElement()
+                .satisfies(r -> assertThat(r).containsEntry("courseName", "Ders XYZ 999"));
+    }
+
+    @Test
     void secondLanguageCourseOfTheSameLevelBecomesExtra() throws Exception {
         choosePlan();
         String body = preview(courses(row(3, "GER 201", 4, "BB"), row(3, "SPN 201", 4, "AA"), row(1, "CE 201", 5, "AA")))
