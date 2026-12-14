@@ -64,6 +64,32 @@ public class EmailTemplates {
         return new EmailMessage(to, "Şifre sıfırlama kodun: " + code, html, text);
     }
 
+    public EmailMessage deleteCode(String to, String code) {
+        String html = layout("Hesap silme kodu",
+                "<p>Hesabını kalıcı olarak silmek için aşağıdaki kodu uygulamadaki onay ekranına gir.</p>"
+                        + codeBox(code)
+                        + "<p style=\"color:#64748b;font-size:14px\">Kod " + CODE_MINUTES
+                        + " dakika geçerlidir ve tek kullanımlıktır.</p>",
+                "Bu isteği sen yapmadıysan kodu kimseyle paylaşma ve şifreni değiştir.");
+        String text = """
+                Hesabını kalıcı olarak silmek için kodun: %s
+                Kod %d dakika geçerlidir ve tek kullanımlıktır.
+
+                Bu isteği sen yapmadıysan kodu kimseyle paylaşma ve şifreni değiştir.
+                """.formatted(code, CODE_MINUTES);
+        return new EmailMessage(to, "Hesap silme kodun: " + code, html, text);
+    }
+
+    public EmailMessage accountDeleted(String to) {
+        String html = layout("Hesabın silindi",
+                "<p>GNO Planlayıcı hesabın ve ona bağlı verilerin silindi.</p>",
+                "Bu e-posta silme işleminin onayıdır; bir şey yapmana gerek yok.");
+        String text = """
+                GNO Planlayıcı hesabın ve ona bağlı verilerin silindi.
+                """;
+        return new EmailMessage(to, "Hesabın silindi", html, text);
+    }
+
     /** Kayıtlı (doğrulanmış) bir e-postayla tekrar kayıt olunmaya çalışıldığında. */
     public EmailMessage accountExists(String to) {
         String html = layout("Zaten bir hesabın var",

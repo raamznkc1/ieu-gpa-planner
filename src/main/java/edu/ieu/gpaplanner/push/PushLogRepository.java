@@ -14,6 +14,10 @@ public interface PushLogRepository extends JpaRepository<PushLog, Long> {
 
     Optional<PushLog> findByActionToken(String actionToken);
 
+    @Modifying
+    @Query("delete from PushLog l where l.user.id = ?1")
+    void deleteByUserId(Long userId);
+
     /** Anahtarı tüketir; aynı anda gelen ikinci istek 0 alır. */
     @Modifying
     @Query("update PushLog l set l.actionToken = null where l.id = ?1 and l.actionToken is not null")

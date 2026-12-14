@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import javax.sql.DataSource;
 
 import edu.ieu.gpaplanner.stats.StatMetric;
+import edu.ieu.gpaplanner.user.CodePurpose;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -42,6 +43,7 @@ public class EnumCheckConstraints {
             return;
         }
         recreate("daily_stat", "metric", StatMetric.class);
+        recreate("one_time_codes", "purpose", CodePurpose.class);
     }
 
     private void recreate(String table, String column, Class<? extends Enum<?>> type) {
