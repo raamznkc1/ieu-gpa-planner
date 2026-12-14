@@ -31,7 +31,7 @@ describe('ürün turu', () => {
   it('bölümünü ilk kez seçen kullanıcıda açılır; atlanınca kaydedilir ve şerit de çıkmaz', async () => {
     mockSignedIn({ plan: null, me: unseen });
     vi.spyOn(api, 'listCurricula').mockResolvedValue([
-      { code: 'se', name: 'Yazılım Mühendisliği', nameEn: 'Software Engineering', curricula: [{ code: '2024', label: '2024' }] },
+      { code: 'se', name: 'Yazılım Mühendisliği', nameEn: 'Software Engineering', level: 'LISANS', faculty: 'Mühendislik Fakültesi', facultyEn: 'Faculty of Engineering', curricula: [{ code: '2024', label: '2024' }] },
     ] as never);
     vi.spyOn(api, 'choosePlan').mockImplementation(async () => {
       vi.mocked(api.getPlan).mockResolvedValue(samplePlan);
