@@ -6,6 +6,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -355,15 +356,10 @@ public class PlanService {
     }
 
     private PlanResponse toResponse(StudyPlan plan) {
-        String departmentName = plan.getDepartmentCode();
-        String curriculumLabel = plan.getCurriculumCode();
-        try {
-            Curriculum c = curricula.find(plan.getDepartmentCode(), plan.getCurriculumCode());
-            departmentName = c.getDepartment().getName();
-            curriculumLabel = c.getLabel();
-        } catch (NotFoundException e) {
-            // müfredat verisinden kaldırılmış bir program: kodları göster
-        }
+        // Müfredat verisinden tamamen kaldırılmış bir programda kodlar görünür
+        Optional<Curriculum> listed = curricula.findListed(plan.getDepartmentCode(), plan.getCurriculumCode());
+        String departmentName = listed.map(c -> c.getDepartment().getName()).orElse(plan.getDepartmentCode());
+        String curriculumLabel = listed.map(Curriculum::getLabel).orElse(plan.getCurriculumCode());
         Set<String> codes = ungraded.codes();
         return new PlanResponse(plan.getDepartmentCode(), departmentName, plan.getCurriculumCode(), curriculumLabel,
                 plan.getStartYear(),

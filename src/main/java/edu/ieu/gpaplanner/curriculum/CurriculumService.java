@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 
 import edu.ieu.gpaplanner.common.NotFoundException;
 import org.springframework.stereotype.Service;
@@ -51,6 +52,12 @@ public class CurriculumService {
                 CurriculumResponse.ProgramSummary.from(curriculum),
                 curriculum.getCourses().stream().map(CurriculumResponse.Course::from).toList(),
                 List.copyOf(pools.values()));
+    }
+
+    /** "Yakında" olanlar dahil: eski planlarda bölüm ve müfredat adını göstermek için. */
+    public Optional<Curriculum> findListed(String departmentCode, String curriculumCode) {
+        return departments.findByCode(departmentCode)
+                .flatMap(d -> d.getCurricula().stream().filter(c -> c.getCode().equals(curriculumCode)).findFirst());
     }
 
     /** Programı bulur; yoksa 404. */

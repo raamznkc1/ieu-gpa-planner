@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.web.context.WebApplicationContext;
@@ -105,6 +106,18 @@ class PlanControllerTest {
                 .andExpect(jsonPath("$.departmentCode").value("se"))
                 .andExpect(jsonPath("$.courses", hasSize(47)))
                 .andExpect(jsonPath("$.courses[?(@.courseCode == 'X 101')]", hasSize(0)));
+    }
+
+    @Test
+    void planOnAWithdrawnCurriculumKeepsItsNames() throws Exception {
+        choose(mockMvc, "ce", "2025");
+        context.getBean(JdbcTemplate.class)
+                .update("update study_plans set department_code = 'ae', curriculum_code = '2020'");
+
+        mockMvc.perform(get("/api/plan"))
+                .andExpect(jsonPath("$.departmentName").value("Havacılık ve Uzay Mühendisliği"))
+                .andExpect(jsonPath("$.curriculumLabel").value("2025 öncesi (2020–2024)"));
+        choose(mockMvc, "ae", "2020").andExpect(status().isNotFound());
     }
 
     @Test
