@@ -41,6 +41,11 @@ test('builds one curriculum per area with its own electives', () => {
     assert.deepEqual(b.pools, []);
 });
 
+test('marks internships as S/U', () => {
+    const [only] = buildVariants(parseSections(table('1. Year Fall Semester', [row('ST 200', 'Internship I', 4)], 4)));
+    assert.equal(only.courses[0].graded, false);
+});
+
 test('reports a wrong term total and an empty elective pool', () => {
     const [only] = buildVariants(parseSections(table('1. Year Fall Semester', [row('ELEC 001', 'Elective', 5)], 6)));
     assert.equal(only.problems.length, 2);

@@ -97,6 +97,23 @@ class CurriculumLoaderTest {
     }
 
     @Test
+    void internshipsAndSummerTrainingsAreUngraded() {
+        for (Department d : departments.findAll()) {
+            for (Curriculum c : d.getCurricula()) {
+                assertThat(c.getCourses())
+                        .filteredOn(course -> course.getName().matches(".*(Internship|Summer Training).*"))
+                        .allSatisfy(course -> assertThat(course.isGraded())
+                                .as("%s/%s %s", d.getCode(), c.getCode(), course.getCode())
+                                .isFalse());
+            }
+        }
+        assertThat(curriculum("me", "2013").getCourses())
+                .filteredOn(course -> !course.isGraded())
+                .extracting(CurriculumCourse::getCode)
+                .contains("ST 200", "ST 300");
+    }
+
+    @Test
     void everyElectiveSlotHasAPoolToChooseFrom() {
         for (Department d : departments.findAll()) {
             for (Curriculum c : d.getCurricula()) {

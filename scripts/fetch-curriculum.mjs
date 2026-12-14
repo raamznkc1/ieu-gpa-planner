@@ -54,9 +54,10 @@ const CURRICULA = [
 ];
 
 const COURSE_CODE = /^[A-ZÇĞİÖŞÜ]{2,6} \d{3,4}[A-Z]?$/;
-// Harf notu verilmeyen (S/U) stajlar; diğer staj/uygulama adları elle kontrol için uyarı verir
-const SUMMER_TRAINING = /Summer Training/i;
-const MAYBE_UNGRADED = /Internship|\bStaj|Practicum|Clinical Practice|Field Study|Field Work|Workplace Training/i;
+// Harf notu verilmeyen (S/U) stajlar ("Internship", "Summer Training"ın eski adıdır);
+// diğer staj/uygulama adları elle kontrol için uyarı verir
+const UNGRADED = /Summer Training|Internship/i;
+const MAYBE_UNGRADED = /\bStaj|Practicum|Clinical Practice|Field Study|Field Work|Workplace Training/i;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -219,7 +220,7 @@ export function buildVariants(sections, extraPools = [], where = '') {
             }
             for (const c of s.courses) {
                 if (MAYBE_UNGRADED.test(c.name)) warn(`${where}: "${c.code} ${c.name}" S/U olabilir, kontrol edin`);
-                const ungraded = SUMMER_TRAINING.test(c.name) ? { graded: false } : {};
+                const ungraded = UNGRADED.test(c.name) ? { graded: false } : {};
                 courses.push({ ...c, semester: s.sem.semester, ...classify(c.code), ...ungraded });
             }
         }
