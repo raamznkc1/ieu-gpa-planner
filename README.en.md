@@ -40,7 +40,7 @@ This was also the first project where I learned what it takes to build a web app
 
 ## Features
 
-- **Pick your department and curriculum year** (all 11 departments of the Faculty of Engineering): 8 semesters of courses load from the official curriculum.
+- **Pick your program** (all 11 departments of the Faculty of Engineering; entry years 2013 onwards): semester courses load from the official curriculum.
 - Mark each course **Taken / In progress / Not taken** and enter your letter grade; choose the actual course for elective and general-education slots from their pools.
 - **Import your transcript**: drop the OBS transcript PDF; courses, grades and semesters are previewed and added to your plan only after you confirm. The PDF is parsed **in the browser** and never uploaded.
 - **Overview**: CGPA and its change, last semester's GPA, completed/remaining ECTS, a GPA trend chart and graduation progress.

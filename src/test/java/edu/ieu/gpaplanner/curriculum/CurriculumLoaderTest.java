@@ -34,7 +34,7 @@ class CurriculumLoaderTest {
                 .extracting(Department::getCode)
                 .containsExactlyInAnyOrder("ce", "se", "ie", "eee", "fe", "cive", "me", "gbe", "bme", "mce", "ae");
         for (Department d : departments.findAll()) {
-            assertThat(d.getCurricula()).extracting(Curriculum::getCode).containsExactly("2025", "2020");
+            assertThat(d.getCurricula()).extracting(Curriculum::getCode).containsExactly("2025", "2020", "2013");
             for (Curriculum c : d.getCurricula()) {
                 int terms = d.getLevel() == Level.ON_LISANS ? 4 : 8;
                 assertThat(c.getCourses().stream().map(CurriculumCourse::getSemester).distinct())
@@ -88,6 +88,12 @@ class CurriculumLoaderTest {
                 .filter(p -> p.getPoolKey().equals("POOL 003")).toList();
         assertThat(economics).isNotEmpty();
         assertThat(economics).extracting(PoolCourse::getPoolName).containsOnly("GEC-Social Sciences A: Economics");
+    }
+
+    @Test
+    void olderCurriculaKeepTheOfficialEctsTotal() {
+        assertThat(curriculum("se", "2013").getTotalEcts()).isEqualTo(239);
+        assertThat(curriculum("eee", "2013").getTotalEcts()).isEqualTo(238);
     }
 
     @Test

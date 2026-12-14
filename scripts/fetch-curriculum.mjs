@@ -46,10 +46,11 @@ const DEPARTMENTS = [
     { key: 'ae', section: 'ae.ieu.edu.tr', name: 'Havacılık ve Uzay Mühendisliği', nameEn: 'Aerospace Engineering' },
 ].map((d) => ({ ...ENGINEERING, ...d }));
 
-/** Her bölümün iki öğretim programı: 2025 ve sonrası girişliler, 2025 öncesi (2020–2024) girişliler. */
+/** Mühendislik öğretim programları (giriş yılına göre): 2025 ve sonrası, 2020–2024, 2013–2019. */
 const CURRICULA = [
     { id: '2025', label: '2025 ve sonrası', firstYear: 2025, lastYear: null, sid: 'curr' },
     { id: '2020', label: '2025 öncesi (2020–2024)', firstYear: 2020, lastYear: 2024, sid: 'curr_before_2025' },
+    { id: '2013', label: '2013–2019', firstYear: 2013, lastYear: 2019, sid: 'curr_before2020' },
 ];
 
 const COURSE_CODE = /^[A-ZÇĞİÖŞÜ]{2,6} \d{3,4}[A-Z]?$/;
@@ -312,7 +313,12 @@ async function main() {
     for (const dept of departments) {
         console.log(`${dept.name} (${dept.key})`);
         const curricula = [];
-        for (const curr of CURRICULA) curricula.push(await fetchCurriculum(dept, curr));
+        const unavailable = [];
+        for (const curr of CURRICULA) {
+            const result = await fetchCurriculum(dept, curr);
+            curricula.push(...result.curricula);
+            unavailable.push(...result.unavailable);
+        }
         const data = {
             key: dept.key,
             name: dept.name,
