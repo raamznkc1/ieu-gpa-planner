@@ -52,6 +52,9 @@ public class Curriculum {
     @Column(nullable = false)
     private int totalEcts;
 
+    /** Sayfada yazan toplam, ders tablosuyla tutmuyorsa; {@code null}: çelişki yok. */
+    private Integer statedTotalEcts;
+
     /** {@code false}: veri doğrulanamadı; dersleri yoktur, seçimde "yakında" görünür. */
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean available = true;
@@ -81,6 +84,14 @@ public class Curriculum {
         Curriculum curriculum = new Curriculum(code, label, firstYear, lastYear, sourceUrl, 0);
         curriculum.available = false;
         return curriculum;
+    }
+
+    public Integer getStatedTotalEcts() {
+        return statedTotalEcts;
+    }
+
+    void setStatedTotalEcts(Integer statedTotalEcts) {
+        this.statedTotalEcts = statedTotalEcts;
     }
 
     public boolean isAvailable() {

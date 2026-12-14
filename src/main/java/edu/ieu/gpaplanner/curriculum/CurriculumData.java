@@ -20,7 +20,7 @@ public final class CurriculumData {
     }
 
     public record Program(String id, String label, int firstYear, Integer lastYear, String sourceUrl,
-            String sourceTitle, int totalEcts, List<Course> courses, List<Pool> pools) {
+            String sourceTitle, int totalEcts, Integer statedTotalEcts, List<Course> courses, List<Pool> pools) {
     }
 
     public record Course(String code, String name, int ects, int semester, CourseType type, String pool,

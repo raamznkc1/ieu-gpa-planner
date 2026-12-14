@@ -112,12 +112,12 @@ class PlanControllerTest {
     void planOnAWithdrawnCurriculumKeepsItsNames() throws Exception {
         choose(mockMvc, "ce", "2025");
         context.getBean(JdbcTemplate.class)
-                .update("update study_plans set department_code = 'ae', curriculum_code = '2020'");
+                .update("update study_plans set department_code = 'law', curriculum_code = '2013'");
 
         mockMvc.perform(get("/api/plan"))
-                .andExpect(jsonPath("$.departmentName").value("Havacılık ve Uzay Mühendisliği"))
-                .andExpect(jsonPath("$.curriculumLabel").value("2025 öncesi (2020–2024)"));
-        choose(mockMvc, "ae", "2020").andExpect(status().isNotFound());
+                .andExpect(jsonPath("$.departmentName").value("Hukuk"))
+                .andExpect(jsonPath("$.curriculumLabel").value("2015 ve öncesi"));
+        choose(mockMvc, "law", "2013").andExpect(status().isNotFound());
     }
 
     @Test

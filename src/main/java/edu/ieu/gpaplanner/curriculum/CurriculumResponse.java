@@ -13,11 +13,11 @@ public final class CurriculumResponse {
     }
 
     public record ProgramSummary(String code, String label, int firstYear, Integer lastYear, int totalEcts,
-            boolean available) {
+            boolean available, Integer statedTotalEcts) {
 
         static ProgramSummary from(Curriculum c) {
             return new ProgramSummary(c.getCode(), c.getLabel(), c.getFirstYear(), c.getLastYear(), c.getTotalEcts(),
-                    c.isAvailable());
+                    c.isAvailable(), c.getStatedTotalEcts());
         }
     }
 

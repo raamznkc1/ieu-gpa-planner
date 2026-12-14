@@ -63,7 +63,17 @@ class CurriculumLoaderTest {
                 .flatMap(d -> d.getCurricula().stream()
                         .filter(c -> !c.isAvailable())
                         .map(c -> d.getCode() + "/" + c.getCode())))
-                .containsExactlyInAnyOrder("ae/2020", "eee/2020", "me/2020", "law/2013");
+                .containsExactly("law/2013");
+    }
+
+    @Test
+    void curriculaWhosePageContradictsItsTableCarryTheStatedTotal() {
+        for (String department : List.of("ae", "eee", "me")) {
+            Curriculum c = curriculum(department, "2020");
+            assertThat(c.getStatedTotalEcts()).isEqualTo(240);
+            assertThat(c.getTotalEcts()).isNotEqualTo(240);
+        }
+        assertThat(curriculum("ce", "2020").getStatedTotalEcts()).isNull();
     }
 
     @Test

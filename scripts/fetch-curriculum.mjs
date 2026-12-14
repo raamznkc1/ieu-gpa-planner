@@ -153,17 +153,19 @@ export const CORRECTIONS = [
 
 /**
  * Toplamı resmi mezuniyet toplamından (240) farklı olduğu halde yayınlanan müfredatlar: dönem tablolarının
- * kendisi bu toplamı veriyor; tekrarlanan ders ya da çelişen bir "Toplam AKTS" satırı yok. Gereken AKTS
- * müfredatın kendi toplamıdır. Listede olmayan ya da toplamı değişen her uyumsuz müfredat "yakında" olur.
+ * kendisi bu toplamı veriyor. Gereken AKTS müfredatın kendi toplamıdır. Sayfada ayrıca tabloyla çelişen bir
+ * "Toplam AKTS" satırı varsa {@code statedTotalEcts} dolar ve uygulama öğrenciyi uyarır. Listede olmayan ya da toplamı değişen her uyumsuz müfredat "yakında" olur.
  */
 export const EXCEPTIONS = [
     { program: 'acc', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'ae', curriculum: '2020', totalEcts: 241, statedTotalEcts: 240, reason: 'sayfada Toplam 240 yazıyor, tablo 241 veriyor, hatalı satır belirlenemedi' },
     { program: 'ae', curriculum: '2013', totalEcts: 242, reason: '1. dönem 31, 5. dönem 31 AKTS' },
     { program: 'ba', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
     { program: 'bme', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
     { program: 'ce', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
     { program: 'cive', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
     { program: 'eco', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'eee', curriculum: '2020', totalEcts: 239, statedTotalEcts: 240, reason: 'sayfada Toplam 240 yazıyor, tablo 239 veriyor, hatalı satır belirlenemedi' },
     { program: 'eee', curriculum: '2013', totalEcts: 238, reason: '1. dönem 31, 3. dönem 31, 7. dönem 26 AKTS' },
     { program: 'eti', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
     { program: 'fe', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
@@ -173,6 +175,7 @@ export const EXCEPTIONS = [
     { program: 'itf', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
     { program: 'log', curriculum: '2013', totalEcts: 244, reason: '1. dönem 31, 3. dönem 32, 8. dönem 31 AKTS' },
     { program: 'math', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
+    { program: 'me', curriculum: '2020', totalEcts: 241, statedTotalEcts: 240, reason: 'sayfada Toplam 240 yazıyor, tablo 241 veriyor, hatalı satır belirlenemedi' },
     { program: 'me', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31, 3. dönem 31, 4. dönem 29 AKTS' },
     { program: 'phys', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
     { program: 'psir', curriculum: '2013', totalEcts: 241, reason: '1. dönem 31 AKTS' },
@@ -459,11 +462,13 @@ async function fetchCurriculum(dept, curr) {
             continue;
         }
         console.log(`  ${dept.key}/${meta.id}: ${v.courses.length} ders, ${totalEcts} AKTS, ${v.pools.length} havuz`);
+        const stated = EXCEPTIONS.find((e) => e.program === dept.key && e.curriculum === meta.id)?.statedTotalEcts;
         curricula.push({
             ...meta,
             sourceUrl: url,
             sourceTitle: pageTitle(html),
             totalEcts,
+            ...(stated ? { statedTotalEcts: stated } : {}),
             courses: v.courses,
             pools: v.pools,
         });

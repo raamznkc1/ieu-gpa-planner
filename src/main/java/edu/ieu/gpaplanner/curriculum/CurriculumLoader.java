@@ -105,6 +105,7 @@ public class CurriculumLoader implements SmartInitializingSingleton {
         for (CurriculumData.Program program : data.curricula()) {
             Curriculum curriculum = new Curriculum(program.id(), program.label(), program.firstYear(),
                     program.lastYear(), program.sourceUrl(), program.totalEcts());
+            curriculum.setStatedTotalEcts(program.statedTotalEcts());
             int position = 0;
             for (CurriculumData.Course c : program.courses()) {
                 curriculum.addCourse(new CurriculumCourse(c.semester(), position++, c.code(), c.name(), c.ects(),

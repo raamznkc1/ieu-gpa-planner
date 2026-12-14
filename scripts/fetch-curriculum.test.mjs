@@ -104,6 +104,8 @@ test('publishes no curriculum whose courses miss the official total', () => {
             const sum = c.courses.reduce((acc, x) => acc + x.ects, 0);
             assert.equal(c.totalEcts, sum, `${data.key}/${c.id}`);
             assert.equal(ectsProblem(data.key, data.level, c.id, sum), null, `${data.key}/${c.id}`);
+            const exception = EXCEPTIONS.find((e) => e.program === data.key && e.curriculum === c.id);
+            assert.equal(c.statedTotalEcts, exception?.statedTotalEcts, `${data.key}/${c.id}`);
             listed.add(`${data.key}/${c.id}`);
         }
     }
