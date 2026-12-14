@@ -98,14 +98,17 @@ public class CurriculumLoader implements SmartInitializingSingleton {
                 data.facultyEn(), data.source(), hash);
         if (data.unavailable() != null) {
             for (CurriculumData.Unavailable u : data.unavailable()) {
-                department.addCurriculum(Curriculum.unavailable(u.id(), u.label(), u.firstYear(), u.lastYear(),
-                        data.source()));
+                Curriculum unavailable = Curriculum.unavailable(u.id(), u.label(), u.firstYear(), u.lastYear(),
+                        data.source());
+                unavailable.setArea(u.area(), u.areaEn());
+                department.addCurriculum(unavailable);
             }
         }
         for (CurriculumData.Program program : data.curricula()) {
             Curriculum curriculum = new Curriculum(program.id(), program.label(), program.firstYear(),
                     program.lastYear(), program.sourceUrl(), program.totalEcts());
             curriculum.setStatedTotalEcts(program.statedTotalEcts());
+            curriculum.setArea(program.area(), program.areaEn());
             int position = 0;
             for (CurriculumData.Course c : program.courses()) {
                 curriculum.addCourse(new CurriculumCourse(c.semester(), position++, c.code(), c.name(), c.ects(),

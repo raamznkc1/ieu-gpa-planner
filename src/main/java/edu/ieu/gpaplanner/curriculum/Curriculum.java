@@ -39,6 +39,13 @@ public class Curriculum {
     @Column(nullable = false, length = 60)
     private String label;
 
+    /** Alanlı programlarda alanın resmi Türkçe ve İngilizce adı; alansızlarda {@code null}. */
+    @Column(length = 60)
+    private String area;
+
+    @Column(length = 60)
+    private String areaEn;
+
     /** Bu programa tabi ilk giriş yılı. */
     @Column(nullable = false)
     private int firstYear;
@@ -122,6 +129,19 @@ public class Curriculum {
 
     public String getCode() {
         return code;
+    }
+
+    void setArea(String area, String areaEn) {
+        this.area = area;
+        this.areaEn = areaEn;
+    }
+
+    public String getArea() {
+        return area;
+    }
+
+    public String getAreaEn() {
+        return areaEn;
     }
 
     public String getLabel() {

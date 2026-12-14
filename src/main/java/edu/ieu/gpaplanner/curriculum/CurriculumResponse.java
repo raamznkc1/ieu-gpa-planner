@@ -15,11 +15,11 @@ public final class CurriculumResponse {
             String facultyEn, List<ProgramSummary> curricula) {
     }
 
-    public record ProgramSummary(String code, String label, int firstYear, Integer lastYear, int totalEcts,
+    public record ProgramSummary(String code, String label, String area, String areaEn, int firstYear, Integer lastYear, int totalEcts,
             boolean available, Integer statedTotalEcts) {
 
         static ProgramSummary from(Curriculum c) {
-            return new ProgramSummary(c.getCode(), c.getLabel(), c.getFirstYear(), c.getLastYear(), c.getTotalEcts(),
+            return new ProgramSummary(c.getCode(), c.getLabel(), c.getArea(), c.getAreaEn(), c.getFirstYear(), c.getLastYear(), c.getTotalEcts(),
                     c.isAvailable(), c.getStatedTotalEcts());
         }
     }

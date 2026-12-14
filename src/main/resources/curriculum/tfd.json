@@ -9,7 +9,9 @@
   "curricula": [
     {
       "id": "2025-fm",
-      "label": "2025 ve sonrası · Fashion Management",
+      "label": "2025 ve sonrası",
+      "area": "Moda İşletmeciliği",
+      "areaEn": "Fashion Management",
       "firstYear": 2025,
       "lastYear": null,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=mt.fadf.ieu.edu.tr&sid=curr",
@@ -50,12 +52,12 @@
         { "code": "FB 301", "name": "Production Processes in Fashion Industry", "ects": 6, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 4, "semester": 5, "type": "POOL", "pool": "POOL 006" },
         { "code": "ELEC 003", "name": "Elective Course III", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
+        { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 4, "semester": 6, "type": "POOL", "pool": "POOL 004" },
         { "code": "FB 302", "name": "Fashion Management Project I", "ects": 9, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "FFD 403", "name": "Market Research for Designers", "ects": 5, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ENG 310", "name": "Essential Speaking Skills in English", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 005", "name": "Elective Course V", "ects": 4, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 004", "name": "Elective Course IV", "ects": 4, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 4, "semester": 6, "type": "POOL", "pool": "POOL 004" },
         { "code": "FA 301", "name": "Fashion Theory", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ENG 410", "name": "English for Career Development", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
@@ -63,11 +65,11 @@
         { "code": "FB 403", "name": "Fashion Management Project II", "ects": 9, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "FFD 451", "name": "Applied Workshop", "ects": 1, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "FAST 304", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
+        { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "FA 494", "name": "Graduation Thesis", "ects": 5, "semester": 8, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 010", "name": "Elective Course X", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 009", "name": "Elective Course IX", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "FB 498", "name": "Graduation Project*", "ects": 13, "semester": 8, "type": "COMPULSORY", "pool": null },
-        { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" }
+        { "code": "FB 498", "name": "Graduation Project*", "ects": 13, "semester": 8, "type": "COMPULSORY", "pool": null }
       ],
       "pools": [
         {
@@ -162,7 +164,9 @@
     },
     {
       "id": "2025-fd",
-      "label": "2025 ve sonrası · Fashion Design",
+      "label": "2025 ve sonrası",
+      "area": "Moda Tasarımı",
+      "areaEn": "Fashion Design",
       "firstYear": 2025,
       "lastYear": null,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=mt.fadf.ieu.edu.tr&sid=curr",
@@ -216,11 +220,11 @@
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ENG 410", "name": "English for Career Development", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 006", "name": "Elective Course VI", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
+        { "code": "ELEC 010", "name": "Elective Course X", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 009", "name": "Elective Course IX", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "FA 494", "name": "Graduation Thesis", "ects": 5, "semester": 8, "type": "COMPULSORY", "pool": null },
-        { "code": "FD 498", "name": "Graduation Project*", "ects": 13, "semester": 8, "type": "COMPULSORY", "pool": null },
-        { "code": "ELEC 010", "name": "Elective Course X", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" }
+        { "code": "FD 498", "name": "Graduation Project*", "ects": 13, "semester": 8, "type": "COMPULSORY", "pool": null }
       ],
       "pools": [
         {
@@ -315,7 +319,9 @@
     },
     {
       "id": "2020-fm",
-      "label": "2025 öncesi (2020–2024) · Fashion Management",
+      "label": "2025 öncesi (2020–2024)",
+      "area": "Moda İşletmeciliği",
+      "areaEn": "Fashion Management",
       "firstYear": 2020,
       "lastYear": 2024,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=mt.fadf.ieu.edu.tr&sid=curr_before_2025",
@@ -349,13 +355,13 @@
         { "code": "FA 204", "name": "Fashion Graphics and Representation", "ects": 5, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "FA 202", "name": "Fashion Design Studio: Collection I", "ects": 10, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "FA 214", "name": "Textile Materials for Fashion Designers II", "ects": 3, "semester": 4, "type": "COMPULSORY", "pool": null },
-        { "code": "ELEC 003", "name": "Elective Course III", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "FAST 204", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "ELEC 002", "name": "Elective Course II", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 001", "name": "Elective Course I", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "POOL 003", "name": "GEC-Social Sciences A: Economics", "ects": 4, "semester": 5, "type": "POOL", "pool": "POOL 003" },
         { "code": "FB 301", "name": "Production Processes in Fashion Industry", "ects": 6, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 4, "semester": 5, "type": "POOL", "pool": "POOL 006" },
+        { "code": "ELEC 003", "name": "Elective Course III", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 4, "semester": 6, "type": "POOL", "pool": "POOL 004" },
         { "code": "FB 302", "name": "Fashion Management Project I", "ects": 9, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "FFD 403", "name": "Market Research for Designers", "ects": 5, "semester": 6, "type": "COMPULSORY", "pool": null },
@@ -369,11 +375,11 @@
         { "code": "FB 403", "name": "Fashion Management Project II", "ects": 9, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "FFD 451", "name": "Applied Workshop", "ects": 1, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "FAST 304", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
-        { "code": "FB 498", "name": "Graduation Project*", "ects": 13, "semester": 8, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "FA 494", "name": "Graduation Thesis", "ects": 5, "semester": 8, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 010", "name": "Elective Course X", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "ELEC 009", "name": "Elective Course IX", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" }
+        { "code": "ELEC 009", "name": "Elective Course IX", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
+        { "code": "FB 498", "name": "Graduation Project*", "ects": 13, "semester": 8, "type": "COMPULSORY", "pool": null }
       ],
       "pools": [
         {
@@ -467,7 +473,9 @@
     },
     {
       "id": "2020-fd",
-      "label": "2025 öncesi (2020–2024) · Fashion Design",
+      "label": "2025 öncesi (2020–2024)",
+      "area": "Moda Tasarımı",
+      "areaEn": "Fashion Design",
       "firstYear": 2020,
       "lastYear": 2024,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=mt.fadf.ieu.edu.tr&sid=curr_before_2025",
@@ -508,12 +516,12 @@
         { "code": "FAST 204", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "ELEC 002", "name": "Elective Course II", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 001", "name": "Elective Course I", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "ELEC 005", "name": "Elective Course V", "ects": 4, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 004", "name": "Elective Course IV", "ects": 4, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 4, "semester": 6, "type": "POOL", "pool": "POOL 004" },
         { "code": "FD 302", "name": "Fashion Design Studio: Collection III", "ects": 10, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ENG 310", "name": "Essential Speaking Skills in English", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "FA 401", "name": "Fashion Trends and Predictions", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
+        { "code": "ELEC 005", "name": "Elective Course V", "ects": 4, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "FFD 451", "name": "Applied Workshop", "ects": 1, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "FAST 304", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "FA 301", "name": "Fashion Theory", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
@@ -521,11 +529,11 @@
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ENG 410", "name": "English for Career Development", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 006", "name": "Elective Course VI", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "FD 498", "name": "Graduation Project*", "ects": 13, "semester": 8, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 010", "name": "Elective Course X", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 009", "name": "Elective Course IX", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "FA 494", "name": "Graduation Thesis", "ects": 5, "semester": 8, "type": "COMPULSORY", "pool": null }
+        { "code": "FA 494", "name": "Graduation Thesis", "ects": 5, "semester": 8, "type": "COMPULSORY", "pool": null },
+        { "code": "FD 498", "name": "Graduation Project*", "ects": 13, "semester": 8, "type": "COMPULSORY", "pool": null }
       ],
       "pools": [
         {
@@ -619,7 +627,9 @@
     },
     {
       "id": "2013-fm",
-      "label": "2013–2019 · Fashion Management",
+      "label": "2013–2019",
+      "area": "Moda İşletmeciliği",
+      "areaEn": "Fashion Management",
       "firstYear": 2013,
       "lastYear": 2019,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=mt.fadf.ieu.edu.tr&sid=curr_before2020",
@@ -653,19 +663,19 @@
         { "code": "FA 204", "name": "Fashion Graphics and Representation", "ects": 5, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "FA 202", "name": "Fashion Design Studio: Collection I", "ects": 10, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "FA 214", "name": "Textile Materials for Fashion Designers II", "ects": 3, "semester": 4, "type": "COMPULSORY", "pool": null },
-        { "code": "TURK 100", "name": "Turkish", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null },
-        { "code": "FB 301", "name": "Production Processes in Fashion Industry", "ects": 6, "semester": 5, "type": "COMPULSORY", "pool": null },
-        { "code": "ELEC 003", "name": "Elective Course III", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 002", "name": "Elective Course II", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ST 204", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "ELEC 001", "name": "Elective Course I", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "POOL 003", "name": "GEC-Social Sciences A: Economics", "ects": 4, "semester": 5, "type": "POOL", "pool": "POOL 003" },
-        { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
+        { "code": "TURK 100", "name": "Turkish", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null },
+        { "code": "FB 301", "name": "Production Processes in Fashion Industry", "ects": 6, "semester": 5, "type": "COMPULSORY", "pool": null },
+        { "code": "ELEC 003", "name": "Elective Course III", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "FB 302", "name": "Fashion Management Project I", "ects": 9, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ENG 310", "name": "Essential Speaking Skills in English", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 005", "name": "Elective Course V", "ects": 4, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "FFD 403", "name": "Market Research for Designers", "ects": 5, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 004", "name": "Elective Course IV", "ects": 4, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
+        { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ST 304", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "FA 301", "name": "Fashion Theory", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
@@ -673,11 +683,11 @@
         { "code": "FA 451", "name": "Applied Workshop in Fashion I", "ects": 1, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 006", "name": "Elective Course VI", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "FB 403", "name": "Fashion Management Project II", "ects": 9, "semester": 7, "type": "COMPULSORY", "pool": null },
-        { "code": "ELEC 009", "name": "Elective Course IX", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "FA 494", "name": "Graduation Thesis", "ects": 5, "semester": 8, "type": "COMPULSORY", "pool": null },
         { "code": "FB 498", "name": "Graduation Project*", "ects": 13, "semester": 8, "type": "COMPULSORY", "pool": null },
-        { "code": "ELEC 010", "name": "Elective Course X", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" }
+        { "code": "ELEC 010", "name": "Elective Course X", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
+        { "code": "ELEC 009", "name": "Elective Course IX", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" }
       ],
       "pools": [
         {
@@ -756,7 +766,9 @@
     },
     {
       "id": "2013-fd",
-      "label": "2013–2019 · Fashion Design",
+      "label": "2013–2019",
+      "area": "Moda Tasarımı",
+      "areaEn": "Fashion Design",
       "firstYear": 2013,
       "lastYear": 2019,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=mt.fadf.ieu.edu.tr&sid=curr_before2020",
@@ -797,12 +809,12 @@
         { "code": "FD 301", "name": "Fashion Design Studio: Collection II", "ects": 7, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "ST 204", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "ELEC 001", "name": "Elective Course I", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
+        { "code": "ELEC 004", "name": "Elective Course IV", "ects": 4, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
+        { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ENG 310", "name": "Essential Speaking Skills in English", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "FA 401", "name": "Fashion Trends and Predictions", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "FD 302", "name": "Fashion Design Studio: Collection III", "ects": 10, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 005", "name": "Elective Course V", "ects": 4, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "ELEC 004", "name": "Elective Course IV", "ects": 4, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ST 304", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "FA 301", "name": "Fashion Theory", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },

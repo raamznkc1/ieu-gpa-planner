@@ -16,11 +16,11 @@ public final class CurriculumData {
     }
 
     /** Doğrulanamadığı için dersleri yayınlanmayan müfredat. */
-    public record Unavailable(String id, String label, int firstYear, Integer lastYear) {
+    public record Unavailable(String id, String label, String area, String areaEn, int firstYear, Integer lastYear) {
     }
 
-    public record Program(String id, String label, int firstYear, Integer lastYear, String sourceUrl,
-            String sourceTitle, int totalEcts, Integer statedTotalEcts, List<Course> courses, List<Pool> pools) {
+    public record Program(String id, String label, String area, String areaEn, int firstYear, Integer lastYear,
+            String sourceUrl, String sourceTitle, int totalEcts, Integer statedTotalEcts, List<Course> courses, List<Pool> pools) {
     }
 
     public record Course(String code, String name, int ects, int semester, CourseType type, String pool,

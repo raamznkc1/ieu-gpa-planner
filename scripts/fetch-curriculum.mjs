@@ -440,6 +440,18 @@ function collectPools(sections, where) {
 
 const ASCII = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' };
 
+/** Alanların resmi Türkçe sayfadaki (lang=tr) adları, İngilizce ada göre. */
+export const AREA_NAMES_TR = {
+    'Broadcasting': 'Yayıncılık',
+    'Design Management': 'Tasarım Yönetimi',
+    'Fashion Design': 'Moda Tasarımı',
+    'Fashion Management': 'Moda İşletmeciliği',
+    'Multimedia Design': 'Multimedya Tasarımı',
+    'News': 'Habercilik',
+    'Product Design': 'Ürün Tasarımı',
+    'Research and Management': 'Araştırma ve Yönetim',
+};
+
 /** "MULTIMEDIA DESIGN SPECIALIZATION" → ad "Multimedia Design", kısa ad "md". */
 export function areaName(title) {
     const words = title.replace(/\s+(SPECIALIZATION|EXPERTISE)( AREA)?$/i, '').trim().split(/\s+/);
@@ -558,10 +570,12 @@ async function fetchCurriculum(dept, curr) {
     for (const v of buildVariants(sections, extraPools, where)) {
         const meta = {
             id: v.area ? `${curr.id}-${v.area.slug}` : curr.id,
-            label: v.area ? `${curr.label} · ${v.area.name}` : curr.label,
+            label: curr.label,
+            ...(v.area ? { area: AREA_NAMES_TR[v.area.name] ?? v.area.name, areaEn: v.area.name } : {}),
             firstYear: curr.firstYear,
             lastYear: curr.lastYear,
         };
+        if (v.area && !AREA_NAMES_TR[v.area.name]) warn(`${where}: "${v.area.name}" alanının Türkçe adı yok, AREA_NAMES_TR'ye ekleyin`);
         const semesters = new Set(v.courses.map((c) => c.semester));
         const expected = dept.level === 'ON_LISANS' ? 4 : 8;
         if (semesters.size !== expected) v.problems.push(`${semesters.size} dönem bulundu (${expected} bekleniyordu)`);
