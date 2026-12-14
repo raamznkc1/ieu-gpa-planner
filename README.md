@@ -79,8 +79,8 @@ Bilgisayar Mühendisliği'nde 3. sınıftayım. OBS notlarımı gösteriyordu am
 
 - **Backend:** Java 21, Spring Boot 4 (Web MVC, Data JPA, Security, JWT), PostgreSQL
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, PWA
-- **Test ve CI:** JUnit 5 + MockMvc, Vitest + Testing Library, GitHub Actions
-- **Yayın:** Docker, Heroku
+- **Test ve CI:** JUnit 5 + MockMvc, Vitest + Testing Library, Playwright, GitHub Actions
+- **Yayın:** GitHub Actions → Heroku (Docker)
 
 ## Yerelde çalıştırma
 
