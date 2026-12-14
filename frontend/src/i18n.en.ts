@@ -614,11 +614,20 @@ export const EN: Record<string, string> = {
   'Program seç': 'Choose a program',
   'Fakülte seç': 'Choose a faculty',
   'Önce program seç': 'Choose a program first',
-  'Müfredat (giriş yılı)': 'Curriculum (entry year)',
+  'Giriş yılı': 'Entry year',
+  Alan: 'Specialization',
+  'Alan seçimi 3. sınıfta yapılır. Henüz seçmediysen birini seç; sonra Ayarlar’dan değiştirebilirsin, ortak derslerdeki notların korunur.':
+    'Specializations are chosen in the 3rd year. If you haven’t chosen yet, pick one; you can change it later in Settings and your grades in shared courses are kept.',
+  '{n} dersin durumu ve notu yeni seçimdeki yerine taşınacak.':
+    'The status and grade of {n} {n|course|courses} will move to the new selection.',
+  'Yeni seçimde yeri olmayan {n} ders "ek ders" olarak kalacak: {codes}':
+    'Courses without a place in the new selection ({n}) will stay as extra courses: {codes}',
+  'Ek derse dönecek ders yok.': 'No course will become an extra course.',
+  'Hiçbir not silinmez. Devam edilsin mi?': 'No grade is deleted. Continue?',
   '2013–2019': '2013–2019',
   'Planımı oluştur': 'Create my plan',
-  'Bölüm ya da müfredat değişirse plandaki tüm ders durumları ve notlar silinir. Devam edilsin mi?':
-    'Changing the department or curriculum deletes all course statuses and grades in your plan. Continue?',
+  'Bölüm değişirse plandaki tüm ders durumları ve notlar silinir. Devam edilsin mi?':
+    'Changing the department deletes all course statuses and grades in your plan. Continue?',
   'Bölümünü ve müfredat yılını seç; dönem dersleri otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum" ya da "Almadım" seçip notlarını gir.':
     'Pick your department and curriculum year to load your semester courses. Then mark each course "Taken", "In progress" or "Not taken" and enter your grades.',
   '2025 ve sonrası': '2025 and later',

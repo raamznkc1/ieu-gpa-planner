@@ -1,6 +1,6 @@
-import { getLang, t, tCurriculum } from '../i18n';
+import { areaLabel, getLang, t } from '../i18n';
 import { useState, type FormEvent } from 'react';
-import type { DepartmentSummary } from '../types';
+import type { DepartmentSummary, ProgramSummary, SwitchPreview } from '../types';
 import { facultyOf, openCurricula, ProgramPicker } from './ProgramPicker';
 
 interface Props {
@@ -8,6 +8,8 @@ interface Props {
   /** Mevcut seçim (plan varsa). */
   current?: { departmentCode: string; curriculumCode: string };
   onChoose: (department: string, curriculum: string) => Promise<void>;
+  /** Aynı bölümde değişiklik yapılmadan önce ne olacağını sorar; alınamazsa null. */
+  onPreview?: (department: string, curriculum: string) => Promise<SwitchPreview | null>;
   onCancel?: () => void;
 }
 
@@ -29,11 +31,27 @@ const MEDICINE: DepartmentSummary = {
   curricula: [],
 };
 
+/** Müfredat kodu "giriş yılı" ya da "giriş yılı-alan"dır (ör. "2025-pd"). */
+export const entryYearOf = (code: string) => code.split('-')[0];
+
+const isOpen = (c: ProgramSummary) => c.available !== false;
+
+/** Onay penceresinin metni. */
+function switchSummary({ carried, extra }: SwitchPreview) {
+  return [
+    t('{n} dersin durumu ve notu yeni seçimdeki yerine taşınacak.', { n: carried }),
+    extra.length > 0
+      ? t('Yeni seçimde yeri olmayan {n} ders "ek ders" olarak kalacak: {codes}', { n: extra.length, codes: extra.join(', ') })
+      : t('Ek derse dönecek ders yok.'),
+    t('Hiçbir not silinmez. Devam edilsin mi?'),
+  ].join('\n\n');
+}
+
 /**
- * Düzey → fakülte → program → müfredat seçimi. Üstteki alan değişince alttakiler sıfırlanır.
- * Plan varken değiştirmek tüm durumları sıfırlar (onay istenir).
+ * Düzey → fakülte → program → giriş yılı (ve alanlı programlarda alan) seçimi. Üstteki alan değişince
+ * alttakiler sıfırlanır. Plan varken bölüm değiştirmek her şeyi siler; aynı bölümde notlar taşınır.
  */
-export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
+export function PlanSetup({ departments, current, onChoose, onPreview, onCancel }: Props) {
   const initial = departments.find((d) => d.code === current?.departmentCode);
   const [level, setLevel] = useState<Level>(initial?.level ?? 'LISANS');
   const [faculty, setFaculty] = useState(initial?.faculty ?? '');
@@ -48,6 +66,20 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
   const selected = inLevel.find((d) => d.code === department);
   const curricula = selected?.curricula ?? [];
   const valid = selected?.faculty === faculty && openCurricula(selected).some((c) => c.code === curriculum);
+  const year = curriculum ? entryYearOf(curriculum) : '';
+  // Giriş yılı başına bir seçenek; alanlarından biri açıksa yıl da açıktır
+  const years = [...new Set(curricula.map((c) => entryYearOf(c.code)))].map((value) => {
+    const group = curricula.filter((c) => entryYearOf(c.code) === value);
+    return { value, label: group[0].label, open: group.some(isOpen) };
+  });
+  const areas = curricula.filter((c) => entryYearOf(c.code) === year && c.areaEn);
+
+  /** Yıl değişince aynı alan varsa korunur. */
+  function changeYear(next: string) {
+    const area = curricula.find((c) => c.code === curriculum)?.areaEn;
+    const group = curricula.filter((c) => entryYearOf(c.code) === next && isOpen(c));
+    setCurriculum((group.find((c) => c.areaEn === area) ?? group[0])?.code ?? '');
+  }
 
   function reset(nextFaculty: string) {
     setFaculty(nextFaculty);
@@ -72,14 +104,17 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const changed = current && (current.departmentCode !== department || current.curriculumCode !== curriculum);
-    if (
-      changed &&
-      !window.confirm(t('Bölüm ya da müfredat değişirse plandaki tüm ders durumları ve notlar silinir. Devam edilsin mi?'))
-    ) {
-      return;
-    }
     setBusy(true);
     try {
+      if (changed) {
+        let message = t('Bölüm değişirse plandaki tüm ders durumları ve notlar silinir. Devam edilsin mi?');
+        if (current.departmentCode === department && onPreview) {
+          const preview = await onPreview(department, curriculum);
+          if (!preview) return;
+          message = switchSummary(preview);
+        }
+        if (!window.confirm(message)) return;
+      }
       await onChoose(department, curriculum);
     } finally {
       setBusy(false);
@@ -124,22 +159,48 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
       <ProgramPicker programs={inLevel} faculty={faculty} value={department} onPick={pickProgram} />
 
       <label className="field">
-        {t('Müfredat (giriş yılı)')}
+        {t('Giriş yılı')}
         <select
           className="min-h-11 w-full"
-          value={curriculum}
+          value={year}
           disabled={curricula.length === 0}
-          onChange={(e) => setCurriculum(e.target.value)}
+          onChange={(e) => changeYear(e.target.value)}
         >
           {curricula.length === 0 && <option value="">{t('Önce program seç')}</option>}
-          {curricula.map((p) => (
-            <option key={p.code} value={p.code} disabled={p.available === false}>
-              {tCurriculum(p.label)}
-              {p.available === false && ` · ${t('yakında')}`}
+          {years.map((y) => (
+            <option key={y.value} value={y.value} disabled={!y.open}>
+              {t(y.label)}
+              {!y.open && ` · ${t('yakında')}`}
             </option>
           ))}
         </select>
       </label>
+
+      {areas.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <label className="field">
+            {t('Alan')}
+            <select
+              className="min-h-11 w-full"
+              aria-describedby="area-note"
+              value={curriculum}
+              onChange={(e) => setCurriculum(e.target.value)}
+            >
+              {areas.map((c) => (
+                <option key={c.code} value={c.code} disabled={!isOpen(c)}>
+                  {areaLabel(c.area, c.areaEn)}
+                  {!isOpen(c) && ` · ${t('yakında')}`}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p id="area-note" className="muted text-xs">
+            {t(
+              'Alan seçimi 3. sınıfta yapılır. Henüz seçmediysen birini seç; sonra Ayarlar’dan değiştirebilirsin, ortak derslerdeki notların korunur.',
+            )}
+          </p>
+        </div>
+      )}
 
       <div className="flex justify-end gap-2">
         {onCancel && (

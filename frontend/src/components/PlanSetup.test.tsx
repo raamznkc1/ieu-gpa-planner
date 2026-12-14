@@ -30,7 +30,7 @@ const departments: DepartmentSummary[] = [
 
 const faculty = () => screen.getByLabelText<HTMLSelectElement>('Fakülte / Yüksekokul');
 const programBox = () => screen.getByRole('button', { name: /^Program / });
-const curriculum = () => screen.getByLabelText<HTMLSelectElement>('Müfredat (giriş yılı)');
+const curriculum = () => screen.getByLabelText<HTMLSelectElement>('Giriş yılı');
 const curriculumCodes = () => [...curriculum().options].map((o) => o.value);
 const submit = () => screen.getByRole('button', { name: /Planımı oluştur|Değiştir/ });
 
@@ -163,6 +163,51 @@ describe('PlanSetup', () => {
 
     expect(confirm).toHaveBeenCalled();
     expect(onChoose).not.toHaveBeenCalled();
+  });
+
+  it('alanlı programda giriş yılı ve alan ayrı seçilir; yıl değişince alan korunur', async () => {
+    const area = (code: string, label: string, name: string, nameEn: string) => ({
+      ...program(code.split('-')[0], label),
+      code,
+      area: name,
+      areaEn: nameEn,
+    });
+    const design: DepartmentSummary = {
+      ...departments[0],
+      code: 'id',
+      name: 'Endüstriyel Tasarım',
+      curricula: [
+        area('2025-dm', '2025 ve sonrası', 'Tasarım Yönetimi', 'Design Management'),
+        area('2025-pd', '2025 ve sonrası', 'Ürün Tasarımı', 'Product Design'),
+        area('2020-dm', '2013–2019', 'Tasarım Yönetimi', 'Design Management'),
+        area('2020-pd', '2013–2019', 'Ürün Tasarımı', 'Product Design'),
+      ],
+    };
+    const onChoose = setup({ departments: [...departments, design] });
+    expect(screen.queryByLabelText('Alan')).toBeNull();
+
+    await pick(/Endüstriyel/);
+    expect(curriculumCodes()).toEqual(['2025', '2020']);
+    await userEvent.selectOptions(screen.getByLabelText('Alan'), 'Ürün Tasarımı');
+    await userEvent.selectOptions(curriculum(), '2020');
+    expect(screen.getByLabelText('Alan')).toHaveValue('2020-pd');
+    expect(screen.getByLabelText('Alan')).toHaveAccessibleDescription(/3\. sınıfta yapılır/);
+    await userEvent.click(submit());
+
+    expect(onChoose).toHaveBeenCalledWith('id', '2020-pd');
+  });
+
+  it('aynı bölümde değişiklikten önce taşınacak ve ek derse dönecek dersleri özetler', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const onPreview = vi.fn().mockResolvedValue({ reset: false, carried: 3, extra: ['PD 314'] });
+    const onChoose = setup({ current: { departmentCode: 'ce', curriculumCode: '2025' }, onPreview });
+
+    await userEvent.selectOptions(curriculum(), '2020');
+    await userEvent.click(submit());
+
+    expect(onPreview).toHaveBeenCalledWith('ce', '2020');
+    expect(confirm.mock.calls[0][0]).toMatch(/3 dersin durumu ve notu[\s\S]*PD 314[\s\S]*Hiçbir not silinmez/);
+    expect(onChoose).toHaveBeenCalledWith('ce', '2020');
   });
 
   it('Tıp, Tıp Fakültesi altında açıklamasıyla "yakında" görünür ve seçilemez', async () => {

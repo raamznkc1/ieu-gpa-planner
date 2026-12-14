@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type MouseEvent, type ReactNode } from 'rea
 import { getLang, setLang, t, type Lang } from '../i18n';
 import { usePlanData, useDepartmentName } from '../planData';
 import { currentAcademicTerm, navigate, navigatePublic, ROUTE_PATHS, routeTitle, type Route } from '../routes';
+import { entryYearOf } from './PlanSetup';
 import { GuestBanner } from './GuestBanner';
 import { applyTheme, initialTheme, type Theme } from '../theme';
 import { FeedbackDialog } from './FeedbackDialog';
@@ -288,7 +289,7 @@ function ProgramChip() {
       <span className="min-w-0 leading-tight">
         <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">{departmentName}</span>
         <span className="muted block truncate text-xs">
-          {t('{code} müfredatı', { code: plan.curriculumCode })} · {currentAcademicTerm()}
+          {t('{code} müfredatı', { code: entryYearOf(plan.curriculumCode) })} · {currentAcademicTerm()}
         </span>
       </span>
     </a>

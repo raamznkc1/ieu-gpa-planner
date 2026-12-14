@@ -59,7 +59,11 @@ export const STATUS_LABELS: Record<PlanStatus, string> = {
 
 export interface ProgramSummary {
   code: string;
+  /** Giriş yılı aralığı. */
   label: string;
+  /** Alanlı programlarda alanın Türkçe ve İngilizce adı. */
+  area?: string | null;
+  areaEn?: string | null;
   firstYear: number;
   lastYear: number | null;
   totalEcts: number;
@@ -124,11 +128,23 @@ export interface PlanCourse {
   source?: 'MANUAL' | 'TRANSCRIPT';
 }
 
+/** Müfredat ya da alan değişirse plana ne olacağı. */
+export interface SwitchPreview {
+  /** Bölüm değişiyor: her şey silinir. */
+  reset: boolean;
+  /** Durumu ve notu yeni yerine taşınacak ders sayısı. */
+  carried: number;
+  /** Ek ders olarak kalacak derslerin kodları. */
+  extra: string[];
+}
+
 export interface Plan {
   departmentCode: string;
   departmentName: string;
   curriculumCode: string;
   curriculumLabel: string;
+  curriculumArea?: string | null;
+  curriculumAreaEn?: string | null;
   /** 1. dönemin başladığı akademik yıl (ör. 2023 → 2023-24 Güz); bilinmiyorsa null. */
   startYear: number | null;
   courses: PlanCourse[];

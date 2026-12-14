@@ -55,12 +55,9 @@ export function useLang(): Lang {
   );
 }
 
-/** Müfredat etiketi: yıl aralığı çevrilir, "· Alan" adı kaynaktaki gibi (İngilizce) kalır. */
-export function tCurriculum(label: string): string {
-  return label
-    .split(' · ')
-    .map((part) => t(part))
-    .join(' · ');
+/** Verideki alan adı: Türkçe arayüzde resmi Türkçe adı, İngilizcede İngilizcesi. */
+export function areaLabel(area?: string | null, areaEn?: string | null): string | null {
+  return (current === 'tr' ? area : areaEn) ?? null;
 }
 
 type Vars = Record<string, string | number>;

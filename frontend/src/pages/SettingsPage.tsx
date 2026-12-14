@@ -1,4 +1,4 @@
-import { t, tCurriculum } from '../i18n';
+import { areaLabel, t } from '../i18n';
 import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
 import { NotificationSettings } from '../components/NotificationSettings';
@@ -6,7 +6,7 @@ import { PlanResetActions } from '../components/PlanResetActions';
 import { PlanSetup } from '../components/PlanSetup';
 import { useTour } from '../components/Tour';
 import { useDepartmentName, usePlanData } from '../planData';
-import { semesterTermLabel, type Plan } from '../types';
+import { semesterTermLabel, type Plan, type SwitchPreview } from '../types';
 import { ErrorBox } from './shared';
 
 /** Ayarlar: bölüm ve müfredat. */
@@ -25,7 +25,7 @@ export function SettingsPage({ plan }: { plan: Plan }) {
           </h2>
           <p className="muted text-sm">
             {t('Şu an:')} <strong className="text-slate-800 dark:text-slate-200">{departmentName}</strong> ·{' '}
-            {tCurriculum(plan.curriculumLabel)}
+            {[t(plan.curriculumLabel), areaLabel(plan.curriculumArea, plan.curriculumAreaEn)].filter(Boolean).join(' · ')}
           </p>
         </div>
         {departments.length > 0 && (
@@ -34,6 +34,13 @@ export function SettingsPage({ plan }: { plan: Plan }) {
             current={plan}
             onChoose={async (department, curriculum) => {
               await run(() => api.choosePlan(department, curriculum));
+            }}
+            onPreview={async (department, curriculum) => {
+              let preview: SwitchPreview | null = null;
+              await run(async () => {
+                preview = await api.previewPlan(department, curriculum);
+              });
+              return preview;
             }}
           />
         )}

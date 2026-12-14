@@ -10,7 +10,7 @@ import type { PushOverview, PushPreferences, PushSubscriptionInput } from './pus
 import { t, translateServerMessage } from './i18n';
 import type { Me } from './planData';
 import type { ImportCourse } from './transcript/termMapping';
-import type {
+import type { SwitchPreview,
   CurriculumDetail,
   DepartmentSummary,
   GpaSummary,
@@ -334,6 +334,8 @@ export const api = {
   },
   choosePlan: (department: string, curriculum: string) =>
     request<Plan>('/plan', { method: 'PUT', body: json({ department, curriculum }) }),
+  previewPlan: (department: string, curriculum: string) =>
+    request<SwitchPreview>('/plan/preview', { method: 'POST', body: json({ department, curriculum }) }),
   addPlanCourse: (input: PlanCourseInput) =>
     request<PlanCourse>('/plan/courses', { method: 'POST', body: json(input) }),
   updatePlanCourse: (id: number, update: PlanCourseUpdate) =>
