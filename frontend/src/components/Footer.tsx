@@ -10,9 +10,13 @@ export const PRIVACY_NOTES = [
   'Devamsızlık takibine girdiğin haftalık saatler, ders programı ve devamsızlık tarihleri hesabınla birlikte saklanır ve yalnızca sana gösterilir; misafirken girdiklerin misafir notların gibi geçicidir.',
   'Sınav takvimine girdiğin tarih, saat, yer ve notlar hesabınla birlikte saklanır; misafirken girdiklerin geçicidir. Takvim aboneliği açarsan gizli bir bağlantı oluşur: bağlantıyı bilen herkes sınav tarihlerini (eklediysen ders programını) görebilir, “Bağlantıyı yenile” eskisini iptal eder.',
   'Bildirimleri açarsan tarayıcının bildirim adresi ve anahtarları, cihaz adın, bildirim tercihlerin ve hangi hatırlatmanın ne zaman gönderildiği hesabınla birlikte saklanır; mesaj şifreli olarak tarayıcının bildirim servisine (Google, Mozilla, Apple, Microsoft) iletilir. Cihazı Ayarlar’dan kaldırınca adresi silinir.',
-  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme, hedef belirleme, devamsızlık kaydı, sınav ekleme, bildirim aboneliği ve gönderilen bildirim.",
+  "Sitenin ne kadar kullanıldığını görmek için yalnızca günlük toplam sayılar tutulur: sayfa görüntüleme (sayfa adına göre), günlük tekil ziyaretçi, yeni kayıt, kayıt olmadan deneme, transkript yükleme, hedef belirleme, devamsızlık kaydı, sınav ekleme, bildirim aboneliği, gönderilen bildirim, veri indirme ve hesap silme.",
   "Çerez kullanılmaz; IP adresin, tarayıcı bilgin ya da hesabın bu sayılarla birlikte saklanmaz. Aynı kişinin tekrar sayılmaması için bunlar o güne özel rastgele bir anahtarla özetlenip yalnızca bellekte tutulur ve gün bitince silinir.",
   "Tarayıcında \"Do Not Track\" ya da Global Privacy Control açıksa sayaca hiçbir şey gönderilmez.",
+  'KVKK kapsamında hangi verilerinin saklandığını öğrenme, bunların bir kopyasını alma ve silinmesini isteme hakkın var.',
+  'Bilgi alma ve indirme: Profil sayfasındaki “Verilerimi indir” ile (JSON; dersler ayrıca CSV). Silme: aynı sayfanın en altındaki “Hesabımı sil” ile; misafirken “Misafir verilerimi şimdi sil” ile.',
+  'Sorular ve başvurular için: ramazan02004@hotmail.com',
+  'Silinen veriler canlı veritabanından hemen kaldırılır. Sitenin ayrıca aldığı bir yedek yoktur; veritabanı sağlayıcısı (Heroku) felaket kurtarma için otomatik yedek tutar ve silinen veri bu yedekler silinene kadar onlarda kalabilir. Heroku bu veritabanı planı için kesin bir süre yayımlamıyor.',
 ];
 
 export const GITHUB_URL = 'https://github.com/raamznkc1';
