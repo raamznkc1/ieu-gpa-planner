@@ -9,7 +9,6 @@ src/main/resources/static
 .env
 *.log
 # İmaja girmeyen dosyalar: değişmeleri katman önbelleğini bozmasın
-.claude
 .env.*
 **/*.log
 frontend/e2e
