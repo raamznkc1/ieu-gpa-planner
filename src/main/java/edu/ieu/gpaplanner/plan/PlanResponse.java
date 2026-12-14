@@ -16,6 +16,9 @@ public record PlanResponse(
         String departmentName,
         String curriculumCode,
         String curriculumLabel,
+        /* Alanlı programlarda alanın Türkçe ve İngilizce adı; değilse null. */
+        String curriculumArea,
+        String curriculumAreaEn,
         Integer startYear,
         List<CourseResponse> courses
 ) {

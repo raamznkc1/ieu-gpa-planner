@@ -150,6 +150,18 @@ public class PlanCourse {
         this.position = position;
     }
 
+    /** Satırı bir müfredat yerine bağlar (müfredat ya da alan değişince). */
+    void assignSlot(String slotCode, CourseType slotType, String poolKey) {
+        this.slotCode = slotCode;
+        this.slotType = slotType;
+        this.poolKey = poolKey;
+    }
+
+    /** Müfredatta yeri kalmayan satır ek derse döner. */
+    void makeExtra() {
+        assignSlot(null, null, null);
+    }
+
     void setCourse(String courseCode, String courseName, int ects) {
         if (!courseCode.equals(this.courseCode)) {
             passFail = null; // seçim eski derse aitti

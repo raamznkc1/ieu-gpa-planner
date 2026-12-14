@@ -85,8 +85,9 @@ public class PlanService {
     }
 
     /**
-     * Bölüm ve programı seçer. Plan yoksa ya da program değiştiyse, plan müfredatın tüm dersleriyle
-     * ("Almadım" durumunda) yeniden kurulur; aynı program yeniden seçilirse hiçbir şey değişmez.
+     * Bölüm ve programı seçer. Plan yoksa ya da bölüm değiştiyse, plan müfredatın tüm dersleriyle
+     * ("Almadım" durumunda) yeniden kurulur. Aynı bölümde müfredat ya da alan değişirse girilmiş durum ve notlar
+     * taşınır ({@link CurriculumSwitch}); aynı seçim yinelenirse hiçbir şey değişmez.
      */
     public PlanResponse choose(PlanRequests.ChooseCurriculum request) {
         Curriculum curriculum = curricula.find(request.department(), request.curriculum());
@@ -98,12 +99,30 @@ public class PlanService {
         }
         if (plan == null) {
             plan = new StudyPlan(owner, request.department(), request.curriculum());
+        } else if (plan.getDepartmentCode().equals(request.department())) {
+            CurriculumSwitch.plan(plan, findCurriculum(plan), curriculum).apply();
+            plan.setCurriculumCode(request.curriculum());
+            plans.flush(); // yeni satırların id'leri cevapta olsun
+            return toResponse(plan);
         } else {
             plan.reset(request.department(), request.curriculum());
             plans.flush(); // eski satırlar yenilerinden önce silinsin
         }
         fillFromCurriculum(plan, curriculum);
         return toResponse(plans.save(plan));
+    }
+
+    /** Seçim uygulanırsa plana ne olacağı; hiçbir şeyi değiştirmez. */
+    @Transactional(readOnly = true)
+    public SwitchPreview previewChoose(PlanRequests.ChooseCurriculum request) {
+        Curriculum curriculum = curricula.find(request.department(), request.curriculum());
+        StudyPlan plan = getPlan();
+        if (!plan.getDepartmentCode().equals(request.department())) {
+            return new SwitchPreview(true, 0, List.of());
+        }
+        CurriculumSwitch change = CurriculumSwitch.plan(plan, findCurriculum(plan), curriculum);
+        return new SwitchPreview(false, change.carried(),
+                change.becomingExtra().stream().map(PlanCourse::getCourseCode).toList());
     }
 
     /** Planı seçili müfredatın boş haline döndürür: tüm notlar ve eklenen dersler silinir. */
@@ -362,6 +381,7 @@ public class PlanService {
         String curriculumLabel = listed.map(Curriculum::getLabel).orElse(plan.getCurriculumCode());
         Set<String> codes = ungraded.codes();
         return new PlanResponse(plan.getDepartmentCode(), departmentName, plan.getCurriculumCode(), curriculumLabel,
+                listed.map(Curriculum::getArea).orElse(null), listed.map(Curriculum::getAreaEn).orElse(null),
                 plan.getStartYear(),
                 plan.getCourses().stream()
                         .sorted(Comparator.comparingInt(PlanCourse::getSemester)

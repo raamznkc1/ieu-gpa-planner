@@ -85,6 +85,11 @@ public class StudyPlan {
         courses.clear();
     }
 
+    /** Aynı bölümde müfredat ya da alan değişir; satırları {@link CurriculumSwitch} düzenler. */
+    void setCurriculumCode(String curriculumCode) {
+        this.curriculumCode = curriculumCode;
+    }
+
     /** Dönemdeki bir sonraki sıra numarası. */
     int nextPosition(int semester) {
         return courses.stream().filter(c -> c.getSemester() == semester)

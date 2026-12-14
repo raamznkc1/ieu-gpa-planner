@@ -34,6 +34,12 @@ public class PlanController {
         return service.choose(request);
     }
 
+    /** Bölüm/müfredat değişikliği uygulanırsa ne olacağı (veritabanını değiştirmez). */
+    @PostMapping("/preview")
+    public SwitchPreview previewChoose(@Valid @RequestBody PlanRequests.ChooseCurriculum request) {
+        return service.previewChoose(request);
+    }
+
     @PostMapping("/courses")
     public ResponseEntity<PlanResponse.CourseResponse> addCourse(@Valid @RequestBody PlanRequests.AddCourse request) {
         PlanResponse.CourseResponse created = service.addCourse(request);
