@@ -626,12 +626,17 @@ export const EN: Record<string, string> = {
   'Ek derse dönecek ders yok.': 'No course will become an extra course.',
   'Hiçbir not silinmez. Devam edilsin mi?': 'No grade is deleted. Continue?',
   '2013–2019': '2013–2019',
+  '2020–2023': '2020–2023',
+  '2024–2025': '2024–2025',
   'Planımı oluştur': 'Create my plan',
   'Bölüm değişirse plandaki tüm ders durumları ve notlar silinir. Devam edilsin mi?':
     'Changing the department deletes all course statuses and grades in your plan. Continue?',
   'Bölümünü ve müfredat yılını seç; dönem dersleri otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum" ya da "Almadım" seçip notlarını gir.':
     'Pick your department and curriculum year to load your semester courses. Then mark each course "Taken", "In progress" or "Not taken" and enter your grades.',
   '2025 ve sonrası': '2025 and later',
+  '2026 ve sonrası': '2026 and later',
+  '2024 ve sonrası': '2024 and later',
+  '2020 ve sonrası': '2020 and later',
   '2015 ve öncesi': '2015 and earlier',
   '2025 öncesi (2020–2024)': 'Before 2025 (2020–2024)',
 

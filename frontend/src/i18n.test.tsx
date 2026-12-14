@@ -55,7 +55,13 @@ const INDIRECT_KEYS = [
   'Transkript cihazından çıkmaz',
   'Gizlilik önce',
   'Planını gör',
+  '2026 ve sonrası',
   '2025 ve sonrası',
+  '2024 ve sonrası',
+  '2020 ve sonrası',
+  '2024–2025',
+  '2020–2023',
+  '2013–2019',
   '2025 öncesi (2020–2024)',
   // sol menü grupları ve hızlı işlemler
   'Ana menü',
