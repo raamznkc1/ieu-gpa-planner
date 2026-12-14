@@ -382,8 +382,8 @@ export const EN: Record<string, string> = {
   'Bölümünü seç': 'Pick your department',
   'Fakülteni ve programını seç; dönem dersleri resmi müfredattan gelir.':
     'Pick your faculty and program; semester courses come from the official curriculum.',
-  '{faculties} fakülte ve yüksekokuldan {programs} lisans programı; dönem dersleri resmi müfredattan gelir.':
-    '{programs} undergraduate programs from {faculties} faculties and schools; semester courses come from the official curriculum.',
+  '{faculties} fakülte ve yüksekokuldan {programs} lisans ve ön lisans programı; dönem dersleri resmi müfredattan gelir.':
+    '{programs} bachelor’s and associate programs from {faculties} faculties and schools; semester courses come from the official curriculum.',
   'Notlarını getir': 'Bring in your grades',
   'Transkriptini yükle ya da her ders için "Aldım / Alıyorum" seçip notunu gir.':
     'Upload your transcript, or mark each course "Taken / In progress" and enter your grade.',

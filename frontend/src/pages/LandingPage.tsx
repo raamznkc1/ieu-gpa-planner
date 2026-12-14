@@ -287,7 +287,7 @@ export function LandingPage({ onTryAsGuest }: { onTryAsGuest?: () => Promise<voi
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t(s.title)}</h3>
               <p className="muted text-sm leading-relaxed">
                 {i === 0 && site
-                  ? t('{faculties} fakülte ve yüksekokuldan {programs} lisans programı; dönem dersleri resmi müfredattan gelir.', {
+                  ? t('{faculties} fakülte ve yüksekokuldan {programs} lisans ve ön lisans programı; dönem dersleri resmi müfredattan gelir.', {
                       faculties: site.facultyCount,
                       programs: site.programCount,
                     })

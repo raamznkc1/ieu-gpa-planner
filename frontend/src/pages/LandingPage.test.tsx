@@ -40,7 +40,7 @@ describe('Tanıtım sayfası', () => {
 
   it('program ve fakülte sayısı sunucudaki verilerden gelir', async () => {
     render(<App />);
-    expect(await screen.findByText(/8 fakülte ve yüksekokuldan 35 lisans programı/)).toBeInTheDocument();
+    expect(await screen.findByText(/8 fakülte ve yüksekokuldan 35 lisans ve ön lisans programı/)).toBeInTheDocument();
   });
 
   it('"Giriş yap" giriş formunu açar; sekme değişince adres de değişir; logo tanıtıma döner', async () => {
