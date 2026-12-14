@@ -62,6 +62,7 @@ const PATHS: Record<string, ReactNode> = {
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  bolt: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />,
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />

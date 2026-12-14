@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from '../api';
 import { App } from '../App';
 import { mockSignedIn, samplePlan } from '../test/fixtures';
 import { normalize, searchResults } from './SearchPalette';
@@ -70,9 +71,50 @@ describe('SearchPalette', () => {
 
     await userEvent.click(trigger);
     await userEvent.type(within(screen.getByRole('dialog', { name: 'Ara' })).getByRole('combobox'), 'zzzz');
-    expect(screen.getByText('Sonuç yok')).toBeInTheDocument();
+    expect(screen.getByText('Anlayamadım. Örnekler:')).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog', { name: 'Ara' })).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+  });
+});
+
+describe('hızlı komut', () => {
+  async function openPalette() {
+    render(<App />);
+    await screen.findByRole('button', { name: 'Ders veya sayfa ara (Ctrl K)' });
+    await userEvent.keyboard('{Control>}k{/Control}');
+    return within(screen.getByRole('dialog', { name: 'Ara' })).getByRole('combobox');
+  }
+
+  it('devamsızlığı önizler, Enter ile kaydeder ve geri alır', async () => {
+    mockSignedIn();
+    const settings = { theoryHours: 3, practiceHours: 0, weeks: 14, theoryLimit: 70, practiceLimit: 80, theoryAllowance: null, practiceAllowance: null, schedule: [] };
+    vi.spyOn(api, 'attendance').mockResolvedValue({
+      courses: [{ courseId: 4, courseCode: 'SE 116', courseName: 'x', ects: 6, settings, theory: null, practice: null, status: null, absences: [] }],
+    });
+    const add = vi.spyOn(api, 'addAbsence').mockResolvedValue({ id: 9, date: '2026-01-01', hours: 2, kind: 'THEORY' });
+    const remove = vi.spyOn(api, 'deleteAbsence').mockResolvedValue(undefined);
+
+    await userEvent.type(await openPalette(), 'se116 2 saat gitmedim');
+    expect(await screen.findByText(/SE 116 · .* · 2 saat devamsızlık \(Teorik\)/)).toBeInTheDocument();
+    await userEvent.keyboard('{Enter}');
+
+    expect(add).toHaveBeenCalledWith(4, expect.objectContaining({ hours: 2, kind: 'THEORY' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Geri al' }));
+    expect(remove).toHaveBeenCalledWith(9);
+  });
+
+  it('hedefi kaydeder, komutu geçmişe yazar; Tab tamamlar', async () => {
+    mockSignedIn();
+    const input = await openPalette();
+    await userEvent.type(input, 'hed');
+    await userEvent.keyboard('{Tab}');
+    expect(input).toHaveValue('hedef ');
+    await userEvent.type(input, '3.5');
+    await userEvent.keyboard('{Enter}');
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Kaydedildi: Hedef GNO: 3,50');
+    await userEvent.keyboard('{Control>}k{/Control}');
+    expect(within(screen.getByRole('dialog', { name: 'Ara' })).getAllByRole('option')[0]).toHaveTextContent('hedef 3.5');
   });
 });

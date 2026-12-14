@@ -1,6 +1,6 @@
 import { AttendancePage } from './pages/AttendancePage';
 import { t } from './i18n';
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError, EMAIL_NOT_VERIFIED, loadSession, LOGOUT_EVENT, saveSession, type Session } from './api';
 import { readAdminLink } from './components/AdminFeedback';
 import { AdminPage } from './components/AdminPage';
@@ -13,6 +13,7 @@ import { Icon } from './components/icons';
 import { PasskeySuggestion } from './components/PasskeySuggestion';
 import { Profile } from './components/Profile';
 import { SearchPalette } from './components/SearchPalette';
+import { useQuickVersion } from './quickEvents';
 import { VerifyEmail } from './components/VerifyEmail';
 import { ExamsPage } from './pages/ExamsPage';
 import { GradeCalcPage } from './pages/GradeCalcPage';
@@ -139,6 +140,7 @@ function SignedIn(props: SignedInProps) {
   const { plan, error, me, setMe } = usePlanData();
   const [justChose, setJustChose] = useState(false);
   const [newPlan, setNewPlan] = useState(false);
+  const quickVersion = useQuickVersion();
 
   function page(route: Route): ReactNode {
     if (route === 'profile' && session.guest) {
@@ -191,7 +193,7 @@ function SignedIn(props: SignedInProps) {
     <AppShell route={route} search={<SearchPalette />} autoTour={newPlan} onAutoTourHandled={() => setNewPlan(false)}>
       <TrackView page={route} />
       {suggestPasskey && <PasskeySuggestion onClose={onCloseSuggestion} />}
-      {page(route)}
+      <Fragment key={quickVersion}>{page(route)}</Fragment>
     </AppShell>
   );
 }
