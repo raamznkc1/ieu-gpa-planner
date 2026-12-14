@@ -8,3 +8,14 @@ frontend/dist
 src/main/resources/static
 .env
 *.log
+# İmaja girmeyen dosyalar: değişmeleri katman önbelleğini bozmasın
+.claude
+.env.*
+**/*.log
+frontend/e2e
+frontend/scripts
+frontend/playwright.config.ts
+frontend/playwright-report
+frontend/test-results
+frontend/e2e-screens
+frontend/*.tsbuildinfo
