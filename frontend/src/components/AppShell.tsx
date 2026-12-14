@@ -46,6 +46,14 @@ export function initials(name: string | null | undefined, email: string): string
   return letters.toLocaleUpperCase('tr');
 }
 
+/** Sol tıkta sayfayı yeniden yüklemeden geçer; orta ya da Ctrl ile tıklamayı tarayıcıya bırakır. */
+function followRoute(e: MouseEvent<HTMLAnchorElement>, route: Route, onNavigate: () => void) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  navigate(route);
+  onNavigate();
+}
+
 /** Bağlantı gibi davranan menü öğesi: sol tıkta sayfayı yeniden yüklemeden geçer, orta tıkta yeni sekme açılır. */
 function NavLink({
   route,
@@ -56,16 +64,10 @@ function NavLink({
   highlight = true,
 }: NavItem & { current: Route; onNavigate: () => void }) {
   const active = highlight && route === current;
-  function onClick(e: MouseEvent<HTMLAnchorElement>) {
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    navigate(route);
-    onNavigate();
-  }
   return (
     <a
       href={ROUTE_PATHS[route]}
-      onClick={onClick}
+      onClick={(e) => followRoute(e, route, onNavigate)}
       aria-current={active ? 'page' : undefined}
       data-tour={label ? undefined : `nav-${route}`}
       className={`${NAV_ITEM} ${
@@ -94,9 +96,14 @@ function NavGroup({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Brand() {
+/** Menünün başındaki logo ve ad; Genel Bakış'a götürür. */
+function Brand({ onNavigate }: { onNavigate: () => void }) {
   return (
-    <div className="flex items-center gap-3 px-2">
+    <a
+      href={ROUTE_PATHS.overview}
+      onClick={(e) => followRoute(e, 'overview', onNavigate)}
+      className="flex w-fit items-center gap-3 rounded-xl px-2 transition hover:opacity-80"
+    >
       <span
         aria-hidden="true"
         className="grid size-10 place-items-center rounded-xl bg-orange-500 text-white shadow-md shadow-orange-900/30"
@@ -107,7 +114,7 @@ function Brand() {
         <div className="font-bold tracking-tight text-white">{t('GNO Planlayıcı')}</div>
         <div className="text-xs text-slate-400">{t('İEÜ öğrencileri için')}</div>
       </div>
-    </div>
+    </a>
   );
 }
 
@@ -119,7 +126,7 @@ function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: (
   const { startTour } = useTour();
   return (
     <div className="flex min-h-full flex-col gap-5 p-4">
-      <Brand />
+      <Brand onNavigate={onNavigate} />
       <nav aria-label={t('Ana menü')} className="flex flex-col gap-4">
         {NAV_GROUPS.map((group) => (
           <NavGroup key={group.title} title={t(group.title)}>

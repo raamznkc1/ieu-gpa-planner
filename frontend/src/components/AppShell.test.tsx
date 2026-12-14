@@ -114,6 +114,19 @@ describe('AppShell', () => {
     expect(screen.queryByRole('dialog', { name: 'Menü' })).not.toBeInTheDocument();
   });
 
+  it('menüdeki logo ve ad Genel Bakış\'a döndürür; mobilde çekmeceyi kapatır', async () => {
+    window.history.replaceState(null, '', '/donemler');
+    mockSignedIn();
+    render(<App />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Menüyü aç' }));
+    const drawer = screen.getByRole('dialog', { name: 'Menü' });
+    const brand = within(drawer).getByRole('link', { name: /GNO Planlayıcı/ });
+    expect(brand).toHaveAttribute('href', '/');
+    await userEvent.click(brand);
+    expect(screen.queryByRole('dialog', { name: 'Menü' })).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+  });
+
   it('tema anahtarı koyu/açık modu seçer ve saklar', async () => {
     mockSignedIn();
     render(<App />);
