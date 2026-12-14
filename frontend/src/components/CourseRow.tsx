@@ -82,7 +82,7 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
         )}
         {!course.curriculumRow && (
           <span className="mt-0.5 block w-fit rounded-full bg-slate-100 px-1.5 text-[0.7rem] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            ekstra
+            {t('ekstra')}
           </span>
         )}
       </td>

@@ -622,6 +622,7 @@ export const EN: Record<string, string> = {
     'The status and grade of {n} {n|course|courses} will move to the new selection.',
   'Yeni seçimde yeri olmayan {n} ders "ek ders" olarak kalacak: {codes}':
     'Courses without a place in the new selection ({n}) will stay as extra courses: {codes}',
+  ekstra: 'extra',
   'Ek derse dönecek ders yok.': 'No course will become an extra course.',
   'Hiçbir not silinmez. Devam edilsin mi?': 'No grade is deleted. Continue?',
   '2013–2019': '2013–2019',
