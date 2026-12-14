@@ -47,7 +47,7 @@ Bilgisayar Mühendisliği'nde 3. sınıftayım. OBS notlarımı gösteriyordu am
 | | |
 |---|---|
 | 📄 **Transkriptten içe aktar** | OBS transkript PDF'ini yükle; dersler ve notlar müfredattaki yerlerine oturur. PDF yalnızca tarayıcında okunur, sunucuya gönderilmez. |
-| 🎓 **Resmi müfredat** | Mühendislik, İşletme, Fen-Edebiyat, Sağlık Bilimleri, Hukuk ve Uygulamalı Yönetim Bilimleri'nden 27 program, giriş yılına göre müfredatlarıyla; seçmeli ve GEC/GED havuzları dahil. |
+| 🎓 **Resmi müfredat** | Mühendislik, İşletme, Güzel Sanatlar ve Tasarım, Fen-Edebiyat, İletişim, Sağlık Bilimleri, Hukuk ve Uygulamalı Yönetim Bilimleri'nden 35 lisans programı, giriş yılına göre müfredatlarıyla; seçmeli ve GEC/GED havuzları dahil. |
 | 📊 **İEÜ kurallarıyla GNO** | DNO ve GNO anında; tekrar alınan derste son not sayılır. |
 | 🎯 **Hedef GNO** | Hedefine ulaşmak için bu dönem ve mezuniyete kadar hangi ortalamayı tutturman gerektiğini gör. |
 | 🧮 **"Ya şu notları alırsam?"** | Not tahmini gir, GNO'nun ne olacağını gör; hiçbir şey kaydedilmez. |
