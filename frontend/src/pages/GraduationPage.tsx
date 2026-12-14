@@ -36,7 +36,10 @@ function StateBadge({ item }: { item: CurriculumRowState }) {
 
 /** Mezuniyet Takibi: ilerleme ve müfredatta tamamlanmamış dersler. */
 export function GraduationPage({ plan }: { plan: Plan }) {
-  const { slots } = usePlanData();
+  const { slots, departments } = usePlanData();
+  const curriculum = departments
+    .find((d) => d.code === plan.departmentCode)
+    ?.curricula.find((c) => c.code === plan.curriculumCode);
   const states = curriculumRowStates(plan);
   const open = states.filter((s) => s.state !== 'done');
   const count = (state: CurriculumRowState['state']) => states.filter((s) => s.state === state).length;
@@ -51,6 +54,14 @@ export function GraduationPage({ plan }: { plan: Plan }) {
         title={t('Mezuniyet Takibi')}
         subtitle={t('Müfredatındaki derslerden hangileri tamam, hangileri eksik?')}
       />
+      {curriculum?.statedTotalEcts != null && (
+        <p className="warn" role="note">
+          {t('Resmi sayfada toplam {stated} AKTS yazıyor; ders tablosu {table} AKTS veriyor. Mezuniyet için bölümünle teyit et.', {
+            stated: curriculum.statedTotalEcts,
+            table: curriculum.totalEcts,
+          })}
+        </p>
+      )}
       <div className="grid gap-4 lg:grid-cols-3">
         <GraduationCard plan={plan} showLink={false} />
         <section className="card grid grid-cols-3 content-center gap-3 text-center lg:col-span-2" aria-label={t('Müfredat dersleri')}>

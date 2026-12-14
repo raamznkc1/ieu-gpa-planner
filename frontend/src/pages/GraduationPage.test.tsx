@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { api } from '../api';
 import { App } from '../App';
 import { course, mockSignedIn, samplePlan, sampleSummary } from '../test/fixtures';
 
@@ -32,6 +33,28 @@ describe('Mezuniyet Takibi', () => {
 
     await userEvent.click(within(second).getByRole('link', { name: 'Döneme git →' }));
     expect(window.location.pathname + window.location.hash).toBe('/donemler#donem-2');
+  });
+
+  it('sayfada yazan toplam tabloyla tutmuyorsa iki sayıyı da söyleyip uyarır', async () => {
+    mockSignedIn();
+    vi.spyOn(api, 'listCurricula').mockResolvedValue([
+      {
+        code: 'ce',
+        name: 'Bilgisayar Mühendisliği',
+        nameEn: 'Computer Engineering',
+        level: 'LISANS',
+        faculty: 'Mühendislik Fakültesi',
+        facultyEn: 'Faculty of Engineering',
+        curricula: [
+          { code: '2020', label: '2025 öncesi (2020–2024)', firstYear: 2020, lastYear: 2024, totalEcts: 239, statedTotalEcts: 240 },
+        ],
+      },
+    ]);
+    render(<App />);
+
+    expect(await screen.findByRole('note')).toHaveTextContent(
+      'Resmi sayfada toplam 240 AKTS yazıyor; ders tablosu 239 AKTS veriyor. Mezuniyet için bölümünle teyit et.',
+    );
   });
 
   it('her şey tamamsa kutlar', async () => {

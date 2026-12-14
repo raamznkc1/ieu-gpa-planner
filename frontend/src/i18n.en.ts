@@ -462,6 +462,8 @@ export const EN: Record<string, string> = {
   'Müfredatındaki derslerden hangileri tamam, hangileri eksik?':
     'Which of your curriculum courses are done, and which are missing?',
   'Müfredat dersleri': 'Curriculum courses',
+  'Resmi sayfada toplam {stated} AKTS yazıyor; ders tablosu {table} AKTS veriyor. Mezuniyet için bölümünle teyit et.':
+    'The official page states a total of {stated} ECTS; its course table adds up to {table} ECTS. Confirm your graduation requirement with your department.',
   'Tamamlanan ders': 'Completed courses',
   'Devam eden ders': 'In progress',
   'Eksik ders': 'Missing courses',

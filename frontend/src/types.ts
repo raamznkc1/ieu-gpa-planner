@@ -65,6 +65,8 @@ export interface ProgramSummary {
   totalEcts: number;
   /** false: doğrulanamadı, "yakında". */
   available?: boolean;
+  /** Resmi sayfada yazan toplam, ders tablosunun toplamıyla (totalEcts) tutmuyorsa. */
+  statedTotalEcts?: number | null;
 }
 
 export interface DepartmentSummary {
