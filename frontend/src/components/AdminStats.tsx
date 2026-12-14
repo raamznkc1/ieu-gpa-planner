@@ -18,6 +18,8 @@ export const METRICS: { key: Metric; label: string; hint: string }[] = [
   { key: 'pushSubscribes', label: 'Bildirim aboneliği', hint: 'Bildirim açılan yeni cihazlar.' },
   { key: 'pushSends', label: 'Gönderilen bildirim', hint: 'Cihaza iletilen her bildirim.' },
   { key: 'quickCommands', label: 'Hızlı komut', hint: 'Komut çubuğuyla yapılan kayıtlar.' },
+  { key: 'dataExports', label: 'Veri indirme', hint: '"Verilerimi indir" ile alınan dosyalar.' },
+  { key: 'accountDeletes', label: 'Silinen hesap', hint: 'Kullanıcının kendisinin sildiği hesaplar.' },
   { key: 'gradeCalcs', label: 'Not hesaplayıcı', hint: 'Kullanıcı başına günde bir kez.' },
   { key: 'targetsSet', label: 'Hedef belirleme', hint: 'Kullanıcı başına günde bir kez.' },
 ];

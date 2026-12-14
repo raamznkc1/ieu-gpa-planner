@@ -206,6 +206,8 @@ export interface StatsCounts {
   pushSubscribes: number;
   pushSends: number;
   quickCommands: number;
+  accountDeletes: number;
+  dataExports: number;
 }
 
 export interface StatsDay extends StatsCounts {

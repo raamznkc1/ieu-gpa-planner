@@ -27,5 +27,9 @@ public enum StatMetric {
     /** Bir cihaza başarıyla iletilen bildirim. */
     PUSH_SENT,
     /** Hızlı komut çubuğuyla yapılan kayıt. */
-    QUICK_COMMAND
+    QUICK_COMMAND,
+    /** Silinen hesap (kime ait olduğu tutulmaz). */
+    ACCOUNT_DELETE,
+    /** "Verilerimi indir" ile alınan dosya. */
+    DATA_EXPORT
 }

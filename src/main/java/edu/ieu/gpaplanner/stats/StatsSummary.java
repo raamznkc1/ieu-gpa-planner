@@ -19,7 +19,7 @@ public record StatsSummary(LocalDate from, LocalDate to, List<Day> days, Counts 
     /** Bir günün (ya da dönemin) sayıları. */
     public record Counts(long visitors, long pageViews, long signups, long transcriptImports, long targetsSet,
             long guestStarts, long passkeyLogins, long attendanceLogs, long gradeCalcs, long examAdds,
-            long pushSubscribes, long pushSends, long quickCommands) {
+            long pushSubscribes, long pushSends, long quickCommands, long accountDeletes, long dataExports) {
 
         static Counts of(Map<StatMetric, Long> values) {
             return new Counts(
@@ -35,14 +35,16 @@ public record StatsSummary(LocalDate from, LocalDate to, List<Day> days, Counts 
                     values.getOrDefault(StatMetric.EXAM_ADD, 0L),
                     values.getOrDefault(StatMetric.PUSH_SUBSCRIBE, 0L),
                     values.getOrDefault(StatMetric.PUSH_SENT, 0L),
-                    values.getOrDefault(StatMetric.QUICK_COMMAND, 0L));
+                    values.getOrDefault(StatMetric.QUICK_COMMAND, 0L),
+                    values.getOrDefault(StatMetric.ACCOUNT_DELETE, 0L),
+                    values.getOrDefault(StatMetric.DATA_EXPORT, 0L));
         }
     }
 
     public record Day(LocalDate day, long visitors, long pageViews, long signups, long transcriptImports,
             long targetsSet, long guestStarts, long passkeyLogins,
             long attendanceLogs, long gradeCalcs, long examAdds,
-            long pushSubscribes, long pushSends, long quickCommands) {
+            long pushSubscribes, long pushSends, long quickCommands, long accountDeletes, long dataExports) {
     }
 
     public record PageViews(String page, long views) {
@@ -72,7 +74,8 @@ public record StatsSummary(LocalDate from, LocalDate to, List<Day> days, Counts 
             Counts c = Counts.of(values);
             days.add(new Day(date, c.visitors(), c.pageViews(), c.signups(), c.transcriptImports(), c.targetsSet(),
                     c.guestStarts(), c.passkeyLogins(), c.attendanceLogs(), c.gradeCalcs(),
-                    c.examAdds(), c.pushSubscribes(), c.pushSends(), c.quickCommands()));
+                    c.examAdds(), c.pushSubscribes(), c.pushSends(), c.quickCommands(),
+                    c.accountDeletes(), c.dataExports()));
         });
         List<PageViews> pageList = pages.entrySet().stream()
                 .map(e -> new PageViews(e.getKey(), e.getValue()))
