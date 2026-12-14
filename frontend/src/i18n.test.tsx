@@ -168,7 +168,7 @@ describe('İngilizce arayüz', () => {
     setLang('en', false);
     mockSignedIn({ me: { ...sampleMe, displayName: 'Deniz Kaya' } });
     vi.spyOn(api, 'listCurricula').mockResolvedValue([
-      { code: 'ce', name: 'Bilgisayar Mühendisliği', nameEn: 'Computer Engineering', curricula: [] },
+      { code: 'ce', name: 'Bilgisayar Mühendisliği', nameEn: 'Computer Engineering', level: 'LISANS' as const, faculty: 'Mühendislik Fakültesi', facultyEn: 'Faculty of Engineering', curricula: [] },
     ]);
   });
 

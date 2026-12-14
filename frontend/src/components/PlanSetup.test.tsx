@@ -11,12 +11,14 @@ const departments: DepartmentSummary[] = [
     code: 'ce',
     name: 'Bilgisayar Mühendisliği',
     nameEn: 'Computer Engineering',
+    level: 'LISANS' as const, faculty: 'Mühendislik Fakültesi', facultyEn: 'Faculty of Engineering',
     curricula: [program('2025', '2025 ve sonrası'), program('2020', '2025 öncesi (2020–2024)')],
   },
   {
     code: 'se',
     name: 'Yazılım Mühendisliği',
     nameEn: 'Software Engineering',
+    level: 'LISANS' as const, faculty: 'Mühendislik Fakültesi', facultyEn: 'Faculty of Engineering',
     curricula: [program('2025', '2025 ve sonrası'), program('2020', '2025 öncesi (2020–2024)')],
   },
 ];

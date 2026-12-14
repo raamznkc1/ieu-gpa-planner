@@ -2,6 +2,9 @@
   "key": "eee",
   "name": "Elektrik-Elektronik Mühendisliği",
   "nameEn": "Electrical and Electronics Engineering",
+  "level": "LISANS",
+  "faculty": "Mühendislik ve Bilgisayar Bilimleri Fakültesi",
+  "facultyEn": "Faculty of Engineering and Computer Science",
   "source": "https://ects.ieu.edu.tr/new/akademik.php?section=ete.cs.ieu.edu.tr",
   "curricula": [
     {

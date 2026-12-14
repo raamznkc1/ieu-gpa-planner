@@ -8,13 +8,16 @@ public final class CurriculumResponse {
     private CurriculumResponse() {
     }
 
-    public record DepartmentSummary(String code, String name, String nameEn, List<ProgramSummary> curricula) {
+    public record DepartmentSummary(String code, String name, String nameEn, Level level, String faculty,
+            String facultyEn, List<ProgramSummary> curricula) {
     }
 
-    public record ProgramSummary(String code, String label, int firstYear, Integer lastYear, int totalEcts) {
+    public record ProgramSummary(String code, String label, int firstYear, Integer lastYear, int totalEcts,
+            boolean available) {
 
         static ProgramSummary from(Curriculum c) {
-            return new ProgramSummary(c.getCode(), c.getLabel(), c.getFirstYear(), c.getLastYear(), c.getTotalEcts());
+            return new ProgramSummary(c.getCode(), c.getLabel(), c.getFirstYear(), c.getLastYear(), c.getTotalEcts(),
+                    c.isAvailable());
         }
     }
 

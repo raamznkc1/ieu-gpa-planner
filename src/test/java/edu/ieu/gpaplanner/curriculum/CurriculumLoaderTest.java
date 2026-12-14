@@ -104,6 +104,15 @@ class CurriculumLoaderTest {
     }
 
     @Test
+    void departmentsCarryLevelAndFaculty() {
+        assertThat(departments.findAll()).allSatisfy(d -> {
+            assertThat(d.getLevel()).isEqualTo(Level.LISANS);
+            assertThat(d.getFaculty()).isNotBlank();
+            assertThat(d.getFacultyEn()).isNotBlank();
+        });
+    }
+
+    @Test
     void unchangedFilesAreNotReloaded() throws Exception {
         Long id = departments.findByCode("ce").orElseThrow().getId();
 

@@ -2,6 +2,9 @@
   "key": "ae",
   "name": "Havacılık ve Uzay Mühendisliği",
   "nameEn": "Aerospace Engineering",
+  "level": "LISANS",
+  "faculty": "Mühendislik ve Bilgisayar Bilimleri Fakültesi",
+  "facultyEn": "Faculty of Engineering and Computer Science",
   "source": "https://ects.ieu.edu.tr/new/akademik.php?section=ae.ieu.edu.tr",
   "curricula": [
     {

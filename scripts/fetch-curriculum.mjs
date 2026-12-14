@@ -27,6 +27,11 @@ const DELAY_MS = 1000; // siteyi yormamak için istekler arası bekleme
 const CA = [...rootCertificates, readFileSync(join(HERE, 'godaddy-g2-intermediate.pem'), 'utf8')];
 
 /** Bölümler: key = JSON dosya adı ve API'deki kısa ad, section = sitedeki bölüm adresi. */
+const ENGINEERING = {
+    level: 'LISANS',
+    faculty: 'Mühendislik ve Bilgisayar Bilimleri Fakültesi',
+    facultyEn: 'Faculty of Engineering and Computer Science',
+};
 const DEPARTMENTS = [
     { key: 'ce', section: 'ce.cs.ieu.edu.tr', name: 'Bilgisayar Mühendisliği', nameEn: 'Computer Engineering' },
     { key: 'se', section: 'se.cs.ieu.edu.tr', name: 'Yazılım Mühendisliği', nameEn: 'Software Engineering' },
@@ -39,7 +44,7 @@ const DEPARTMENTS = [
     { key: 'bme', section: 'biomed.ieu.edu.tr', name: 'Biyomedikal Mühendisliği', nameEn: 'Biomedical Engineering' },
     { key: 'mce', section: 'mce.ieu.edu.tr', name: 'Mekatronik Mühendisliği', nameEn: 'Mechatronics Engineering' },
     { key: 'ae', section: 'ae.ieu.edu.tr', name: 'Havacılık ve Uzay Mühendisliği', nameEn: 'Aerospace Engineering' },
-];
+].map((d) => ({ ...ENGINEERING, ...d }));
 
 /** Her bölümün iki öğretim programı: 2025 ve sonrası girişliler, 2025 öncesi (2020–2024) girişliler. */
 const CURRICULA = [
@@ -312,6 +317,9 @@ async function main() {
             key: dept.key,
             name: dept.name,
             nameEn: dept.nameEn,
+            level: dept.level,
+            faculty: dept.faculty,
+            facultyEn: dept.facultyEn,
             source: `${BASE}akademik.php?section=${dept.section}`,
             curricula,
             ...(unavailable.length ? { unavailable } : {}),

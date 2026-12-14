@@ -2,6 +2,9 @@
   "key": "ce",
   "name": "Bilgisayar Mühendisliği",
   "nameEn": "Computer Engineering",
+  "level": "LISANS",
+  "faculty": "Mühendislik ve Bilgisayar Bilimleri Fakültesi",
+  "facultyEn": "Faculty of Engineering and Computer Science",
   "source": "https://ects.ieu.edu.tr/new/akademik.php?section=ce.cs.ieu.edu.tr",
   "curricula": [
     {

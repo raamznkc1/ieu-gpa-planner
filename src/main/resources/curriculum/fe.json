@@ -2,6 +2,9 @@
   "key": "fe",
   "name": "Gıda Mühendisliği",
   "nameEn": "Food Engineering",
+  "level": "LISANS",
+  "faculty": "Mühendislik ve Bilgisayar Bilimleri Fakültesi",
+  "facultyEn": "Faculty of Engineering and Computer Science",
   "source": "https://ects.ieu.edu.tr/new/akademik.php?section=dfe.ieu.edu.tr",
   "curricula": [
     {

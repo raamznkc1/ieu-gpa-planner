@@ -61,12 +61,17 @@ export interface ProgramSummary {
   firstYear: number;
   lastYear: number | null;
   totalEcts: number;
+  /** false: doğrulanamadı, "yakında". */
+  available?: boolean;
 }
 
 export interface DepartmentSummary {
   code: string;
   name: string;
   nameEn: string;
+  level: 'LISANS' | 'ON_LISANS';
+  faculty: string;
+  facultyEn: string;
   curricula: ProgramSummary[];
 }
 

@@ -94,7 +94,14 @@ public class CurriculumLoader implements SmartInitializingSingleton {
     }
 
     private static Department toEntity(CurriculumData.DepartmentFile data, String hash) {
-        Department department = new Department(data.key(), data.name(), data.nameEn(), data.source(), hash);
+        Department department = new Department(data.key(), data.name(), data.nameEn(), data.level(), data.faculty(),
+                data.facultyEn(), data.source(), hash);
+        if (data.unavailable() != null) {
+            for (CurriculumData.Unavailable u : data.unavailable()) {
+                department.addCurriculum(Curriculum.unavailable(u.id(), u.label(), u.firstYear(), u.lastYear(),
+                        data.source()));
+            }
+        }
         for (CurriculumData.Program program : data.curricula()) {
             Curriculum curriculum = new Curriculum(program.id(), program.label(), program.firstYear(),
                     program.lastYear(), program.sourceUrl(), program.totalEcts());

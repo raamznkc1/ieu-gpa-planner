@@ -30,6 +30,7 @@ public class CurriculumService {
         return departments.findAll().stream()
                 .sorted(Comparator.comparing(Department::getName, TURKISH))
                 .map(d -> new CurriculumResponse.DepartmentSummary(d.getCode(), d.getName(), d.getNameEn(),
+                        d.getLevel(), d.getFaculty(), d.getFacultyEn(),
                         d.getCurricula().stream().map(CurriculumResponse.ProgramSummary::from).toList()))
                 .toList();
     }
@@ -55,7 +56,8 @@ public class CurriculumService {
     /** Programı bulur; yoksa 404. */
     public Curriculum find(String departmentCode, String curriculumCode) {
         return departments.findByCode(departmentCode)
-                .flatMap(d -> d.getCurricula().stream().filter(c -> c.getCode().equals(curriculumCode)).findFirst())
+                .flatMap(d -> d.getCurricula().stream().filter(c -> c.isAvailable() && c.getCode().equals(curriculumCode))
+                        .findFirst())
                 .orElseThrow(() -> new NotFoundException(
                         "Müfredat bulunamadı: " + departmentCode + "/" + curriculumCode));
     }

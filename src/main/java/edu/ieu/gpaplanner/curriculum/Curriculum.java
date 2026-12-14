@@ -52,6 +52,10 @@ public class Curriculum {
     @Column(nullable = false)
     private int totalEcts;
 
+    /** {@code false}: veri doğrulanamadı; dersleri yoktur, seçimde "yakında" görünür. */
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean available = true;
+
     @OneToMany(mappedBy = "curriculum", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("semester, position")
     private List<CurriculumCourse> courses = new ArrayList<>();
@@ -71,6 +75,16 @@ public class Curriculum {
         this.lastYear = lastYear;
         this.sourceUrl = sourceUrl;
         this.totalEcts = totalEcts;
+    }
+
+    static Curriculum unavailable(String code, String label, int firstYear, Integer lastYear, String sourceUrl) {
+        Curriculum curriculum = new Curriculum(code, label, firstYear, lastYear, sourceUrl, 0);
+        curriculum.available = false;
+        return curriculum;
+    }
+
+    public boolean isAvailable() {
+        return available;
     }
 
     public void addCourse(CurriculumCourse course) {

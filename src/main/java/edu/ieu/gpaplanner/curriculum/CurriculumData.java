@@ -11,7 +11,12 @@ public final class CurriculumData {
     private CurriculumData() {
     }
 
-    public record DepartmentFile(String key, String name, String nameEn, String source, List<Program> curricula) {
+    public record DepartmentFile(String key, String name, String nameEn, Level level, String faculty, String facultyEn,
+            String source, List<Program> curricula, List<Unavailable> unavailable) {
+    }
+
+    /** Doğrulanamadığı için dersleri yayınlanmayan müfredat. */
+    public record Unavailable(String id, String label, int firstYear, Integer lastYear) {
     }
 
     public record Program(String id, String label, int firstYear, Integer lastYear, String sourceUrl,

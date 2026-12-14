@@ -2,6 +2,9 @@
   "key": "cive",
   "name": "İnşaat Mühendisliği",
   "nameEn": "Civil Engineering",
+  "level": "LISANS",
+  "faculty": "Mühendislik ve Bilgisayar Bilimleri Fakültesi",
+  "facultyEn": "Faculty of Engineering and Computer Science",
   "source": "https://ects.ieu.edu.tr/new/akademik.php?section=cie.ieu.edu.tr",
   "curricula": [
     {

@@ -2,6 +2,9 @@
   "key": "me",
   "name": "Makine Mühendisliği",
   "nameEn": "Mechanical Engineering",
+  "level": "LISANS",
+  "faculty": "Mühendislik ve Bilgisayar Bilimleri Fakültesi",
+  "facultyEn": "Faculty of Engineering and Computer Science",
   "source": "https://ects.ieu.edu.tr/new/akademik.php?section=me.ieu.edu.tr",
   "curricula": [
     {
