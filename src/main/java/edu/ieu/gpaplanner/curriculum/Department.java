@@ -56,7 +56,7 @@ public class Department {
     private String dataHash;
 
     @OneToMany(mappedBy = "department", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("firstYear DESC")
+    @OrderBy("firstYear DESC, id ASC")
     private List<Curriculum> curricula = new ArrayList<>();
 
     protected Department() {
