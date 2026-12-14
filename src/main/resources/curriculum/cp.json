@@ -9,7 +9,7 @@
   "curricula": [
     {
       "id": "2026",
-      "label": "2026 ve sonrası",
+      "label": "2026 ve sonrası girişliler",
       "firstYear": 2026,
       "lastYear": null,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=cp.vs.ieu.edu.tr&sid=curr",
@@ -81,7 +81,7 @@
     },
     {
       "id": "2024",
-      "label": "2024–2025",
+      "label": "2024–2025 girişliler",
       "firstYear": 2024,
       "lastYear": 2025,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=cp.vs.ieu.edu.tr&sid=curr_before_2026",
@@ -151,7 +151,7 @@
     },
     {
       "id": "2020",
-      "label": "2020–2023",
+      "label": "2020–2023 girişliler",
       "firstYear": 2020,
       "lastYear": 2023,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=cp.vs.ieu.edu.tr&sid=curr_before_2024_myo",
@@ -221,7 +221,7 @@
     },
     {
       "id": "2013",
-      "label": "2013–2019",
+      "label": "2013–2019 girişliler",
       "firstYear": 2013,
       "lastYear": 2019,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=cp.vs.ieu.edu.tr&sid=curr_before2020",

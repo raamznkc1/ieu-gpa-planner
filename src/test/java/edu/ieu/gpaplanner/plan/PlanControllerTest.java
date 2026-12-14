@@ -75,7 +75,7 @@ class PlanControllerTest {
         choose(mockMvc, "ce", "2025")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.departmentName").value("Bilgisayar Mühendisliği"))
-                .andExpect(jsonPath("$.curriculumLabel").value("2025 ve sonrası"))
+                .andExpect(jsonPath("$.curriculumLabel").value("2025 ve sonrası girişliler"))
                 .andExpect(jsonPath("$.courses", hasSize(46)))
                 .andExpect(jsonPath("$.courses[0].courseCode").value("SE 115"))
                 .andExpect(jsonPath("$.courses[0].semester").value(1))
@@ -116,7 +116,7 @@ class PlanControllerTest {
 
         mockMvc.perform(get("/api/plan"))
                 .andExpect(jsonPath("$.departmentName").value("Hukuk"))
-                .andExpect(jsonPath("$.curriculumLabel").value("2015 ve öncesi"));
+                .andExpect(jsonPath("$.curriculumLabel").value("2015 ve öncesi girişliler"));
         choose(mockMvc, "law", "2013").andExpect(status().isNotFound());
     }
 

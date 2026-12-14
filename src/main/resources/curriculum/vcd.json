@@ -9,7 +9,7 @@
   "curricula": [
     {
       "id": "2025-md",
-      "label": "2025 ve sonrası",
+      "label": "2025 ve sonrası girişliler",
       "area": "Multimedya Tasarımı",
       "areaEn": "Multimedia Design",
       "firstYear": 2025,
@@ -159,7 +159,7 @@
     },
     {
       "id": "2020-md",
-      "label": "2025 öncesi (2020–2024)",
+      "label": "2020–2024 girişliler",
       "area": "Multimedya Tasarımı",
       "areaEn": "Multimedia Design",
       "firstYear": 2020,
@@ -309,7 +309,7 @@
     },
     {
       "id": "2013-md",
-      "label": "2013–2019",
+      "label": "2013–2019 girişliler",
       "area": "Multimedya Tasarımı",
       "areaEn": "Multimedia Design",
       "firstYear": 2013,

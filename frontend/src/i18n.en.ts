@@ -627,20 +627,22 @@ export const EN: Record<string, string> = {
   ekstra: 'extra',
   'Ek derse dönecek ders yok.': 'No course will become an extra course.',
   'Hiçbir not silinmez. Devam edilsin mi?': 'No grade is deleted. Continue?',
-  '2013–2019': '2013–2019',
-  '2020–2023': '2020–2023',
-  '2024–2025': '2024–2025',
+  '2026 ve sonrası girişliler': 'Entered 2026 or later',
+  '2025 ve sonrası girişliler': 'Entered 2025 or later',
+  '2024 ve sonrası girişliler': 'Entered 2024 or later',
+  '2020 ve sonrası girişliler': 'Entered 2020 or later',
+  '2020–2024 girişliler': 'Entered 2020–2024',
+  '2024–2025 girişliler': 'Entered 2024–2025',
+  '2022–2024 girişliler': 'Entered 2022–2024',
+  '2020–2023 girişliler': 'Entered 2020–2023',
+  '2016–2021 girişliler': 'Entered 2016–2021',
+  '2013–2019 girişliler': 'Entered 2013–2019',
+  '2015 ve öncesi girişliler': 'Entered 2015 or earlier',
   'Planımı oluştur': 'Create my plan',
   'Bölüm değişirse plandaki tüm ders durumları ve notlar silinir. Devam edilsin mi?':
     'Changing the department deletes all course statuses and grades in your plan. Continue?',
   'Bölümünü ve müfredat yılını seç; dönem dersleri otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum" ya da "Almadım" seçip notlarını gir.':
     'Pick your department and curriculum year to load your semester courses. Then mark each course "Taken", "In progress" or "Not taken" and enter your grades.',
-  '2025 ve sonrası': '2025 and later',
-  '2026 ve sonrası': '2026 and later',
-  '2024 ve sonrası': '2024 and later',
-  '2020 ve sonrası': '2020 and later',
-  '2015 ve öncesi': '2015 and earlier',
-  '2025 öncesi (2020–2024)': 'Before 2025 (2020–2024)',
 
   // --- Transkript ---
   "OBS'den indirdiğin transkript PDF'inden dersler ve notlar plana otomatik işlenir.":

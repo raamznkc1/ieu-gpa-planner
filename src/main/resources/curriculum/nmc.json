@@ -9,7 +9,7 @@
   "curricula": [
     {
       "id": "2025",
-      "label": "2025 ve sonrası",
+      "label": "2025 ve sonrası girişliler",
       "firstYear": 2025,
       "lastYear": null,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=media.comm.ieu.edu.tr&sid=curr",
@@ -169,7 +169,7 @@
     },
     {
       "id": "2020",
-      "label": "2025 öncesi (2020–2024)",
+      "label": "2020–2024 girişliler",
       "firstYear": 2020,
       "lastYear": 2024,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=media.comm.ieu.edu.tr&sid=curr_before_2025",
@@ -329,7 +329,7 @@
     },
     {
       "id": "2013-ram",
-      "label": "2013–2019",
+      "label": "2013–2019 girişliler",
       "area": "Araştırma ve Yönetim",
       "areaEn": "Research and Management",
       "firstYear": 2013,
@@ -500,7 +500,7 @@
     },
     {
       "id": "2013-n",
-      "label": "2013–2019",
+      "label": "2013–2019 girişliler",
       "area": "Habercilik",
       "areaEn": "News",
       "firstYear": 2013,
@@ -671,7 +671,7 @@
     },
     {
       "id": "2013-b",
-      "label": "2013–2019",
+      "label": "2013–2019 girişliler",
       "area": "Yayıncılık",
       "areaEn": "Broadcasting",
       "firstYear": 2013,

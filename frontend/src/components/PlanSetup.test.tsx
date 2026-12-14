@@ -5,9 +5,9 @@ import type { DepartmentSummary } from '../types';
 import { PlanSetup } from './PlanSetup';
 
 const program = (code: string, label: string) => ({ code, label, firstYear: Number(code), lastYear: null, totalEcts: 240 });
-const NEW = program('2025', '2025 ve sonrası');
-const MID = program('2020', '2025 öncesi (2020–2024)');
-const OLD = program('2013', '2013–2019');
+const NEW = program('2025', '2025 ve sonrası girişliler');
+const MID = program('2020', '2020–2024 girişliler');
+const OLD = program('2013', '2013–2019 girişliler');
 
 const engineering = { level: 'LISANS' as const, faculty: 'Mühendislik Fakültesi', facultyEn: 'Faculty of Engineering' };
 const health = { level: 'LISANS' as const, faculty: 'Sağlık Bilimleri Fakültesi', facultyEn: 'Faculty of Health Sciences' };
@@ -177,10 +177,10 @@ describe('PlanSetup', () => {
       code: 'id',
       name: 'Endüstriyel Tasarım',
       curricula: [
-        area('2025-dm', '2025 ve sonrası', 'Tasarım Yönetimi', 'Design Management'),
-        area('2025-pd', '2025 ve sonrası', 'Ürün Tasarımı', 'Product Design'),
-        area('2020-dm', '2013–2019', 'Tasarım Yönetimi', 'Design Management'),
-        area('2020-pd', '2013–2019', 'Ürün Tasarımı', 'Product Design'),
+        area('2025-dm', '2025 ve sonrası girişliler', 'Tasarım Yönetimi', 'Design Management'),
+        area('2025-pd', '2025 ve sonrası girişliler', 'Ürün Tasarımı', 'Product Design'),
+        area('2020-dm', '2013–2019 girişliler', 'Tasarım Yönetimi', 'Design Management'),
+        area('2020-pd', '2013–2019 girişliler', 'Ürün Tasarımı', 'Product Design'),
       ],
     };
     const onChoose = setup({ departments: [...departments, design] });

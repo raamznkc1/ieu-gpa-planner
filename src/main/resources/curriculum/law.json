@@ -9,7 +9,7 @@
   "curricula": [
     {
       "id": "2025",
-      "label": "2025 ve sonrası",
+      "label": "2025 ve sonrası girişliler",
       "firstYear": 2025,
       "lastYear": null,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=law.ieu.edu.tr&sid=curr",
@@ -158,7 +158,7 @@
     },
     {
       "id": "2022",
-      "label": "2022–2024",
+      "label": "2022–2024 girişliler",
       "firstYear": 2022,
       "lastYear": 2024,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=law.ieu.edu.tr&sid=curr_before_2025",
@@ -304,7 +304,7 @@
     },
     {
       "id": "2016",
-      "label": "2016–2021",
+      "label": "2016–2021 girişliler",
       "firstYear": 2016,
       "lastYear": 2021,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=law.ieu.edu.tr&sid=curr_2021",
@@ -469,7 +469,7 @@
   "unavailable": [
     {
       "id": "2013",
-      "label": "2015 ve öncesi",
+      "label": "2015 ve öncesi girişliler",
       "firstYear": 2013,
       "lastYear": 2015
     }

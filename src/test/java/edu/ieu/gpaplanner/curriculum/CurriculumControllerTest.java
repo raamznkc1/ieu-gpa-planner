@@ -44,7 +44,7 @@ class CurriculumControllerTest {
                 .andExpect(jsonPath("$", hasSize(63)))
                 .andExpect(jsonPath("$[0].name").value("Bankacılık ve Sigortacılık"))
                 .andExpect(jsonPath("$[?(@.code == 'ce')].curricula[0].code").value("2025"))
-                .andExpect(jsonPath("$[?(@.code == 'ce')].curricula[1].label").value("2025 öncesi (2020–2024)"))
+                .andExpect(jsonPath("$[?(@.code == 'ce')].curricula[1].label").value("2020–2024 girişliler"))
                 .andExpect(jsonPath("$[?(@.code == 'ce')].curricula[0].totalEcts").value(240));
     }
 

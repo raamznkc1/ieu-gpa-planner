@@ -9,7 +9,7 @@
   "curricula": [
     {
       "id": "2020",
-      "label": "2020 ve sonrası",
+      "label": "2020 ve sonrası girişliler",
       "firstYear": 2020,
       "lastYear": null,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=opt.shs.ieu.edu.tr&sid=curr",
@@ -106,7 +106,7 @@
     },
     {
       "id": "2013",
-      "label": "2013–2019",
+      "label": "2013–2019 girişliler",
       "firstYear": 2013,
       "lastYear": 2019,
       "sourceUrl": "https://ects.ieu.edu.tr/new/akademik.php?section=opt.shs.ieu.edu.tr&sid=curr_before2020",

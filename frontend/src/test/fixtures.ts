@@ -23,7 +23,7 @@ export const samplePlan: Plan = {
   departmentCode: 'ce',
   departmentName: 'Bilgisayar Mühendisliği',
   curriculumCode: '2020',
-  curriculumLabel: '2025 öncesi (2020–2024)',
+  curriculumLabel: '2020–2024 girişliler',
   startYear: 2023,
   courses: [
     course({ id: 1, semester: 1, courseCode: 'MATH 153', courseName: 'Calculus I', status: 'TAKEN', grade: 'BB' }),

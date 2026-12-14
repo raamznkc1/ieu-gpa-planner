@@ -72,7 +72,7 @@ describe('curriculumCatalog', () => {
     const catalog = curriculumCatalog({
       departmentCode: 'ce',
       departmentName: 'Bilgisayar Mühendisliği',
-      curriculum: { code: '2025', label: '2025 ve sonrası', firstYear: 2025, lastYear: null, totalEcts: 240 },
+      curriculum: { code: '2025', label: '2025 ve sonrası girişliler', firstYear: 2025, lastYear: null, totalEcts: 240 },
       courses: [
         { semester: 1, code: 'SE 115', name: 'Programming I', ects: 6, type: 'COMPULSORY', poolKey: null },
         { semester: 7, code: 'ELEC 001', name: 'Elective Course I', ects: 5, type: 'ELECTIVE', poolKey: 'ELECTIVE' },

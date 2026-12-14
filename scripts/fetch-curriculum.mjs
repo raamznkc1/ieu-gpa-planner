@@ -57,42 +57,42 @@ const COMMUNICATION = faculty('İletişim Fakültesi', 'Faculty of Communication
 
 /** Öğretim programları (giriş yılına göre): 2025 ve sonrası, 2020–2024, 2013–2019. */
 const CURRICULA = [
-    { id: '2025', label: '2025 ve sonrası', firstYear: 2025, lastYear: null, sid: 'curr' },
-    { id: '2020', label: '2025 öncesi (2020–2024)', firstYear: 2020, lastYear: 2024, sid: 'curr_before_2025' },
-    { id: '2013', label: '2013–2019', firstYear: 2013, lastYear: 2019, sid: 'curr_before2020' },
+    { id: '2025', label: '2025 ve sonrası girişliler', firstYear: 2025, lastYear: null, sid: 'curr' },
+    { id: '2020', label: '2020–2024 girişliler', firstYear: 2020, lastYear: 2024, sid: 'curr_before_2025' },
+    { id: '2013', label: '2013–2019 girişliler', firstYear: 2013, lastYear: 2019, sid: 'curr_before2020' },
 ];
 // Fizyoterapi ile Beslenme'nin 2013–2019 sayfaları boş
 const SINCE_2020 = CURRICULA.slice(0, 2);
 // Hukuk'un yıl aralıkları farklı (sayfa başlıklarındaki aralıklar)
 const LAW_CURRICULA = [
     CURRICULA[0],
-    { id: '2022', label: '2022–2024', firstYear: 2022, lastYear: 2024, sid: 'curr_before_2025' },
-    { id: '2016', label: '2016–2021', firstYear: 2016, lastYear: 2021, sid: 'curr_2021' },
-    { id: '2013', label: '2015 ve öncesi', firstYear: 2013, lastYear: 2015, sid: 'curr_before2020' },
+    { id: '2022', label: '2022–2024 girişliler', firstYear: 2022, lastYear: 2024, sid: 'curr_before_2025' },
+    { id: '2016', label: '2016–2021 girişliler', firstYear: 2016, lastYear: 2021, sid: 'curr_2021' },
+    { id: '2013', label: '2015 ve öncesi girişliler', firstYear: 2013, lastYear: 2015, sid: 'curr_before2020' },
 ];
 
 // Ön lisans giriş yılları (sayfa başlıklarındaki aralıklar). MYO müfredatları 2024'te (bazı programlarda ayrıca
 // 2026'da) değişti. Bağlantısı verilmeyen curr_before_2025 sayfaları komşu sürümün kopyasıdır, kullanılmaz.
-const BEFORE_2024 = { id: '2020', label: '2020–2023', firstYear: 2020, lastYear: 2023, sid: 'curr_before_2024_myo' };
+const BEFORE_2024 = { id: '2020', label: '2020–2023 girişliler', firstYear: 2020, lastYear: 2023, sid: 'curr_before_2024_myo' };
 const MYO_CURRICULA = [
-    { id: '2024', label: '2024 ve sonrası', firstYear: 2024, lastYear: null, sid: 'curr' },
+    { id: '2024', label: '2024 ve sonrası girişliler', firstYear: 2024, lastYear: null, sid: 'curr' },
     BEFORE_2024,
     CURRICULA[2],
 ];
 const MYO_CURRICULA_2026 = [
-    { id: '2026', label: '2026 ve sonrası', firstYear: 2026, lastYear: null, sid: 'curr' },
-    { id: '2024', label: '2024–2025', firstYear: 2024, lastYear: 2025, sid: 'curr_before_2026' },
+    { id: '2026', label: '2026 ve sonrası girişliler', firstYear: 2026, lastYear: null, sid: 'curr' },
+    { id: '2024', label: '2024–2025 girişliler', firstYear: 2024, lastYear: 2025, sid: 'curr_before_2026' },
     BEFORE_2024,
     CURRICULA[2],
 ];
 // SQA ortak programları ile Sağlık Hizmetleri MYO'da yıl bağlantısı ve 2024 değişikliği yok
 const SHORT_CURRICULA = [
-    { id: '2020', label: '2020 ve sonrası', firstYear: 2020, lastYear: null, sid: 'curr' },
+    { id: '2020', label: '2020 ve sonrası girişliler', firstYear: 2020, lastYear: null, sid: 'curr' },
     CURRICULA[2],
 ];
 
 const associate = (facultyName, facultyEn) => ({ level: 'ON_LISANS', faculty: facultyName, facultyEn });
-const SQA = associate('IEU - SQA Uluslararası Ortak Ön Lisans Programları', 'IUE - SQA Joint Associate Degree Programs');
+const SQA = associate('İEÜ–SQA Uluslararası Ortak Ön Lisans Programları', 'IUE–SQA International Joint Associate Degree Programs');
 const VOCATIONAL = associate('Meslek Yüksekokulu', 'Vocational School');
 const HEALTH_VOCATIONAL = associate('Sağlık Hizmetleri Meslek Yüksekokulu', 'Vocational School of Health Services');
 

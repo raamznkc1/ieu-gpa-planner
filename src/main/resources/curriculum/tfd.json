@@ -9,7 +9,7 @@
   "curricula": [
     {
       "id": "2025-fm",
-      "label": "2025 ve sonrası",
+      "label": "2025 ve sonrası girişliler",
       "area": "Moda İşletmeciliği",
       "areaEn": "Fashion Management",
       "firstYear": 2025,
@@ -164,7 +164,7 @@
     },
     {
       "id": "2025-fd",
-      "label": "2025 ve sonrası",
+      "label": "2025 ve sonrası girişliler",
       "area": "Moda Tasarımı",
       "areaEn": "Fashion Design",
       "firstYear": 2025,
@@ -319,7 +319,7 @@
     },
     {
       "id": "2020-fm",
-      "label": "2025 öncesi (2020–2024)",
+      "label": "2020–2024 girişliler",
       "area": "Moda İşletmeciliği",
       "areaEn": "Fashion Management",
       "firstYear": 2020,
@@ -473,7 +473,7 @@
     },
     {
       "id": "2020-fd",
-      "label": "2025 öncesi (2020–2024)",
+      "label": "2020–2024 girişliler",
       "area": "Moda Tasarımı",
       "areaEn": "Fashion Design",
       "firstYear": 2020,
@@ -627,7 +627,7 @@
     },
     {
       "id": "2013-fm",
-      "label": "2013–2019",
+      "label": "2013–2019 girişliler",
       "area": "Moda İşletmeciliği",
       "areaEn": "Fashion Management",
       "firstYear": 2013,
@@ -766,7 +766,7 @@
     },
     {
       "id": "2013-fd",
-      "label": "2013–2019",
+      "label": "2013–2019 girişliler",
       "area": "Moda Tasarımı",
       "areaEn": "Fashion Design",
       "firstYear": 2013,

@@ -9,7 +9,7 @@
   "curricula": [
     {
       "id": "2025-dm",
-      "label": "2025 ve sonrası",
+      "label": "2025 ve sonrası girişliler",
       "area": "Tasarım Yönetimi",
       "areaEn": "Design Management",
       "firstYear": 2025,
@@ -138,7 +138,7 @@
     },
     {
       "id": "2025-pd",
-      "label": "2025 ve sonrası",
+      "label": "2025 ve sonrası girişliler",
       "area": "Ürün Tasarımı",
       "areaEn": "Product Design",
       "firstYear": 2025,
@@ -267,7 +267,7 @@
     },
     {
       "id": "2020-dm",
-      "label": "2025 öncesi (2020–2024)",
+      "label": "2020–2024 girişliler",
       "area": "Tasarım Yönetimi",
       "areaEn": "Design Management",
       "firstYear": 2020,
@@ -396,7 +396,7 @@
     },
     {
       "id": "2020-pd",
-      "label": "2025 öncesi (2020–2024)",
+      "label": "2020–2024 girişliler",
       "area": "Ürün Tasarımı",
       "areaEn": "Product Design",
       "firstYear": 2020,
@@ -525,7 +525,7 @@
     },
     {
       "id": "2013-dm",
-      "label": "2013–2019",
+      "label": "2013–2019 girişliler",
       "area": "Tasarım Yönetimi",
       "areaEn": "Design Management",
       "firstYear": 2013,
@@ -650,7 +650,7 @@
     },
     {
       "id": "2013-pd",
-      "label": "2013–2019",
+      "label": "2013–2019 girişliler",
       "area": "Ürün Tasarımı",
       "areaEn": "Product Design",
       "firstYear": 2013,

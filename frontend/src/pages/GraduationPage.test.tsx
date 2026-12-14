@@ -46,7 +46,7 @@ describe('Mezuniyet Takibi', () => {
         faculty: 'Mühendislik Fakültesi',
         facultyEn: 'Faculty of Engineering',
         curricula: [
-          { code: '2020', label: '2025 öncesi (2020–2024)', firstYear: 2020, lastYear: 2024, totalEcts: 239, statedTotalEcts: 240 },
+          { code: '2020', label: '2020–2024 girişliler', firstYear: 2020, lastYear: 2024, totalEcts: 239, statedTotalEcts: 240 },
         ],
       },
     ]);
