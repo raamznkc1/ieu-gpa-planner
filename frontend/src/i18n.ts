@@ -55,6 +55,14 @@ export function useLang(): Lang {
   );
 }
 
+/** Müfredat etiketi: yıl aralığı çevrilir, "· Alan" adı kaynaktaki gibi (İngilizce) kalır. */
+export function tCurriculum(label: string): string {
+  return label
+    .split(' · ')
+    .map((part) => t(part))
+    .join(' · ');
+}
+
 type Vars = Record<string, string | number>;
 
 /** "{n} {n|course|courses}" → "1 course" / "3 courses"; "{name}" → değer. */

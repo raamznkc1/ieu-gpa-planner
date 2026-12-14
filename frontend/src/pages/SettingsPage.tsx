@@ -1,4 +1,4 @@
-import { t } from '../i18n';
+import { t, tCurriculum } from '../i18n';
 import { api } from '../api';
 import { PageHeader } from '../components/AppShell';
 import { NotificationSettings } from '../components/NotificationSettings';
@@ -25,7 +25,7 @@ export function SettingsPage({ plan }: { plan: Plan }) {
           </h2>
           <p className="muted text-sm">
             {t('Şu an:')} <strong className="text-slate-800 dark:text-slate-200">{departmentName}</strong> ·{' '}
-            {t(plan.curriculumLabel)}
+            {tCurriculum(plan.curriculumLabel)}
           </p>
         </div>
         {departments.length > 0 && (

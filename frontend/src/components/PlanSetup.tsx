@@ -1,4 +1,4 @@
-import { getLang, t } from '../i18n';
+import { getLang, t, tCurriculum } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import type { DepartmentSummary } from '../types';
 import { facultyOf, openCurricula, ProgramPicker } from './ProgramPicker';
@@ -134,7 +134,7 @@ export function PlanSetup({ departments, current, onChoose, onCancel }: Props) {
           {curricula.length === 0 && <option value="">{t('Önce program seç')}</option>}
           {curricula.map((p) => (
             <option key={p.code} value={p.code} disabled={p.available === false}>
-              {t(p.label)}
+              {tCurriculum(p.label)}
               {p.available === false && ` · ${t('yakında')}`}
             </option>
           ))}
