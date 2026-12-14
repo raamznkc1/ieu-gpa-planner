@@ -94,4 +94,12 @@ class GradeCalcTest {
         assertThat(stats.findAll().stream().filter(s -> s.getMetric() == StatMetric.GRADE_CALC))
                 .singleElement().satisfies(s -> assertThat(s.getCount()).isEqualTo(1));
     }
+
+    @Test
+    void everyQuickCommandIsCounted() throws Exception {
+        user.perform(post("/api/stats/quick-command")).andExpect(status().isNoContent());
+        user.perform(post("/api/stats/quick-command")).andExpect(status().isNoContent());
+        assertThat(stats.findAll().stream().filter(s -> s.getMetric() == StatMetric.QUICK_COMMAND))
+                .singleElement().satisfies(s -> assertThat(s.getCount()).isEqualTo(2));
+    }
 }

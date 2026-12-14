@@ -55,6 +55,13 @@ public class StatsController {
         stats.recordOncePerUser(StatMetric.GRADE_CALC, currentUser.get().getId());
     }
 
+    /** Komut çubuğu mevcut uçları kullanır; arayüz yalnızca bir komutun kaydedildiğini haber verir. */
+    @PostMapping("/quick-command")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void quickCommand() {
+        stats.record(StatMetric.QUICK_COMMAND, null);
+    }
+
     @PostMapping("/view")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void view(@RequestBody(required = false) PageViewRequest request, HttpServletRequest http) {

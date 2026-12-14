@@ -25,5 +25,7 @@ public enum StatMetric {
     /** Bildirim için kaydedilen yeni cihaz. */
     PUSH_SUBSCRIBE,
     /** Bir cihaza başarıyla iletilen bildirim. */
-    PUSH_SENT
+    PUSH_SENT,
+    /** Hızlı komut çubuğuyla yapılan kayıt. */
+    QUICK_COMMAND
 }
