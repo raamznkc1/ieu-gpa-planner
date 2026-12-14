@@ -29,10 +29,14 @@ export default defineConfig({
     { name: 'telefon', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
     { name: 'masaustu', use: { viewport: { width: 1440, height: 900 } } },
   ],
-  webServer: {
-    command: `java -jar ../target/${jar} --server.port=${PORT}`,
-    url: `http://localhost:${PORT}/`,
-    timeout: 120_000,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    // Doğrulama kodlarını okuyabilmek için sahte posta sunucusu
+    { command: 'node e2e/mail-sink.mjs', url: 'http://localhost:2580/', reuseExistingServer: false },
+    {
+      command: `java -jar ../target/${jar} --server.port=${PORT} --spring.mail.port=2525`,
+      url: `http://localhost:${PORT}/`,
+      timeout: 120_000,
+      reuseExistingServer: false,
+    },
+  ],
 });

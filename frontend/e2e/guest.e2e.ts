@@ -1,6 +1,7 @@
 // Misafir akışı: bölüm seç, menüdeki her sayfayı açık ve koyu temada gez, ekran görüntüsü al.
 // Yeni bir sayfa eklenince PAGES listesine de eklenmeli.
 // İkinci akış 4 dönemlik (ön lisans) planı dener.
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
 /** Menüdeki adıyla sayfalar; menüde olmayan atlanır. */
@@ -186,4 +187,67 @@ test('misafir hızlı komutla devamsızlık ve hedef kaydeder', async ({ page, v
     expect(await open('Hedef GNO')).toBe(true);
     await expect(page.locator('[data-tour="target-input"]').getByRole('textbox').first()).toHaveValue(/3[,.]50?/);
   });
+});
+
+/** Sahte posta sunucusuna düşen son doğrulama kodu (bkz. mail-sink.mjs). */
+async function emailedCode(page: Page, email: string) {
+  let code = '';
+  await expect
+    .poll(async () => {
+      const mails: { raw: string }[] = await (await page.request.get(`http://localhost:2580/?to=${email}`)).json();
+      code = /kodun[:_ ]+(\d{6})/.exec(mails.at(-1)?.raw ?? '')?.[1] ?? '';
+      return code;
+    })
+    .not.toBe('');
+  return code;
+}
+
+test('kayıtlı kullanıcı verilerini indirir ve hesabını siler', async ({ page, viewport }, testInfo) => {
+  const { check } = helpers(page, viewport!, testInfo);
+  const email = `sil-${testInfo.project.name}-${Date.now()}@std.ieu.edu.tr`;
+  const password = 'E2e-deneme-sifresi-42';
+
+  await test.step('kayıt ve e-posta doğrulama', async () => {
+    await page.goto('/kayit');
+    await page.getByLabel('E-posta').fill(email);
+    await page.locator('input[type="password"]').fill(password);
+    await page.getByRole('button', { name: 'Hesap oluştur' }).click();
+    await page.getByLabel('Doğrulama kodu').fill(await emailedCode(page, email));
+    await page.getByRole('button', { name: 'Doğrula ve giriş yap' }).click();
+    await expect.poll(() => page.evaluate(() => Object.values(localStorage).join())).toContain(email);
+  });
+
+  await test.step('verileri indirme', async () => {
+    await page.goto('/profil');
+    await check('kayıtlı Profil');
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Verilerimi indir' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(/^ieugpa-verilerim-\d{4}-\d{2}-\d{2}\.json$/);
+    const data = JSON.parse(readFileSync(await file.path(), 'utf8'));
+    expect(data.hesap.eposta).toBe(email);
+  });
+
+  await test.step('hesabı silme', async () => {
+    const zone = page.getByRole('region', { name: 'Tehlikeli bölge' });
+    await zone.getByRole('button', { name: 'Hesabımı sil' }).click();
+    const erase = zone.getByRole('button', { name: 'Hesabımı kalıcı olarak sil' });
+    await zone.getByLabel('Şifren', { exact: true }).fill(password);
+    await expect(erase).toBeDisabled();
+    await zone.getByLabel('Onaylamak için SİL yaz').fill('SİL');
+    await check('hesap silme onayı');
+    await erase.click();
+    await expect(page.getByRole('button', { name: 'Kayıt olmadan dene' })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe('/');
+  });
+});
+
+test('misafir verilerini hemen siler', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Kayıt olmadan dene' }).click();
+  await expect(page.getByRole('button', { name: 'Lisans', exact: true })).toBeVisible();
+  await page.goto('/profil');
+  await page.getByRole('button', { name: 'Misafir verilerimi şimdi sil' }).click();
+  await page.getByRole('button', { name: 'Evet, sil' }).click();
+  await expect(page.getByRole('button', { name: 'Kayıt olmadan dene' })).toBeVisible();
 });
