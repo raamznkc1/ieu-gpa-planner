@@ -612,6 +612,7 @@ export const EN: Record<string, string> = {
   'Bölümünü ve müfredat yılını seç; dönem dersleri otomatik gelsin. Sonra her ders için "Aldım", "Alıyorum" ya da "Almadım" seçip notlarını gir.':
     'Pick your department and curriculum year to load your semester courses. Then mark each course "Taken", "In progress" or "Not taken" and enter your grades.',
   '2025 ve sonrası': '2025 and later',
+  '2015 ve öncesi': '2015 and earlier',
   '2025 öncesi (2020–2024)': 'Before 2025 (2020–2024)',
 
   // --- Transkript ---

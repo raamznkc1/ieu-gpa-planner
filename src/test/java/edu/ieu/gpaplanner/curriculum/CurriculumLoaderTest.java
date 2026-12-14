@@ -28,13 +28,24 @@ class CurriculumLoaderTest {
                 .findFirst().orElseThrow();
     }
 
+    private static final List<String> CODES = List.of(
+            "ce", "se", "ie", "eee", "fe", "cive", "me", "gbe", "bme", "mce", "ae",
+            "eco", "ba", "log", "psir", "itf", "acc",
+            "math", "psy", "eti", "soc", "phys",
+            "nurs", "physio", "diet", "gastro", "law");
+
     @Test
-    void allEngineeringDepartmentsAreLoadedWithBothCurricula() {
+    void allDepartmentsAreLoadedWithTheirCurricula() {
         assertThat(departments.findAll())
                 .extracting(Department::getCode)
-                .containsExactlyInAnyOrder("ce", "se", "ie", "eee", "fe", "cive", "me", "gbe", "bme", "mce", "ae");
+                .containsExactlyInAnyOrderElementsOf(CODES);
         for (Department d : departments.findAll()) {
-            assertThat(d.getCurricula()).extracting(Curriculum::getCode).containsExactly("2025", "2020", "2013");
+            List<String> expected = switch (d.getCode()) {
+                case "law" -> List.of("2025", "2022", "2016", "2013");
+                case "physio", "diet" -> List.of("2025", "2020");
+                default -> List.of("2025", "2020", "2013");
+            };
+            assertThat(d.getCurricula()).extracting(Curriculum::getCode).containsExactlyElementsOf(expected);
             for (Curriculum c : d.getCurricula()) {
                 int terms = d.getLevel() == Level.ON_LISANS ? 4 : 8;
                 assertThat(c.getCourses().stream().map(CurriculumCourse::getSemester).distinct())
@@ -142,7 +153,7 @@ class CurriculumLoaderTest {
 
         assertThat(loader.load()).isZero();
         assertThat(departments.findByCode("ce").orElseThrow().getId()).isEqualTo(id);
-        assertThat(departments.count()).isEqualTo(11);
+        assertThat(departments.count()).isEqualTo(CODES.size());
     }
 
     @Test
@@ -155,6 +166,6 @@ class CurriculumLoaderTest {
         Department reloaded = departments.findByCode("ce").orElseThrow();
         assertThat(reloaded.getId()).isNotEqualTo(ce.getId());
         assertThat(reloaded.getDataHash()).isNotEqualTo("eski");
-        assertThat(departments.count()).isEqualTo(11);
+        assertThat(departments.count()).isEqualTo(CODES.size());
     }
 }

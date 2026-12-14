@@ -26,13 +26,13 @@ const DELAY_MS = 1000; // siteyi yormamak için istekler arası bekleme
 // Kaynak: https://certs.godaddy.com/repository/gdig2.crt
 const CA = [...rootCertificates, readFileSync(join(HERE, 'godaddy-g2-intermediate.pem'), 'utf8')];
 
-/** Bölümler: key = JSON dosya adı ve API'deki kısa ad, section = sitedeki bölüm adresi. */
+/** Bölümler: key = JSON dosya adı ve API'deki kısa ad (en çok 10 harf), section = sitedeki bölüm adresi. */
 const ENGINEERING = {
     level: 'LISANS',
     faculty: 'Mühendislik ve Bilgisayar Bilimleri Fakültesi',
     facultyEn: 'Faculty of Engineering and Computer Science',
 };
-const DEPARTMENTS = [
+const ENGINEERING_PROGRAMS = [
     { key: 'ce', section: 'ce.cs.ieu.edu.tr', name: 'Bilgisayar Mühendisliği', nameEn: 'Computer Engineering' },
     { key: 'se', section: 'se.cs.ieu.edu.tr', name: 'Yazılım Mühendisliği', nameEn: 'Software Engineering' },
     { key: 'ie', section: 'is.cs.ieu.edu.tr', name: 'Endüstri Mühendisliği', nameEn: 'Industrial Engineering' },
@@ -44,13 +44,92 @@ const DEPARTMENTS = [
     { key: 'bme', section: 'biomed.ieu.edu.tr', name: 'Biyomedikal Mühendisliği', nameEn: 'Biomedical Engineering' },
     { key: 'mce', section: 'mce.ieu.edu.tr', name: 'Mekatronik Mühendisliği', nameEn: 'Mechatronics Engineering' },
     { key: 'ae', section: 'ae.ieu.edu.tr', name: 'Havacılık ve Uzay Mühendisliği', nameEn: 'Aerospace Engineering' },
-].map((d) => ({ ...ENGINEERING, ...d }));
+];
 
-/** Mühendislik öğretim programları (giriş yılına göre): 2025 ve sonrası, 2020–2024, 2013–2019. */
+const faculty = (facultyName, facultyEn) => ({ level: 'LISANS', faculty: facultyName, facultyEn });
+const BUSINESS = faculty('İşletme Fakültesi', 'Faculty of Business');
+const ARTS_SCIENCES = faculty('Fen-Edebiyat Fakültesi', 'Faculty of Arts and Sciences');
+const HEALTH = faculty('Sağlık Bilimleri Fakültesi', 'Faculty of Health Sciences');
+const APPLIED = faculty('Uygulamalı Yönetim Bilimleri Yüksekokulu', 'School of Applied Management Sciences');
+const LAW = faculty('Hukuk Fakültesi', 'Faculty of Law');
+
+/** Öğretim programları (giriş yılına göre): 2025 ve sonrası, 2020–2024, 2013–2019. */
 const CURRICULA = [
     { id: '2025', label: '2025 ve sonrası', firstYear: 2025, lastYear: null, sid: 'curr' },
     { id: '2020', label: '2025 öncesi (2020–2024)', firstYear: 2020, lastYear: 2024, sid: 'curr_before_2025' },
     { id: '2013', label: '2013–2019', firstYear: 2013, lastYear: 2019, sid: 'curr_before2020' },
+];
+// Fizyoterapi ile Beslenme'nin 2013–2019 sayfaları boş
+const SINCE_2020 = CURRICULA.slice(0, 2);
+// Hukuk'un yıl aralıkları farklı (sayfa başlıklarındaki aralıklar)
+const LAW_CURRICULA = [
+    CURRICULA[0],
+    { id: '2022', label: '2022–2024', firstYear: 2022, lastYear: 2024, sid: 'curr_before_2025' },
+    { id: '2016', label: '2016–2021', firstYear: 2016, lastYear: 2021, sid: 'curr_2021' },
+    { id: '2013', label: '2015 ve öncesi', firstYear: 2013, lastYear: 2015, sid: 'curr_before2020' },
+];
+
+const inFaculty = (info, programs) => programs.map((d) => ({ curricula: CURRICULA, ...info, ...d }));
+const DEPARTMENTS = [
+    ...inFaculty(ENGINEERING, ENGINEERING_PROGRAMS),
+    ...inFaculty(BUSINESS, [
+        { key: 'eco', section: 'eco.ieu.edu.tr', name: 'Ekonomi', nameEn: 'Economics' },
+        { key: 'ba', section: 'dba.ieu.edu.tr', name: 'İşletme', nameEn: 'Business Administration' },
+        { key: 'log', section: 'dlm.ieu.edu.tr', name: 'Lojistik Yönetimi', nameEn: 'Logistics Management' },
+        {
+            key: 'psir',
+            section: 'ireu.ieu.edu.tr',
+            name: 'Siyaset Bilimi ve Uluslararası İlişkiler',
+            nameEn: 'Political Science and International Relations',
+        },
+        {
+            key: 'itf',
+            section: 'itf.ieu.edu.tr',
+            name: 'Uluslararası Ticaret ve Finansman',
+            nameEn: 'International Trade and Finance',
+        },
+        { key: 'acc', section: 'daa.ieu.edu.tr', name: 'Muhasebe ve Denetim', nameEn: 'Accounting and Auditing' },
+    ]),
+    ...inFaculty(ARTS_SCIENCES, [
+        { key: 'math', section: 'dm.ieu.edu.tr', name: 'Matematik', nameEn: 'Mathematics' },
+        { key: 'psy', section: 'psikoloji.ieu.edu.tr', name: 'Psikoloji', nameEn: 'Psychology' },
+        {
+            key: 'eti',
+            section: 'eti.sfl.ieu.edu.tr',
+            name: 'İngilizce Mütercim ve Tercümanlık',
+            nameEn: 'English Translation and Interpreting',
+        },
+        { key: 'soc', section: 'soc.ieu.edu.tr', name: 'Sosyoloji', nameEn: 'Sociology' },
+        { key: 'phys', section: 'physics.ieu.edu.tr', name: 'Fizik', nameEn: 'Physics' },
+    ]),
+    ...inFaculty(HEALTH, [
+        { key: 'nurs', section: 'nursing.ieu.edu.tr', name: 'Hemşirelik', nameEn: 'Nursing' },
+        {
+            key: 'physio',
+            section: 'ftr.ieu.edu.tr',
+            name: 'Fizyoterapi ve Rehabilitasyon',
+            nameEn: 'Physiotherapy and Rehabilitation',
+            curricula: SINCE_2020,
+        },
+        {
+            key: 'diet',
+            section: 'diet.ieu.edu.tr',
+            name: 'Beslenme ve Diyetetik',
+            nameEn: 'Nutrition and Dietetics',
+            curricula: SINCE_2020,
+        },
+    ]),
+    ...inFaculty(APPLIED, [
+        {
+            key: 'gastro',
+            section: 'cam.sams.ieu.edu.tr',
+            name: 'Gastronomi ve Mutfak Sanatları',
+            nameEn: 'Gastronomy and Culinary Arts',
+        },
+    ]),
+    ...inFaculty(LAW, [
+        { key: 'law', section: 'law.ieu.edu.tr', name: 'Hukuk', nameEn: 'Law', curricula: LAW_CURRICULA },
+    ]),
 ];
 
 const COURSE_CODE = /^[A-ZÇĞİÖŞÜ]{2,6} \d{3,4}[A-Z]?$/;
@@ -332,7 +411,7 @@ async function main() {
         console.log(`${dept.name} (${dept.key})`);
         const curricula = [];
         const unavailable = [];
-        for (const curr of CURRICULA) {
+        for (const curr of dept.curricula) {
             const result = await fetchCurriculum(dept, curr);
             curricula.push(...result.curricula);
             unavailable.push(...result.unavailable);
