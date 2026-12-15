@@ -159,22 +159,12 @@ describe('Sol menü', () => {
       'Sınav Takvimi',
       'Devamsızlık',
       'Transkript Yükle',
-      'Ders ekle',
     ]);
     expect(within(screen.getByRole('group', { name: 'Ana menü' })).getByRole('link', { name: 'Hedef GNO' })).toBeInTheDocument();
     const other = screen.getByRole('group', { name: 'Diğer' });
     expect(within(other).getByRole('link', { name: 'Ayarlar' })).toBeInTheDocument();
     await userEvent.click(within(other).getByRole('button', { name: 'Öneri / Hata bildir' }));
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
-  });
-
-  it("'Ders ekle' Dönemlerim'e gider ama etkin öğe Dönemlerim kalır", async () => {
-    mockSignedIn();
-    render(<App />);
-    await userEvent.click(await screen.findByRole('link', { name: 'Ders ekle' }));
-    expect(window.location.pathname).toBe('/donemler');
-    expect(screen.getByRole('link', { name: 'Dönemlerim' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Ders ekle' })).not.toHaveAttribute('aria-current');
   });
 
   it('hedef belirlenmemişse "Hedef belirle" kartı Hedef GNO sayfasını açar', async () => {

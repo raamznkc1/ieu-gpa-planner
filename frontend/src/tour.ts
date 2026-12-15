@@ -23,7 +23,6 @@ export const MAIN_TOUR: TourStep[] = [
   { target: 'nav-attendance', title: 'Devamsızlık', text: 'Kaçırdığın saatleri işaretle, hangi derste ne kadar hakkın kaldığını gör.' },
   { target: 'nav-transcript', title: 'Transkript Yükle', text: 'Notları tek seferde aktar. PDF cihazından çıkmaz, tarayıcında okunur.' },
   { target: 'nav-graduation', title: 'Mezuniyet Takibi', text: 'Mezuniyete ne kaldı: AKTS, zorunlu ve seçmeli dersler.' },
-  { target: 'nav-quick', title: 'Hızlı komut', text: '“ce323 gitmedim” ya da “hedef 3.5” yaz, onayla, kaydedilsin. Ctrl K ile de açılır.' },
   { target: 'nav-feedback', title: 'Öneri / Hata bildir', text: 'Bir şey eksik ya da bozuk mu? Buradan yaz, okuyorum.' },
 ];
 

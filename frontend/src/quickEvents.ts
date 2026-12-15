@@ -1,7 +1,7 @@
 // Hızlı komutun olayları ve son komut geçmişi (tarayıcıda, hesap başına).
 import { useEffect, useState } from 'react';
 
-/** Palette'i açar (menüdeki "Hızlı komut"). */
+/** Palette'i açar. */
 export const QUICK_OPEN = 'ieu-gpa:quick-open';
 /** Bir komut veriyi değiştirdi: açık sayfa yeniden kurulur. */
 export const QUICK_CHANGED = 'ieu-gpa:quick-changed';
