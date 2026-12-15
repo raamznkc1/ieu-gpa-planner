@@ -182,7 +182,7 @@
         { "code": "TURK 100", "name": "Turkish", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "SE 322", "name": "Software Verification and Validation", "ects": 6, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "MATH 236", "name": "Engineering Statistics", "ects": 6, "semester": 6, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 003", "name": "GEC-Social Sciences A: Economics", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 003" },
+        { "code": "POOL 003", "name": "GED - Social Sciences A: Economics", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 003" },
         { "code": "FENG 497", "name": "Multidisciplinary Engineering Projects", "ects": 6, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 002", "name": "Elective Course II", "ects": 5, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 003", "name": "Elective Course III", "ects": 5, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
@@ -192,8 +192,8 @@
         { "code": "ELEC 005", "name": "Elective Course V", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 006", "name": "Elective Course VI", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 4, "semester": 8, "type": "POOL", "pool": "POOL 006" },
-        { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 5, "semester": 8, "type": "POOL", "pool": "POOL 004" }
+        { "code": "POOL 006", "name": "GED - Social Awareness and Ethics", "ects": 4, "semester": 8, "type": "POOL", "pool": "POOL 006" },
+        { "code": "POOL 004", "name": "GED - Social Sciences B: Humanities and Social Sciences", "ects": 5, "semester": 8, "type": "POOL", "pool": "POOL 004" }
       ],
       "pools": [
         {
@@ -260,7 +260,7 @@
         },
         {
           "key": "POOL 003",
-          "name": "GEC-Social Sciences A: Economics",
+          "name": "GED - Social Sciences A: Economics",
           "courses": [
             { "code": "GEEC 201", "name": "Introduction to Business", "ects": 4 },
             { "code": "GEEC 203", "name": "Principles of Economics", "ects": 6 },
@@ -271,7 +271,7 @@
         },
         {
           "key": "POOL 004",
-          "name": "GEC- Social Sciences B: Humanities and Social Sciences",
+          "name": "GED - Social Sciences B: Humanities and Social Sciences",
           "courses": [
             { "code": "GEHU 202", "name": "Current Issues in World Politics", "ects": 6 },
             { "code": "GEHU 203", "name": "Modern World History", "ects": 5 },
@@ -292,7 +292,7 @@
         },
         {
           "key": "POOL 006",
-          "name": "GEC- Social Awareness and Ethics",
+          "name": "GED - Social Awareness and Ethics",
           "courses": [
             { "code": "GEET 202", "name": "Multiculturalism and Globalization", "ects": 5 },
             { "code": "GEET 203", "name": "Drugs and Society", "ects": 4 },
@@ -336,7 +336,7 @@
         { "code": "CE 223", "name": "Database Systems", "ects": 7, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "SFL 202", "name": "Second Foreign Languages IV", "ects": 4, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "MATH 240", "name": "Probability for Engineers", "ects": 6, "semester": 4, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 005", "name": "GEC- Social Sciences C: Arts and Communication", "ects": 4, "semester": 4, "type": "POOL", "pool": "POOL 005" },
+        { "code": "POOL 005", "name": "GED - Social Sciences C: Arts and Communication", "ects": 4, "semester": 4, "type": "POOL", "pool": "POOL 005" },
         { "code": "ELEC 002", "name": "Elective Course II", "ects": 4, "semester": 4, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "SE 216", "name": "Software Project Management", "ects": 5, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "SE 305", "name": "Software Specification and Design", "ects": 6, "semester": 5, "type": "COMPULSORY", "pool": null },
@@ -353,7 +353,7 @@
         { "code": "ENG 410", "name": "English for Career Development", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ST 304", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 5, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 003", "name": "GEC-Social Sciences A: Economics", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 003" },
+        { "code": "POOL 003", "name": "GED - Social Sciences A: Economics", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 003" },
         { "code": "FENG 497", "name": "Multidisciplinary Engineering Projects", "ects": 6, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 009", "name": "Elective Course IX", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 8, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
@@ -436,7 +436,7 @@
         },
         {
           "key": "POOL 003",
-          "name": "GEC-Social Sciences A: Economics",
+          "name": "GED - Social Sciences A: Economics",
           "courses": [
             { "code": "GEEC 201", "name": "Introduction to Business", "ects": 4 },
             { "code": "GEEC 203", "name": "Principles of Economics", "ects": 6 },
@@ -447,7 +447,7 @@
         },
         {
           "key": "POOL 005",
-          "name": "GEC- Social Sciences C: Arts and Communication",
+          "name": "GED - Social Sciences C: Arts and Communication",
           "courses": [
             { "code": "GEAR 203", "name": "Masterpieces in Music History", "ects": 4 },
             { "code": "GEAR 206", "name": "Eras and Composers in Music", "ects": 6 },

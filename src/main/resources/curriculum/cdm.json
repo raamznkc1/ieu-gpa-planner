@@ -20,10 +20,10 @@
         { "code": "SFL 1013", "name": "Second Foreign Languages I", "ects": 3, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "TURK 100", "name": "Turkish", "ects": 4, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "ENG 101", "name": "Academic Skills in English I", "ects": 3, "semester": 1, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 4, "semester": 1, "type": "POOL", "pool": "POOL 004" },
+        { "code": "POOL 004", "name": "GED - Social Sciences B: Humanities and Social Sciences", "ects": 4, "semester": 1, "type": "POOL", "pool": "POOL 004" },
         { "code": "COMM 101", "name": "Introduction to Communication", "ects": 5, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "CDM 111", "name": "History of Moving Images", "ects": 5, "semester": 1, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 005", "name": "GEC- Social Sciences C: Arts and Communication", "ects": 4, "semester": 1, "type": "POOL", "pool": "POOL 005" },
+        { "code": "POOL 005", "name": "GED - Social Sciences C: Arts and Communication", "ects": 4, "semester": 1, "type": "POOL", "pool": "POOL 005" },
         { "code": "CDM 132", "name": "Visual Storytelling Studio", "ects": 7, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "ENG 102", "name": "Academic Skills in English II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
@@ -57,7 +57,7 @@
         { "code": "CDM 495", "name": "Project Pre-production", "ects": 9, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 5, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 006" },
+        { "code": "POOL 006", "name": "GED - Social Awareness and Ethics", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 006" },
         { "code": "CDM 401", "name": "Research Methods for Media Studies and Production", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "CDMST 404", "name": "Internship II (4 Weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "CDM 496", "name": "Project Production and Post-production", "ects": 11, "semester": 8, "type": "COMPULSORY", "pool": null },
@@ -95,7 +95,7 @@
         },
         {
           "key": "POOL 004",
-          "name": "GEC- Social Sciences B: Humanities and Social Sciences",
+          "name": "GED - Social Sciences B: Humanities and Social Sciences",
           "courses": [
             { "code": "GEHU 202", "name": "Current Issues in World Politics", "ects": 6 },
             { "code": "GEHU 203", "name": "Modern World History", "ects": 5 },
@@ -116,7 +116,7 @@
         },
         {
           "key": "POOL 005",
-          "name": "GEC- Social Sciences C: Arts and Communication",
+          "name": "GED - Social Sciences C: Arts and Communication",
           "courses": [
             { "code": "GEAR 201", "name": "History of Textiles and Costume", "ects": 6 },
             { "code": "GEAR 203", "name": "Masterpieces in Music History", "ects": 4 },
@@ -141,7 +141,7 @@
         },
         {
           "key": "POOL 006",
-          "name": "GEC- Social Awareness and Ethics",
+          "name": "GED - Social Awareness and Ethics",
           "courses": [
             { "code": "GEET 202", "name": "Multiculturalism and Globalization", "ects": 5 },
             { "code": "GEET 203", "name": "Drugs and Society", "ects": 4 },
@@ -167,10 +167,10 @@
         { "code": "SFL 1013", "name": "Second Foreign Languages I", "ects": 3, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "TURK 100", "name": "Turkish", "ects": 4, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "ENG 101", "name": "Academic Skills in English I", "ects": 3, "semester": 1, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 4, "semester": 1, "type": "POOL", "pool": "POOL 004" },
+        { "code": "POOL 004", "name": "GED - Social Sciences B: Humanities and Social Sciences", "ects": 4, "semester": 1, "type": "POOL", "pool": "POOL 004" },
         { "code": "COMM 101", "name": "Introduction to Communication", "ects": 5, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "CDM 111", "name": "History of Moving Images", "ects": 5, "semester": 1, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 005", "name": "GEC- Social Sciences C: Arts and Communication", "ects": 4, "semester": 1, "type": "POOL", "pool": "POOL 005" },
+        { "code": "POOL 005", "name": "GED - Social Sciences C: Arts and Communication", "ects": 4, "semester": 1, "type": "POOL", "pool": "POOL 005" },
         { "code": "CDM 132", "name": "Visual Storytelling Studio", "ects": 7, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "ENG 102", "name": "Academic Skills in English II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
@@ -204,7 +204,7 @@
         { "code": "CDM 495", "name": "Project Pre-production", "ects": 9, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 5, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 006" },
+        { "code": "POOL 006", "name": "GED - Social Awareness and Ethics", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 006" },
         { "code": "CDM 401", "name": "Research Methods for Media Studies and Production", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "CDMST 404", "name": "Internship II (4 Weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "CDM 496", "name": "Project Production and Post-production", "ects": 11, "semester": 8, "type": "COMPULSORY", "pool": null },
@@ -242,7 +242,7 @@
         },
         {
           "key": "POOL 004",
-          "name": "GEC- Social Sciences B: Humanities and Social Sciences",
+          "name": "GED - Social Sciences B: Humanities and Social Sciences",
           "courses": [
             { "code": "GEHU 202", "name": "Current Issues in World Politics", "ects": 6 },
             { "code": "GEHU 203", "name": "Modern World History", "ects": 5 },
@@ -263,7 +263,7 @@
         },
         {
           "key": "POOL 005",
-          "name": "GEC- Social Sciences C: Arts and Communication",
+          "name": "GED - Social Sciences C: Arts and Communication",
           "courses": [
             { "code": "GEAR 201", "name": "History of Textiles and Costume", "ects": 6 },
             { "code": "GEAR 203", "name": "Masterpieces in Music History", "ects": 4 },
@@ -288,7 +288,7 @@
         },
         {
           "key": "POOL 006",
-          "name": "GEC- Social Awareness and Ethics",
+          "name": "GED - Social Awareness and Ethics",
           "courses": [
             { "code": "GEET 202", "name": "Multiculturalism and Globalization", "ects": 5 },
             { "code": "GEET 203", "name": "Drugs and Society", "ects": 4 },
@@ -316,26 +316,26 @@
         { "code": "SFL 1013", "name": "Second Foreign Languages I", "ects": 4, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "TURK 100", "name": "Turkish", "ects": 4, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "ENG 101", "name": "Academic Skills in English I", "ects": 3, "semester": 1, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 002", "name": "GEC-Natural and Life Sciences", "ects": 6, "semester": 1, "type": "POOL", "pool": "POOL 002" },
-        { "code": "POOL 001", "name": "GEC- Mathematics and Computer Sciences", "ects": 6, "semester": 1, "type": "POOL", "pool": "POOL 001" },
+        { "code": "POOL 002", "name": "GED - Natural and Life Sciences", "ects": 6, "semester": 1, "type": "POOL", "pool": "POOL 002" },
+        { "code": "POOL 001", "name": "GED - Mathematics and Computer Sciences", "ects": 6, "semester": 1, "type": "POOL", "pool": "POOL 001" },
         { "code": "ENG 102", "name": "Academic Skills in English II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "CDM 102", "name": "Images, Sounds, Cultures II", "ects": 6, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "SFL 1024", "name": "Second Foreign Languages II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 6, "semester": 2, "type": "POOL", "pool": "POOL 004" },
+        { "code": "POOL 004", "name": "GED - Social Sciences B: Humanities and Social Sciences", "ects": 6, "semester": 2, "type": "POOL", "pool": "POOL 004" },
         { "code": "VCD 207", "name": "Basic Photography", "ects": 6, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "CDM 201", "name": "Theory and Practice of the Moving Image I", "ects": 8, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "SFL 201", "name": "Second Foreign Languages III", "ects": 4, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "CDM 203", "name": "Creative Writing", "ects": 5, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "CDM 211", "name": "Film Seminar I: Narrative Forms and Styles", "ects": 4, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 001", "name": "Elective Course I", "ects": 4, "semester": 3, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 005", "name": "GEC- Social Sciences C: Arts and Communication", "ects": 5, "semester": 3, "type": "POOL", "pool": "POOL 005" },
+        { "code": "POOL 005", "name": "GED - Social Sciences C: Arts and Communication", "ects": 5, "semester": 3, "type": "POOL", "pool": "POOL 005" },
         { "code": "SFL 202", "name": "Second Foreign Languages IV", "ects": 4, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "CDM 202", "name": "Theory and Practice of the Moving Image II", "ects": 8, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "CDM 212", "name": "Film Seminar: A Cinema in the Shade II", "ects": 4, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 002", "name": "Elective Course II", "ects": 4, "semester": 4, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "CDM 303", "name": "Scriptwriting", "ects": 5, "semester": 4, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 005", "name": "GEC- Social Sciences C: Arts and Communication", "ects": 5, "semester": 4, "type": "POOL", "pool": "POOL 005" },
+        { "code": "POOL 005", "name": "GED - Social Sciences C: Arts and Communication", "ects": 5, "semester": 4, "type": "POOL", "pool": "POOL 005" },
         { "code": "CDM 301", "name": "Film Production I", "ects": 12, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "CDM 311", "name": "Film Seminar: A Cinema in the Shade III", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 003", "name": "Elective Course III", "ects": 5, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
@@ -347,13 +347,13 @@
         { "code": "ENG 310", "name": "Essential Speaking Skills in English", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ST 204", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "CDM 497", "name": "Senior Project I", "ects": 10, "semester": 7, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 006" },
+        { "code": "POOL 006", "name": "GED - Social Awareness and Ethics", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 006" },
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ENG 410", "name": "English for Career Development", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ST 304", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "CDM 498", "name": "Senior Project II", "ects": 12, "semester": 8, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 007", "name": "GEC-Innovation and Entreprenuership", "ects": 4, "semester": 8, "type": "POOL", "pool": "POOL 007" },
+        { "code": "POOL 007", "name": "GED - Innovation and Entreprenuership", "ects": 4, "semester": 8, "type": "POOL", "pool": "POOL 007" },
         { "code": "ELEC 009", "name": "Elective Course IX", "ects": 4, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 010", "name": "Elective Course X", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 011", "name": "Elective Course XI", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" }
@@ -390,7 +390,7 @@
         },
         {
           "key": "POOL 001",
-          "name": "GEC- Mathematics and Computer Sciences",
+          "name": "GED - Mathematics and Computer Sciences",
           "courses": [
             { "code": "GEMC 203", "name": "Computer and Society", "ects": 6 },
             { "code": "GEMC 204", "name": "Research Methods and Biostatistics", "ects": 6 }
@@ -398,7 +398,7 @@
         },
         {
           "key": "POOL 002",
-          "name": "GEC-Natural and Life Sciences",
+          "name": "GED - Natural and Life Sciences",
           "courses": [
             { "code": "GENS 201", "name": "Fundemantals of Natural Sciences", "ects": 6 },
             { "code": "GENS 203", "name": "Health and Life", "ects": 6 },
@@ -414,7 +414,7 @@
         },
         {
           "key": "POOL 004",
-          "name": "GEC- Social Sciences B: Humanities and Social Sciences",
+          "name": "GED - Social Sciences B: Humanities and Social Sciences",
           "courses": [
             { "code": "GEHU 203", "name": "Modern World History", "ects": 5 },
             { "code": "GEHU 204", "name": "Fundamentals of Philosophy", "ects": 6 },
@@ -432,7 +432,7 @@
         },
         {
           "key": "POOL 005",
-          "name": "GEC- Social Sciences C: Arts and Communication",
+          "name": "GED - Social Sciences C: Arts and Communication",
           "courses": [
             { "code": "GEAR 203", "name": "Masterpieces in Music History", "ects": 4 },
             { "code": "GEAR 206", "name": "Eras and Composers in Music", "ects": 6 },
@@ -456,7 +456,7 @@
         },
         {
           "key": "POOL 006",
-          "name": "GEC- Social Awareness and Ethics",
+          "name": "GED - Social Awareness and Ethics",
           "courses": [
             { "code": "GEET 202", "name": "Multiculturalism and Globalization", "ects": 5 },
             { "code": "GEET 203", "name": "Drugs and Society", "ects": 4 },
@@ -469,7 +469,7 @@
         },
         {
           "key": "POOL 007",
-          "name": "GEC-Innovation and Entreprenuership",
+          "name": "GED - Innovation and Entreprenuership",
           "courses": [
             { "code": "GEIN 304", "name": "Applied Entrepreneurship and Innovation", "ects": 6 },
             { "code": "GEIN 310", "name": "Innovation in Technology", "ects": 5 },

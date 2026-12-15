@@ -22,13 +22,13 @@
         { "code": "SFL 1013", "name": "Second Foreign Languages I", "ects": 3, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "IUE 100", "name": "Orientation and Career Planning", "ects": 2, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 1, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 6, "semester": 1, "type": "POOL", "pool": "POOL 004" },
+        { "code": "POOL 004", "name": "GED - Social Sciences B: Humanities and Social Sciences", "ects": 6, "semester": 1, "type": "POOL", "pool": "POOL 004" },
         { "code": "ENG 102", "name": "Academic Skills in English II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "SFL 1024", "name": "Second Foreign Languages II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "ECON 102", "name": "Principles of Macroeconomics", "ects": 6, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "MATH 102", "name": "Calculus II", "ects": 6, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "LOG 112", "name": "Introduction to Logistics", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 005", "name": "GEC- Social Sciences C: Arts and Communication", "ects": 6, "semester": 2, "type": "POOL", "pool": "POOL 005" },
+        { "code": "POOL 005", "name": "GED - Social Sciences C: Arts and Communication", "ects": 6, "semester": 2, "type": "POOL", "pool": "POOL 005" },
         { "code": "SFL 201", "name": "Second Foreign Languages III", "ects": 4, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "BA 201", "name": "Principles of Marketing", "ects": 6, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "BA 221", "name": "Financial Accounting", "ects": 5, "semester": 3, "type": "COMPULSORY", "pool": null },
@@ -43,7 +43,7 @@
         { "code": "BUS 220", "name": "Data Analytics for Business and Economics", "ects": 5, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 001", "name": "Elective Course I", "ects": 5, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "TURK 100", "name": "Turkish", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 4, "semester": 5, "type": "POOL", "pool": "POOL 006" },
+        { "code": "POOL 006", "name": "GED - Social Awareness and Ethics", "ects": 4, "semester": 5, "type": "POOL", "pool": "POOL 006" },
         { "code": "LOG 311", "name": "Simulation in Logistics", "ects": 5, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "LOG 321", "name": "Logistics Planning and Modeling I", "ects": 5, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "LOG 351", "name": "Applied Workshop in Logistics", "ects": 2, "semester": 5, "type": "COMPULSORY", "pool": null },
@@ -56,7 +56,7 @@
         { "code": "LOG 342", "name": "Service Supply Chain", "ects": 6, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "LOG 497", "name": "Area Project I", "ects": 5, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 006", "name": "Elective Course VI", "ects": 6, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 007", "name": "GEC-Innovation and Entreprenuership", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 007" },
+        { "code": "POOL 007", "name": "GED - Innovation and Entreprenuership", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 007" },
         { "code": "ELEC 004", "name": "Elective Course IV", "ects": 5, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 005", "name": "Elective Course V", "ects": 5, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "LOG 405", "name": "Procurement Management", "ects": 5, "semester": 7, "type": "COMPULSORY", "pool": null },
@@ -98,7 +98,7 @@
         },
         {
           "key": "POOL 004",
-          "name": "GEC- Social Sciences B: Humanities and Social Sciences",
+          "name": "GED - Social Sciences B: Humanities and Social Sciences",
           "courses": [
             { "code": "GEHU 202", "name": "Current Issues in World Politics", "ects": 6 },
             { "code": "GEHU 203", "name": "Modern World History", "ects": 5 },
@@ -119,7 +119,7 @@
         },
         {
           "key": "POOL 005",
-          "name": "GEC- Social Sciences C: Arts and Communication",
+          "name": "GED - Social Sciences C: Arts and Communication",
           "courses": [
             { "code": "GEAR 201", "name": "History of Textiles and Costume", "ects": 6 },
             { "code": "GEAR 203", "name": "Masterpieces in Music History", "ects": 4 },
@@ -144,7 +144,7 @@
         },
         {
           "key": "POOL 006",
-          "name": "GEC- Social Awareness and Ethics",
+          "name": "GED - Social Awareness and Ethics",
           "courses": [
             { "code": "GEET 202", "name": "Multiculturalism and Globalization", "ects": 5 },
             { "code": "GEET 203", "name": "Drugs and Society", "ects": 4 },
@@ -157,7 +157,7 @@
         },
         {
           "key": "POOL 007",
-          "name": "GEC-Innovation and Entreprenuership",
+          "name": "GED - Innovation and Entreprenuership",
           "courses": [
             { "code": "GEIN 304", "name": "Applied Entrepreneurship and Innovation", "ects": 6 },
             { "code": "GEIN 310", "name": "Innovation in Technology", "ects": 5 },
@@ -184,13 +184,13 @@
         { "code": "SFL 1013", "name": "Second Foreign Languages I", "ects": 3, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "IUE 100", "name": "Orientation and Career Planning", "ects": 2, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 1, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 6, "semester": 1, "type": "POOL", "pool": "POOL 004" },
+        { "code": "POOL 004", "name": "GED - Social Sciences B: Humanities and Social Sciences", "ects": 6, "semester": 1, "type": "POOL", "pool": "POOL 004" },
         { "code": "ENG 102", "name": "Academic Skills in English II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "SFL 1024", "name": "Second Foreign Languages II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "ECON 102", "name": "Principles of Macroeconomics", "ects": 6, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "MATH 102", "name": "Calculus II", "ects": 6, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "LOG 112", "name": "Introduction to Logistics", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 005", "name": "GEC- Social Sciences C: Arts and Communication", "ects": 6, "semester": 2, "type": "POOL", "pool": "POOL 005" },
+        { "code": "POOL 005", "name": "GED - Social Sciences C: Arts and Communication", "ects": 6, "semester": 2, "type": "POOL", "pool": "POOL 005" },
         { "code": "SFL 201", "name": "Second Foreign Languages III", "ects": 4, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "BA 201", "name": "Principles of Marketing", "ects": 6, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "BA 221", "name": "Financial Accounting", "ects": 5, "semester": 3, "type": "COMPULSORY", "pool": null },
@@ -205,7 +205,7 @@
         { "code": "BUS 220", "name": "Data Analytics for Business and Economics", "ects": 5, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 001", "name": "Elective Course I", "ects": 5, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "TURK 100", "name": "Turkish", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 4, "semester": 5, "type": "POOL", "pool": "POOL 006" },
+        { "code": "POOL 006", "name": "GED - Social Awareness and Ethics", "ects": 4, "semester": 5, "type": "POOL", "pool": "POOL 006" },
         { "code": "LOG 311", "name": "Simulation in Logistics", "ects": 5, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "LOG 321", "name": "Logistics Planning and Modeling I", "ects": 5, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "LOG 351", "name": "Applied Workshop in Logistics", "ects": 2, "semester": 5, "type": "COMPULSORY", "pool": null },
@@ -218,7 +218,7 @@
         { "code": "LOG 342", "name": "Service Supply Chain", "ects": 6, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "LOG 497", "name": "Area Project I", "ects": 5, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 006", "name": "Elective Course VI", "ects": 6, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 007", "name": "GEC-Innovation and Entreprenuership", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 007" },
+        { "code": "POOL 007", "name": "GED - Innovation and Entreprenuership", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 007" },
         { "code": "ELEC 004", "name": "Elective Course IV", "ects": 5, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 005", "name": "Elective Course V", "ects": 5, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "LOG 405", "name": "Procurement Management", "ects": 5, "semester": 7, "type": "COMPULSORY", "pool": null },
@@ -260,7 +260,7 @@
         },
         {
           "key": "POOL 004",
-          "name": "GEC- Social Sciences B: Humanities and Social Sciences",
+          "name": "GED - Social Sciences B: Humanities and Social Sciences",
           "courses": [
             { "code": "GEHU 202", "name": "Current Issues in World Politics", "ects": 6 },
             { "code": "GEHU 203", "name": "Modern World History", "ects": 5 },
@@ -281,7 +281,7 @@
         },
         {
           "key": "POOL 005",
-          "name": "GEC- Social Sciences C: Arts and Communication",
+          "name": "GED - Social Sciences C: Arts and Communication",
           "courses": [
             { "code": "GEAR 201", "name": "History of Textiles and Costume", "ects": 6 },
             { "code": "GEAR 203", "name": "Masterpieces in Music History", "ects": 4 },
@@ -306,7 +306,7 @@
         },
         {
           "key": "POOL 006",
-          "name": "GEC- Social Awareness and Ethics",
+          "name": "GED - Social Awareness and Ethics",
           "courses": [
             { "code": "GEET 202", "name": "Multiculturalism and Globalization", "ects": 5 },
             { "code": "GEET 203", "name": "Drugs and Society", "ects": 4 },
@@ -319,7 +319,7 @@
         },
         {
           "key": "POOL 007",
-          "name": "GEC-Innovation and Entreprenuership",
+          "name": "GED - Innovation and Entreprenuership",
           "courses": [
             { "code": "GEIN 304", "name": "Applied Entrepreneurship and Innovation", "ects": 6 },
             { "code": "GEIN 310", "name": "Innovation in Technology", "ects": 5 },
@@ -346,13 +346,13 @@
         { "code": "SFL 1013", "name": "Second Foreign Languages I", "ects": 4, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "IUE 100", "name": "Orientation and Career Planning", "ects": 2, "semester": 1, "type": "COMPULSORY", "pool": null },
         { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 1, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 6, "semester": 1, "type": "POOL", "pool": "POOL 004" },
+        { "code": "POOL 004", "name": "GED - Social Sciences B: Humanities and Social Sciences", "ects": 6, "semester": 1, "type": "POOL", "pool": "POOL 004" },
         { "code": "ENG 102", "name": "Academic Skills in English II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "SFL 1024", "name": "Second Foreign Languages II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "ECON 102", "name": "Principles of Macroeconomics", "ects": 6, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "MATH 102", "name": "Calculus II", "ects": 6, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "TURK 100", "name": "Turkish", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 002", "name": "GEC-Natural and Life Sciences", "ects": 6, "semester": 2, "type": "POOL", "pool": "POOL 002" },
+        { "code": "POOL 002", "name": "GED - Natural and Life Sciences", "ects": 6, "semester": 2, "type": "POOL", "pool": "POOL 002" },
         { "code": "SFL 201", "name": "Second Foreign Languages III", "ects": 4, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "LOG 101", "name": "Principles of Logistics", "ects": 5, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "BA 250", "name": "Management Science", "ects": 6, "semester": 3, "type": "COMPULSORY", "pool": null },
@@ -362,8 +362,8 @@
         { "code": "SFL 202", "name": "Second Foreign Languages IV", "ects": 4, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "LOG 308", "name": "Transportation Management and Legal Framework", "ects": 6, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "LAW 300", "name": "Business Law", "ects": 5, "semester": 4, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 005", "name": "GEC- Social Sciences C: Arts and Communication", "ects": 4, "semester": 4, "type": "POOL", "pool": "POOL 005" },
-        { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 5, "semester": 4, "type": "POOL", "pool": "POOL 006" },
+        { "code": "POOL 005", "name": "GED - Social Sciences C: Arts and Communication", "ects": 4, "semester": 4, "type": "POOL", "pool": "POOL 005" },
+        { "code": "POOL 006", "name": "GED - Social Awareness and Ethics", "ects": 5, "semester": 4, "type": "POOL", "pool": "POOL 006" },
         { "code": "LOG 314", "name": "Marketing Channels and Supply Chain Management", "ects": 6, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 001", "name": "Elective Course I", "ects": 6, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "LOG 301", "name": "Logistics Planning and Modeling I", "ects": 6, "semester": 5, "type": "COMPULSORY", "pool": null },
@@ -380,7 +380,7 @@
         { "code": "LOG 497", "name": "Area Project I", "ects": 5, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "LOG 401", "name": "Procurement Management", "ects": 5, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 006", "name": "Elective Course VI", "ects": 6, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 007", "name": "GEC-Innovation and Entreprenuership", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 007" },
+        { "code": "POOL 007", "name": "GED - Innovation and Entreprenuership", "ects": 4, "semester": 7, "type": "POOL", "pool": "POOL 007" },
         { "code": "ENG 410", "name": "English for Career Development", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 6, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "LOG 498", "name": "Area Project II", "ects": 6, "semester": 8, "type": "COMPULSORY", "pool": null },
@@ -426,7 +426,7 @@
         },
         {
           "key": "POOL 002",
-          "name": "GEC-Natural and Life Sciences",
+          "name": "GED - Natural and Life Sciences",
           "courses": [
             { "code": "GENS 201", "name": "Fundemantals of Natural Sciences", "ects": 6 },
             { "code": "GENS 203", "name": "Health and Life", "ects": 6 },
@@ -442,7 +442,7 @@
         },
         {
           "key": "POOL 004",
-          "name": "GEC- Social Sciences B: Humanities and Social Sciences",
+          "name": "GED - Social Sciences B: Humanities and Social Sciences",
           "courses": [
             { "code": "GEHU 203", "name": "Modern World History", "ects": 5 },
             { "code": "GEHU 204", "name": "Fundamentals of Philosophy", "ects": 6 },
@@ -460,7 +460,7 @@
         },
         {
           "key": "POOL 005",
-          "name": "GEC- Social Sciences C: Arts and Communication",
+          "name": "GED - Social Sciences C: Arts and Communication",
           "courses": [
             { "code": "GEAR 203", "name": "Masterpieces in Music History", "ects": 4 },
             { "code": "GEAR 206", "name": "Eras and Composers in Music", "ects": 6 },
@@ -484,7 +484,7 @@
         },
         {
           "key": "POOL 006",
-          "name": "GEC- Social Awareness and Ethics",
+          "name": "GED - Social Awareness and Ethics",
           "courses": [
             { "code": "GEET 202", "name": "Multiculturalism and Globalization", "ects": 5 },
             { "code": "GEET 203", "name": "Drugs and Society", "ects": 4 },
@@ -497,7 +497,7 @@
         },
         {
           "key": "POOL 007",
-          "name": "GEC-Innovation and Entreprenuership",
+          "name": "GED - Innovation and Entreprenuership",
           "courses": [
             { "code": "GEIN 304", "name": "Applied Entrepreneurship and Innovation", "ects": 6 },
             { "code": "GEIN 310", "name": "Innovation in Technology", "ects": 5 },

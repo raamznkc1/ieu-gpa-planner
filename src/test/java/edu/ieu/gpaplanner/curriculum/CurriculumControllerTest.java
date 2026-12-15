@@ -67,7 +67,7 @@ class CurriculumControllerTest {
         mockMvc.perform(get("/api/curricula/ce/2020"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.curriculum.lastYear").value(2024))
-                .andExpect(jsonPath("$.pools[?(@.key == 'POOL 003')].name").value("GEC-Social Sciences A: Economics"));
+                .andExpect(jsonPath("$.pools[?(@.key == 'POOL 003')].name").value("GED - Social Sciences A: Economics"));
     }
 
     @Test

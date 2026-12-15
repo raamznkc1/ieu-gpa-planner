@@ -115,7 +115,7 @@ describe('CourseRow', () => {
       slotType: 'POOL',
       poolKey: 'POOL 003',
       courseCode: 'POOL 003',
-      courseName: 'GEC-Social Sciences A: Economics',
+      courseName: 'GED - Social Sciences A: Economics',
       ects: 4,
       editable: true,
       status: 'TAKEN',
@@ -129,7 +129,7 @@ describe('CourseRow', () => {
             onUpdate={onUpdate}
             slotData={{
               pools: new Map([
-                ['POOL 003', { name: 'GEC-Social Sciences A: Economics', courses: [{ code: 'GEEC 201', name: 'Introduction to Business', ects: 4 }] }],
+                ['POOL 003', { name: 'GED - Social Sciences A: Economics', courses: [{ code: 'GEEC 201', name: 'Introduction to Business', ects: 4 }] }],
               ]),
               slots: new Map(),
             }}

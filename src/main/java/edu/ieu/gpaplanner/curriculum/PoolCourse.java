@@ -30,7 +30,7 @@ public class PoolCourse {
     @Column(nullable = false, length = 20)
     private String poolKey;
 
-    /** Havuzun sitedeki adı, ör. "Elective Courses", "GEC-Social Sciences A: Economics". */
+    /** Havuzun sitedeki adı, ör. "Elective Courses", "GED - Social Sciences A: Economics". */
     @Column(nullable = false, length = 100)
     private String poolName;
 

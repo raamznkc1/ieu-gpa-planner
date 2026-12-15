@@ -53,12 +53,12 @@
         { "code": "ELEC 005", "name": "Elective Course V", "ects": 5, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ENG 310", "name": "Essential Speaking Skills in English", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 308", "name": "Restaurant Management", "ects": 5, "semester": 6, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 6, "semester": 6, "type": "POOL", "pool": "POOL 006" },
+        { "code": "POOL 006", "name": "GED - Social Awareness and Ethics", "ects": 6, "semester": 6, "type": "POOL", "pool": "POOL 006" },
         { "code": "ENG 410", "name": "English for Career Development", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 413", "name": "Professional Skills Laboratory - III", "ects": 6, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 495", "name": "Graduation Project - I", "ects": 6, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 006", "name": "Elective Course VI", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 007", "name": "GEC-Innovation and Entreprenuership", "ects": 6, "semester": 7, "type": "POOL", "pool": "POOL 007" },
+        { "code": "POOL 007", "name": "GED - Innovation and Entreprenuership", "ects": 6, "semester": 7, "type": "POOL", "pool": "POOL 007" },
         { "code": "CLMST 404", "name": "Internship (12 Weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "CLM 404", "name": "Professional Skills Laboratory IV", "ects": 6, "semester": 8, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
@@ -115,7 +115,7 @@
         },
         {
           "key": "POOL 006",
-          "name": "GEC- Social Awareness and Ethics",
+          "name": "GED - Social Awareness and Ethics",
           "courses": [
             { "code": "GEET 202", "name": "Multiculturalism and Globalization", "ects": 5 },
             { "code": "GEET 203", "name": "Drugs and Society", "ects": 4 },
@@ -128,7 +128,7 @@
         },
         {
           "key": "POOL 007",
-          "name": "GEC-Innovation and Entreprenuership",
+          "name": "GED - Innovation and Entreprenuership",
           "courses": [
             { "code": "GEIN 304", "name": "Applied Entrepreneurship and Innovation", "ects": 6 },
             { "code": "GEIN 310", "name": "Innovation in Technology", "ects": 5 },
@@ -186,12 +186,12 @@
         { "code": "ELEC 005", "name": "Elective Course V", "ects": 5, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ENG 310", "name": "Essential Speaking Skills in English", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 308", "name": "Restaurant Management", "ects": 5, "semester": 6, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 6, "semester": 6, "type": "POOL", "pool": "POOL 006" },
+        { "code": "POOL 006", "name": "GED - Social Awareness and Ethics", "ects": 6, "semester": 6, "type": "POOL", "pool": "POOL 006" },
         { "code": "ENG 410", "name": "English for Career Development", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 413", "name": "Professional Skills Laboratory - III", "ects": 6, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 495", "name": "Graduation Project - I", "ects": 6, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 006", "name": "Elective Course VI", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 007", "name": "GEC-Innovation and Entreprenuership", "ects": 6, "semester": 7, "type": "POOL", "pool": "POOL 007" },
+        { "code": "POOL 007", "name": "GED - Innovation and Entreprenuership", "ects": 6, "semester": 7, "type": "POOL", "pool": "POOL 007" },
         { "code": "CLMST 404", "name": "Internship (12 Weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "CLM 404", "name": "Professional Skills Laboratory IV", "ects": 6, "semester": 8, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
@@ -246,7 +246,7 @@
         },
         {
           "key": "POOL 006",
-          "name": "GEC- Social Awareness and Ethics",
+          "name": "GED - Social Awareness and Ethics",
           "courses": [
             { "code": "GEET 202", "name": "Multiculturalism and Globalization", "ects": 5 },
             { "code": "GEET 203", "name": "Drugs and Society", "ects": 4 },
@@ -259,7 +259,7 @@
         },
         {
           "key": "POOL 007",
-          "name": "GEC-Innovation and Entreprenuership",
+          "name": "GED - Innovation and Entreprenuership",
           "courses": [
             { "code": "GEIN 304", "name": "Applied Entrepreneurship and Innovation", "ects": 6 },
             { "code": "GEIN 310", "name": "Innovation in Technology", "ects": 5 },
@@ -291,36 +291,36 @@
         { "code": "SFL 1024", "name": "Second Foreign Languages II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 102", "name": "Principles of Nutrition and Menu Planning", "ects": 6, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "ENG 102", "name": "Academic Skills in English II", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 003", "name": "GEC-Social Sciences A: Economics", "ects": 6, "semester": 2, "type": "POOL", "pool": "POOL 003" },
+        { "code": "POOL 003", "name": "GED - Social Sciences A: Economics", "ects": 6, "semester": 2, "type": "POOL", "pool": "POOL 003" },
         { "code": "HIST 100", "name": "Principles of Atatürk and History of Revolution", "ects": 4, "semester": 2, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 203", "name": "Art, Design and Gastronomy", "ects": 3, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "SFL 201", "name": "Second Foreign Languages III", "ects": 4, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 209", "name": "Materials Science and Purchasing in Food Production", "ects": 3, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 212", "name": "Baking Techniques", "ects": 5, "semester": 3, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 001", "name": "Elective Course I", "ects": 5, "semester": 3, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 003", "name": "GEC-Social Sciences A: Economics", "ects": 6, "semester": 3, "type": "POOL", "pool": "POOL 003" },
+        { "code": "POOL 003", "name": "GED - Social Sciences A: Economics", "ects": 6, "semester": 3, "type": "POOL", "pool": "POOL 003" },
         { "code": "ST 104", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 3, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "CLM 206", "name": "Food Science", "ects": 6, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 204", "name": "Beverage Culture", "ects": 4, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 202", "name": "Food and Beverage Management", "ects": 5, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "SFL 202", "name": "Second Foreign Languages IV", "ects": 4, "semester": 4, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 002", "name": "Elective Course II", "ects": 5, "semester": 4, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 003", "name": "GEC-Social Sciences A: Economics", "ects": 6, "semester": 4, "type": "POOL", "pool": "POOL 003" },
+        { "code": "POOL 003", "name": "GED - Social Sciences A: Economics", "ects": 6, "semester": 4, "type": "POOL", "pool": "POOL 003" },
         { "code": "CLM 305", "name": "Turkish Cuisine", "ects": 5, "semester": 5, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 301", "name": "Professional Skills Laboratory I", "ects": 6, "semester": 5, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 005", "name": "GEC- Social Sciences C: Arts and Communication", "ects": 6, "semester": 5, "type": "POOL", "pool": "POOL 005" },
+        { "code": "POOL 005", "name": "GED - Social Sciences C: Arts and Communication", "ects": 6, "semester": 5, "type": "POOL", "pool": "POOL 005" },
         { "code": "ELEC 003", "name": "Elective Course III", "ects": 5, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ELEC 004", "name": "Elective Course IV", "ects": 4, "semester": 5, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ST 204", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 5, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "CLM 304", "name": "Garde Manger", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 302", "name": "Professional Skills Laboratory II", "ects": 6, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 005", "name": "Elective Course V", "ects": 5, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
-        { "code": "POOL 004", "name": "GEC- Social Sciences B: Humanities and Social Sciences", "ects": 6, "semester": 6, "type": "POOL", "pool": "POOL 004" },
+        { "code": "POOL 004", "name": "GED - Social Sciences B: Humanities and Social Sciences", "ects": 6, "semester": 6, "type": "POOL", "pool": "POOL 004" },
         { "code": "ELEC 006", "name": "Elective Course VI", "ects": 5, "semester": 6, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "ENG 310", "name": "Essential Speaking Skills in English", "ects": 4, "semester": 6, "type": "COMPULSORY", "pool": null },
         { "code": "ELEC 007", "name": "Elective Course VII", "ects": 4, "semester": 7, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "CLM 401", "name": "Professional Skills Laboratory III", "ects": 8, "semester": 7, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 007", "name": "GEC-Innovation and Entreprenuership", "ects": 5, "semester": 7, "type": "POOL", "pool": "POOL 007" },
+        { "code": "POOL 007", "name": "GED - Innovation and Entreprenuership", "ects": 5, "semester": 7, "type": "POOL", "pool": "POOL 007" },
         { "code": "ENG 410", "name": "English for Career Development", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null },
         { "code": "ST 304", "name": "Summer Training (4 weeks)", "ects": 4, "semester": 7, "type": "COMPULSORY", "pool": null, "graded": false },
         { "code": "CLM 497", "name": "Research and Development Project", "ects": 5, "semester": 7, "type": "COMPULSORY", "pool": null },
@@ -328,8 +328,8 @@
         { "code": "ELEC 008", "name": "Elective Course VIII", "ects": 5, "semester": 8, "type": "ELECTIVE", "pool": "ELECTIVE" },
         { "code": "CLM 200", "name": "Turkish Cuisine Culture", "ects": 6, "semester": 8, "type": "COMPULSORY", "pool": null },
         { "code": "CLM 498", "name": "Graduation Project", "ects": 4, "semester": 8, "type": "COMPULSORY", "pool": null },
-        { "code": "POOL 006", "name": "GEC- Social Awareness and Ethics", "ects": 5, "semester": 8, "type": "POOL", "pool": "POOL 006" },
-        { "code": "POOL 002", "name": "GEC-Natural and Life Sciences", "ects": 4, "semester": 8, "type": "POOL", "pool": "POOL 002" }
+        { "code": "POOL 006", "name": "GED - Social Awareness and Ethics", "ects": 5, "semester": 8, "type": "POOL", "pool": "POOL 006" },
+        { "code": "POOL 002", "name": "GED - Natural and Life Sciences", "ects": 4, "semester": 8, "type": "POOL", "pool": "POOL 002" }
       ],
       "pools": [
         {
@@ -373,7 +373,7 @@
         },
         {
           "key": "POOL 002",
-          "name": "GEC-Natural and Life Sciences",
+          "name": "GED - Natural and Life Sciences",
           "courses": [
             { "code": "GENS 201", "name": "Fundemantals of Natural Sciences", "ects": 6 },
             { "code": "GENS 203", "name": "Health and Life", "ects": 6 },
@@ -389,7 +389,7 @@
         },
         {
           "key": "POOL 003",
-          "name": "GEC-Social Sciences A: Economics",
+          "name": "GED - Social Sciences A: Economics",
           "courses": [
             { "code": "GEEC 201", "name": "Introduction to Business", "ects": 4 },
             { "code": "GEEC 203", "name": "Principles of Economics", "ects": 6 },
@@ -400,7 +400,7 @@
         },
         {
           "key": "POOL 004",
-          "name": "GEC- Social Sciences B: Humanities and Social Sciences",
+          "name": "GED - Social Sciences B: Humanities and Social Sciences",
           "courses": [
             { "code": "GEHU 203", "name": "Modern World History", "ects": 5 },
             { "code": "GEHU 204", "name": "Fundamentals of Philosophy", "ects": 6 },
@@ -418,7 +418,7 @@
         },
         {
           "key": "POOL 005",
-          "name": "GEC- Social Sciences C: Arts and Communication",
+          "name": "GED - Social Sciences C: Arts and Communication",
           "courses": [
             { "code": "GEAR 203", "name": "Masterpieces in Music History", "ects": 4 },
             { "code": "GEAR 206", "name": "Eras and Composers in Music", "ects": 6 },
@@ -442,7 +442,7 @@
         },
         {
           "key": "POOL 006",
-          "name": "GEC- Social Awareness and Ethics",
+          "name": "GED - Social Awareness and Ethics",
           "courses": [
             { "code": "GEET 202", "name": "Multiculturalism and Globalization", "ects": 5 },
             { "code": "GEET 203", "name": "Drugs and Society", "ects": 4 },
@@ -455,7 +455,7 @@
         },
         {
           "key": "POOL 007",
-          "name": "GEC-Innovation and Entreprenuership",
+          "name": "GED - Innovation and Entreprenuership",
           "courses": [
             { "code": "GEIN 304", "name": "Applied Entrepreneurship and Innovation", "ects": 6 },
             { "code": "GEIN 310", "name": "Innovation in Technology", "ects": 5 },

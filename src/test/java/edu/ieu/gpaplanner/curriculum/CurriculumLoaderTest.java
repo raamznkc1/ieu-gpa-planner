@@ -163,7 +163,7 @@ class CurriculumLoaderTest {
         List<PoolCourse> economics = ce.getPoolCourses().stream()
                 .filter(p -> p.getPoolKey().equals("POOL 003")).toList();
         assertThat(economics).isNotEmpty();
-        assertThat(economics).extracting(PoolCourse::getPoolName).containsOnly("GEC-Social Sciences A: Economics");
+        assertThat(economics).extracting(PoolCourse::getPoolName).containsOnly("GED - Social Sciences A: Economics");
     }
 
     @Test
