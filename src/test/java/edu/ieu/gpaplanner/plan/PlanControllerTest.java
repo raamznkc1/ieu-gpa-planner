@@ -188,6 +188,26 @@ class PlanControllerTest {
     }
 
     @Test
+    void takingAPoolCourseEarlyDropsTheLaterSlotAndDeletingItBringsTheSlotBack() throws Exception {
+        choose(mockMvc, "ce", "2025");
+
+        String body = add("{\"semester\": 6, \"courseCode\": \"CE 477\", \"courseName\": \"Data Science\", \"ects\": 5}")
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = ((Number) JsonPath.read(body, "$.id")).longValue();
+
+        // 7. dönemdeki ilk boş seçmeli yeri (ELEC 001) kalktı
+        mockMvc.perform(get("/api/plan"))
+                .andExpect(jsonPath("$.courses", hasSize(46)))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'ELEC 001')]", hasSize(0)))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'ELEC 002')]", hasSize(1)));
+
+        mockMvc.perform(delete("/api/plan/courses/{id}", id)).andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/plan"))
+                .andExpect(jsonPath("$.courses", hasSize(46)))
+                .andExpect(jsonPath("$.courses[?(@.courseCode == 'ELEC 001')].semester").value(7));
+    }
+
+    @Test
     void curriculumCoursesCannotBeDeleted() throws Exception {
         choose(mockMvc, "ce", "2025");
         mockMvc.perform(delete("/api/plan/courses/{id}", courseId("SE 115"))).andExpect(status().isConflict());

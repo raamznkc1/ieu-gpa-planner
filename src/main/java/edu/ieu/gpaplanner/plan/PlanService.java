@@ -192,6 +192,64 @@ public class PlanService {
     public PlanResponse.CourseResponse addCourse(PlanRequests.AddCourse request) {
         StudyPlan plan = getPlan();
         String code = CourseCodes.normalize(request.courseCode());
+        boolean firstTake = plan.getCourses().stream().noneMatch(c -> c.getCourseCode().equals(code));
+        PlanResponse.CourseResponse created = addExtra(plan, request, code);
+        if (firstTake) {
+            dropLaterPoolSlot(plan, request.semester(), code);
+        }
+        return created;
+    }
+
+    /**
+     * Havuzdan/seçmeliden bir ders üstten alınınca, sonraki dönemdeki boş havuz yeri (ELEC, POOL) gereksiz kalır:
+     * en yakın boş yer silinir. Ekstra ders silinince {@link #restoreLaterPoolSlot} onu geri getirir.
+     */
+    private void dropLaterPoolSlot(StudyPlan plan, int semester, String code) {
+        Curriculum curriculum = findCurriculum(plan);
+        if (curriculum == null) {
+            return;
+        }
+        Set<String> pools = poolsOffering(curriculum, code);
+        plan.getCourses().stream()
+                .filter(c -> c.isCurriculumRow() && c.getSemester() > semester && pools.contains(c.getPoolKey())
+                        && c.getStatus() == PlanStatus.NOT_TAKEN && c.getCourseCode().equals(c.getSlotCode()))
+                .min(Comparator.comparingInt(PlanCourse::getSemester).thenComparingInt(PlanCourse::getPosition))
+                .ifPresent(plan::removeCourse);
+    }
+
+    /** Silinen üstten ders yüzünden eksilen havuz yerini müfredattaki dönemine geri koyar. */
+    private void restoreLaterPoolSlot(StudyPlan plan, PlanCourse removed) {
+        Curriculum curriculum = findCurriculum(plan);
+        if (curriculum == null || plan.getCourses().stream().anyMatch(c -> c.getCourseCode().equals(removed.getCourseCode()))) {
+            return;
+        }
+        Set<String> pools = poolsOffering(curriculum, removed.getCourseCode());
+        List<CurriculumCourse> missing = new ArrayList<>();
+        for (CurriculumCourse slot : curriculum.getCourses()) {
+            if (slot.getPoolKey() == null || !pools.contains(slot.getPoolKey()) || slot.getSemester() <= removed.getSemester()) {
+                continue;
+            }
+            long wanted = curriculum.getCourses().stream()
+                    .filter(o -> o.getCode().equals(slot.getCode()) && Objects.equals(o.getPoolKey(), slot.getPoolKey())).count();
+            long present = plan.getCourses().stream()
+                    .filter(c -> slot.getCode().equals(c.getSlotCode()) && Objects.equals(c.getPoolKey(), slot.getPoolKey())).count();
+            boolean here = plan.getCourses().stream().anyMatch(c -> slot.getCode().equals(c.getSlotCode())
+                    && Objects.equals(c.getPoolKey(), slot.getPoolKey()) && c.getSemester() == slot.getSemester());
+            if (present < wanted && !here) {
+                missing.add(slot);
+            }
+        }
+        missing.stream().min(Comparator.comparingInt(CurriculumCourse::getSemester)).ifPresent(slot ->
+                plan.addCourse(PlanCourse.fromCurriculum(slot.getSemester(), plan.nextPosition(slot.getSemester()),
+                        slot.getCode(), slot.getName(), slot.getEcts(), slot.getType(), slot.getPoolKey())));
+    }
+
+    private static Set<String> poolsOffering(Curriculum curriculum, String code) {
+        return curriculum.getPoolCourses().stream().filter(p -> p.getCode().equals(code))
+                .map(p -> p.getPoolKey()).collect(Collectors.toSet());
+    }
+
+    private PlanResponse.CourseResponse addExtra(StudyPlan plan, PlanRequests.AddCourse request, String code) {
         ensureUnique(plan, request.semester(), code, null);
         PlanCourse course = PlanCourse.extra(request.semester(), plan.nextPosition(request.semester()), code,
                 request.courseName().trim(), request.ects());
@@ -245,8 +303,8 @@ public class PlanService {
         if (semester <= course.getSemester()) {
             throw new ConflictException("Tekrar, dersin alındığı dönemden sonraki bir döneme eklenmeli");
         }
-        return addCourse(new PlanRequests.AddCourse(semester, course.getCourseCode(), course.getCourseName(),
-                course.getEcts(), PlanStatus.IN_PROGRESS, null));
+        return addExtra(plan, new PlanRequests.AddCourse(semester, course.getCourseCode(), course.getCourseName(),
+                course.getEcts(), PlanStatus.IN_PROGRESS, null), course.getCourseCode());
     }
 
     /** Başlangıç yılını kaydeder ya da ({@code null}) siler. */
@@ -351,6 +409,7 @@ public class PlanService {
             throw new ConflictException("Müfredat dersleri silinemez; \"Almadım\" olarak işaretleyebilirsiniz");
         }
         plan.removeCourse(course);
+        restoreLaterPoolSlot(plan, course);
     }
 
     private StudyPlan getPlan() {
