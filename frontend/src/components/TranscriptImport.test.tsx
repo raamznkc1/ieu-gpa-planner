@@ -129,7 +129,7 @@ describe('TranscriptImport', () => {
   it('onaylanınca plana işler', async () => {
     const { onApply } = setup();
     await upload();
-    await userEvent.click(await screen.findByRole('button', { name: 'Plana işle (3 ders)' }));
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Plana işle (3 ders)' }))[0]);
     expect(onApply).toHaveBeenCalledTimes(1);
     expect(vi.mocked(onApply).mock.calls[0][0]).toHaveLength(3);
     expect(await screen.findByRole('status')).toHaveTextContent('3 ders plana işlendi.');
@@ -174,7 +174,7 @@ describe('TranscriptImport', () => {
     );
     setup({ onPreview: api.previewImport, onApply: async (c, y) => void (await api.importTranscript(c, y)) });
     await upload();
-    await userEvent.click(await screen.findByRole('button', { name: 'Plana işle (3 ders)' }));
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Plana işle (3 ders)' }))[0]);
 
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     const keys: string[][] = [];
@@ -223,7 +223,7 @@ describe('GNO karşılaştırması', () => {
       <TranscriptImport departmentName="Bilgisayar Mühendisliği" currentGpa={null} onPreview={vi.fn().mockResolvedValue(preview)} onApply={onApply} readTranscript={vi.fn().mockResolvedValue(transcript)} />,
     );
     await upload();
-    await userEvent.click(await screen.findByRole('button', { name: 'Plana işle (3 ders)' }));
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Plana işle (3 ders)' }))[0]);
     await screen.findByRole('status');
     rerender(
       <TranscriptImport departmentName="Bilgisayar Mühendisliği" currentGpa={3.2} onPreview={vi.fn()} onApply={onApply} readTranscript={vi.fn()} />,

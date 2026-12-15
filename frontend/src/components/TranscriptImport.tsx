@@ -1,5 +1,5 @@
 import { formatDecimal, t, tn } from '../i18n';
-import { useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { ApiError } from '../api';
 import { extractLines, loadBrowserPdfJs } from '../transcript/pdfText';
 import { parseTranscript, type Transcript } from '../transcript/parseTranscript';
@@ -23,6 +23,8 @@ interface Props {
   onPreview: (courses: ImportCourse[]) => Promise<ImportPreview>;
   /** startYear: transkriptten çıkan başlangıç yılı (bilinmiyorsa null). */
   onApply: (courses: ImportCourse[], startYear: number | null) => Promise<void>;
+  /** Verilirse işlem bitince başarı penceresi açılır ve kısa süre sonra bu çağrılır (ör. Genel Bakış'a git). */
+  onDone?: () => void;
   /** Testlerde değiştirilebilir. */
   readTranscript?: (file: File) => Promise<Transcript>;
 }
@@ -33,6 +35,9 @@ type State =
   | { step: 'preview'; transcript: Transcript; mapping: TermMapping; preview: ImportPreview }
   | { step: 'applying'; transcript: Transcript; mapping: TermMapping; preview: ImportPreview }
   | { step: 'done'; count: number; transcriptGpa?: number };
+
+/** Başarı penceresi bu kadar açık kalır, sonra yönlendirilir. */
+const SUCCESS_REDIRECT_MS = 2500;
 
 const KIND_CLASSES: Record<ImportPlacement['kind'], string> = {
   COMPULSORY: 'bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-100',
@@ -79,12 +84,20 @@ export function TranscriptImport({
   trial = false,
   onPreview,
   onApply,
+  onDone,
   readTranscript = readTranscriptFile,
 }: Props) {
   const [state, setState] = useState<State>({ step: 'idle' });
   const [error, setError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const finished = state.step === 'done';
+
+  useEffect(() => {
+    if (!finished || !onDone) return;
+    const timer = window.setTimeout(onDone, SUCCESS_REDIRECT_MS);
+    return () => window.clearTimeout(timer);
+  }, [finished, onDone]);
 
   async function handleFile(file: File | undefined) {
     if (!file) return;
@@ -170,12 +183,12 @@ export function TranscriptImport({
               : 'border-slate-300 dark:border-slate-700'
           }`}
         >
-          {state.step === 'done' && (
+          {state.step === 'done' && !onDone && (
             <p className="font-semibold text-emerald-700 motion-safe:animate-pop dark:text-emerald-300" role="status">
               ✓ {t('{n} ders plana işlendi.', { n: state.count })}
             </p>
           )}
-          {state.step === 'done' && <GpaCheck transcriptGpa={state.transcriptGpa} appGpa={currentGpa} />}
+          {state.step === 'done' && !onDone && <GpaCheck transcriptGpa={state.transcriptGpa} appGpa={currentGpa} />}
           <label className="btn-primary cursor-pointer px-5 py-2">
             {state.step === 'reading' ? t('Okunuyor…') : t('PDF seç')}
             <input
@@ -188,6 +201,26 @@ export function TranscriptImport({
             />
           </label>
           <span className="muted text-xs">{t('ya da dosyayı buraya sürükle')}</span>
+        </div>
+      )}
+
+      {state.step === 'done' && onDone && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="transcript-done-title"
+            className="card flex w-full max-w-sm flex-col items-center gap-3 text-center motion-safe:animate-pop"
+          >
+            <span aria-hidden="true" className="text-4xl">
+              ✅
+            </span>
+            <h2 id="transcript-done-title" className="text-lg font-bold tracking-tight" role="status">
+              {t('{n} ders plana işlendi.', { n: state.count })}
+            </h2>
+            <GpaCheck transcriptGpa={state.transcriptGpa} appGpa={currentGpa} />
+            <p className="muted text-sm">{t('Genel Bakış’a yönlendiriliyorsun…')}</p>
+          </div>
         </div>
       )}
 
@@ -275,6 +308,9 @@ function PreviewTable({ transcript, mapping, preview, departmentName, busy, onAp
         <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold dark:bg-slate-800">
           {t('{n} dönem', { n: semesters.length })}
         </span>
+        <button type="button" className="btn-primary ml-auto px-4 py-1" onClick={onApply} disabled={busy}>
+          {busy ? t('İşleniyor…') : t('Plana işle ({n} ders)', { n: preview.placements.length })}
+        </button>
       </div>
 
       {programMismatch && (

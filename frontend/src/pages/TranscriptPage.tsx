@@ -4,6 +4,7 @@ import { PageHeader } from '../components/AppShell';
 import { PlanResetActions } from '../components/PlanResetActions';
 import { TranscriptImport } from '../components/TranscriptImport';
 import { usePlanData } from '../planData';
+import { navigate } from '../routes';
 import type { Plan } from '../types';
 
 /** Transkript Yükle: OBS transkript PDF'inden notları plana işler. */
@@ -26,6 +27,7 @@ export function TranscriptPage({ plan }: { plan: Plan }) {
         departmentName={plan.departmentName}
         trial={faculty !== undefined && faculty !== 'Faculty of Engineering and Computer Science'}
         onPreview={api.previewImport}
+        onDone={() => navigate('overview')}
         onApply={async (courses, startYear) => {
           await api.importTranscript(courses, startYear);
           await reload();

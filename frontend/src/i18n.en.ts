@@ -653,6 +653,7 @@ export const EN: Record<string, string> = {
   'Transkriptin cihazından çıkmaz.': 'Your transcript never leaves your device.',
   'PDF tarayıcında okunur; sunucuya yalnızca ders kodu, adı, AKTS, dönem ve not gider. Dosya hiçbir yerde saklanmaz.':
     'The PDF is read in your browser; only course code, name, ECTS, semester and grade are sent to the server. The file is not stored anywhere.',
+  'Genel Bakış’a yönlendiriliyorsun…': 'Taking you to the Overview…',
   '{n} ders plana işlendi.': '{n} {n|course was|courses were} added to your plan.',
   'Okunuyor…': 'Reading…',
   'PDF seç': 'Choose PDF',
