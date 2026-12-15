@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { AdminExamSchedule } from './AdminExamSchedule';
 import { AdminFeedback } from './AdminFeedback';
 import { AdminStats } from './AdminStats';
 
@@ -11,6 +12,7 @@ export function AdminPage() {
         <p className="muted text-sm">{t('Sitenin kullanımı ve gelen geri bildirimler.')}</p>
       </header>
       <AdminStats />
+      <AdminExamSchedule />
       <AdminFeedback />
     </div>
   );

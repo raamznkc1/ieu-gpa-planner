@@ -54,14 +54,18 @@ export function ExamRow({
           {exam.location && ` · ${exam.location}`}
         </span>
         {exam.note && <span className="muted text-sm break-words">{exam.note}</span>}
-        <div className="flex gap-4">
-          <button type="button" className="btn-link min-h-9" aria-label={t('{name} sınavını düzenle', { name })} onClick={onEdit}>
-            {t('Düzenle')}
-          </button>
-          <button type="button" className="btn-danger min-h-9" aria-label={t('{name} sınavını sil', { name })} onClick={onDelete}>
-            {t('Sil')}
-          </button>
-        </div>
+        {exam.official ? (
+          <span className="muted text-xs">{t('Resmî sınav programından')}</span>
+        ) : (
+          <div className="flex gap-4">
+            <button type="button" className="btn-link min-h-9" aria-label={t('{name} sınavını düzenle', { name })} onClick={onEdit}>
+              {t('Düzenle')}
+            </button>
+            <button type="button" className="btn-danger min-h-9" aria-label={t('{name} sınavını sil', { name })} onClick={onDelete}>
+              {t('Sil')}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

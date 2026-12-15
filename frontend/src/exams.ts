@@ -26,7 +26,10 @@ export interface ExamInput {
 }
 
 export interface Exam extends ExamInput {
+  /** Resmî programdan gelenlerde eksi; bunlar düzenlenemez. */
   id: number;
+  /** Üniversitenin yayımladığı sınav programından geldi (salt okunur). */
+  official?: boolean;
   courseCode: string;
   courseName: string;
 }

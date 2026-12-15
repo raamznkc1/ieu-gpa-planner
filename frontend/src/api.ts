@@ -6,6 +6,7 @@ import type {
 } from '@simplewebauthn/browser';
 import type { AbsenceEntry, AttendanceOverview, AttendanceSettings } from './attendance';
 import type { Exam, ExamInput } from './exams';
+import type { ScheduleRow } from './examSchedule';
 import type { PushOverview, PushPreferences, PushSubscriptionInput } from './push';
 import { getLang, t, translateServerMessage } from './i18n';
 import type { Me } from './planData';
@@ -170,6 +171,12 @@ export interface FeedbackInput {
 }
 
 /** Yönetici sayfasında bir geri bildirim. */
+/** Yöneticinin yüklediği resmî sınav programındaki bir satır. */
+export interface OfficialExamRow extends ScheduleRow {
+  id: number;
+  type: 'MIDTERM' | 'FINAL';
+}
+
 export interface FeedbackItem {
   id: number;
   type: FeedbackType;
@@ -319,6 +326,11 @@ export const api = {
   removePushDevice: (id: number) => request<void>(`/push/subscriptions/${id}`, { method: 'DELETE' }),
   testPush: () => request<{ sent: number }>('/push/test', { method: 'POST' }),
   markTourSeen: () => request<void>('/auth/tour-seen', { method: 'PUT' }),
+  adminOfficialExams: () => request<OfficialExamRow[]>('/admin/exams'),
+  /** Aynı türdeki (vize ya da final) önceki programın yerine geçer. */
+  adminReplaceOfficialExams: (type: 'MIDTERM' | 'FINAL', rows: ScheduleRow[]) =>
+    request<OfficialExamRow[]>('/admin/exams', { method: 'PUT', body: json({ type, rows }) }),
+  adminDeleteOfficialExams: (type: 'MIDTERM' | 'FINAL') => request<void>(`/admin/exams/${type}`, { method: 'DELETE' }),
   deleteFeedback: (id: number) => request<void>(`/admin/feedback/${id}`, { method: 'DELETE' }),
   /** Kayıt olmadan dene: geçici misafir oturumu. */
   /** Sekme kapanırken: sunucu misafiri siler (sayfa yenilenirse yeni istekler silmeyi iptal eder). */
