@@ -41,6 +41,7 @@ public final class TestAuth {
         context.getBean(MutableClock.class).reset();
         context.getBean(LoginAttemptLimiter.class).clear();
         context.getBean(FeedbackRepository.class).deleteAll();
+        context.getBean(edu.ieu.gpaplanner.exam.OfficialExamRepository.class).deleteAll();
         context.getBean(FeedbackRateLimiter.class).clear();
         context.getBean(DailyStatRepository.class).deleteAll();
         context.getBean(VisitorDeduper.class).clear();

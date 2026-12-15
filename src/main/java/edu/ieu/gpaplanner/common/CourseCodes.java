@@ -12,4 +12,9 @@ public final class CourseCodes {
     public static String normalize(String code) {
         return code.trim().replaceAll("\\s+", " ").toUpperCase(Locale.ROOT);
     }
+
+    /** Normalleştirir; ayrıca bitişik yazılmış kodu ayırır ("se115" → "SE 115"). */
+    public static String normalizeSpaced(String code) {
+        return normalize(code).replaceFirst("^(\\p{L}+)(\\d)", "$1 $2");
+    }
 }

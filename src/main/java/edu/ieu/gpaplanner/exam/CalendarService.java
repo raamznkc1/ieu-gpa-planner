@@ -34,14 +34,14 @@ public class CalendarService {
     private static final int EXAM_MINUTES = 120;
 
     private final StudyPlanRepository plans;
-    private final ExamRepository exams;
+    private final ExamService exams;
     private final AttendanceSettingRepository attendance;
     private final AppUserRepository users;
     private final CurrentUser currentUser;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
-    public CalendarService(StudyPlanRepository plans, ExamRepository exams, AttendanceSettingRepository attendance,
+    public CalendarService(StudyPlanRepository plans, ExamService exams, AttendanceSettingRepository attendance,
             AppUserRepository users, CurrentUser currentUser, Clock clock) {
         this.plans = plans;
         this.exams = exams;
@@ -81,8 +81,7 @@ public class CalendarService {
                 .filter(c -> c.getStatus() == PlanStatus.IN_PROGRESS)
                 .toList();
         List<Long> ids = courses.stream().map(PlanCourse::getId).toList();
-        List<ICalendar.Event> events = new ArrayList<>(exams.findByCourse_IdIn(ids).stream()
-                .sorted(ExamService.ORDER)
+        List<ICalendar.Event> events = new ArrayList<>(exams.forCourses(courses).stream()
                 .map(e -> exam(e, english))
                 .toList());
         if (classes) {
@@ -91,13 +90,13 @@ public class CalendarService {
         return ICalendar.write(english ? "Exam Calendar" : "Sınav Takvimi", events, clock.instant());
     }
 
-    private static ICalendar.Event exam(Exam e, boolean english) {
-        String description = e.getCourse().getCourseName() + (e.getNote() == null ? "" : "\n" + e.getNote());
+    private static ICalendar.Event exam(ExamController.ExamResponse e, boolean english) {
+        String description = e.courseName() + (e.note() == null ? "" : "\n" + e.note());
         // Saatsiz sınav tüm gün sayılır: bir gün önce saat 09.00'da hatırlatılır
-        List<String> alarms = e.getTime() == null ? List.of("-PT15H") : List.of("-P1D", "-PT1H");
-        return new ICalendar.Event("exam-" + e.getId() + "@ieugpa.app",
-                e.getCourse().getCourseCode() + " " + e.getType().label(english), e.getLocation(), description,
-                e.getDate(), e.getTime(), EXAM_MINUTES, null, alarms);
+        List<String> alarms = e.time() == null ? List.of("-PT15H") : List.of("-P1D", "-PT1H");
+        String uid = (e.official() ? "official-" + -e.id() : "exam-" + e.id()) + "@ieugpa.app";
+        return new ICalendar.Event(uid, e.courseCode() + " " + e.type().label(english), e.location(), description,
+                e.date(), e.time(), EXAM_MINUTES, null, alarms);
     }
 
     /** Devamsızlık takibindeki ders programı, dönem sonuna kadar haftalık. */

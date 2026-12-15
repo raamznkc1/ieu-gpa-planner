@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+import edu.ieu.gpaplanner.plan.PlanCourse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -33,11 +34,18 @@ public class ExamController {
     }
 
     public record ExamResponse(Long id, Long courseId, String courseCode, String courseName, ExamType type,
-            LocalDate date, LocalTime time, String location, String note) {
+            LocalDate date, LocalTime time, String location, String note, boolean official) {
 
         static ExamResponse from(Exam e) {
             return new ExamResponse(e.getId(), e.getCourse().getId(), e.getCourse().getCourseCode(),
-                    e.getCourse().getCourseName(), e.getType(), e.getDate(), e.getTime(), e.getLocation(), e.getNote());
+                    e.getCourse().getCourseName(), e.getType(), e.getDate(), e.getTime(), e.getLocation(), e.getNote(),
+                    false);
+        }
+
+        /** Resmî programdan gelen satır: kimliği eksi (sunucudaki kimliğin tersi), düzenlenemez. */
+        static ExamResponse from(OfficialExam e, PlanCourse course) {
+            return new ExamResponse(-e.getId(), course.getId(), course.getCourseCode(), course.getCourseName(),
+                    e.getType(), e.getDate(), e.getTime(), e.getLocation(), null, true);
         }
     }
 
