@@ -50,6 +50,25 @@ interface Props {
 }
 
 const DEBOUNCE_MS = 250;
+const SESSION_KEY = 'sim-terms';
+
+function loadSession(plan: Plan): SimTerm[] | null {
+  try {
+    const text = sessionStorage.getItem(SESSION_KEY);
+    const terms = text ? parseTerms(text) : null;
+    return terms && syncGraded(terms, plan);
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(terms: SimTerm[]) {
+  try {
+    sessionStorage.setItem(SESSION_KEY, serializeTerms(terms));
+  } catch {
+    // depolama kapalı ya da dolu: sessizce geç
+  }
+}
 
 /** Onur durumu rozeti. */
 function HonorBadge({ gpa }: { gpa: number | null }) {
@@ -66,9 +85,12 @@ function HonorBadge({ gpa }: { gpa: number | null }) {
 /** Çok dönemli "Ya şu notları alırsam?" paneli: dönem kartları, tahmini mezuniyet GNO'su ve senaryolar. Hiçbir şey plana yazılmaz. */
 export function Simulator({ plan, catalog, onSimulate, initialRows, initialSemester, target = null, store = null }: Props) {
   const [terms, setTerms] = useState<SimTerm[]>(() => {
-    const base = buildTerms(plan);
+    const restored = loadSession(plan);
+    const base = restored ?? buildTerms(plan);
     return initialRows?.length ? applyRows(base, initialRows, plan, initialSemester) : base;
   });
+  // Sayfalar arası gezince girdiler kalsın; sekme kapanınca sessionStorage ile silinir
+  useEffect(() => saveSession(terms), [terms]);
   const [result, setResult] = useState<SimulationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<SavedScenario[]>([]);

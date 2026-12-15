@@ -52,6 +52,16 @@ describe('Simulator', () => {
     expect(screen.getByText(/Yüksek onur|Onur \(3,00\)/)).toBeInTheDocument();
   });
 
+  it('sayfadan çıkıp dönünce seçilen notları oturum boyunca korur', async () => {
+    const onSimulate = vi.fn().mockResolvedValue(result);
+    const first = render(<Simulator plan={plan} catalog={[]} onSimulate={onSimulate} />);
+    await userEvent.selectOptions(screen.getByLabelText('SE 201 notu'), 'AA');
+    first.unmount();
+
+    render(<Simulator plan={plan} catalog={[]} onSimulate={onSimulate} />);
+    expect(screen.getByLabelText('SE 201 notu')).toHaveValue('AA');
+  });
+
   it('boş notları dönem bazında ve toplu doldurur', async () => {
     const onSimulate = vi.fn().mockResolvedValue(result);
     render(<Simulator plan={plan} catalog={[]} onSimulate={onSimulate} />);
