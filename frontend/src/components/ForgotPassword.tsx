@@ -75,7 +75,7 @@ export function ForgotPassword({ initialEmail = '', initialCode, onRequest, onRe
   if (step === 'email') {
     return (
       <AuthCard
-        icon="🔑"
+        icon="key"
         title={t('Şifreni mi unuttun?')}
         subtitle={t('E-postanı yaz; kayıtlıysa şifreni sıfırlaman için bir kod gönderelim.')}
         footer={back}
@@ -107,7 +107,7 @@ export function ForgotPassword({ initialEmail = '', initialCode, onRequest, onRe
 
   return (
     <AuthCard
-      icon="🛡️"
+      icon="shield"
       title={t('Yeni şifre belirle')}
       subtitle={
         <>

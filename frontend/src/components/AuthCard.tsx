@@ -1,8 +1,9 @@
 import { t } from '../i18n';
 import type { ReactNode } from 'react';
+import { Icon, type IconName } from './icons';
 
 interface Props {
-  icon: string;
+  icon: IconName;
   title: string;
   subtitle?: ReactNode;
   children: ReactNode;
@@ -16,9 +17,9 @@ export function AuthCard({ icon, title, subtitle, children, footer }: Props) {
       <div className="text-center">
         <div
           aria-hidden="true"
-          className="mx-auto mb-3 grid size-14 place-items-center rounded-2xl bg-slate-900 text-2xl shadow-lg shadow-slate-900/20 dark:bg-slate-800"
+          className="mx-auto mb-3 grid size-14 place-items-center rounded-2xl bg-slate-900 text-white shadow-lg shadow-slate-900/20 dark:bg-slate-800"
         >
-          {icon}
+          <Icon name={icon} className="size-7" />
         </div>
         <h2 className="text-2xl font-black tracking-tight">{title}</h2>
         {subtitle && <p className="muted mt-2 text-sm">{subtitle}</p>}

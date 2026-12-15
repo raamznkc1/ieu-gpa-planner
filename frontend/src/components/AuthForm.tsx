@@ -4,6 +4,7 @@ import { ApiError } from '../api';
 import { isPasskeyCancel, passkeysSupported } from '../passkey';
 import { passwordStrength } from '../password';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
+import { Icon } from './icons';
 
 export type AuthMode = 'login' | 'register';
 
@@ -93,7 +94,7 @@ export function AuthForm({ onSubmit, onForgot, onPasskey, mode: controlledMode, 
               disabled={busy}
               onClick={() => void handlePasskey()}
             >
-              <span aria-hidden="true">🔑</span>
+              <Icon name="key" className="size-5" />
               {t('Passkey ile giriş yap')}
             </button>
             <div className="muted flex items-center gap-3 text-xs" aria-hidden="true">

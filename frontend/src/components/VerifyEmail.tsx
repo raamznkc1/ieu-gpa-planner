@@ -50,7 +50,7 @@ export function VerifyEmail({ email, justSent, onVerify, onResend, onBack }: Pro
 
   return (
     <AuthCard
-      icon="📬"
+      icon="mail"
       title={t('E-postanı doğrula')}
       subtitle={
         <>
