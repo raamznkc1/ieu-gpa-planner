@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Icon } from './icons';
 import { api } from '../api';
 import { t } from '../i18n';
 import { usePlanData } from '../planData';
@@ -19,14 +20,14 @@ export function TranscriptDialog({ plan, onClose }: { plan: Plan; onClose: () =>
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/50 p-3 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex justify-center overflow-y-auto overscroll-contain bg-slate-950/50 p-3 backdrop-blur-sm sm:p-6"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="transcript-dialog-title"
-        className="flex w-full max-w-2xl flex-col gap-4 rounded-2xl bg-slate-50 p-4 shadow-xl motion-safe:animate-pop sm:p-5 dark:bg-slate-900"
+        className="my-auto flex w-full max-w-2xl flex-col gap-4 rounded-2xl bg-slate-50 p-4 shadow-xl motion-safe:animate-pop sm:p-5 dark:bg-slate-900"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -38,7 +39,7 @@ export function TranscriptDialog({ plan, onClose }: { plan: Plan; onClose: () =>
             </p>
           </div>
           <button type="button" className="btn shrink-0" onClick={onClose} aria-label={t('Kapat')}>
-            ✕
+            <Icon name="close" className="size-4" />
           </button>
         </div>
         {me?.guest && (

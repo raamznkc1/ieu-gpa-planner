@@ -1,4 +1,5 @@
 import { t, tn } from '../i18n';
+import { Icon } from '../components/icons';
 import { useId, useState } from 'react';
 import { PageHeader } from '../components/AppShell';
 import { GpaChart } from '../components/GpaChart';
@@ -77,16 +78,17 @@ function ResultCard({
       )}
       {requirement.kind === 'secured' && (
         <>
-          <p className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
-            <span aria-hidden="true">✓ </span>{t('Hedef güvende')}
+          <p className="flex items-center gap-2 text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
+            <Icon name="check" className="size-6" />
+            {t('Hedef güvende')}
           </p>
           <p className="muted text-sm">{t("Hangi notu alırsan al GNO'n hedefin altına düşmez.")}</p>
         </>
       )}
       {requirement.kind === 'unreachable' && (
         <>
-          <p className="text-2xl font-extrabold text-red-700 dark:text-red-400">
-            <span aria-hidden="true">✕ </span>
+          <p className="flex items-center gap-2 text-2xl font-extrabold text-red-700 dark:text-red-400">
+            <Icon name="close" className="size-6" />
             {later === undefined ? t('Yetmiyor') : t('Bu dönem ulaşılamaz')}
           </p>
           {later !== undefined && (
@@ -210,7 +212,8 @@ export function TargetPage({ plan }: { plan: Plan }) {
             />
           ) : (
             <section className="card muted text-sm" aria-label={t('Mezuniyete kadar')}>
-              {t('Mezuniyet için gereken AKTS tamam')} 🎓
+              <Icon name="cap" className="mr-1.5 inline size-4 align-text-bottom" />
+              {t('Mezuniyet için gereken AKTS tamam')}
             </section>
           )}
         </div>

@@ -145,7 +145,7 @@ describe('AppShell', () => {
     window.history.replaceState(null, '', '/donemler');
     mockSignedIn({ plan: null });
     render(<App />);
-    expect(await screen.findByRole('heading', { name: '🎓 Bölümünü seç' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Bölümünü seç' })).toBeInTheDocument();
   });
 });
 

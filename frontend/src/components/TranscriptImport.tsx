@@ -6,6 +6,7 @@ import { parseTranscript, type Transcript } from '../transcript/parseTranscript'
 import { mapTerms, type ImportCourse, type TermMapping } from '../transcript/termMapping';
 import { gradeTone, STATUS_LABELS, type ImportPlacement, type ImportPreview } from '../types';
 import { TONE_CLASSES } from './tones';
+import { Icon } from './icons';
 
 /** PDF'i yalnızca tarayıcıda okur; dosya hiçbir yere gönderilmez ve saklanmaz. */
 export async function readTranscriptFile(file: File): Promise<Transcript> {
@@ -144,7 +145,7 @@ export function TranscriptImport({
 
   const privacy = (
     <p className="flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-      <span aria-hidden="true">🔒</span>
+      <Icon name="lock" className="mt-0.5 size-4.5" />
       <span>
         <strong>{t('Transkriptin cihazından çıkmaz.')}</strong>{' '}
         {t('PDF tarayıcında okunur; sunucuya yalnızca ders kodu, adı, AKTS, dönem ve not gider. Dosya hiçbir yerde saklanmaz.')}
@@ -155,8 +156,9 @@ export function TranscriptImport({
   return (
     <section className="card flex flex-col gap-4" aria-labelledby="transcript-title">
       <div>
-        <h2 id="transcript-title" className="text-base font-bold tracking-tight">
-          📄 {t('Transkriptten notları al')}
+        <h2 id="transcript-title" className="flex items-center gap-2 text-base font-bold tracking-tight">
+          <Icon name="file" className="size-5" />
+          {t('Transkriptten notları al')}
         </h2>
         <p className="muted text-sm">
           {t("OBS'den indirdiğin transkript PDF'ini yükle; dersler ve notlar önce önizlenir, onaylarsan plana işlenir.")}
@@ -184,8 +186,12 @@ export function TranscriptImport({
           }`}
         >
           {state.step === 'done' && !onDone && (
-            <p className="font-semibold text-emerald-700 motion-safe:animate-pop dark:text-emerald-300" role="status">
-              ✓ {t('{n} ders plana işlendi.', { n: state.count })}
+            <p
+              className="flex items-center gap-2 font-semibold text-emerald-700 motion-safe:animate-pop dark:text-emerald-300"
+              role="status"
+            >
+              <Icon name="check" className="size-4.5" />
+              {t('{n} ders plana işlendi.', { n: state.count })}
             </p>
           )}
           {state.step === 'done' && !onDone && <GpaCheck transcriptGpa={state.transcriptGpa} appGpa={currentGpa} />}
@@ -212,8 +218,11 @@ export function TranscriptImport({
             aria-labelledby="transcript-done-title"
             className="card flex w-full max-w-sm flex-col items-center gap-3 text-center motion-safe:animate-pop"
           >
-            <span aria-hidden="true" className="text-4xl">
-              ✅
+            <span
+              aria-hidden="true"
+              className="grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
+            >
+              <Icon name="check" className="size-8" />
             </span>
             <h2 id="transcript-done-title" className="text-lg font-bold tracking-tight" role="status">
               {t('{n} ders plana işlendi.', { n: state.count })}
@@ -261,16 +270,17 @@ export function GpaCheck({ transcriptGpa, appGpa }: { transcriptGpa?: number; ap
   if (same) {
     return (
       <p
-        className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300"
+        className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300"
         data-testid="gpa-check"
       >
-        ✓ {t('GNO tutuyor: transkript ve uygulama {gpa}', { gpa: formatGpa(transcriptGpa) })}
+        <Icon name="check" className="size-4" />
+        {t('GNO tutuyor: transkript ve uygulama {gpa}', { gpa: formatGpa(transcriptGpa) })}
       </p>
     );
   }
   return (
     <p className="warn" role="alert" data-testid="gpa-check">
-      ⚠️{' '}
+      <Icon name="warning" className="mr-1.5 inline size-4 align-text-bottom" />
       {tn(
         "GNO farklı: transkriptte {transcript}, uygulamanın hesabı {app}. Önizlemede derslerin yerini ve notlarını kontrol et; planda transkriptte olmayan notlu dersler de GNO'yu etkiler.",
         {
@@ -323,7 +333,8 @@ function PreviewTable({ transcript, mapping, preview, departmentName, busy, onAp
       )}
       {preview.overwriteCount > 0 && (
         <p className="warn" role="alert">
-          ⚠️ {t('{n} dersin mevcut notu ya da durumu değişecek (aşağıda sarıyla işaretli).', { n: preview.overwriteCount })}
+          <Icon name="warning" className="mr-1.5 inline size-4 align-text-bottom" />
+          {t('{n} dersin mevcut notu ya da durumu değişecek (aşağıda sarıyla işaretli).', { n: preview.overwriteCount })}
         </p>
       )}
       {[...transcript.warnings, ...preview.warnings].length > 0 && (

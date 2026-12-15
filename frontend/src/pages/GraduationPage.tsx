@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { Icon } from '../components/icons';
 import { curriculumRowStates, type CurriculumRowState } from '../academic';
 import { PageHeader } from '../components/AppShell';
 import { GraduationCard } from '../components/GraduationCard';
@@ -89,7 +90,10 @@ export function GraduationPage({ plan }: { plan: Plan }) {
           {missingEcts > 0 && <span className="muted text-sm">{t('Henüz alınmamış: {n} AKTS', { n: missingEcts })}</span>}
         </div>
         {open.length === 0 ? (
-          <p className="card text-center font-semibold">🎓 {t('Müfredatındaki bütün dersler tamam!')}</p>
+          <p className="card flex items-center justify-center gap-2 font-semibold">
+            <Icon name="cap" className="size-5" />
+            {t('Müfredatındaki bütün dersler tamam!')}
+          </p>
         ) : (
           [...bySemester.entries()]
             .sort(([a], [b]) => a - b)

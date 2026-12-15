@@ -33,7 +33,7 @@ describe('Kayıt olmadan deneme', () => {
     expect(screen.getByText('GNO’nu ve hedefini anında gör')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: /Kayıt olmadan dene/ }));
-    expect(await screen.findByRole('heading', { name: '🎓 Bölümünü seç' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Bölümünü seç' })).toBeInTheDocument();
     expect(sessionStorage.getItem('ieu-gpa-guest-token')).toBe('misafir');
     expect(localStorage.getItem('ieu-gpa-token')).toBeNull();
   });

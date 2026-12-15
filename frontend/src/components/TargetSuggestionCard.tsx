@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from './icons';
 import { t } from '../i18n';
 import { suggestGrades, uniformGrades } from '../targetPlan';
 import { currentCourses, PICK_GRADES, projectTerm, type PickGrade, type TermPicks } from '../termPicks';
@@ -85,8 +86,11 @@ export function TargetSuggestionCard({ plan, target }: { plan: Plan; target: num
           {t('DNO')} <strong>{formatGpa(result.termGpa)}</strong> · {t('GNO')}{' '}
           <strong className="text-xl">{formatGpa(result.gpa)}</strong>
         </span>
-        <span className={reached ? 'font-semibold text-emerald-700 dark:text-emerald-400' : 'font-semibold text-red-700 dark:text-red-400'}>
-          {reached ? t('✓ Hedefe ulaşıyor') : t('✕ Hedefin altında')}
+        <span
+          className={`inline-flex items-center gap-1.5 font-semibold ${reached ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}
+        >
+          <Icon name={reached ? 'check' : 'close'} className="size-4" />
+          {reached ? t('Hedefe ulaşıyor') : t('Hedefin altında')}
         </span>
       </p>
     </section>

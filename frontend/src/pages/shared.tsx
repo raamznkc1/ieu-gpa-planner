@@ -38,7 +38,14 @@ export function ChooseProgram({ onChosen }: { onChosen?: () => void } = {}) {
   const { departments, run } = usePlanData();
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
-      <PageHeader title={`🎓 ${t('Bölümünü seç')}`} />
+      <PageHeader
+        title={
+          <span className="inline-flex items-center gap-2.5">
+            <Icon name="cap" className="size-7" />
+            {t('Bölümünü seç')}
+          </span>
+        }
+      />
       <section className="card">
         <p className="muted mb-4 text-sm">
           {t(

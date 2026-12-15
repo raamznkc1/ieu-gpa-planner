@@ -82,9 +82,9 @@ describe('Hedef GNO', () => {
     await openWith('3,25');
     const card = within(screen.getByRole('region', { name: 'Ders ders öneri' }));
     expect(card.getByRole('combobox', { name: 'SE 116 önerilen not' })).toHaveValue('BA');
-    expect(card.getByRole('status')).toHaveTextContent('✓ Hedefe ulaşıyor');
+    expect(card.getByRole('status')).toHaveTextContent('Hedefe ulaşıyor');
     await userEvent.selectOptions(card.getByRole('combobox', { name: 'SE 116 önerilen not' }), 'CC');
-    expect(card.getByRole('status')).toHaveTextContent('✕ Hedefin altında');
+    expect(card.getByRole('status')).toHaveTextContent('Hedefin altında');
     await userEvent.click(card.getByRole('button', { name: /^Hepsi AA/ }));
     expect(card.getByRole('combobox', { name: 'SE 116 önerilen not' })).toHaveValue('AA');
   });

@@ -61,6 +61,6 @@ describe('Mezuniyet Takibi', () => {
     const done = samplePlan.courses.map((c) => ({ ...c, status: 'TAKEN' as const, grade: 'BB' as const }));
     mockSignedIn({ plan: { ...samplePlan, courses: [...done, course({ id: 99, semester: 4, courseCode: 'X 1', curriculumRow: false })] }, summary: { ...sampleSummary, completedEcts: 240 } });
     render(<App />);
-    expect(await screen.findByText('🎓 Müfredatındaki bütün dersler tamam!')).toBeInTheDocument();
+    expect(await screen.findByText('Müfredatındaki bütün dersler tamam!')).toBeInTheDocument();
   });
 });

@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { Icon } from './icons';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../api';
 import {
@@ -79,7 +80,12 @@ function HonorBadge({ gpa }: { gpa: number | null }) {
       ? 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
       : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300';
   const text = honor === 'high' ? t('Yüksek onur (3,50)') : honor === 'honor' ? t('Onur (3,00)') : t('Onur sınırının altında');
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${cls}`}>{honor === 'none' ? text : `🏅 ${text}`}</span>;
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${cls}`}>
+      {honor !== 'none' && <Icon name="medal" className="size-3.5" />}
+      {text}
+    </span>
+  );
 }
 
 /** Çok dönemli "Ya şu notları alırsam?" paneli: dönem kartları, tahmini mezuniyet GNO'su ve senaryolar. Hiçbir şey plana yazılmaz. */
@@ -175,7 +181,10 @@ export function Simulator({ plan, catalog, onSimulate, initialRows, initialSemes
       <section data-tour="sim-result" className="card flex flex-col gap-3" aria-label={t('Tahmini mezuniyet GNO\'su')}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="muted text-sm font-medium">🎓 {t("Tahmini mezuniyet GNO'su")}</h2>
+            <h2 className="muted flex items-center gap-1.5 text-sm font-medium">
+              <Icon name="cap" className="size-4" />
+              {t("Tahmini mezuniyet GNO'su")}
+            </h2>
             <p className="flex flex-wrap items-baseline gap-x-3">
               <strong className="text-4xl font-extrabold tracking-tight tabular-nums" role="status">
                 {formatGpa(final)}
