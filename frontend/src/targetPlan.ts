@@ -47,16 +47,6 @@ export function gradeMix(average: number): string {
   return t('derslerin çoğu {low}, bir kısmı {high}', { high, low });
 }
 
-/** Her dersten AA ile ulaşılabilecek en yüksek GNO: dönem sonunda ve mezuniyette (hesaplanamıyorsa null). */
-export function bestGpas(plan: Plan, summary: GpaSummary | null): { term: number | null; graduation: number | null } {
-  const rest = graduationBase(plan, summary);
-  return {
-    term: projectTerm(plan, uniformGrades(plan, 'AA'))?.gpa ?? null,
-    graduation:
-      rest && gpaOf({ points: rest.base.points + GRADE_POINTS.AA! * rest.remaining, ects: rest.base.ects + rest.remaining }),
-  };
-}
-
 export interface RoadmapTerm {
   semester: number;
   /** Dönemin AKTS'si (müfredattaki gerçek dersler; staj hariç). */

@@ -19,7 +19,7 @@ import { gradedTerms } from '../academic';
 import { navigate } from '../routes';
 import { simTermName } from '../simulation';
 import { setPendingSimulation } from '../suggestions';
-import { bestGpas, countGrades, gradeMix, roadmapMilestones, targetRoadmap, type RoadmapTerm } from '../targetPlan';
+import { countGrades, gradeMix, roadmapMilestones, targetRoadmap, type RoadmapTerm } from '../targetPlan';
 import { formatGpa, type Plan, type SemesterGpa } from '../types';
 
 const PRESETS: { value: number; label: string }[] = [
@@ -40,14 +40,11 @@ function ResultCard({
   title,
   requirement,
   scope,
-  best,
   later,
 }: {
   title: string;
   requirement: Requirement;
   scope: string;
-  /** Her dersten AA ile en yüksek GNO. */
-  best: number | null;
   /** Yalnızca "Bu dönem" kartında: mezuniyete kadarki durum (bu dönem yetmiyorsa gösterilir). */
   later?: Requirement | null;
 }) {
@@ -103,13 +100,6 @@ function ResultCard({
           )}
         </>
       )}
-      {best != null && (
-        <p className="muted text-sm">
-          {tn('Her dersten AA alırsan GNO en fazla {best} olur.', {
-            best: <strong className="text-slate-900 dark:text-white">{formatGpa(best)}</strong>,
-          })}
-        </p>
-      )}
     </section>
   );
 }
@@ -131,7 +121,6 @@ export function TargetPage({ plan }: { plan: Plan }) {
 
   const term = target == null ? null : termRequirement(plan, target);
   const graduation = target == null ? null : graduationRequirement(plan, summary, target);
-  const best = bestGpas(plan, summary);
   const roadmap = target == null ? [] : targetRoadmap(plan, summary, target);
   const milestones = roadmapMilestones(summary?.cumulativeGpa, roadmap);
   // Geçmiş dönemler gerçek GNO (notlu dönemler), sonrası hedefe giden tahmin
@@ -203,7 +192,6 @@ export function TargetPage({ plan }: { plan: Plan }) {
               title={t('Bu dönem')}
               requirement={term}
               scope={t('Bu dönem aldığın derslerin')}
-              best={best.term}
               later={graduation}
             />
           ) : (
@@ -219,7 +207,6 @@ export function TargetPage({ plan }: { plan: Plan }) {
               title={t('Mezuniyete kadar')}
               requirement={graduation}
               scope={t('Kalan bütün derslerin')}
-              best={best.graduation}
             />
           ) : (
             <section className="card muted text-sm" aria-label={t('Mezuniyete kadar')}>

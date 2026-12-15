@@ -70,7 +70,6 @@ describe('Hedef GNO', () => {
     await openWith('3,9');
     expect(screen.getByRole('region', { name: 'Bu dönem' })).toHaveTextContent('Bu dönem ulaşılamaz');
     expect(screen.getByRole('region', { name: 'Bu dönem' })).toHaveTextContent('Mezuniyete kadar ulaşılabilir: ortalama 3,96');
-    expect(screen.getByRole('region', { name: 'Bu dönem' })).toHaveTextContent('Her dersten AA alırsan GNO en fazla 3,38');
 
     await userEvent.click(screen.getByRole('button', { name: 'Mezuniyet sınırı · 2,00' }));
     expect(screen.getByRole('button', { name: 'Mezuniyet sınırı · 2,00' })).toHaveAttribute('aria-pressed', 'true');

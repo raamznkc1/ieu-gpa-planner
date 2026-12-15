@@ -508,7 +508,6 @@ export const EN: Record<string, string> = {
   "Hangi notu alırsan al GNO'n hedefin altına düşmez.":
     'Whatever grades you get, your CGPA will not drop below the target.',
   Yetmiyor: 'Out of reach',
-  'Her dersten AA alırsan GNO en fazla {best} olur.': 'With AA in every course, your CGPA would be at most {best}.',
   'Bu dönem ulaşılamaz': 'Not reachable this semester',
   'Mezuniyete kadar da ulaşılamıyor.': 'Not reachable by graduation either.',
   'Mezuniyete kadar ulaşılabilir.': 'Reachable by graduation.',
