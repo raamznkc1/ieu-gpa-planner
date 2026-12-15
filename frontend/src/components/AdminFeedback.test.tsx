@@ -20,7 +20,7 @@ describe('AdminFeedback', () => {
     const list = await screen.findByRole('list', { name: 'Mesajlar' });
     const rows = within(list).getAllByRole('listitem');
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent('🐞 Hata');
+    expect(rows[0]).toHaveTextContent('Hata');
     expect(rows[0]).toHaveTextContent('Grafik taşıyor');
     expect(within(rows[0]).getByRole('link', { name: 'ali@ornek.test' })).toHaveAttribute('href', 'mailto:ali@ornek.test');
     expect(rows[1]).toHaveTextContent('İletişim: belirtilmedi');
@@ -29,7 +29,7 @@ describe('AdminFeedback', () => {
   it('türe göre süzer', async () => {
     vi.spyOn(api, 'adminFeedback').mockResolvedValue(items);
     render(<AdminFeedback />);
-    await userEvent.click(await screen.findByRole('button', { name: '💡 Öneri (1)' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Öneri (1)' }));
     const rows = within(screen.getByRole('list', { name: 'Mesajlar' })).getAllByRole('listitem');
     expect(rows).toHaveLength(1);
     expect(rows[0]).toHaveTextContent('Karanlık mod güzel');

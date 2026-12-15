@@ -2,6 +2,7 @@ import { t } from '../i18n';
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { FeedbackDialog } from './FeedbackDialog';
+import { Icon } from './icons';
 
 /** Altbilgideki gizlilik notu: neyin toplandığı (StatsService ile aynı). */
 export const PRIVACY_NOTES = [
@@ -74,8 +75,9 @@ export function Footer({ userEmail }: { userEmail?: string }) {
             )}
           </span>
         </div>
-        <button type="button" className="btn-link" onClick={() => setFeedbackOpen(true)}>
-          💬 {t('Öneri / Hata bildir')}
+        <button type="button" className="btn-link inline-flex items-center gap-1.5" onClick={() => setFeedbackOpen(true)}>
+          <Icon name="chat" className="size-4" />
+          {t('Öneri / Hata bildir')}
         </button>
         <details className="max-w-2xl text-left">
           <summary className="btn-link mx-auto w-fit cursor-pointer text-xs">{t('Gizlilik')}</summary>

@@ -140,6 +140,49 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" />
     </>
   ),
+  chat: <path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-3.9A8 8 0 1 1 20 12Z" />,
+  bug: (
+    <>
+      <rect x="8" y="8" width="8" height="12" rx="4" />
+      <path d="M9 8a3 3 0 0 1 6 0M12 12v8M4 13h4M16 13h4M5 7l3 2.5M19 7l-3 2.5M5 20l3-3M19 20l-3-3" />
+    </>
+  ),
+  key: (
+    <>
+      <circle cx="8" cy="15" r="4" />
+      <path d="m11 12 9-9M16 7l3 3M14 9l2 2" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 3 4.5 6v5.5c0 4.6 3.1 8 7.5 9.5 4.4-1.5 7.5-4.9 7.5-9.5V6L12 3Z" />
+      <path d="m9 12 2.2 2.2L15.5 10" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3.5 7 8.5 6 8.5-6" />
+    </>
+  ),
+  file: (
+    <>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+      <path d="M14 3v5h5M9 13h6M9 17h6" />
+    </>
+  ),
+  warning: (
+    <>
+      <path d="M12 3.5 2.5 20h19L12 3.5Z" />
+      <path d="M12 10v4.5M12 17.5h.01" />
+    </>
+  ),
+  medal: (
+    <>
+      <circle cx="12" cy="15" r="5" />
+      <path d="m8.5 11.5-2-8.5h4l1.5 4M15.5 11.5l2-8.5h-4L12 7" />
+    </>
+  ),
 };
 
 export type IconName = keyof typeof PATHS;

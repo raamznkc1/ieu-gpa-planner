@@ -226,9 +226,7 @@ export const EN: Record<string, string> = {
   'Öneri / Hata bildir': 'Suggest / Report a bug',
   "Bu site İzmir Ekonomi Üniversitesi'nin resmi sitesi değildir. Hesaplamalar bilgi amaçlıdır; resmi not durumun için öğrenci bilgi sistemine bak.":
     'This is not an official Izmir University of Economics website. Calculations are for information only; check the student information system for your official grades.',
-  '💡 Öneri': '💡 Suggestion',
-  '🐞 Hata': '🐞 Bug',
-  '💬 Diğer': '💬 Other',
+  Hata: 'Bug',
   Tür: 'Type',
   Mesaj: 'Message',
   'Mesaj boş olamaz': 'Message cannot be empty',
@@ -398,7 +396,7 @@ export const EN: Record<string, string> = {
   // --- Genel Bakış ---
   Merhaba: 'Hello',
   'Merhaba {name}': 'Hello {name}',
-  Öneri: 'Tip',
+  Öneri: 'Suggestion',
   'Simülasyonda dene': 'Try it in the simulator',
   'Tekrar alınabilecek dersler': 'Courses you could retake',
   "{from} aldığın {code} dersini tekrar alıp {to} ile geçersen GNO'n {gpa} olur. En çok etki eden ders bu.":

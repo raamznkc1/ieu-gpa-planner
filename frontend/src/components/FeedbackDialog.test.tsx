@@ -16,9 +16,9 @@ describe('FeedbackDialog', () => {
   it('altbilgideki bağlantı formu açar, Vazgeç ve Esc kapatır', async () => {
     vi.spyOn(api, 'siteInfo').mockResolvedValue({ linkedinUrl: null, programCount: 35, facultyCount: 8 });
     render(<Footer />);
-    const link = screen.getByRole('button', { name: '💬 Öneri / Hata bildir' });
+    const link = screen.getByRole('button', { name: 'Öneri / Hata bildir' });
     await userEvent.click(link);
-    expect(screen.getByRole('dialog', { name: '💬 Öneri / Hata bildir' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Öneri / Hata bildir' })).toBeInTheDocument();
     expect(screen.getByLabelText('Mesaj')).toHaveFocus();
 
     await userEvent.click(screen.getByRole('button', { name: 'Vazgeç' }));
@@ -34,7 +34,7 @@ describe('FeedbackDialog', () => {
     const onSend = vi.fn().mockResolvedValue(thanks);
     render(<FeedbackDialog onClose={vi.fn()} onSend={onSend} />);
 
-    await userEvent.click(screen.getByRole('radio', { name: '🐞 Hata' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Hata' }));
     await userEvent.type(screen.getByLabelText('Mesaj'), '  Grafik mobilde taşıyor  ');
     await userEvent.click(screen.getByRole('button', { name: 'Gönder' }));
 

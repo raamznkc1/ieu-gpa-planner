@@ -30,7 +30,7 @@ describe('App', () => {
     });
     render(<App />);
     expect(await screen.findByRole('heading', { level: 1, name: 'Yönetim' })).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: '📬 Geri bildirimler' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Geri bildirimler' })).toBeInTheDocument();
     expect(window.location.search).toBe('');
     expect(window.location.pathname).toBe('/yonetim');
   });

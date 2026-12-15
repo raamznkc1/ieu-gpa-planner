@@ -1,14 +1,33 @@
 import { t, translateServerMessage } from '../i18n';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, type FeedbackInput, type FeedbackType } from '../api';
+import { Icon, type IconName } from './icons';
 
 export const MAX_MESSAGE = 2000;
 
-const TYPES: { value: FeedbackType; label: string }[] = [
-  { value: 'SUGGESTION', label: '💡 Öneri' },
-  { value: 'BUG', label: '🐞 Hata' },
-  { value: 'OTHER', label: '💬 Diğer' },
-];
+export const FEEDBACK_LABELS: Record<FeedbackType, string> = {
+  SUGGESTION: 'Öneri',
+  BUG: 'Hata',
+  OTHER: 'Diğer',
+};
+
+export const FEEDBACK_ICONS: Record<FeedbackType, IconName> = {
+  SUGGESTION: 'bulb',
+  BUG: 'bug',
+  OTHER: 'chat',
+};
+
+/** Geri bildirim türünün simgesi ve adı. */
+export function FeedbackTypeLabel({ type }: { type: FeedbackType }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <Icon name={FEEDBACK_ICONS[type]} className="size-4" />
+      {t(FEEDBACK_LABELS[type])}
+    </span>
+  );
+}
+
+const TYPES: FeedbackType[] = ['SUGGESTION', 'BUG', 'OTHER'];
 
 interface Props {
   /** Giriş yapılmışsa iletişim alanına önerilir (değiştirilebilir). */
@@ -91,11 +110,15 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
         className="card max-h-[90vh] w-full max-w-lg overflow-y-auto text-left motion-safe:animate-pop"
       >
         <div className="mb-3 flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            💬 {t('Öneri / Hata bildir')}
+          <h2
+            id={titleId}
+            className="flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100"
+          >
+            <Icon name="chat" className="size-5" />
+            {t('Öneri / Hata bildir')}
           </h2>
           <button type="button" className="btn px-2.5" onClick={onClose} aria-label={t('Kapat')}>
-            ✕
+            <Icon name="close" className="size-4" />
           </button>
         </div>
 
@@ -105,7 +128,10 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
               role="status"
               className="rounded-lg bg-emerald-50 px-3 py-3 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300"
             >
-              ✓ {thanks}
+              <span className="inline-flex items-center gap-2">
+                <Icon name="check" className="size-4" />
+                {thanks}
+              </span>
             </p>
             <button type="button" className="btn-primary self-end px-5 py-2" onClick={onClose}>
               {t('Kapat')}
@@ -118,9 +144,9 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
               <div className="flex flex-wrap gap-2">
                 {TYPES.map((option) => (
                   <label
-                    key={option.value}
+                    key={option}
                     className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-medium transition has-focus-visible:outline-2 has-focus-visible:outline-orange-500 ${
-                      type === option.value
+                      type === option
                         ? 'border-orange-400 bg-orange-50 text-orange-700 dark:border-orange-500/70 dark:bg-orange-500/15 dark:text-orange-300'
                         : 'border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
                     }`}
@@ -128,12 +154,12 @@ export function FeedbackDialog({ defaultEmail = '', onClose, onSend = api.sendFe
                     <input
                       type="radio"
                       name="feedback-type"
-                      value={option.value}
-                      checked={type === option.value}
-                      onChange={() => setType(option.value)}
+                      value={option}
+                      checked={type === option}
+                      onChange={() => setType(option)}
                       className="sr-only"
                     />
-                    {t(option.label)}
+                    <FeedbackTypeLabel type={option} />
                   </label>
                 ))}
               </div>

@@ -2,12 +2,9 @@ import { t } from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type FeedbackItem, type FeedbackType } from '../api';
 import { confirmDialog } from './ConfirmDialog';
+import { FeedbackTypeLabel } from './FeedbackDialog';
+import { Icon } from './icons';
 
-export const FEEDBACK_LABELS: Record<FeedbackType, string> = {
-  SUGGESTION: '💡 Öneri',
-  BUG: '🐞 Hata',
-  OTHER: '💬 Diğer',
-};
 
 const TYPE_CLASSES: Record<FeedbackType, string> = {
   SUGGESTION: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
@@ -63,7 +60,10 @@ export function AdminFeedback() {
   return (
     <div className="flex flex-col gap-4">
       <section className="card">
-        <h2 className="text-xl font-black tracking-tight">📬 {t('Geri bildirimler')}</h2>
+        <h2 className="flex items-center gap-2 text-xl font-black tracking-tight">
+          <Icon name="mail" className="size-6" />
+          {t('Geri bildirimler')}
+        </h2>
         <p className="muted text-sm">{t('"Öneri / Hata bildir" formundan gelen mesajlar, en yeniler önce.')}</p>
 
         {load.state === 'ready' && items.length > 0 && (
@@ -80,7 +80,13 @@ export function AdminFeedback() {
                     : 'border-slate-300 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
-                {kind === 'ALL' ? `${t('Tümü')} (${items.length})` : `${t(FEEDBACK_LABELS[kind])} (${count(kind)})`}
+                {kind === 'ALL' ? (
+                  `${t('Tümü')} (${items.length})`
+                ) : (
+                  <span className="inline-flex items-center gap-1.5">
+                    <FeedbackTypeLabel type={kind} /> ({count(kind)})
+                  </span>
+                )}
               </button>
             ))}
           </div>
@@ -109,7 +115,7 @@ export function AdminFeedback() {
           <li key={item.id} className="card flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${TYPE_CLASSES[item.type]}`}>
-                {t(FEEDBACK_LABELS[item.type])}
+                <FeedbackTypeLabel type={item.type} />
               </span>
               <time className="muted text-xs" dateTime={item.createdAt}>
                 {dateFormat.format(new Date(item.createdAt))}
