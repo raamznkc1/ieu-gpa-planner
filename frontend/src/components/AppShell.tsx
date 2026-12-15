@@ -33,7 +33,6 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { route: 'gradeCalc', icon: 'calculator' },
       { route: 'exams', icon: 'clock' },
       { route: 'attendance', icon: 'calendar' },
-      { route: 'transcript', icon: 'upload' },
     ],
   },
 ];

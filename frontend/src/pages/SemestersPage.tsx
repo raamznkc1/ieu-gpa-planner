@@ -1,20 +1,27 @@
 import { termCount } from '../academic';
 import { t } from '../i18n';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { AddCourseRow } from '../components/AddCourseRow';
 import { PageHeader } from '../components/AppShell';
 import { Icon } from '../components/icons';
 import { SemesterSection } from '../components/SemesterSection';
+import { TranscriptDialog } from '../components/TranscriptDialog';
 import { splitExams, useExams } from '../exams';
 import { usePlanData } from '../planData';
-import { useHash } from '../routes';
+import { navigate, useHash } from '../routes';
 import { courseNotes, groupBySemester, MAX_SEMESTER, type Plan, type PlanCourseInput } from '../types';
 import { ErrorBox } from './shared';
 import { confirmDialog } from '../components/ConfirmDialog';
 
 /** Dönemlerim: her dönemin dersleri, durumları ve notları. */
-export function SemestersPage({ plan }: { plan: Plan }) {
+/** `transcriptOpen`: /transkript adresiyle gelindiğinde Transkript Yükle penceresi açık başlar. */
+export function SemestersPage({ plan, transcriptOpen = false }: { plan: Plan; transcriptOpen?: boolean }) {
+  const [transcriptShown, setTranscriptShown] = useState(transcriptOpen);
+  const closeTranscript = () => {
+    setTranscriptShown(false);
+    if (transcriptOpen) navigate('semesters');
+  };
   const { summary, catalog, slots, run, lastSemester, setLastSemester } = usePlanData();
   const hash = useHash();
   const terms = termCount(plan, summary);
@@ -36,9 +43,15 @@ export function SemestersPage({ plan }: { plan: Plan }) {
       <PageHeader
         title={t('Dönemlerim')}
         tour="semesters"
+        actions={
+          <button type="button" className="btn" onClick={() => setTranscriptShown(true)}>
+            <Icon name="upload" className="size-4" /> {t('Transkript Yükle')}
+          </button>
+        }
         subtitle={t('Her ders için "Aldım", "Alıyorum" ya da "Almadım" seç, aldığın derslerin notunu gir.')}
       />
       <ErrorBox />
+      {transcriptShown && <TranscriptDialog plan={plan} onClose={closeTranscript} />}
       {semesters.map(({ semester, courses }) => (
         <div key={semester} id={`donem-${semester}`} className="scroll-mt-24">
           <SemesterSection

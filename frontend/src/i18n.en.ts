@@ -847,7 +847,6 @@ export const EN: Record<string, string> = {
   "Hedefini yaz, oraya ulaşmak için hangi notlar gerektiğini gör.": "Type your goal and see what grades it takes to get there.",
   "“Ya şu notları alırsam?” de: birkaç dönem ileriyi dene, senaryoları sakla.": "Ask “what if I get these grades?”: try several terms ahead and save scenarios.",
   "Kaçırdığın saatleri işaretle, hangi derste ne kadar hakkın kaldığını gör.": "Log the hours you miss and see what is left for each course.",
-  "Notları tek seferde aktar. PDF cihazından çıkmaz, tarayıcında okunur.": "Import all grades at once. The PDF never leaves your device; your browser reads it.",
   "Mezuniyete ne kaldı: AKTS, zorunlu ve seçmeli dersler.": "What is left to graduate: ECTS, required and elective courses.",
   "Bir şey eksik ya da bozuk mu? Buradan yaz, okuyorum.": "Something missing or broken? Write here, I read it.",
   "Dönemler": "Semesters",

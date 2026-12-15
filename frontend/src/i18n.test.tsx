@@ -197,7 +197,7 @@ describe('İngilizce arayüz', () => {
     render(<App />);
     await screen.findByRole('heading', {
       level: 1,
-      name: route === 'overview' ? 'Hello Deniz' : EN[ROUTE_TITLES[route]],
+      name: route === 'overview' ? 'Hello Deniz' : EN[route === 'transcript' ? ROUTE_TITLES.semesters : ROUTE_TITLES[route]],
     });
     await screen.findAllByText(/Computer Engineering/);
     expectNoTurkish();

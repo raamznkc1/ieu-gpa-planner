@@ -41,7 +41,8 @@ describe('AppShell', () => {
     window.history.replaceState(null, '', '/transkript');
     mockSignedIn();
     render(<App />);
-    expect(await screen.findByRole('heading', { level: 1, name: 'Transkript Yükle' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Transkript Yükle' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Dönemlerim' })).toBeInTheDocument();
   });
 
   it('bölüm kutusu bölümü ve müfredatı gösterir, Ayarlar\'ı açar', async () => {
@@ -158,7 +159,6 @@ describe('Sol menü', () => {
       'Not Hesaplayıcı',
       'Sınav Takvimi',
       'Devamsızlık',
-      'Transkript Yükle',
     ]);
     expect(within(screen.getByRole('group', { name: 'Ana menü' })).getByRole('link', { name: 'Hedef GNO' })).toBeInTheDocument();
     const other = screen.getByRole('group', { name: 'Diğer' });

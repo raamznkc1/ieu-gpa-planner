@@ -64,6 +64,7 @@ describe('Kayıt olmadan deneme', () => {
     expect(screen.getAllByRole('button', { name: 'Kayıt ol' }).length).toBeGreaterThan(0);
     expect(screen.queryByText('Profil ve çıkış')).not.toBeInTheDocument();
 
+    await userEvent.keyboard('{Escape}');
     await userEvent.click(screen.getByRole('button', { name: 'Kapat' }));
     expect(screen.queryByText(/Kayıt olmadan kullanıyorsun/)).not.toBeInTheDocument();
 

@@ -27,7 +27,6 @@ import { forgetPush, syncPush } from './push';
 import { ChooseProgram, ChooseStart, LoadingSkeleton } from './pages/shared';
 import { SimulationPage } from './pages/SimulationPage';
 import { TargetPage } from './pages/TargetPage';
-import { TranscriptPage } from './pages/TranscriptPage';
 import { passkeysSupported, signInWithPasskey } from './passkey';
 import { PlanDataProvider, usePlanData } from './planData';
 import { trackView, type StatsPage } from './stats';
@@ -225,7 +224,7 @@ function planPage(route: Route, plan: Plan): ReactNode {
     case 'graduation':
       return <GraduationPage plan={plan} />;
     case 'transcript':
-      return <TranscriptPage plan={plan} />;
+      return <SemestersPage plan={plan} transcriptOpen />;
     case 'settings':
       return <SettingsPage plan={plan} />;
     default:

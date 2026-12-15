@@ -14,7 +14,6 @@ const PAGES = [
   'Devamsızlık',
   'Not Hesaplayıcı',
   'Sınav Takvimi',
-  'Transkript Yükle',
   'Ayarlar',
 ];
 
