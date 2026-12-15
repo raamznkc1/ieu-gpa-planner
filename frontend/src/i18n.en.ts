@@ -105,6 +105,7 @@ export const EN: Record<string, string> = {
   Sil: 'Delete',
   Kaydet: 'Save',
   Vazgeç: 'Cancel',
+  Onayla: 'Confirm',
   İptal: 'Cancel',
   Kapat: 'Close',
   Değiştir: 'Change',

@@ -12,6 +12,7 @@ import { t } from '../i18n';
 import { usePlanData } from '../planData';
 import type { Plan } from '../types';
 import { LoadingSkeleton } from './shared';
+import { confirmDialog } from '../components/ConfirmDialog';
 
 /** Sınav Takvimi: bu dönemin derslerinin sınav ve teslim tarihleri. */
 export function ExamsPage({ plan }: { plan: Plan }) {
@@ -47,9 +48,10 @@ export function ExamsPage({ plan }: { plan: Plan }) {
               now={now}
               onEdit={() => setEditing(exam.id)}
               onDelete={() => {
-                if (window.confirm(t('{name} silinsin mi?', { name: examTitle(exam) }))) {
-                  act(() => api.deleteExam(exam.id));
-                }
+                void confirmDialog(t('{name} silinsin mi?', { name: examTitle(exam) }), {
+                  confirmLabel: t('Sil'),
+                  danger: true,
+                }).then((ok) => ok && act(() => api.deleteExam(exam.id)));
               }}
             />
           )}

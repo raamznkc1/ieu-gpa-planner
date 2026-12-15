@@ -4,13 +4,19 @@ import { App } from './App';
 import { useLang } from './i18n';
 import './styles.css';
 import { applyTheme, initialTheme } from './theme';
+import { ConfirmHost } from './components/ConfirmDialog';
 
 applyTheme(initialTheme());
 
 /** Dil değişince uygulama yeni dille baştan kurulur (metinler t() ile çizim anında çevrilir). */
 function Root() {
   const lang = useLang();
-  return <App key={lang} />;
+  return (
+    <>
+      <App key={lang} />
+      <ConfirmHost />
+    </>
+  );
 }
 
 createRoot(document.getElementById('root')!).render(

@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type FeedbackItem, type FeedbackType } from '../api';
+import { confirmDialog } from './ConfirmDialog';
 
 export const FEEDBACK_LABELS: Record<FeedbackType, string> = {
   SUGGESTION: '💡 Öneri',
@@ -45,7 +46,7 @@ export function AdminFeedback() {
   }, [reload]);
 
   async function remove(item: FeedbackItem) {
-    if (!window.confirm(t('Bu mesaj silinsin mi?'))) return;
+    if (!(await confirmDialog(t('Bu mesaj silinsin mi?'), { confirmLabel: t('Sil'), danger: true }))) return;
     setActionError(null);
     try {
       await api.deleteFeedback(item.id);

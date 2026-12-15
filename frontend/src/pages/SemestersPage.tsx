@@ -11,6 +11,7 @@ import { usePlanData } from '../planData';
 import { useHash } from '../routes';
 import { courseNotes, groupBySemester, MAX_SEMESTER, type Plan, type PlanCourseInput } from '../types';
 import { ErrorBox } from './shared';
+import { confirmDialog } from '../components/ConfirmDialog';
 
 /** Dönemlerim: her dönemin dersleri, durumları ve notları. */
 export function SemestersPage({ plan }: { plan: Plan }) {
@@ -55,9 +56,10 @@ export function SemestersPage({ plan }: { plan: Plan }) {
               void run(() => api.retakePlanCourse(course.id, target));
             }}
             onDelete={(course) => {
-              if (window.confirm(t('{code} bu dönemden silinsin mi?', { code: course.courseCode }))) {
-                void run(() => api.deletePlanCourse(course.id));
-              }
+              void confirmDialog(t('{code} bu dönemden silinsin mi?', { code: course.courseCode }), {
+                confirmLabel: t('Sil'),
+                danger: true,
+              }).then((ok) => ok && run(() => api.deletePlanCourse(course.id)));
             }}
           >
             <AddCourseRow semester={semester} catalog={catalog} onAdd={addCourse} />

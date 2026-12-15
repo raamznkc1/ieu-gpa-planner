@@ -2,6 +2,7 @@ import { areaLabel, getLang, t } from '../i18n';
 import { useState, type FormEvent } from 'react';
 import type { DepartmentSummary, ProgramSummary, SwitchPreview } from '../types';
 import { facultyOf, openCurricula, ProgramPicker } from './ProgramPicker';
+import { confirmDialog } from './ConfirmDialog';
 
 interface Props {
   departments: DepartmentSummary[];
@@ -140,7 +141,7 @@ export function PlanSetup({ departments, current, onChoose, onPreview, onCancel 
           if (!preview) return;
           message = switchSummary(preview);
         }
-        if (!window.confirm(message)) return;
+        if (!(await confirmDialog(message, { danger: true }))) return;
       }
       await onChoose(department, curriculum);
     } finally {

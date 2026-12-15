@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { termEnd } from '../exams';
 import { getLang, t } from '../i18n';
+import { confirmDialog } from './ConfirmDialog';
 
 /** Takvime aktarma: .ics indirme ve (hesabı olanlara) webcal aboneliği. */
 export function ExamExport({ guest }: { guest: boolean }) {
@@ -116,7 +117,11 @@ export function ExamExport({ guest }: { guest: boolean }) {
                   type="button"
                   className="btn-link min-h-11"
                   onClick={() => {
-                    if (window.confirm(t('Bağlantı yenilensin mi? Eski bağlantıyla eklediğin takvim güncellenmez olur.'))) renew();
+                    void confirmDialog(t('Bağlantı yenilensin mi? Eski bağlantıyla eklediğin takvim güncellenmez olur.')).then(
+                      (ok) => {
+                        if (ok) void renew();
+                      },
+                    );
                   }}
                 >
                   {t('Bağlantıyı yenile')}

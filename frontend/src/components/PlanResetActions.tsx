@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { confirmDialog } from './ConfirmDialog';
 import { api } from '../api';
 import { usePlanData } from '../planData';
 import type { Plan } from '../types';
@@ -15,13 +16,10 @@ export function PlanResetActions({ plan }: { plan: Plan }) {
         disabled={!hasTranscript}
         title={hasTranscript ? undefined : t('Plana işlenmiş transkript yok.')}
         onClick={() => {
-          if (
-            window.confirm(
-              t('Transkriptten gelen dersler ve notlar plandan kaldırılsın mı? Elle girdiğin notlar kalır. Bu işlem geri alınamaz.'),
-            )
-          ) {
-            void run(() => api.clearTranscript());
-          }
+          void confirmDialog(
+            t('Transkriptten gelen dersler ve notlar plandan kaldırılsın mı? Elle girdiğin notlar kalır. Bu işlem geri alınamaz.'),
+            { confirmLabel: t('Evet, sil'), danger: true },
+          ).then((ok) => ok && run(() => api.clearTranscript()));
         }}
       >
         {t('Transkripti kaldır')}
@@ -30,13 +28,10 @@ export function PlanResetActions({ plan }: { plan: Plan }) {
         type="button"
         className="btn-danger"
         onClick={() => {
-          if (
-            window.confirm(
-              t('Plandaki tüm notlar ve eklediğin dersler silinip plan müfredatın boş haline döndürülsün mü? Bu işlem geri alınamaz.'),
-            )
-          ) {
-            void run(() => api.resetPlan());
-          }
+          void confirmDialog(
+            t('Plandaki tüm notlar ve eklediğin dersler silinip plan müfredatın boş haline döndürülsün mü? Bu işlem geri alınamaz.'),
+            { confirmLabel: t('Evet, sil'), danger: true },
+          ).then((ok) => ok && run(() => api.resetPlan()));
         }}
       >
         {t('Planı sıfırla')}

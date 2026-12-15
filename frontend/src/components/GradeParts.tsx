@@ -11,6 +11,7 @@ import {
 } from '../gradeCalc';
 import { t } from '../i18n';
 import { formatScore, NumberField } from './NumberField';
+import { confirmDialog } from './ConfirmDialog';
 
 type Change = (patch: Partial<GradeSetup>) => void;
 
@@ -98,9 +99,9 @@ export function GradeParts({ setup, onChange }: { setup: GradeSetup; onChange: C
   const { components } = setup;
   const total = Math.round(totalWeight(components) * 100) / 100;
 
-  function applyTemplate(parts: (typeof TEMPLATES)[number]['parts']) {
+  async function applyTemplate(parts: (typeof TEMPLATES)[number]['parts']) {
     const filled = components.some((c) => c.score != null || c.items?.some((s) => s != null));
-    if (filled && !window.confirm(t('Girdiğin notlar silinip şablon uygulansın mı?'))) return;
+    if (filled && !(await confirmDialog(t('Girdiğin notlar silinip şablon uygulansın mı?'), { danger: true }))) return;
     onChange({ components: parts.map(([type, name, weight]) => component(type, t(name), weight)) });
   }
 
@@ -116,7 +117,7 @@ export function GradeParts({ setup, onChange }: { setup: GradeSetup; onChange: C
       </h2>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('Hazır şablonlar')}>
         {TEMPLATES.map((template) => (
-          <button key={template.label} type="button" className="btn rounded-full px-3.5 py-1.5 text-sm" onClick={() => applyTemplate(template.parts)}>
+          <button key={template.label} type="button" className="btn rounded-full px-3.5 py-1.5 text-sm" onClick={() => void applyTemplate(template.parts)}>
             {t(template.label)}
           </button>
         ))}
