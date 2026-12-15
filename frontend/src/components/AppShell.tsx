@@ -75,13 +75,27 @@ function NavLink({
           : 'text-slate-300 hover:bg-white/[0.07] hover:text-white'
       }`}
     >
-      <Icon name={icon} className="size-[1.1875rem]" />
+      <NavIcon name={icon} active={active} />
       {label ? t(label) : routeTitle(route)}
     </a>
   );
 }
 
-const NAV_ITEM = 'flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[0.9375rem] font-medium transition';
+const NAV_ITEM = 'group flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-[0.9375rem] font-medium transition';
+
+/** Menü simgesi: yuvarlak köşeli küçük kutucuğun içinde; seçiliyken parlar. */
+function NavIcon({ name, active = false }: { name: IconName; active?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid size-8 shrink-0 place-items-center rounded-lg transition ${
+        active ? 'bg-white/20' : 'bg-white/[0.06] group-hover:bg-white/10'
+      }`}
+    >
+      <Icon name={name} className="size-5" />
+    </span>
+  );
+}
 
 function NavGroup({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
@@ -143,7 +157,7 @@ function SidebarContent({ current, onNavigate }: { current: Route; onNavigate: (
             data-tour="nav-feedback"
             className={`${NAV_ITEM} text-slate-300 hover:bg-white/[0.07] hover:text-white`}
           >
-            <Icon name="help" className="size-[1.1875rem]" />
+            <NavIcon name="help" />
             {t('Öneri / Hata bildir')}
           </button>
         </NavGroup>
