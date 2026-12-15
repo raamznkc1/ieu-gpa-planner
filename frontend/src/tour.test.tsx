@@ -86,23 +86,23 @@ describe('ürün turu', () => {
     expect(marked).not.toHaveBeenCalled();
   });
 
-  it('misafirde kapatma sekmede saklanır', async () => {
+  it('misafirde kapatma tarayıcıda saklanır', async () => {
     mockSignedIn({ me: guest });
     // Misafir oturumu sekmede durur
     localStorage.clear();
     sessionStorage.setItem('ieu-gpa-guest-token', 't');
     render(<App />);
     await userEvent.click(await screen.findByRole('button', { name: 'Duyuruyu kapat' }));
-    expect(sessionStorage.getItem('ieu-gpa-tour-seen')).toBe('1');
+    expect(localStorage.getItem('ieu-gpa-tour-seen')).toBe('1');
     expect(marked).not.toHaveBeenCalled();
   });
 
   it('misafirken görülen tur yeni hesaba taşınır', async () => {
-    sessionStorage.setItem('ieu-gpa-tour-seen', '1');
+    localStorage.setItem('ieu-gpa-tour-seen', '1');
     mockSignedIn({ me: unseen });
     render(<App />);
     await waitFor(() => expect(marked).toHaveBeenCalledTimes(1));
-    expect(sessionStorage.getItem('ieu-gpa-tour-seen')).toBeNull();
+    expect(localStorage.getItem('ieu-gpa-tour-seen')).toBeNull();
     expect(screen.queryByRole('button', { name: BANNER })).not.toBeInTheDocument();
   });
 

@@ -6,7 +6,7 @@ import { usePlanData } from '../planData';
 import { MAIN_TOUR, PAGE_TOURS, runTour, type PageTourId } from '../tour';
 import { Icon } from './icons';
 
-/** Misafirin "turu gördüm" bilgisi sekmede durur; kayıt olunca hesabına yazılır. */
+/** Misafirin "turu gördüm" bilgisi tarayıcıda kalıcı durur; kayıt olunca hesabına yazılır. */
 const SEEN_KEY = 'ieu-gpa-tour-seen';
 
 export const TourContext = createContext<{ startTour: () => void; startPageTour: (page: PageTourId) => void }>({
@@ -30,7 +30,7 @@ export function useProductTour(auto: boolean, onAutoHandled: () => void, setDraw
   const latestMe = useRef(me);
   latestMe.current = me;
 
-  const seenHere = sessionStorage.getItem(SEEN_KEY) === '1';
+  const seenHere = localStorage.getItem(SEEN_KEY) === '1';
   // Kayıtlı kullanıcıda yalnızca sunucu açıkça "görmedi" derse gösterilir
   const seen = dismissed || seenHere || (!!me && !me.guest && me.tourSeen !== false);
 
@@ -39,7 +39,7 @@ export function useProductTour(auto: boolean, onAutoHandled: () => void, setDraw
     setDismissed(true);
     if (!user) return;
     if (user.guest) {
-      sessionStorage.setItem(SEEN_KEY, '1');
+      localStorage.setItem(SEEN_KEY, '1');
     } else if (user.tourSeen === false) {
       setMe({ ...user, tourSeen: true });
       api.markTourSeen().catch(() => undefined);
@@ -48,8 +48,8 @@ export function useProductTour(auto: boolean, onAutoHandled: () => void, setDraw
 
   // Misafirken görülen tur yeni hesaba taşınır
   useEffect(() => {
-    if (!me || me.guest || sessionStorage.getItem(SEEN_KEY) !== '1') return;
-    sessionStorage.removeItem(SEEN_KEY);
+    if (!me || me.guest || localStorage.getItem(SEEN_KEY) !== '1') return;
+    localStorage.removeItem(SEEN_KEY);
     markSeen();
   }, [me, markSeen]);
 
