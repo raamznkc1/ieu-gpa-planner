@@ -38,7 +38,7 @@ jobs:
         working-directory: frontend
       - run: npm run build
         working-directory: frontend
-      - run: node --test scripts/fetch-curriculum.test.mjs
+      - run: node --test scripts/fetch-curriculum.test.mjs scripts/fetch-syllabi.test.mjs
 
   image:
     name: Docker imajı

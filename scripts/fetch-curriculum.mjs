@@ -404,7 +404,7 @@ const MAYBE_UNGRADED = /\bStaj|Practicum|Clinical Practice|Field Study|Field Wor
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function get(url) {
+export function get(url) {
     return new Promise((resolve, reject) => {
         const req = https.get(url, { ca: CA, headers: { 'User-Agent': 'ieu-gpa-planner curriculum fetcher' } }, (res) => {
             if (res.statusCode !== 200) {
