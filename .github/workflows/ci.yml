@@ -15,6 +15,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Bağımlılık indirmelerinde geçici ağ hatalarına karşı kendi tekrar denemeleri (Maven, npm)
+env:
+  MAVEN_OPTS: -Dmaven.wagon.http.retryHandler.count=3 -Dmaven.wagon.http.retryHandler.requestSentEnabled=true
+  NPM_CONFIG_FETCH_RETRIES: '5'
+  NPM_CONFIG_FETCH_RETRY_MINTIMEOUT: '5000'
+
 jobs:
   test:
     name: Testler (backend, arayüz, ayrıştırıcı)
@@ -31,7 +37,7 @@ jobs:
           node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci --no-audit --no-fund
+      - run: bash "$GITHUB_WORKSPACE/.github/retry.sh" npm ci --no-audit --no-fund
         working-directory: frontend
       - run: ./mvnw -B verify
       - run: npm test
@@ -44,11 +50,22 @@ jobs:
     name: Docker imajı
     runs-on: ubuntu-latest
     outputs:
-      imageid: ${{ steps.build.outputs.imageid }}
+      # İlk başarılı denemenin imajı (başarısız ya da atlanan adımın çıktısı boştur)
+      imageid: ${{ steps.build3.outputs.imageid || steps.build2.outputs.imageid || steps.build.outputs.imageid }}
     env:
       PUBLISH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      # Secret yoksa (ör. fork'tan gelen PR) Docker Hub girişi atlanır
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Anonim çekme sınırına takılmamak için Docker Hub'a girilir (imaj çekmelerden önce)
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: env.DOCKERHUB_USERNAME != ''
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: buildx imajını çek (tekrar denemeli)
+        run: bash "$GITHUB_WORKSPACE/.github/retry.sh" docker pull moby/buildkit:buildx-stable-1
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         if: env.PUBLISH == 'true'
@@ -56,13 +73,46 @@ jobs:
           registry: registry.heroku.com
           username: _
           password: ${{ secrets.HEROKU_API_KEY }}
+      # Derleme geçici ağ hatasıyla (taban imaj, npm, Maven indirmesi) düşerse en çok 3 kez denenir
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: build
+        continue-on-error: true
         with:
           context: .
           platforms: linux/amd64
           tags: registry.heroku.com/${{ vars.HEROKU_APP || 'app' }}/web
           # Heroku registry OCI biçimini ve provenance eklerini kabul etmez
+          outputs: ${{ env.PUBLISH == 'true' && 'type=image,push=true,oci-mediatypes=false' || 'type=cacheonly' }}
+          provenance: false
+          sbom: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Derleme başarısız, 20 sn sonra yeniden denenecek
+        if: steps.build.outcome == 'failure'
+        run: sleep 20
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: build2
+        if: steps.build.outcome == 'failure'
+        continue-on-error: true
+        with:
+          context: .
+          platforms: linux/amd64
+          tags: registry.heroku.com/${{ vars.HEROKU_APP || 'app' }}/web
+          outputs: ${{ env.PUBLISH == 'true' && 'type=image,push=true,oci-mediatypes=false' || 'type=cacheonly' }}
+          provenance: false
+          sbom: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Derleme yine başarısız, 40 sn sonra son kez denenecek
+        if: steps.build2.outcome == 'failure'
+        run: sleep 40
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: build3
+        if: steps.build2.outcome == 'failure'
+        with:
+          context: .
+          platforms: linux/amd64
+          tags: registry.heroku.com/${{ vars.HEROKU_APP || 'app' }}/web
           outputs: ${{ env.PUBLISH == 'true' && 'type=image,push=true,oci-mediatypes=false' || 'type=cacheonly' }}
           provenance: false
           sbom: false
@@ -84,7 +134,7 @@ jobs:
           node-version: '26'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci --no-audit --no-fund
+      - run: bash "$GITHUB_WORKSPACE/.github/retry.sh" npm ci --no-audit --no-fund
         working-directory: frontend
       - name: Arayüzü derle ve jar'a koy
         run: |
@@ -95,7 +145,7 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: bash "$GITHUB_WORKSPACE/.github/retry.sh" npx playwright install --with-deps --only-shell chromium
         working-directory: frontend
       - run: npm run e2e
         working-directory: frontend
@@ -113,10 +163,17 @@ jobs:
     runs-on: ubuntu-latest
     env:
       JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      # Secret yoksa (ör. fork'tan gelen PR) Docker Hub girişi atlanır
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: env.DOCKERHUB_USERNAME != ''
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Docker Compose ile başlat (uygulama + PostgreSQL + Mailpit)
-        run: docker compose up -d --build
+        run: bash "$GITHUB_WORKSPACE/.github/retry.sh" docker compose up -d --build
       - name: Uygulamanın açılmasını bekle
         run: |
           for i in $(seq 1 60); do
