@@ -130,6 +130,17 @@ node scripts/fetch-curriculum.mjs          # tüm bölümler (ya da: ... ce se)
 ./mvnw test                                # veri testleri
 ```
 
+## Syllabus verisi
+
+Not hesaplayıcı, dersin syllabus'undaki değerlendirme yüzdelerini (vize, quiz, ödev, proje, final) hazır getirir. Yüzdeler ECTS sayfalarındaki "Evaluation System" tablosundan çekilip `frontend/src/data/syllabus.json` olarak saklanır (yaklaşık bir saat sürer; dosyada olan dersleri atlar, hepsini yenilemek için `--refresh`):
+
+```bash
+node scripts/fetch-syllabi.mjs             # yeni dersler (ya da: ... "CE 221" "MATH 153")
+node --test scripts/fetch-syllabi.test.mjs
+```
+
+Ağırlıkları %100 etmeyen ya da boş bırakılmış derslerde veri tutulmaz; hesaplayıcı orada hazır şablonlarla açılır.
+
 <details>
 <summary><b>Ortam değişkenleri</b></summary>
 

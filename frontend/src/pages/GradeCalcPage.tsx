@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PageHeader } from '../components/AppShell';
 import { GradeMode } from '../components/GradeMode';
 import { GradeParts } from '../components/GradeParts';
@@ -7,6 +7,7 @@ import { RouteLink } from '../components/RouteLink';
 import { DEFAULT_TABLE, emptySetup, type GradeSetup } from '../gradeCalc';
 import { loadGradeData, pickedGradeCourse, pickGradeCourse, saveDefaultTable, saveSetup, type GradeData } from '../gradeStore';
 import { t } from '../i18n';
+import { loadSyllabus, syllabusComponents, type SyllabusTable } from '../syllabus';
 import { usePlanData } from '../planData';
 import { trackGradeCalc } from '../stats';
 import { isGraded, type Plan } from '../types';
@@ -19,6 +20,7 @@ export function GradeCalcPage({ plan }: { plan: Plan }) {
   const { me } = usePlanData();
   const courses = plan.courses.filter((c) => c.status === 'IN_PROGRESS' && isGraded(c));
   const [data, setData] = useState<GradeData | null>(null);
+  const [syllabus, setSyllabus] = useState<SyllabusTable | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState(pickedGradeCourse);
   const [savedDefault, setSavedDefault] = useState(false);
@@ -32,6 +34,10 @@ export function GradeCalcPage({ plan }: { plan: Plan }) {
       .then(setData)
       .catch(() => setError(t('Veriler yüklenemedi')));
   }, [known, guest]);
+
+  useEffect(() => {
+    void loadSyllabus().then(setSyllabus);
+  }, []);
 
   // Sayfadan çıkarken bekleyen kayıtlar hemen yazılır
   useEffect(() => {
@@ -47,7 +53,14 @@ export function GradeCalcPage({ plan }: { plan: Plan }) {
 
   const course = courses.find((c) => c.id === selected) ?? courses[0];
   const defaultTable = data?.defaultTable ?? DEFAULT_TABLE;
-  const setup = (course && data?.setups[course.id]) || emptySetup(defaultTable);
+  const syllabusParts = (course && syllabus?.[course.courseCode]) || null;
+  // Kayıtlı kurulumu olmayan derste bileşenler syllabus'tan önerilir; kullanıcı bir şey değiştirince kaydedilir
+  const suggestion = useMemo(
+    () => syllabusParts && { ...emptySetup(defaultTable), components: syllabusComponents(syllabusParts) },
+    [syllabusParts, defaultTable],
+  );
+  const saved = course && data?.setups[course.id];
+  const setup = saved || suggestion || emptySetup(defaultTable);
 
   const change = useCallback(
     (courseId: number, next: GradeSetup) => {
@@ -79,7 +92,7 @@ export function GradeCalcPage({ plan }: { plan: Plan }) {
             {t('Dönemlerim')}
           </RouteLink>
         </p>
-      ) : !data ? (
+      ) : !data || !syllabus ? (
         !error && <LoadingSkeleton />
       ) : (
         <>
@@ -101,7 +114,12 @@ export function GradeCalcPage({ plan }: { plan: Plan }) {
           </label>
           {/* Ders değişince kutulardaki yazım ve seçimler sıfırlanır */}
           <div key={course.id} className="flex flex-col gap-4">
-            <GradeParts setup={setup} onChange={(patch) => change(course.id, { ...setup, ...patch })} />
+            <GradeParts
+              setup={setup}
+              syllabus={syllabusParts}
+              suggested={!saved && suggestion != null}
+              onChange={(patch) => change(course.id, { ...setup, ...patch })}
+            />
             <GradeMode
               setup={setup}
               defaultTable={defaultTable}

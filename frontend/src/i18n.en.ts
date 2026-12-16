@@ -896,6 +896,8 @@ export const EN: Record<string, string> = {
   "Girdiğin notlar silinip şablon uygulansın mı?": "Replace your scores with the template?",
   "Bileşenler": "Components",
   "Hazır şablonlar": "Templates",
+  "Syllabus’tan yükle": "Load from syllabus",
+  "Bileşenler dersin syllabus’undan geldi; hocan farklı uyguluyorsa değiştirebilirsin.": "Components come from the course syllabus; change them if your instructor does it differently.",
   "Bileşen ekle": "Add component",
   "Yuvarlama": "Rounding",
   "Yok": "None",

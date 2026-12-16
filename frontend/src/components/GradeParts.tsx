@@ -10,6 +10,7 @@ import {
   type Rounding,
 } from '../gradeCalc';
 import { t } from '../i18n';
+import { syllabusComponents, type SyllabusParts } from '../syllabus';
 import { formatScore, NumberField } from './NumberField';
 import { confirmDialog } from './ConfirmDialog';
 
@@ -95,15 +96,30 @@ function Part({ part, onChange, onRemove }: { part: GradeComponent; onChange: (n
 }
 
 /** Dersin bileşenleri: şablonlar, liste, ağırlık uyarısı ve yuvarlama. */
-export function GradeParts({ setup, onChange }: { setup: GradeSetup; onChange: Change }) {
+export function GradeParts({
+  setup,
+  onChange,
+  syllabus = null,
+  suggested = false,
+}: {
+  setup: GradeSetup;
+  onChange: Change;
+  /** Dersin syllabus'taki yüzdeleri; varsa "Syllabus'tan yükle" düğmesi çıkar. */
+  syllabus?: SyllabusParts | null;
+  /** Gösterilen bileşenler henüz kaydedilmemiş syllabus önerisidir. */
+  suggested?: boolean;
+}) {
   const { components } = setup;
   const total = Math.round(totalWeight(components) * 100) / 100;
 
-  async function applyTemplate(parts: (typeof TEMPLATES)[number]['parts']) {
+  async function replaceComponents(next: () => GradeComponent[]) {
     const filled = components.some((c) => c.score != null || c.items?.some((s) => s != null));
     if (filled && !(await confirmDialog(t('Girdiğin notlar silinip şablon uygulansın mı?'), { danger: true }))) return;
-    onChange({ components: parts.map(([type, name, weight]) => component(type, t(name), weight)) });
+    onChange({ components: next() });
   }
+
+  const applyTemplate = (parts: (typeof TEMPLATES)[number]['parts']) =>
+    replaceComponents(() => parts.map(([type, name, weight]) => component(type, t(name), weight)));
 
   function add() {
     const count = components.filter((c) => c.type === 'QUIZ').length;
@@ -115,7 +131,17 @@ export function GradeParts({ setup, onChange }: { setup: GradeSetup; onChange: C
       <h2 id="parts-title" className="text-lg font-bold tracking-tight">
         {t('Bileşenler')}
       </h2>
+      {suggested && (
+        <p className="muted text-sm">
+          {t('Bileşenler dersin syllabus’undan geldi; hocan farklı uyguluyorsa değiştirebilirsin.')}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('Hazır şablonlar')}>
+        {syllabus && (
+          <button type="button" className="btn-primary rounded-full px-3.5 py-1.5 text-sm" onClick={() => void replaceComponents(() => syllabusComponents(syllabus))}>
+            {t('Syllabus’tan yükle')}
+          </button>
+        )}
         {TEMPLATES.map((template) => (
           <button key={template.label} type="button" className="btn rounded-full px-3.5 py-1.5 text-sm" onClick={() => void applyTemplate(template.parts)}>
             {t(template.label)}
