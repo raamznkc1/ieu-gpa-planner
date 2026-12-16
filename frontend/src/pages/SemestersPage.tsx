@@ -51,7 +51,7 @@ export function SemestersPage({ plan, transcriptOpen = false }: { plan: Plan; tr
         subtitle={t('Her ders için "Aldım", "Alıyorum" ya da "Almadım" seç, aldığın derslerin notunu gir.')}
       />
       <ErrorBox />
-      {transcriptShown && <TranscriptDialog plan={plan} onClose={closeTranscript} />}
+      {transcriptShown && <TranscriptDialog plan={plan} onClose={closeTranscript} onDone={() => navigate('overview')} />}
       {semesters.map(({ semester, courses }) => (
         <div key={semester} id={`donem-${semester}`} className="scroll-mt-24">
           <SemesterSection

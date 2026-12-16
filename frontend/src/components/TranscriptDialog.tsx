@@ -8,7 +8,7 @@ import { PlanResetActions } from './PlanResetActions';
 import { TranscriptImport } from './TranscriptImport';
 
 /** Transkript Yükle penceresi: OBS transkript PDF'inden notları plana işler, yüklenen transkripti geri alır. */
-export function TranscriptDialog({ plan, onClose }: { plan: Plan; onClose: () => void }) {
+export function TranscriptDialog({ plan, onClose, onDone }: { plan: Plan; onClose: () => void; onDone?: () => void }) {
   const { summary, reload, me, departments } = usePlanData();
   const faculty = departments.find((d) => d.code === plan.departmentCode)?.facultyEn;
 
@@ -52,7 +52,7 @@ export function TranscriptDialog({ plan, onClose }: { plan: Plan; onClose: () =>
           departmentName={plan.departmentName}
           trial={faculty !== undefined && faculty !== 'Faculty of Engineering and Computer Science'}
           onPreview={api.previewImport}
-          onDone={onClose}
+          onDone={onDone ?? onClose}
           onApply={async (courses, startYear) => {
             await api.importTranscript(courses, startYear);
             await reload();
