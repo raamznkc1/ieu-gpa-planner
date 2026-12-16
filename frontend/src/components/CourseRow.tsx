@@ -150,13 +150,13 @@ export function CourseRow({ course, onUpdate, onDelete, note, onRetake, slotData
           <button
             type="button"
             className="btn px-2.5 py-1 text-xs"
-            aria-label={t('{code} için not hesapla', { code: label })}
+            aria-label={t('{code} için notları gir', { code: label })}
             onClick={() => {
               pickGradeCourse(course.id);
               navigate('gradeCalc');
             }}
           >
-            {t('Hesapla')}
+            {t('Notları gir')}
           </button>
         )}
         {course.status === 'IN_PROGRESS' && expected && (
