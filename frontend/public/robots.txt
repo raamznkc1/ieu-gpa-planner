@@ -1,3 +1,19 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /*?misafir
+Disallow: /giris$
+Disallow: /kayit$
+Disallow: /donemler$
+Disallow: /hedef$
+Disallow: /simulasyon$
+Disallow: /mezuniyet$
+Disallow: /devamsizlik$
+Disallow: /not-hesaplayici$
+Disallow: /sinav-takvimi$
+Disallow: /transkript$
+Disallow: /ayarlar$
+Disallow: /profil$
+Disallow: /yonetim$
+
+Sitemap: https://ieugpa.app/sitemap.xml
