@@ -30,10 +30,14 @@ test('herkese açık sayfalar hazır HTML olarak gelir', async ({ page, request,
 });
 
 test('robots.txt, sitemap.xml ve noindex', async ({ request }) => {
-  const robots = await (await request.get('/robots.txt')).text();
+  const robotsResponse = await request.get('/robots.txt');
+  expect(robotsResponse.headers()['content-type']).toContain('text/plain');
+  const robots = await robotsResponse.text();
   expect(robots).toContain('Disallow: /api/');
   expect(robots).toContain('Sitemap: https://ieugpa.app/sitemap.xml');
-  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const sitemapResponse = await request.get('/sitemap.xml');
+  expect(sitemapResponse.headers()['content-type']).toContain('application/xml');
+  const sitemap = await sitemapResponse.text();
   expect(sitemap.match(/<url>/g)).toHaveLength(PAGES.length);
   expect(sitemap).not.toContain('/profil');
   expect(await (await request.get('/donemler')).text()).toContain('content="noindex"');
