@@ -27,7 +27,8 @@ describe('Tanıtım sayfası', () => {
 
   it('giriş yapmamış ziyaretçi başlığı, özellikleri, ekran görüntülerini ve butonları görür', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("Transkriptini yükle, GNO’nu saniyede gör.");
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(LANDING_TITLE);
+    expect(screen.getByText('GNO’nu saniyede gör.')).toBeInTheDocument();
     expect(document.title).toBe(LANDING_TITLE);
     for (const title of ['Transkriptten tek adımda', 'Hedef GNO', 'Mezuniyet takibi', 'Gizlilik önce']) {
       expect(screen.getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
@@ -58,7 +59,7 @@ describe('Tanıtım sayfası', () => {
 
     await userEvent.click(screen.getByRole('link', { name: /GNO Planlayıcı/ }));
     expect(window.location.pathname).toBe('/');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Transkriptini yükle');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(LANDING_TITLE);
   });
 
   it('uygulama içi bir adrese giriş yapmadan gelen ziyaretçi giriş formunu görür', () => {

@@ -343,8 +343,6 @@ export const EN: Record<string, string> = {
     'If you are still signed in on your phone or a shared computer, "Sign out of all devices" ends all those sessions.',
 
   // --- Tanıtım sayfası ---
-  "İEÜ GNO Planlayıcı · Transkriptini yükle, GNO'nu saniyede gör":
-    'IUE GPA Planner · Upload your transcript, see your CGPA in seconds',
   'İEÜ öğrencileri için · ücretsiz': 'For IUE students · free',
   'Transkriptini yükle,': 'Upload your transcript,',
   'GNO’nu saniyede gör.': 'see your CGPA in seconds.',
@@ -1154,4 +1152,6 @@ export const EN: Record<string, string> = {
   '{type} programı silinsin mi?': 'Delete the {type} schedule?',
   'Program yüklendi.': 'Schedule uploaded.',
   'Program yüklenemedi': 'Couldn\'t upload the schedule',
+  'Giriş yapman gerekiyor': 'You need to sign in',
+  'Böyle bir adres yok': 'There is no such address',
 };

@@ -1,12 +1,14 @@
 import { getLang, t } from '../i18n';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../components/icons';
+import { GuideLinks } from '../site/GuideLinks';
+import { META } from '../site/seo';
 import { InstallApp } from '../components/InstallApp';
 import { api, type SiteInfo } from '../api';
 import { navigatePublic, PUBLIC_PATHS, type PublicPage } from '../routes';
 
-/** Arama motorları ve sekme başlığı için (Türkçesi index.html'deki <title> ile aynı). */
-export const LANDING_TITLE = "İEÜ GNO Planlayıcı · Transkriptini yükle, GNO'nu saniyede gör";
+/** Sekme başlığı ve H1. */
+export const LANDING_TITLE = META.home.tr.title;
 
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
   {
@@ -76,13 +78,13 @@ function Screenshot({
   eager?: boolean;
 }) {
   // Gizli olan (display:none) erişilebilirlik ağacından da çıkar; ikisi de aynı açıklamayı taşır
-  const img = (src: string, className: string) => (
+  const img = (src: string, className: string, loading: 'eager' | 'lazy' = eager ? 'eager' : 'lazy') => (
     <img
       src={src}
       alt={alt}
       width={width}
       height={height}
-      loading={eager ? 'eager' : 'lazy'}
+      loading={loading}
       decoding="async"
       className={`block h-auto w-full ${className}`}
     />
@@ -97,7 +99,7 @@ function Screenshot({
       {dark ? (
         <>
           {img(light, 'dark:hidden')}
-          {img(dark, 'hidden dark:block')}
+          {img(dark, 'hidden dark:block', 'lazy')}
         </>
       ) : (
         img(light, '')
@@ -116,7 +118,7 @@ export function LandingPage({ onTryAsGuest }: { onTryAsGuest?: () => Promise<voi
   const [starting, setStarting] = useState(false);
   const [guestError, setGuestError] = useState<string | null>(null);
   useEffect(() => {
-    document.title = t(LANDING_TITLE);
+    document.title = META.home[getLang()].title;
   }, []);
   const [site, setSite] = useState<SiteInfo | null>(null);
   useEffect(() => {
@@ -128,38 +130,47 @@ export function LandingPage({ onTryAsGuest }: { onTryAsGuest?: () => Promise<voi
     <div className="flex flex-col gap-20 sm:gap-28">
       {/* Giriş bölümü */}
       <section className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
-        <div className="flex flex-col items-start gap-5 motion-safe:animate-fade-up">
+        <div className="flex flex-col items-start gap-5">
           <span className="rounded-full bg-orange-100 px-3 py-1 text-sm font-semibold text-orange-800 dark:bg-orange-500/15 dark:text-orange-300">
             {t('İEÜ öğrencileri için · ücretsiz')}
           </span>
-          <h1 className="text-4xl leading-[1.1] font-black tracking-tight text-slate-900 sm:text-5xl dark:text-white">
+          <h1 className="text-3xl leading-[1.15] font-black tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+            {META.home[getLang()].title}
+          </h1>
+          <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {t('Transkriptini yükle,')}{' '}
             <span className="text-orange-700 dark:text-orange-400">{t('GNO’nu saniyede gör.')}</span>
-          </h1>
+          </p>
           <p className="muted text-lg">
             {t(
               'Dönem ortalamaların, hedef GNO’n ve mezuniyete kalan derslerin tek ekranda. İzmir Ekonomi Üniversitesi’nin müfredatı ve not kurallarıyla.',
             )}
           </p>
           <div className="flex flex-wrap gap-3">
+            {/* JavaScript yüklenmeden tıklanırsa form /?misafir=1 adresine gider (hazır HTML) */}
             {onTryAsGuest && (
-              <button
-                type="button"
-                className="btn-primary rounded-xl px-6 py-3 text-lg"
-                disabled={starting}
-                onClick={async () => {
-                  setStarting(true);
-                  setGuestError(null);
-                  try {
-                    await onTryAsGuest();
-                  } catch (err) {
-                    setGuestError(err instanceof Error ? err.message : String(err));
-                    setStarting(false);
-                  }
-                }}
-              >
-                {t('Kayıt olmadan dene')} <Icon name="arrowRight" className="size-4.5" />
-              </button>
+              <form action="/">
+                <input type="hidden" name="misafir" value="1" />
+                {getLang() === 'en' && <input type="hidden" name="lang" value="en" />}
+                <button
+                  type="submit"
+                  className="btn-primary rounded-xl px-6 py-3 text-lg"
+                  disabled={starting}
+                  onClick={async (e) => {
+                    e.preventDefault();
+                    setStarting(true);
+                    setGuestError(null);
+                    try {
+                      await onTryAsGuest();
+                    } catch (err) {
+                      setGuestError(err instanceof Error ? err.message : String(err));
+                      setStarting(false);
+                    }
+                  }}
+                >
+                  {t('Kayıt olmadan dene')} <Icon name="arrowRight" className="size-4.5" />
+                </button>
+              </form>
             )}
             <CtaLink page="register" primary={!onTryAsGuest}>
               {t('Ücretsiz kayıt ol')}
@@ -297,6 +308,8 @@ export function LandingPage({ onTryAsGuest }: { onTryAsGuest?: () => Promise<voi
           ))}
         </ol>
       </section>
+
+      <GuideLinks lang={getLang()} />
 
       {/* Son çağrı */}
       <section className="flex flex-col items-center gap-5 rounded-3xl bg-slate-900 px-6 py-12 text-center sm:py-16 dark:bg-slate-900 dark:ring-1 dark:ring-slate-800">

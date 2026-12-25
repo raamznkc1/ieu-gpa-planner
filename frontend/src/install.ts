@@ -70,6 +70,7 @@ export function useInstallState(): InstallState {
       return () => listeners.delete(l);
     },
     installState,
+    () => 'unavailable' as const,
   );
 }
 

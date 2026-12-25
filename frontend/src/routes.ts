@@ -1,4 +1,4 @@
-import { t, termName } from './i18n';
+import { setLang, t, termName } from './i18n';
 import { useSyncExternalStore } from 'react';
 
 /** Uygulamanın sayfaları. Adresler (ve /giris, /kayit) sunucudaki SpaRoutesController ile aynı tutulmalı. */
@@ -111,7 +111,8 @@ export const PUBLIC_PATHS: Record<PublicPage, string> = { landing: '/', login: '
 
 export function publicPageFromPath(pathname: string): PublicPage {
   const path = pathname.replace(/\/+$/, '') || '/';
-  if (path === PUBLIC_PATHS.landing) return 'landing';
+  // /en: tanıtım sayfasının İngilizce adresi
+  if (path === PUBLIC_PATHS.landing || path === '/en') return 'landing';
   return path === PUBLIC_PATHS.register ? 'register' : 'login';
 }
 
@@ -137,6 +138,13 @@ export function usePublicPage(): PublicPage {
 /** Giriş yapılınca `/giris` ve `/kayit` adresleri Genel Bakış'a çevrilir; diğer adresler (ör. `/yonetim`) korunur. */
 export function leavePublicPath() {
   const page = publicPageFromPath(window.location.pathname);
+  // İngilizce tanıtımdan giren İngilizce devam eder
+  if (window.location.pathname === '/en') {
+    setLang('en');
+    window.history.replaceState(null, '', '/');
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+    return;
+  }
   if (page !== 'landing' && window.location.pathname !== '/' && routeFromPath(window.location.pathname) === 'overview') {
     window.history.replaceState(null, '', '/');
     window.dispatchEvent(new Event(CHANGE_EVENT));

@@ -24,7 +24,11 @@ function storage(): Storage | null {
 
 /** Kayıtlı tercih; yoksa tarayıcının dili (Türkçe değilse İngilizce). */
 export function initialLang(): Lang {
+  // Arama motorlarına açık adreslerde dili adres belirler: /en İngilizce, / (tercih yoksa) Türkçe
+  const { pathname, search } = window.location;
+  if (pathname === '/en' || new URLSearchParams(search).get('lang') === 'en') return 'en';
   const saved = storage()?.getItem(STORAGE_KEY);
+  if (!saved && pathname === '/') return 'tr';
   if (saved === 'tr' || saved === 'en') return saved;
   const browser = typeof navigator === 'undefined' ? 'tr' : (navigator.languages?.[0] ?? navigator.language ?? 'tr');
   return browser.toLowerCase().startsWith('tr') ? 'tr' : 'en';
@@ -51,6 +55,7 @@ export function useLang(): Lang {
       listeners.add(l);
       return () => listeners.delete(l);
     },
+    () => current,
     () => current,
   );
 }

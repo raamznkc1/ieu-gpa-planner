@@ -143,7 +143,15 @@ describe('t ve biçimler', () => {
 describe('dil seçimi', () => {
   beforeEach(() => window.history.replaceState(null, '', '/'));
 
+  it('adres dili belirler: / Türkçe, /en İngilizce', () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['de-DE']);
+    expect(initialLang()).toBe('tr');
+    window.history.replaceState(null, '', '/en');
+    expect(initialLang()).toBe('en');
+  });
+
   it('kayıtlı tercih yoksa tarayıcının diline bakar, sonra tercihi hatırlar', () => {
+    window.history.replaceState(null, '', '/giris');
     const languages = vi.spyOn(navigator, 'languages', 'get');
     languages.mockReturnValue(['tr-TR', 'en']);
     expect(initialLang()).toBe('tr');
@@ -165,10 +173,8 @@ describe('dil seçimi', () => {
     unmount();
     // Uygulama yeni dille baştan kurulur (main.tsx'teki key ile)
     render(<App />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Upload your transcript, see your CGPA in seconds.',
-    );
-    expect(document.title).toBe('IUE GPA Planner · Upload your transcript, see your CGPA in seconds');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('IEU GPA · IUE GPA Calculator and Planner');
+    expect(document.title).toBe('IEU GPA · IUE GPA Calculator and Planner');
     expect(screen.getByRole('button', { name: 'Türkçeye geç' })).toBeInTheDocument();
   });
 });
