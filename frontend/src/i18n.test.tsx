@@ -37,6 +37,8 @@ const INDIRECT_KEYS = [
   ...Object.values(STATUS_LABELS),
   ...METRICS.flatMap((m) => [m.label, m.hint]),
   ...PRIVACY_NOTES,
+  'En düşük {n} tanesi sayılmaz',
+  'En iyi {n} tanesi sayılır',
   'Tanıtım sayfası',
   'Zayıf',
   'Orta',

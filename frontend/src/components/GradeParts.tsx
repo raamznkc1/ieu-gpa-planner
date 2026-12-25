@@ -6,11 +6,11 @@ import {
   type ComponentType,
   type GradeComponent,
   type GradeSetup,
-  type GroupRule,
   type Rounding,
 } from '../gradeCalc';
 import { t } from '../i18n';
 import { syllabusComponents, type SyllabusParts } from '../syllabus';
+import { GradeGroup, SplitQuestion } from './GradeGroup';
 import { formatScore, NumberField } from './NumberField';
 import { confirmDialog } from './ConfirmDialog';
 
@@ -45,52 +45,8 @@ function Part({ part, onChange, onRemove }: { part: GradeComponent; onChange: (n
             <NumberField label={t('{name} notu', { name })} placeholder="—" value={part.score} onChange={(score) => set({ score })} />
           </label>
         )}
-        {part.type !== 'FINAL' && !part.items && (
-          <button type="button" className="btn-link pb-2 text-sm" onClick={() => set({ items: [part.score, null], score: null })}>
-            {t('Alt notlara böl')}
-          </button>
-        )}
       </div>
-      {part.items && (
-        <>
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('{name} alt notları', { name })}>
-            {part.items.map((score, i) => (
-              <NumberField
-                key={`${part.items!.length}-${i}`}
-                label={t('{name} {n}. alt not', { name, n: i + 1 })}
-                placeholder="—"
-                className="w-16"
-                value={score}
-                onChange={(v) => set({ items: part.items!.map((old, j) => (j === i ? v : old)) })}
-              />
-            ))}
-            <button type="button" className="btn px-3 py-1.5 text-sm" aria-label={t('Alt not ekle')} onClick={() => set({ items: [...part.items!, null] })}>
-              +
-            </button>
-            <button
-              type="button"
-              className="btn px-3 py-1.5 text-sm"
-              aria-label={t('Son alt notu sil')}
-              onClick={() => set(part.items!.length > 1 ? { items: part.items!.slice(0, -1) } : { items: undefined })}
-            >
-              −
-            </button>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <select className="w-auto max-w-full" aria-label={t('Grup kuralı')} value={part.rule} onChange={(e) => set({ rule: e.target.value as GroupRule })}>
-              <option value="all">{t('Hepsinin ortalaması')}</option>
-              <option value="dropLowest">{t('En düşük N tanesi silinir')}</option>
-              <option value="bestOf">{t('En iyi N tanesi sayılır')}</option>
-            </select>
-            {part.rule !== 'all' && (
-              <label className="flex items-center gap-1.5 text-sm font-semibold">
-                N
-                <NumberField label="N" className="w-16" max={50} value={part.n} onChange={(v) => set({ n: Math.round(v ?? 1) })} />
-              </label>
-            )}
-          </div>
-        </>
-      )}
+      {part.items ? <GradeGroup part={part} name={name} set={set} /> : <SplitQuestion key={part.type} part={part} set={set} />}
     </li>
   );
 }
