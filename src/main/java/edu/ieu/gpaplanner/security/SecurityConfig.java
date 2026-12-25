@@ -23,6 +23,8 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
@@ -72,8 +74,18 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/push/absence").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
-                .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()));
+                .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()).authenticationEntryPoint(jsonEntryPoint()));
         return http.build();
+    }
+
+    /** Standart Bearer yanıtı (401 ve WWW-Authenticate), gövdesi JSON. */
+    private static AuthenticationEntryPoint jsonEntryPoint() {
+        BearerTokenAuthenticationEntryPoint bearer = new BearerTokenAuthenticationEntryPoint();
+        return (request, response, failure) -> {
+            bearer.commence(request, response, failure);
+            response.setContentType("application/problem+json;charset=UTF-8");
+            response.getWriter().write("{\"status\":401,\"detail\":\"Giriş yapman gerekiyor\"}");
+        };
     }
 
     @Bean
