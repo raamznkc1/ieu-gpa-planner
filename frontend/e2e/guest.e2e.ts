@@ -188,6 +188,29 @@ test('misafir hızlı komutla devamsızlık ve hedef kaydeder', async ({ page, v
   });
 });
 
+test('misafir not hesaplayıcıda birden çok quiz girer', async ({ page, viewport }, testInfo) => {
+  const { check, open } = helpers(page, viewport!, testInfo);
+  await startAsGuest(page, 'Lisans', 'Mühendislik ve Bilgisayar Bilimleri Fakültesi', 'Yazılım Mühendisliği');
+  expect(await open('Dönemlerim')).toBe(true);
+  await page.getByLabel(/ durumu$/).first().selectOption('IN_PROGRESS');
+  expect(await open('Not Hesaplayıcı')).toBe(true);
+
+  await page.getByRole('button', { name: 'Vize %30 + Quiz %10 + Ödev %10 + Final %50' }).click();
+  await expect(page.getByRole('listitem', { name: 'Vize', exact: true }).getByText(/Birden fazla/)).toHaveCount(0);
+  const quiz = page.getByRole('listitem', { name: 'Quiz', exact: true });
+  await quiz.getByRole('button', { name: 'Birden fazla quiz var mı? Evet' }).click();
+  await quiz.getByLabel('Kaç tane?').selectOption('20');
+  await quiz.getByRole('textbox', { name: 'Quiz 1', exact: true }).fill('60');
+  await quiz.getByRole('textbox', { name: 'Quiz 20', exact: true }).fill('85');
+  await expect(quiz.getByText('Quiz ortalaman: 72,5 (bu, notunun %10’u)')).toBeVisible();
+  await quiz.getByRole('radio', { name: 'En düşük 1 tanesi sayılmaz' }).check();
+  await expect(quiz.getByText(/Quiz ortalaman: 85 /)).toBeVisible();
+
+  await expect(page.getByRole('radio', { name: 'Hocanın sınırları' })).toHaveCount(0);
+  await expect(page.getByText('Hocan harf sınırlarını açıkladıysa buradaki sayıları değiştir.')).toBeVisible();
+  await check('Not Hesaplayıcı çoklu quiz');
+});
+
 /** Sahte posta sunucusuna düşen son doğrulama kodu (bkz. mail-sink.mjs). */
 async function emailedCode(page: Page, email: string) {
   let code = '';
