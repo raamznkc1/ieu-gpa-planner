@@ -13,6 +13,8 @@ src/main/resources/static
 **/*.log
 frontend/e2e
 frontend/scripts
+# Derlemenin son adımı bu betiği çalıştırır
+!frontend/scripts/prerender.mjs
 frontend/playwright.config.ts
 frontend/playwright-report
 frontend/test-results
