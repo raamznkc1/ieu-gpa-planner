@@ -52,7 +52,7 @@ Bilgisayar Mühendisliği'nde 3. sınıftayım. OBS notlarımı gösteriyordu am
 | 🎯 **Hedef GNO** | Hedefine ulaşmak için bu dönem ve mezuniyete kadar hangi ortalamayı tutturman gerektiğini gör. |
 | 🧮 **"Ya şu notları alırsam?"** | Not tahmini gir, GNO'nun ne olacağını gör; hiçbir şey kaydedilmez. |
 | ✅ **Mezuniyet takibi** | Tamamlanan / kalan AKTS, eksik dersler ve tahmini mezuniyet dönemi. |
-| 🧮 **Not hesaplayıcı** | “Finalden kaç almalıyım?”: vize, quiz, ödev ağırlıklarını gir; sabit tablo, çan ya da hocanın sınırlarıyla her harf için gereken puanı gör. |
+| 🧮 **Not hesaplayıcı** | “Finalden kaç almalıyım?”: vize, quiz, ödev ağırlıklarını gir; düzenlenebilir sabit tablo ya da çanla her harf için gereken puanı gör. |
 | ⏰ **Sınav takvimi** | Vize, quiz, final ve proje teslimlerini geri sayımla gör; .ics olarak indir ya da telefon takvimine abone ol (Google, iPhone, Outlook). |
 | 🔔 **Bildirimler** | Ders, devamsızlık, sınav ve not girme hatırlatmaları telefonuna ya da bilgisayarına gelsin (Web Push; iPhone’da ana ekrana eklenen uygulamada). Her tür ayrı kapatılır, sessiz saatler ayarlanır. |
 | 📅 **Devamsızlık takibi** | Her derste kaç saat devamsızlık hakkın kaldığını gör; kaçırdığın saati hemen işaretle, kayıtlarını düzenle. |

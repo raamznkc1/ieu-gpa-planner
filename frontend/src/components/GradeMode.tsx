@@ -5,7 +5,6 @@ import { NumberField } from './NumberField';
 const MODES: [LetterMode, string][] = [
   ['fixed', 'Sabit tablo'],
   ['curve', 'Çan (bağıl)'],
-  ['manual', 'Hocanın sınırları'],
 ];
 
 function Limits({ table, onChange }: { table: GradeTable; onChange: (table: GradeTable) => void }) {
@@ -65,6 +64,7 @@ export function GradeMode({
       {setup.mode === 'fixed' && (
         <>
           <Limits key="fixed" table={setup.table} onChange={(table) => onChange({ table })} />
+          <p className="muted text-sm">{t('Hocan harf sınırlarını açıkladıysa buradaki sayıları değiştir.')}</p>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className="btn-link text-sm" onClick={onSaveDefault}>
               {t('Varsayılanım olarak kaydet')}
@@ -78,13 +78,6 @@ export function GradeMode({
               </span>
             )}
           </div>
-        </>
-      )}
-
-      {setup.mode === 'manual' && (
-        <>
-          <p className="muted text-sm">{t('Hocanın açıkladığı ham puan alt sınırlarını gir.')}</p>
-          <Limits key="manual" table={setup.manualTable} onChange={(manualTable) => onChange({ manualTable })} />
         </>
       )}
 

@@ -74,12 +74,12 @@ describe('yuvarlama', () => {
 });
 
 describe('harf', () => {
-  it('sabit tablo ve hocanın sınırları', () => {
+  it('sabit tablo ve değiştirilen sınırlar', () => {
     const s = setup([]);
     expect(letterFor(s, 90)).toBe('AA');
     expect(letterFor(s, 76.4)).toBe('CB');
     expect(letterFor(s, 49.9)).toBe('FF');
-    expect(letterFor({ ...s, mode: 'manual', manualTable: { ...s.table, BB: 72 } }, 76.4)).toBe('BB');
+    expect(letterFor({ ...s, table: { ...s.table, BB: 72 } }, 76.4)).toBe('BB');
   });
 
   it('çan: T = 50 + 10 × (ham − ortalama) / sapma', () => {
@@ -128,6 +128,20 @@ describe('gereken puan', () => {
 });
 
 describe('saklanan veri', () => {
+  it('eski "hocanın sınırları" kaydı aynı sınırlarla sabit tabloya çevrilir', () => {
+    const { table } = emptySetup();
+    const manualTable = { ...table, BB: 72 };
+    const old = { ...emptySetup(), components: [midterm(70)], mode: 'manual', manualTable };
+    const moved = parseSetup(JSON.stringify(old))!;
+    expect(moved).toMatchObject({ mode: 'fixed', table: manualTable });
+    expect(moved.components[0].score).toBe(70);
+    expect(moved).not.toHaveProperty('manualTable');
+
+    const curve = parseSetup(JSON.stringify({ ...old, mode: 'curve' }))!;
+    expect(curve).toMatchObject({ mode: 'curve', table });
+    expect(curve).not.toHaveProperty('manualTable');
+  });
+
   it('bozuk metin yok sayılır, eksik alanlar tamamlanır', () => {
     expect(parseSetup('x')).toBeNull();
     expect(parseSetup('{}')).toBeNull();

@@ -16,7 +16,7 @@ export type ComponentType = keyof typeof COMPONENT_TYPES;
 /** Alt notlu grubun kuralı: hepsinin ortalaması, en düşük N silinir, en iyi N sayılır. */
 export type GroupRule = 'all' | 'dropLowest' | 'bestOf';
 export type Rounding = 'none' | 'nearest' | 'up';
-export type LetterMode = 'fixed' | 'curve' | 'manual';
+export type LetterMode = 'fixed' | 'curve';
 
 export interface GradeComponent {
   id: string;
@@ -48,12 +48,10 @@ export interface GradeSetup {
   components: GradeComponent[];
   rounding: Rounding;
   mode: LetterMode;
-  /** Sabit tablo. */
+  /** Sabit tablo; hoca sınırlarını açıkladıysa kullanıcı düzenler. */
   table: GradeTable;
   /** Çan: T-skoru aralıkları. */
   tTable: GradeTable;
-  /** Hocanın açıkladığı ham puan sınırları. */
-  manualTable: GradeTable;
   mean: number | null;
   sd: number | null;
   /** Ortalama ve sapma kullanıcının tahmini mi. */
@@ -83,7 +81,6 @@ export function emptySetup(defaultTable: GradeTable = DEFAULT_TABLE): GradeSetup
     mode: 'fixed',
     table: { ...defaultTable },
     tTable: { ...DEFAULT_T_TABLE },
-    manualTable: { ...defaultTable },
     mean: null,
     sd: null,
     estimated: false,
@@ -142,8 +139,7 @@ export function tScore(raw: number, mean: number | null, sd: number | null): num
   return 50 + (10 * (raw - mean)) / sd;
 }
 
-const limitsOf = (setup: GradeSetup) =>
-  setup.mode === 'curve' ? setup.tTable : setup.mode === 'manual' ? setup.manualTable : setup.table;
+const limitsOf = (setup: GradeSetup) => (setup.mode === 'curve' ? setup.tTable : setup.table);
 
 /** Ham notun karşılaştırılan değeri: çanda T-skoru, diğerlerinde kendisi. */
 function compared(setup: GradeSetup, raw: number): number | null {
@@ -182,12 +178,21 @@ export function requirements(setup: GradeSetup, unknown: Unknown = ALL_UNKNOWN):
   return Object.fromEntries(entries) as Record<LimitGrade, Requirement>;
 }
 
-/** Saklanan metni okur; bozuksa null. Eksik alanlar varsayılanla tamamlanır. */
+/** Eski kayıtlarda ayrı bir "Hocanın sınırları" modu ve tablosu vardı. */
+type StoredSetup = Partial<Omit<GradeSetup, 'mode'>> & { mode?: LetterMode | 'manual'; manualTable?: GradeTable };
+
+/**
+ * Saklanan metni okur; bozuksa null. Eksik alanlar varsayılanla tamamlanır.
+ * Eski "Hocanın sınırları" kaydı, aynı sınırlarla sabit tabloya çevrilir.
+ */
 export function parseSetup(text: string): GradeSetup | null {
   try {
-    const raw = JSON.parse(text) as Partial<GradeSetup> | null;
+    const raw = JSON.parse(text) as StoredSetup | null;
     if (!raw || !Array.isArray(raw.components)) return null;
-    return { ...emptySetup(), ...raw } as GradeSetup;
+    const { manualTable, mode = 'fixed', ...rest } = raw;
+    const setup = { ...emptySetup(), ...rest };
+    if (mode !== 'manual') return { ...setup, mode };
+    return { ...setup, mode: 'fixed', table: { ...setup.table, ...manualTable } };
   } catch {
     return null;
   }
