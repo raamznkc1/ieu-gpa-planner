@@ -29,12 +29,6 @@ test('herkese açık sayfalar hazır HTML olarak gelir', async ({ page, request,
   }
 });
 
-test('"Hemen hesapla" misafir moduna götürür', async ({ page }) => {
-  await page.goto('/gno-hesaplama');
-  await page.getByRole('link', { name: 'Hemen hesapla' }).click();
-  await expect(page.getByLabel('Fakülte / Yüksekokul').or(page.getByRole('button', { name: 'Lisans', exact: true })).first()).toBeVisible();
-});
-
 test('robots.txt, sitemap.xml ve noindex', async ({ request }) => {
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toContain('Disallow: /api/');

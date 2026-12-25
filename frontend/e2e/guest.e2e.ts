@@ -264,9 +264,12 @@ test('kayıtlı kullanıcı verilerini indirir ve hesabını siler', async ({ pa
   });
 });
 
+// Sunucu bir IP'den saatte en fazla 10 misafir açar ve bu paket (telefon + masaüstü) 10 tane açar:
+// yeni bir akış ayrı misafir testi eklemeden mevcut birine bağlanmalı.
 test('misafir verilerini hemen siler', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Kayıt olmadan dene' }).click();
+  // Anlatım sayfasındaki "Hemen hesapla" da misafir moduna götürür
+  await page.goto('/gno-hesaplama');
+  await page.getByRole('link', { name: 'Hemen hesapla' }).click();
   await expect(page.getByRole('button', { name: 'Lisans', exact: true })).toBeVisible();
   await page.goto('/profil');
   await page.getByRole('button', { name: 'Misafir verilerimi şimdi sil' }).click();
